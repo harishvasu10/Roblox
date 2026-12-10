@@ -2,158 +2,222 @@
 <html>
 <head>
 <meta charset="utf-8">
-<title>Quality sample - "Never look over the fence after dark"</title>
+<title>Quality sample v2 - "Never look over the fence after dark"</title>
 <style>html,body{margin:0;background:#000}canvas{display:block}</style>
 <script type="importmap">
-{ "imports": {
-  "three": "../node_modules/three/build/three.module.js",
-  "three/addons/": "../node_modules/three/examples/jsm/"
-} }
+{ "imports": { "three": "../node_modules/three/build/three.module.js", "three/addons/": "../node_modules/three/examples/jsm/" } }
 </script>
 </head>
 <body>
 <script type="module">
-// 4-second quality sample matched to Volze/Gneef: HDRI dusk lighting, PBR fence/grass/bark, grass blades,
-// leaf litter, dust, AO + depth of field + bloom + grade, one-word captions, and a Blender-built monster.
+// 4-second sample, v2: dressed characters (sculpted hair, beanie, printed outfits, skirt, sneakers),
+// a full autumn backyard (string lights, foliage, neighbour's house, power lines, props), a flashlight beam,
+// the Blender-built Watcher, cinematic post and pop captions.
 import * as THREE from 'three';
-import { W, H, loadCharacter, loadGLB, performTrack, cam, lerp, ease, easeOut, noise, clamp01 } from './lib/roblox.js';
-import { hdriSky, pbr, plasticize, grassField, leafLitter, dustMotes, cinematicComposer, popCaptions, mountCinematic } from './lib/look.js';
+import { W, H, loadCharacter, loadGLB, performTrack, cam, lerp, ease } from './lib/roblox.js';
+import { hdriSky, pbr, plasticize, grassField, leafLitter, dustMotes, cinematicComposer, popCaptions, mountCinematic,
+         foliage, tree, stringLights, powerLine, flashlightBeam, fallingLeaves, propKit } from './lib/look.js';
 
 const scale = parseFloat(new URLSearchParams(location.search).get('scale') || '1');
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
 renderer.setSize(W * scale, H * scale); renderer.setPixelRatio(1);
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.95;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
 document.body.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(38, W / H, 0.05, 120);
-await hdriSky(renderer, scene, 'dark_autumn_forest_1k.hdr', { envIntensity: 1.0, bgIntensity: 0.5, blur: 0.18, rotation: 1.2 });
-scene.fog = new THREE.FogExp2(0x2a3140, 0.045);
+const camera = new THREE.PerspectiveCamera(38, W / H, 0.05, 150);
+await hdriSky(renderer, scene, 'dark_autumn_forest_1k.hdr', { envIntensity: 0.9, bgIntensity: 0.6, blur: 0.15, rotation: 1.2 });
+scene.fog = new THREE.FogExp2(0x2b2f45, 0.032);
 
-// ---------- light: low warm dusk sun from behind-right + cool sky + warm porch light on the hero ----------
-const sun = new THREE.DirectionalLight(0xffb070, 2.2);
-sun.position.set(5, 4, -8); sun.castShadow = true;
+// ---------- light ----------
+const sun = new THREE.DirectionalLight(0xff9a5a, 2.4);          // last orange light of dusk, from behind
+sun.position.set(6, 5, -10); sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0015; sun.shadow.normalBias = 0.04;
-Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: 1, far: 30 });
+Object.assign(sun.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7, near: 1, far: 40 });
 scene.add(sun);
-const porch = new THREE.PointLight(0xffb36b, 10, 9, 1.5);
-porch.position.set(-1.6, 2.1, 2.2); porch.castShadow = true; porch.shadow.bias = -0.002; porch.shadow.normalBias = 0.04;
+const porch = new THREE.PointLight(0xffb36b, 9, 9, 1.5);        // porch light behind the camera, warm key on the kids
+porch.position.set(-1.6, 2.3, 3.0); porch.castShadow = true; porch.shadow.bias = -0.002; porch.shadow.normalBias = 0.04;
 scene.add(porch);
-const rim = new THREE.SpotLight(0x8fb2ff, 14, 12, 0.5, 0.6, 1.5);   // cold moon rim that outlines the monster
-rim.position.set(-2.5, 4.5, -5); rim.target.position.set(0.6, 2, -2);
-scene.add(rim, rim.target);
+const moonRim = new THREE.SpotLight(0x8fb2ff, 16, 14, 0.55, 0.6, 1.4);
+moonRim.position.set(-2.5, 5, -6); moonRim.target.position.set(0.6, 2, -2);
+scene.add(moonRim, moonRim.target);
 
-// ---------- set: ground, fence, trees, shed ----------
-const groundMat = await pbr('leafy_grass', { repeat: [10, 10], normalScale: 1.2 });
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), groundMat);
+// ---------- ground + fence ----------
+const groundMat = await pbr('leafy_grass', { repeat: [12, 12], normalScale: 1.2 });
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), groundMat);
 ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
 
-const fenceMat = await pbr('old_planks_02', { repeat: [1, 1], normalScale: 1.5, color: 0xd8cfc4 });
-const postMat = await pbr('old_planks_02', { repeat: [0.3, 1.5], normalScale: 1.5, color: 0xb8ada0 });
+const fenceMat = await pbr('old_planks_02', { normalScale: 1.5, color: 0xe2d6c8 });
+const postMat = await pbr('old_planks_02', { repeat: [0.3, 1.5], normalScale: 1.5, color: 0xbfb2a4 });
 const FZ = -1.6, FH = 1.85;
-for (let i = -3; i <= 3; i++) {             // 2 m panels with slight sag/tilt so it looks old
+for (let i = -4; i <= 4; i++) {
   const panel = new THREE.Mesh(new THREE.BoxGeometry(2.0, FH, 0.04), fenceMat);
   panel.position.set(i * 2.0, FH / 2 - 0.02 * Math.abs(Math.sin(i * 1.7)), FZ);
   panel.rotation.z = 0.01 * Math.sin(i * 2.3); panel.rotation.y = 0.015 * Math.cos(i * 1.1);
   panel.castShadow = panel.receiveShadow = true; scene.add(panel);
   const post = new THREE.Mesh(new THREE.BoxGeometry(0.12, FH + 0.15, 0.12), postMat);
   post.position.set(i * 2.0 + 1.0, (FH + 0.15) / 2, FZ + 0.05); post.castShadow = post.receiveShadow = true; scene.add(post);
+  const cap = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.05, 0.18), postMat);
+  cap.position.set(i * 2.0 + 1.0, FH + 0.17, FZ + 0.05); scene.add(cap);
   for (const y of [0.35, FH - 0.3]) {
     const rail = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.09, 0.05), postMat);
     rail.position.set(i * 2.0, y, FZ + 0.045); rail.castShadow = rail.receiveShadow = true; scene.add(rail);
   }
 }
-const barkMat = await pbr('bark_brown_02', { repeat: [1, 3], normalScale: 2 });
-for (const [x, z, r, h] of [[-2.6, -4.2, 0.28, 9], [1.9, -5.5, 0.34, 10], [4.2, -3.6, 0.22, 8], [-5, -6.5, 0.4, 11], [0.2, -8, 0.3, 10]]) {
-  const tr = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.75, r, h, 18), barkMat);
-  tr.position.set(x, h / 2, z); tr.castShadow = true; scene.add(tr);
-}
-const shedMat = await pbr('dark_planks', { repeat: [2, 1.5], normalScale: 1.3 });
-const shed = new THREE.Mesh(new THREE.BoxGeometry(2.4, 2.6, 2.2), shedMat);
-shed.position.set(-3.4, 1.3, 1.8); shed.castShadow = shed.receiveShadow = true; scene.add(shed);
-const win = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 0.6), new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0xffa040, emissiveIntensity: 3 }));
-win.position.set(-2.19, 1.6, 1.6); win.rotation.y = Math.PI / 2; scene.add(win);
 
-const grass = grassField(scene, { count: 26000, area: [-3.5, 3.5, -1.55, 3.2] });
-leafLitter(scene, { count: 1400, area: [-3.5, 3.5, -1.55, 3.2] });
+// ---------- beyond the fence: neighbour's house, autumn trees, power lines, dark forest ----------
+const sidingMat = await pbr('dark_planks', { repeat: [3, 2], normalScale: 1.2, color: 0x9aa6b8 });
+const roofMat = await pbr('grey_roof_01', { repeat: [4, 3], normalScale: 1.2, color: 0x6b6f7a });
+const house = new THREE.Group(); scene.add(house);
+const walls = new THREE.Mesh(new THREE.BoxGeometry(7, 4.2, 5), sidingMat); walls.position.set(-2.2, 2.1, -10); walls.castShadow = walls.receiveShadow = true; house.add(walls);
+const roofShape = new THREE.Shape(); roofShape.moveTo(-3.9, 0); roofShape.lineTo(3.9, 0); roofShape.lineTo(0, 2.6); roofShape.lineTo(-3.9, 0);
+const roofGeo = new THREE.ExtrudeGeometry(roofShape, { depth: 5.6, bevelEnabled: false }); roofGeo.translate(0, 0, -2.8);
+const roof = new THREE.Mesh(roofGeo, roofMat); roof.position.set(-2.2, 4.2, -10); roof.castShadow = true; house.add(roof);
+const chimney = new THREE.Mesh(new THREE.BoxGeometry(0.6, 1.8, 0.6), postMat); chimney.position.set(-0.6, 5.6, -10.5); house.add(chimney);
+// lit windows; one has someone standing in it
+function windowPane(x, y, who) {
+  const c = document.createElement('canvas'); c.width = 128; c.height = 160; const g = c.getContext('2d');
+  const grd = g.createRadialGradient(64, 70, 10, 64, 80, 110); grd.addColorStop(0, '#ffd28a'); grd.addColorStop(1, '#c86a1e');
+  g.fillStyle = grd; g.fillRect(0, 0, 128, 160);
+  if (who) { g.fillStyle = '#120a06'; g.fillRect(44, 36, 40, 40); g.fillRect(34, 76, 60, 84); }
+  g.fillStyle = '#2a1a10'; g.fillRect(60, 0, 8, 160); g.fillRect(0, 76, 128, 8);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 1.15), new THREE.MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: 0xffffff, emissiveIntensity: 2.2 }));
+  m.position.set(x, y, -7.47); house.add(m);
+  const frame = new THREE.Mesh(new THREE.BoxGeometry(1.05, 1.3, 0.06), new THREE.MeshStandardMaterial({ color: 0xe8e2d6 }));
+  frame.position.set(x, y, -7.5); house.add(frame);
+}
+windowPane(-3.6, 2.6, false); windowPane(-0.8, 2.6, true); windowPane(-2.2, 1.0, false);
+
+const barkMat = await pbr('bark_brown_02', { repeat: [1, 3], normalScale: 2 });
+tree(scene, barkMat, { x: 2.6, z: -4.8, height: 4.2, trunk: 0.3, crown: [2.3, 1.7, 2.2], seed: 3 });
+tree(scene, barkMat, { x: -3.2, z: -5.6, height: 4.8, trunk: 0.34, crown: [2.2, 1.8, 2.2], colors: [0xa8321a, 0x8a2a14, 0xc8501e, 0x6e1f10], seed: 4 });
+tree(scene, barkMat, { x: 6.5, z: -9, height: 5.5, trunk: 0.35, crown: [2.6, 2.2, 2.6], colors: [0xd9a02a, 0xc98a2e, 0xe0b040, 0x9c6b2a], seed: 6 });
+for (const [x, z, r, h] of [[-6, -14, 0.35, 12], [3, -15, 0.4, 13], [9, -13, 0.3, 11], [-10, -11, 0.45, 12]]) {
+  const t = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.7, r, h, 12), barkMat); t.position.set(x, h / 2, z); scene.add(t);
+}
+powerLine(scene, { x: 1.4, z: -6.8, height: 8 });
+
+// ---------- inside the yard: yard tree with tire swing, bushes, props, string lights ----------
+const prop = await propKit();
+tree(scene, barkMat, { x: -2.7, z: 0.6, height: 3.6, trunk: 0.28, crown: [1.8, 1.3, 1.8], colors: [0xe07a1f, 0xd9a02a, 0xc8501e], seed: 12 });
+prop(scene, 'TireSwing', { at: [-1.75, 3.0 - 4.2, 0.4] });
+const branch = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.1, 1.4, 8), barkMat);
+branch.position.set(-2.2, 3.2, 0.45); branch.rotation.z = 1.25; scene.add(branch);
+for (const [x, y, r] of [[-1.25, 0.35, 0.5], [1.55, 0.32, 0.45], [-0.25, 0.25, 0.32], [3.0, 0.4, 0.6], [-3.4, 0.4, 0.6]])
+  foliage(scene, { center: [x, y, FZ + 0.35], radii: [r, r * 0.75, r * 0.6], count: 600, size: [0.09, 0.15], colors: [0x2f5a24, 0x3f6e2a, 0x25481c, 0x557a30], core: 0x14240e, seed: Math.round(x * 100 + 300) });
+prop(scene, 'JackOLantern', { at: [-0.62, 0, FZ + 0.42], rotY: 0.25 });
+prop(scene, 'Pumpkin', { at: [-0.98, 0, FZ + 0.55], rotY: 1.1, scale: 0.8 });
+prop(scene, 'Pumpkin', { at: [1.05, 0, FZ + 0.5], rotY: 2.0, scale: 1.15 });
+prop(scene, 'Lantern', { at: [0.32, 0, FZ + 0.45], rotY: 0.4 });
+prop(scene, 'Gnome', { at: [1.38, 0, FZ + 0.65], rotY: -0.5 });
+prop(scene, 'TrashCan', { at: [-1.9, 0, FZ + 0.45], rotY: 0.3 });
+prop(scene, 'Ball', { at: [0.55, 0, 1.6] });
+prop(scene, 'Crate', { at: [2.2, 0, FZ + 0.4], rotY: 0.2, scale: 0.9 });
+const jackLight = new THREE.PointLight(0xff7a20, 2.2, 2.5, 2); jackLight.position.set(-0.62, 0.3, FZ + 0.15); scene.add(jackLight);
+const lanternLight = new THREE.PointLight(0xffb060, 1.6, 2.2, 2); lanternLight.position.set(0.32, 0.2, FZ + 0.25); scene.add(lanternLight);
+
+const lights1 = stringLights(scene, [-4.2, FH + 0.1, FZ + 0.05], [4.2, FH + 0.1, FZ + 0.05], { sag: 0.18, realLights: 3, lightIntensity: 2.5 });
+const lights2 = stringLights(scene, [-2.6, 2.9, 2.6], [-0.9, FH + 0.12, FZ + 0.05], { sag: 0.35, realLights: 1, lightIntensity: 2 });
+
+const grass = grassField(scene, { count: 30000, area: [-4, 4, -1.55, 3.5] });
+leafLitter(scene, { count: 1800, area: [-4, 4, -1.55, 3.5] });
 const dust = dustMotes(scene, { box: [-1.5, 2, 0.4, 2.8, -1.4, 2.5] });
+const falling = fallingLeaves(scene);
 
 // ---------- cast ----------
-const mia = await loadCharacter(scene, 'mia');
-plasticize(mia.root);
-const W_ = await loadGLB('watcher.glb');
-const watcher = W_.scene; scene.add(watcher);
+const mia = await loadCharacter(scene, 'mia'); plasticize(mia.root);
+const bro = await loadCharacter(scene, 'brother'); plasticize(bro.root);
+const torch = prop(scene, 'Flashlight', {});
+bro.p.RightArm.add(torch);                       // in his right hand, pointing along the arm
+torch.position.set(0, -0.68, -0.02); torch.rotation.set(Math.PI / 2, 0, 0);
+const beam = flashlightBeam(scene, { length: 4.2, radius: 0.55, intensity: 22, opacity: 0.22 });
+
+const Wg = await loadGLB('watcher.glb');
+const watcher = Wg.scene; scene.add(watcher);
 const M = {}; watcher.traverse(o => { if (o.name) M[o.name] = o; if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-watcher.traverse(o => {                     // pale, waxy skin with a bit of sheen
+watcher.traverse(o => {
   if (o.isMesh && o.material.name === 'watcher_skin')
-    o.material = new THREE.MeshPhysicalMaterial({ vertexColors: !!o.geometry.attributes.color, color: 0xcfc6b8, roughness: 0.42, sheen: 0.6, sheenColor: new THREE.Color(0xffe0d0), clearcoat: 0.3, clearcoatRoughness: 0.4 });
+    o.material = new THREE.MeshPhysicalMaterial({ vertexColors: !!o.geometry.attributes.color, color: 0x9a9286, roughness: 0.5, sheen: 0.6, sheenColor: new THREE.Color(0xffe0d0), clearcoat: 0.3, clearcoatRoughness: 0.4 });
 });
-const MX = 0.75, MZ = -2.05;                // stands right behind the fence, a little to the right
+const MX = 0.6, MZ = -2.05;
 watcher.position.set(MX, -0.95, MZ);
-// hands rest on the fence top, fingers curling over the front edge
 M.HandL.parent.remove(M.HandL); M.HandR.parent.remove(M.HandR);
 scene.add(M.HandL, M.HandR);
-M.HandL.position.set(MX + 0.32, FH + 0.03, FZ - 0.11);
-M.HandR.position.set(MX - 0.42, FH + 0.03, FZ - 0.11);
+M.HandL.position.set(MX + 0.32, FH + 0.03, FZ - 0.11); M.HandR.position.set(MX - 0.42, FH + 0.03, FZ - 0.11);
 M.HandL.rotation.y = -0.15; M.HandR.rotation.y = 0.2;
-M.LeftArm.visible = M.RightArm.visible = false;   // arms stay hidden behind the fence; only the hands show
+M.LeftArm.visible = M.RightArm.visible = false;
 
-const fx = { comp: null };
-const post = cinematicComposer(renderer, scene, camera, scale, { bloom: 0.3, aperture: 0.004, maxblur: 0.014 });
+const post = cinematicComposer(renderer, scene, camera, scale, { bloom: 0.42, aperture: 0.004, maxblur: 0.014,
+  grade: { saturation: 1.15, contrast: 1.1 } });
 
-// ---------- performance (times in seconds) ----------
+// ---------- performance ----------
 const miaTrack = [
-  { from: 0.0, to: 1.6, clip: 'lookAround', at: [-0.15, 0.55], heading: 0.12, face: 'scared' },
-  { from: 1.6, to: 2.8, clip: 'idle', at: [-0.15, 0.55], heading: 0.12, face: 'scared' },
-  { from: 2.8, to: 4.0, clip: 'scared', at: [-0.15, 0.55], heading: 0.12, face: 'shocked' },
+  { from: 0.0, to: 1.6, clip: 'lookAround', at: [-0.2, 0.6], heading: 0.12, face: 'scared' },
+  { from: 1.6, to: 2.8, clip: 'idle', at: [-0.2, 0.6], heading: 0.12, face: 'scared' },
+  { from: 2.8, to: 4.0, clip: 'scared', at: [-0.2, 0.6], heading: 0.12, face: 'shocked' },
 ];
-
 const words = [[0.0, 'In'], [0.22, 'my'], [0.42, 'town,'], [0.78, 'never'], [1.05, 'look'], [1.3, 'over'], [1.5, 'the'], [1.68, 'fence'],
   [2.05, 'after'], [2.35, 'dark.'], [2.9, 'But'], [3.12, 'it'], [3.3, 'looked'], [3.6, 'first.']];
 const captions = await popCaptions(words, { y: 0.74 });
+const BRO = [0.95, 0.15], headTarget = new THREE.Vector3();
 
-function update(t) {
-  grass.uniforms.time.value = t; dust.update(t); post.tick(t);
+let update = function (t) {
+  grass.uniforms.time.value = t; dust.update(t); falling.update(t); post.tick(t);
+  lights1.update(t); lights2.update(t);
   performTrack(mia, miaTrack, t);
 
-  // the watcher rises behind the fence in held, "wrong" steps (6 poses/s), fingers creep over the edge
+  // brother: torch raised at the fence, sweeping, then frozen on the thing
+  const idle = { Torso: [0, 0, 0], Head: [-0.12, 0.08 * Math.sin(t * 0.8), 0], LeftArm: [-0.2, 0, 0.12], RightArm: [-1.85, 0, -0.05], bob: 0.004 * Math.sin(t * 2.2) };
+  bro.applyPose(idle);
+  bro.setFace(t < 2.8 ? 'scared' : 'shocked');
+  const sweep = t < 1.6 ? Math.sin(t * 1.6) * 0.35 : lerp(0.15, 0, ease((t - 1.6) / 0.6));
+  bro.place(BRO[0], BRO[1], Math.PI + 0.22 + sweep);
+  bro.p.RightArm.rotation.x = -1.85 - (t > 2.0 ? 0.12 : 0) + 0.02 * Math.sin(t * 17);  // trembling hand
+
+  // the watcher: rises in held "wrong" steps, fingers creep over the edge
   const ts = Math.floor(t * 6) / 6;
   const rise = t < 0.9 ? 0 : ease((ts - 0.9) / 1.6);
   watcher.position.y = lerp(-0.95, -0.32, rise);
-  M.Head.rotation.z = ts > 2.2 ? 0.16 : 0.03;                    // sudden head tilt
-  M.Head.rotation.x = 0.12;
-  M.Neck.rotation.x = 0.15;
+  M.Head.rotation.z = ts > 2.2 ? 0.16 : 0.03; M.Head.rotation.x = 0.12; M.Neck.rotation.x = 0.15;
   const grip = ease((t - 0.6) / 1.2);
   for (const s of ['L', 'R']) for (let i = 0; i < 4; i++) {
-    const a = M[`Finger${s}${i}a`], b = M[`Finger${s}${i}b`];
-    if (!a) continue;
-    a.rotation.x = lerp(0.1, 0.55 + 0.08 * i, grip) + 0.03 * Math.sin(t * 9 + i);
-    b.rotation.x = lerp(0.2, 1.1, grip);
+    const a = M[`Finger${s}${i}a`], b = M[`Finger${s}${i}b`]; if (!a) continue;
+    a.rotation.x = lerp(0.1, 0.55 + 0.08 * i, grip) + 0.03 * Math.sin(t * 9 + i); b.rotation.x = lerp(0.2, 1.1, grip);
   }
   M.HandL.visible = M.HandR.visible = t > 0.6;
-  porch.intensity = 10 * (t > 3.35 && t < 3.45 ? 0.15 : 1);        // the light flickers as it's revealed
+
+  // flashlight beam follows the torch; lights stutter as it is revealed
+  bro.root.updateMatrixWorld(true);
+  const from = new THREE.Vector3(0, 0, 0.16).applyMatrix4(torch.matrixWorld);
+  const dir = new THREE.Vector3(0, 0, 1).transformDirection(torch.matrixWorld);
+  const flick = (t > 3.3 && t < 3.38) || (t > 3.5 && t < 3.54) ? 0.1 : 1;
+  beam.aim(from, from.clone().add(dir.multiplyScalar(4)), flick);
+  lights1.update(t, flick); lights2.update(t, flick);
+  porch.intensity = 9 * (flick < 1 ? 0.2 : 1);
 
   // ---------- shots ----------
-  if (t < 1.6) {          // A: low-angle medium on Mia, slow push-in, monster soft in the background
-    const k = t / 1.6;
-    cam.pushIn(camera, t, 1.6, [0.3, 0.85, 4.1], [0.25, 0.88, 3.5], [-0.1, 1.15, 0.3], 38);
-    post.focus(camera.position.distanceTo(new THREE.Vector3(-0.15, 1.2, 0.55)));
-  } else if (t < 2.8) {   // B: rack focus from Mia to the thing rising over the fence
+  if (t < 1.6) {          // A: low two-shot, Mia in front, brother sweeping the torch, slow push-in
+    cam.pushIn(camera, t, 1.6, [0.35, 0.95, 5.2], [0.32, 0.95, 4.5], [0.15, 1.25, 0.2], 40);
+    post.focus(camera.position.distanceTo(new THREE.Vector3(-0.2, 1.2, 0.6)));
+  } else if (t < 2.8) {   // B: past Mia's shoulder, rack focus to the thing rising in the torch light
     const k = (t - 1.6) / 1.2;
-    cam.pushIn(camera, t - 1.6, 1.2, [-0.75, 1.05, 3.4], [-0.6, 1.12, 3.0], [0.45, 1.75, -1.6], 34);
+    cam.pushIn(camera, t - 1.6, 1.2, [-0.85, 1.05, 3.4], [-0.7, 1.12, 3.0], [0.4, 1.75, -1.6], 36);
     post.focus(lerp(3.0, 5.3, ease((k - 0.15) / 0.5)));
   } else if (t < 3.4) {   // C: snap zoom on Mia's shocked face, handheld panic
-    cam.snapZoom(camera, t - 2.8, 36, 27, [0.05, 1.1, 2.9], [-0.15, 1.25, 0.55], 0.1);
-    cam.shake(camera, t, 0.018); camera.lookAt(-0.15, 1.3, 0.55);
-    post.focus(2.2);
-  } else {                // D: low close-up on the watcher's face, slow push, eyes glinting
-    const k = (t - 3.4) / 0.6;
-    cam.pushIn(camera, t - 3.4, 0.6, [MX - 0.35, 1.65, -0.3], [MX - 0.3, 1.7, -0.6], [MX + 0.02, 2.05, MZ], 30);
+    cam.snapZoom(camera, t - 2.8, 36, 27, [0.0, 1.1, 2.95], [-0.2, 1.25, 0.6], 0.1);
+    cam.shake(camera, t, 0.018); camera.lookAt(-0.2, 1.25, 0.6);
+    post.focus(2.3);
+  } else {                // D: low close-up on the watcher in the torch beam, slow push
+    cam.pushIn(camera, t - 3.4, 0.6, [MX - 0.75, 1.62, -0.2], [MX - 0.65, 1.68, -0.5], [MX + 0.02, 2.05, MZ], 30);
     post.focus(camera.position.distanceTo(new THREE.Vector3(MX, 2.05, MZ - 0.1)));
   }
 }
 
+// hide string-light bulbs that would sit right in front of the lens (huge blurry blobs)
+const _upd = update;
+update = (t) => { _upd(t); for (const b of [...lights1.bulbs, ...lights2.bulbs]) b.visible = b.position.distanceTo(camera.position) > 1.3; };
 mountCinematic({ duration: 4.0, update, composer: post.composer, overlay: captions });
 </script>
 </body>

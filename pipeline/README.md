@@ -32,6 +32,8 @@ The script does five things:
 
 You can re-run it safely, because it skips anything already installed.
 
+The textures and skies are CC0 assets from Poly Haven, stored in `assets/tex` and `assets/hdri`. The caption font is Lilita One, under the OFL licence.
+
 You may see `Draco is not available` or `MeshOptimizer is not available` messages. They are harmless, because the pipeline doesn't use GLB compression.
 
 ## Render an animation
@@ -51,7 +53,14 @@ To watch an animation live in a browser, run `npx serve .` from inside `pipeline
 1. Open Blender and switch to the **Scripting** tab at the top.
 2. Click **Open** and choose `pipeline/blender/build_characters.py`.
 3. Press **Run Script** (the ▶ button). A new **Cast** collection appears, holding brother, mia and man. The script never deletes any of your objects.
-4. To change a character, edit the `CAST` dictionary at the top of the script: colours, scale, hair style or hood. Then run the script again. It re-exports `assets/<name>.glb`, and every shot picks up the change.
+4. To change a character, edit the `CAST` dictionary at the top of the script. You can change:
+   - colours (written as normal sRGB values from a colour picker)
+   - hair: `long` and `tufts` are sculpted locks, while `messy`, `pigtails` and `short` are blocky
+   - hat: `beanie`
+   - skirt colour, shoe colours, bow
+   - shirt `print`
+
+   Then run the script again. It re-exports `assets/<name>.glb`, and every shot picks up the change. To check the result, render `web/preview_cast.html`.
 
 ## Make a new animation
 
@@ -87,6 +96,12 @@ The rig is R6 style. Each body part's pivot sits at its joint, and characters fa
 |---|---|
 | `blender/build_characters.py` | Builds the cast (brother, mia, man) and exports a GLB for each |
 | `blender/build_bedroom.py` | Builds the bedroom set for Short #1 |
+| `blender/build_monster.py` | Builds "the Watcher", a sculpted pale horror monster (`assets/watcher.glb`) |
+| `blender/build_props.py` | Builds props: pumpkins, a jack-o'-lantern, a lantern, a flashlight, a trash can, a tire swing, a gnome, a ball and a crate (`assets/props.glb`) |
+| `tools/make_prints.py` | Draws printed clothing (hoodie, cardigan) used as torso decals |
+| `web/lib/look.js` | Competitor-quality look kit: HDRI lighting, PBR textures, AO, depth of field, bloom, grade, pop captions, foliage, string lights, power lines, flashlight beam, falling leaves, props |
+| `web/sample_backyard.html` | 4 s quality sample: dusk backyard, both kids, the Watcher, a flashlight |
+| `web/preview_cast.html` | Turntable to check the characters after you edit them |
 | `tools/make_faces.py` | Draws the 8-expression face atlas |
 | `web/lib/roblox.js` | Reusable animation toolkit |
 | `web/demo_character.html` | 8 s demo: walk, wave, look around, scare, jump, run |

@@ -32,10 +32,13 @@ echo "== 4/5 headless Chromium via Playwright =="
 if node -e 'require("playwright")' 2>/dev/null || NODE_PATH="$(npm root -g)" node -e 'require("playwright")' 2>/dev/null; then echo "   playwright already available"
 else npm install --no-save --silent playwright && npx playwright install chromium; fi
 
-echo "== 5/5 build assets (faces, characters, bedroom) =="
+echo "== 5/5 build assets (faces, prints, characters, bedroom, monster, props) =="
 "$VENV/bin/python" tools/make_faces.py
+"$VENV/bin/python" tools/make_prints.py
 "$VENV/bin/python" blender/build_characters.py
 "$VENV/bin/python" blender/build_bedroom.py
+"$VENV/bin/python" blender/build_monster.py
+"$VENV/bin/python" blender/build_props.py
 ls -la assets
 
 echo

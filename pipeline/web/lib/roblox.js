@@ -114,7 +114,7 @@ export class Character {
     });
     this.rest = { torsoY: this.p.Torso.position.y };
     this.faceMeshes = [];
-    this.root.traverse(o => { if (o.isMesh && o.material && o.material.map) this.faceMeshes.push(o); });
+    this.root.traverse(o => { if (o.isMesh && o.material && o.material.map && /^Face/.test(o.name)) this.faceMeshes.push(o); });
     this.faceMeshes.forEach(o => {               // give each character its own copy of the face texture
       const m = o.material.clone(); m.map = m.map.clone();
       m.map.repeat.set(0.25, 0.5); m.transparent = true; m.alphaTest = 0.4;

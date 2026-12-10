@@ -45,6 +45,7 @@ for (let f = start; f < total; f++) {
 await browser.close();
 server.close();
 
+if (start > 0) { console.log(`wrote frames ${start}..${total - 1} to ${frames} (slice: no MP4)`); process.exit(0); }
 const mp4 = join(outDir, 'video.mp4');
 const audio = opt('--audio', null);
 const args = ['-y', '-loglevel', 'error', '-framerate', '30', '-i', join(frames, 'f_%04d.png')];

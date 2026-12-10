@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Cast preview (lookdev turntable)</title>
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+<script type="importmap">
+{ "imports": { "three": "../node_modules/three/build/three.module.js", "three/addons/": "../node_modules/three/examples/jsm/" } }
+</script>
+</head>
+<body>
+<script type="module">
+// Check characters after changing blender/build_characters.py: both kids under soft sky light, slow orbit.
+// ?face=scared to try another expression.
+import * as THREE from 'three';
+import { W, H, loadCharacter, CLIPS, cam } from './lib/roblox.js';
+import { hdriSky, plasticize, cinematicComposer, mountCinematic } from './lib/look.js';
+
+const q = new URLSearchParams(location.search);
+const scale = parseFloat(q.get('scale') || '1');
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W * scale, H * scale); renderer.setPixelRatio(1);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(30, W / H, 0.05, 100);
+await hdriSky(renderer, scene, 'evening_road_01_1k.hdr', { envIntensity: 1.1, bgIntensity: 0.6, blur: 0.5 });
+const key = new THREE.DirectionalLight(0xfff0dd, 2.2); key.position.set(3, 5, 4); key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0015; key.shadow.normalBias = 0.04; scene.add(key);
+const floor = new THREE.Mesh(new THREE.CircleGeometry(4, 64), new THREE.MeshStandardMaterial({ color: 0x55575e, roughness: 0.8 }));
+floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+
+const bro = await loadCharacter(scene, 'brother'); plasticize(bro.root);
+const mia = await loadCharacter(scene, 'mia'); plasticize(mia.root);
+bro.place(-0.42, 0, 0); mia.place(0.42, 0, 0);
+const face = q.get('face') || 'happy';
+bro.setFace(face); mia.setFace(face);
+const post = cinematicComposer(renderer, scene, camera, scale, { dof: false, bloom: 0.15, grade: { grain: 0.02 } });
+
+function update(t) {
+  bro.applyPose(CLIPS.idle(t)); mia.applyPose(CLIPS.idle(t + 1));
+  cam.orbit(camera, t, 4, [0, 1.05, 0], 4.2, 1.35, -0.6, 0.6, 30);
+}
+mountCinematic({ duration: 4, update, composer: post.composer });
+</script>
+</body>
+</html>

@@ -206,3 +206,181 @@ export function mountCinematic({ duration, update, composer, overlay = null, fps
     loop();
   }
 }
+
+// ---------------------------------------------------------------------------
+// Environment dressing: foliage, string lights, power lines, flashlight beams, falling leaves, props.
+// ---------------------------------------------------------------------------
+const rng = (seed) => { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; };
+
+let _leafTex = null;
+function leafTexture() {                     // white leaf with a vein on transparent; instance colours tint it
+  if (_leafTex) return _leafTex;
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d');
+  g.fillStyle = '#fff';
+  g.beginPath(); g.moveTo(64, 6);
+  g.bezierCurveTo(112, 30, 112, 92, 64, 122); g.bezierCurveTo(16, 92, 16, 30, 64, 6); g.fill();
+  g.strokeStyle = 'rgba(120,120,120,0.9)'; g.lineWidth = 3;
+  g.beginPath(); g.moveTo(64, 10); g.lineTo(64, 120); g.stroke();
+  g.lineWidth = 2;
+  for (let y = 30; y < 110; y += 16) { g.beginPath(); g.moveTo(64, y + 8); g.lineTo(40, y); g.moveTo(64, y + 8); g.lineTo(88, y); g.stroke(); }
+  _leafTex = new THREE.CanvasTexture(c); _leafTex.colorSpace = THREE.SRGBColorSpace;
+  return _leafTex;
+}
+
+// A clump of foliage: thousands of leaf cards in an ellipsoid shell around a dark core.
+export function foliage(scene, { center = [0, 4, -5], radii = [2, 1.6, 2], count = 2500, colors = [0xc8501e, 0xe07a1f, 0xa8321a, 0xd9a02a, 0x8a2a14], size = [0.16, 0.3], seed = 5, core = 0x3a1a0c } = {}) {
+  const geo = new THREE.PlaneGeometry(1, 1);
+  const mat = new THREE.MeshStandardMaterial({ map: leafTexture(), alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.7 });
+  const mesh = new THREE.InstancedMesh(geo, mat, count);
+  const r = rng(seed), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), c = new THREE.Color();
+  for (let i = 0; i < count; i++) {
+    const u = r() * 2 - 1, th = r() * Math.PI * 2, rad = Math.pow(0.55 + 0.45 * r(), 0.5);
+    const s2 = Math.sqrt(1 - u * u);
+    const p = new THREE.Vector3(center[0] + s2 * Math.cos(th) * radii[0] * rad, center[1] + u * radii[1] * rad, center[2] + s2 * Math.sin(th) * radii[2] * rad);
+    q.setFromEuler(new THREE.Euler(r() * 6.28, r() * 6.28, r() * 6.28));
+    const k = size[0] + r() * (size[1] - size[0]);
+    m4.compose(p, q, new THREE.Vector3(k, k, k));
+    mesh.setMatrixAt(i, m4);
+    mesh.setColorAt(i, c.set(colors[Math.floor(r() * colors.length)]).multiplyScalar(0.75 + r() * 0.4));
+  }
+  mesh.castShadow = true; mesh.receiveShadow = true;
+  scene.add(mesh);
+  if (core !== null) {                         // dark inner mass so gaps read as deep foliage, not sky
+    const blob = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 3), new THREE.MeshStandardMaterial({ color: core, roughness: 1 }));
+    blob.scale.set(radii[0] * 0.72, radii[1] * 0.72, radii[2] * 0.72); blob.position.set(...center);
+    blob.castShadow = true; scene.add(blob);
+  }
+  return mesh;
+}
+
+// A tree: tapered trunk + a few branches + foliage clumps.
+export function tree(scene, barkMat, { x = 0, z = 0, height = 5, trunk = 0.25, crown = [2, 1.6, 2], colors, seed = 9 } = {}) {
+  const t = new THREE.Mesh(new THREE.CylinderGeometry(trunk * 0.6, trunk, height, 14), barkMat);
+  t.position.set(x, height / 2, z); t.castShadow = true; scene.add(t);
+  const r = rng(seed);
+  for (let i = 0; i < 4; i++) {
+    const len = crown[0] * 0.8, a = r() * 6.28;
+    const b = new THREE.Mesh(new THREE.CylinderGeometry(trunk * 0.2, trunk * 0.35, len, 8), barkMat);
+    b.position.set(x + Math.cos(a) * len * 0.35, height * 0.8 + r() * 0.5, z + Math.sin(a) * len * 0.35);
+    b.rotation.set(Math.sin(a) * 0.9, 0, -Math.cos(a) * 0.9); b.castShadow = true; scene.add(b);
+  }
+  foliage(scene, { center: [x, height + crown[1] * 0.35, z], radii: crown, colors, seed, count: Math.round(1800 * crown[0] * crown[2] / 4) + 600 });
+  for (let i = 0; i < 3; i++) {
+    const a = i * 2.1 + r();
+    foliage(scene, { center: [x + Math.cos(a) * crown[0] * 0.7, height + crown[1] * (0.1 + 0.3 * r()), z + Math.sin(a) * crown[2] * 0.7],
+      radii: crown.map(v => v * 0.55), colors, seed: seed * 7 + i, count: 700 });
+  }
+  return t;
+}
+
+export function catenary(a, b, sag, n = 40) {
+  const pts = [];
+  for (let i = 0; i <= n; i++) {
+    const t = i / n;
+    pts.push(new THREE.Vector3(lerpN(a[0], b[0], t), lerpN(a[1], b[1], t) - sag * 4 * t * (1 - t), lerpN(a[2], b[2], t)));
+  }
+  return pts;
+}
+const lerpN = (a, b, t) => a + (b - a) * t;
+
+// Party/fairy string lights along a sagging wire. Returns { bulbs, lights, update(t) } (gentle twinkle).
+export function stringLights(scene, a, b, { sag = 0.25, spacing = 0.28, colors = [0xffc46b, 0xffc46b, 0xff6b5a, 0x7fd0ff, 0xffe36b, 0x9cff8a], glow = 5, realLights = 2, lightColor = 0xffb565, lightIntensity = 3 } = {}) {
+  const pts = catenary(a, b, sag);
+  const curve = new THREE.CatmullRomCurve3(pts);
+  const wire = new THREE.Mesh(new THREE.TubeGeometry(curve, 80, 0.006, 5), new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.6 }));
+  scene.add(wire);
+  const len = curve.getLength(), n = Math.floor(len / spacing);
+  const bulbs = [];
+  const geo = new THREE.SphereGeometry(0.028, 12, 8); geo.scale(1, 1.35, 1);
+  for (let i = 1; i < n; i++) {
+    const p = curve.getPointAt(i / n);
+    const col = new THREE.Color(colors[i % colors.length]);
+    const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: glow, roughness: 0.3 }));
+    m.position.copy(p).add(new THREE.Vector3(0, -0.045, 0));
+    scene.add(m); bulbs.push(m);
+  }
+  const lights = [];
+  for (let i = 0; i < realLights; i++) {
+    const p = curve.getPointAt((i + 0.5) / realLights);
+    const l = new THREE.PointLight(lightColor, lightIntensity, 4.5, 1.8); l.position.copy(p).add(new THREE.Vector3(0, -0.1, 0.1));
+    scene.add(l); lights.push(l);
+  }
+  return { bulbs, lights, wire, update(t, master = 1) {
+    bulbs.forEach((m, i) => { m.material.emissiveIntensity = glow * master * (0.82 + 0.18 * Math.sin(t * 3.1 + i * 1.7)); });
+    lights.forEach(l => { l.intensity = lightIntensity * master; });
+  } };
+}
+
+// Utility pole with wires running off across the sky.
+export function powerLine(scene, { x = 2, z = -6, height = 8, to = [[-14, 7.6, -7], [-14, 7.2, -6.2], [-14, 7.9, -7.8]] } = {}) {
+  const wood = new THREE.MeshStandardMaterial({ color: 0x3b2c22, roughness: 0.9 });
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.16, height, 10), wood);
+  pole.position.set(x, height / 2, z); pole.castShadow = true; scene.add(pole);
+  const bar = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.12, 0.12), wood); bar.position.set(x, height - 0.5, z); scene.add(bar);
+  const black = new THREE.MeshStandardMaterial({ color: 0x0a0a0a, roughness: 0.5 });
+  to.forEach((dst, i) => {
+    const a = [x - 0.9 + i * 0.9, height - 0.42, z];
+    const curve = new THREE.CatmullRomCurve3(catenary(a, dst, 0.9));
+    scene.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 60, 0.012, 4), black));
+    const back = new THREE.CatmullRomCurve3(catenary(a, [a[0] + 12, a[1] - 0.2, a[2] - 4], 0.8));
+    scene.add(new THREE.Mesh(new THREE.TubeGeometry(back, 60, 0.012, 4), black));
+  });
+}
+
+// Visible flashlight beam (volumetric-looking cone) + real spotlight. Call aim(from, to) every frame.
+export function flashlightBeam(scene, { length = 4.5, radius = 0.75, color = 0xfff2d8, intensity = 40, opacity = 0.16, shadows = true } = {}) {
+  const geo = new THREE.ConeGeometry(radius, length, 48, 1, true);
+  geo.translate(0, -length / 2, 0); geo.rotateX(-Math.PI / 2);
+  const mat = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+    uniforms: { color: { value: new THREE.Color(color) }, opacity: { value: opacity }, len: { value: length } },
+    vertexShader: `varying float vz; varying vec3 vN; varying vec3 vV;
+      void main(){ vz = position.z; vec4 mv = modelViewMatrix * vec4(position,1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `uniform vec3 color; uniform float opacity, len; varying float vz; varying vec3 vN; varying vec3 vV;
+      void main(){ float along = clamp(vz / len, 0.0, 1.0); float edge = pow(abs(dot(vN, vV)), 1.6);
+        gl_FragColor = vec4(color, opacity * pow(1.0 - along, 1.4) * edge); }`
+  });
+  const cone = new THREE.Mesh(geo, mat); scene.add(cone);
+  const spot = new THREE.SpotLight(color, intensity, length * 2.2, Math.atan(radius / length) * 1.15, 0.45, 1.2);
+  spot.castShadow = shadows; spot.shadow.mapSize.set(1024, 1024); spot.shadow.bias = -0.002; spot.shadow.normalBias = 0.04;
+  scene.add(spot, spot.target);
+  return { cone, spot, aim(from, to, power = 1) {
+    cone.position.copy(from); cone.lookAt(to);
+    spot.position.copy(from); spot.target.position.copy(to);
+    spot.intensity = intensity * power; mat.uniforms.opacity.value = opacity * power;
+  } };
+}
+
+// A few leaves tumbling down through the shot (deterministic).
+export function fallingLeaves(scene, { count = 26, box = [-1.6, 1.8, 0.2, 3.6, -1.4, 2.4], colors = [0xc8501e, 0xe07a1f, 0xd9a02a, 0xa8321a], seed = 21 } = {}) {
+  const r = rng(seed);
+  const mat = new THREE.MeshStandardMaterial({ map: leafTexture(), alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.7 });
+  const leaves = [];
+  for (let i = 0; i < count; i++) {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(0.09, 0.09), mat.clone());
+    m.material.color.set(colors[i % colors.length]);
+    m.userData = { x: box[0] + r() * (box[1] - box[0]), y0: box[3] + r() * 1.5, z: box[4] + r() * (box[5] - box[4]), ph: r() * 6.28, sp: 0.25 + r() * 0.25, span: box[3] - box[2] + 1.5 };
+    m.castShadow = true; scene.add(m); leaves.push(m);
+  }
+  return { update(t) {
+    for (const m of leaves) {
+      const d = m.userData; const fall = (t * d.sp + d.ph) % d.span;
+      m.position.set(d.x + Math.sin(t * 1.3 + d.ph) * 0.25, d.y0 - fall, d.z + Math.cos(t * 0.9 + d.ph) * 0.15);
+      m.rotation.set(t * 2.1 + d.ph, t * 1.4 + d.ph * 2, Math.sin(t * 2 + d.ph));
+    }
+  } };
+}
+
+// Clone a prop from props.glb (built by blender/build_props.py) into the scene.
+export async function propKit() {
+  const g = await new Promise((ok, bad) => new (THREE.ObjectLoader)() && import('three/addons/loaders/GLTFLoader.js').then(({ GLTFLoader }) =>
+    new GLTFLoader().load(ASSET('props.glb'), ok, undefined, bad)));
+  const byName = {}; g.scene.children.forEach(o => { byName[o.name] = o; });
+  return (scene, name, { at = [0, 0, 0], rotY = 0, scale = 1 } = {}) => {
+    const o = byName[name].clone(true);
+    o.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
+    o.position.set(...at); o.rotation.y = rotY; o.scale.setScalar(scale);
+    scene.add(o); return o;
+  };
+}
