@@ -80,8 +80,37 @@ def cardigan(base=(236, 178, 56)):
     return im.filter(ImageFilter.SMOOTH)
 
 
+def pajamas(base=(242, 150, 186)):
+    """Pajama top: piped collar, buttons, little stars and moons all over."""
+    im = Image.new("RGBA", (N, N), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    rnd = random.Random(9)
+    for k in range(26):
+        x, y = rnd.randint(20, 490), rnd.randint(70, 470)
+        if abs(x - 256) < 30:
+            continue
+        if k % 3 == 0:                                   # crescent moon
+            d.ellipse([x - 16, y - 16, x + 16, y + 16], fill=(255, 250, 235, 255))
+            d.ellipse([x - 8, y - 20, x + 22, y + 10], fill=(0, 0, 0, 0))
+        else:                                            # star
+            pts = []
+            for j in range(10):
+                a = math.pi / 2 + j * math.pi / 5
+                r = 14 if j % 2 == 0 else 6
+                pts.append((x + r * math.cos(a), y - r * math.sin(a)))
+            d.polygon(pts, fill=(255, 250, 235, 255))
+    d.rectangle([244, 0, 268, 512], fill=shade(base, 0.85))
+    for y in (130, 230, 330, 430):
+        d.ellipse([245, y - 11, 267, y + 11], fill=(255, 255, 255, 255), outline=shade(base, 0.6), width=3)
+    for cx in (196, 316):                                # white piped collar
+        d.chord([cx - 66, -40, cx + 66, 86], 0, 180, fill=shade(base, 1.05), outline=(255, 255, 255, 255), width=8)
+    d.rectangle([0, 492, N, N], fill=(255, 255, 255, 255))
+    return im.filter(ImageFilter.SMOOTH)
+
+
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     hoodie().save(OUT / "hoodie.png")
     cardigan().save(OUT / "cardigan.png")
+    pajamas().save(OUT / "pajamas.png")
     print("wrote", OUT)

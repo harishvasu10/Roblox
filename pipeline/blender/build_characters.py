@@ -30,6 +30,9 @@ CAST = {
                 hair=(0.30, 0.15, 0.07), hair_style="long", hood=False, sleeves=True,
                 skirt=(0.13, 0.18, 0.36), print="cardigan", bow=(0.85, 0.18, 0.25),
                 shoes=((0.97, 0.96, 0.95), (0.95, 0.45, 0.6))),
+    # Mia at bedtime (Short #1): same hair, pink star pajamas, bare feet
+    "mia_pj": dict(scale=0.78, skin=(0.96, 0.78, 0.60), shirt=(0.95, 0.59, 0.73), pants=(0.95, 0.59, 0.73),
+                   hair=(0.30, 0.15, 0.07), hair_style="long", hood=False, sleeves=True, print="pajamas"),
     "man": dict(scale=1.05, skin=(0.80, 0.58, 0.42), shirt=(0.20, 0.45, 0.30),
                 pants=(0.18, 0.22, 0.40), hair=(0.05, 0.05, 0.05), hair_style="short", hood=False),
 }

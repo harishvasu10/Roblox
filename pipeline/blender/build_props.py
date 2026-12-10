@@ -211,7 +211,41 @@ def ball(name, loc, scale, material, coll, parent=None):
     return obj_from_bm(name, bm, material, coll, parent)
 
 
+def hand_mirror(coll):
+    """Oval hand mirror lying in the XZ plane, glass facing -Y. Origin at the bottom of the handle."""
+    frame = mat("mirror_frame", (0.85, 0.65, 0.25), 0.3, metal=0.9)
+    glass = mat("mirror_glass", (0.8, 0.85, 0.9), 0.05, metal=1.0)
+    def oval(name, rx, rz, depth, material, y, parent=None):
+        bm = bmesh.new()
+        bmesh.ops.create_cone(bm, cap_ends=True, segments=40, radius1=1, radius2=1, depth=depth)
+        for v in bm.verts:
+            v.co = Vector((v.co.x * rx, v.co.z + y, v.co.y * rz + 0.28))
+        return obj_from_bm(name, bm, material, coll, parent)
+    root = cyl("HandMirror", 0.018, 0.16, (0, 0, 0.08), frame, coll, segs=12)
+    oval("HandMirror_frame", 0.1, 0.13, 0.025, frame, 0, root)
+    oval("HandMirror_glass", 0.085, 0.115, 0.004, glass, -0.014, root)
+    return root
+
+
+def teddy(coll):
+    fur = mat("teddy_fur", (0.62, 0.42, 0.25), 0.95)
+    light = mat("teddy_muzzle", (0.85, 0.72, 0.55), 0.95)
+    dark = mat("teddy_eyes", (0.03, 0.03, 0.03), 0.3)
+    root = ball("Teddy", (0, 0, 0.13), (0.11, 0.09, 0.13), fur, coll)
+    ball("Teddy_head", (0, 0, 0.31), (0.09, 0.08, 0.085), fur, coll, root)
+    for x in (-1, 1):
+        ball("Teddy_ear", (x * 0.065, 0.01, 0.39), (0.035, 0.02, 0.035), fur, coll, root)
+        ball("Teddy_arm", (x * 0.11, -0.02, 0.16), (0.035, 0.035, 0.07), fur, coll, root)
+        ball("Teddy_leg", (x * 0.06, -0.05, 0.03), (0.045, 0.06, 0.035), fur, coll, root)
+        ball("Teddy_eye", (x * 0.03, -0.075, 0.33), (0.012, 0.008, 0.012), dark, coll, root)
+    ball("Teddy_muzzle", (0, -0.07, 0.29), (0.035, 0.025, 0.028), light, coll, root)
+    ball("Teddy_nose", (0, -0.093, 0.3), (0.012, 0.008, 0.009), dark, coll, root)
+    return root
+
+
 def build(coll):
+    hand_mirror(coll)
+    teddy(coll)
     pumpkin("Pumpkin", coll, 0.28)
     pumpkin("JackOLantern", coll, 0.3, carved=True)
     lantern(coll)
