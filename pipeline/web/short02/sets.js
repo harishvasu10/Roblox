@@ -78,6 +78,33 @@ export async function buildKitchen(scene) {
   });
   const noteM = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.425), new THREE.MeshStandardMaterial({ map: note, roughness: 0.8 }));
   noteM.position.set(-0.05, 1.55, 0.381); noteM.rotation.z = -0.04; fr.add(noteM);
+  // red marker strikes over each rule (drawn one by one; only the strokes, no pen)
+  const sc = document.createElement('canvas'); sc.width = 512; sc.height = 640; const sctx = sc.getContext('2d');
+  const strikeTex = new THREE.CanvasTexture(sc); strikeTex.colorSpace = THREE.SRGBColorSpace;
+  const strikeM = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.425), new THREE.MeshBasicMaterial({ map: strikeTex, transparent: true, depthWrite: false, toneMapped: false }));
+  strikeM.position.set(-0.05, 1.55, 0.3825); strikeM.rotation.z = -0.04; fr.add(strikeM);
+  const RULE_LINES = [[[178, 380], [248, 330]], [[348, 470]], [[448, 420], [518, 360]]];   // [baseline y, text width] per line
+  let lastKey = '';
+  const setStrikes = (ps) => {
+    const key = ps.map(v => Math.round(Math.max(0, Math.min(1, v)) * 40)).join(',');
+    if (key === lastKey) return; lastKey = key;
+    sctx.clearRect(0, 0, 512, 640);
+    sctx.strokeStyle = 'rgba(214,22,28,0.92)'; sctx.lineCap = 'round'; sctx.lineJoin = 'round'; sctx.lineWidth = 13;
+    ps.forEach((pr, r) => {
+      pr = Math.max(0, Math.min(1, pr)); if (pr <= 0) return;
+      const lines = RULE_LINES[r], tot = lines.reduce((a, l) => a + l[1], 0);
+      let left = pr * tot;
+      lines.forEach(([y, wdt], li) => {
+        if (left <= 0) return; const len = Math.min(wdt, left); left -= len;
+        const x0 = 78, yy = y - 15, seed = r * 7 + li * 3;
+        sctx.beginPath(); sctx.moveTo(x0, yy + 3);
+        for (let x = 0; x <= len; x += 12) sctx.lineTo(x0 + x, yy + 3 - 6 * (x / wdt) + 1.6 * Math.sin(x * 0.07 + seed));
+        sctx.stroke();
+      });
+    });
+    strikeTex.needsUpdate = true;
+  };
+  setStrikes([0, 0, 0]);
   const magCols = [0xff4f6b, 0x4fc3ff, 0xffd84f, 0x7ddc6a];
   [[-0.17, 1.75], [0.08, 1.76], [-0.2, 1.36], [0.1, 1.34]].forEach(([x, y], i) => {
     const m = new THREE.Mesh(new THREE.SphereGeometry(0.03, 12, 8), std(magCols[i], 0.4)); m.scale.z = 0.5; m.position.set(x, y, 0.39); fr.add(m);
@@ -97,7 +124,7 @@ export async function buildKitchen(scene) {
   const shade = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.2, 24, 1, true), std(0x2f4a3c, 0.5, { side: THREE.DoubleSide })); shade.position.set(-0.8, 2.62, -1.0); g.add(shade);
   const moon = new THREE.SpotLight(0x8aa6ff, 8, 8, 0.6, 0.6, 1.2); moon.position.set(1.6, 1.8, -2.3); moon.target.position.set(0.5, 0, 0.5); g.add(moon, moon.target);
   g.add(new THREE.HemisphereLight(0x6070a8, 0x201a18, 0.5));
-  return { group: g, fridge: fr, pend };
+  return { group: g, fridge: fr, pend, setStrikes, noteMesh: noteM };
 }
 
 // ---------------------------------------------------------------- street
@@ -119,7 +146,7 @@ export async function buildStreet(scene) {
   const palette = [0x8fa6c0, 0xc7a27c, 0x9bb59a, 0xc48b8b, 0xd8cfa8, 0x8b8fb8, 0xb0b0b0];
   const roofCols = [0x5a5f6b, 0x6b4a3a, 0x3f4a5a, 0x584848];
   let seed = 17; const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const windows = [];
+  const windows = [], fences = [];
   function house(x, z, rotY, { w = 7, d = 6, h = 4.6, color = null, litAll = null } = {}) {
     const hg = new THREE.Group(); hg.position.set(x, 0, z); hg.rotation.y = rotY; g.add(hg);
     const m = siding.clone(); m.color = new THREE.Color(color ?? palette[Math.floor(r() * palette.length)]);
@@ -142,7 +169,7 @@ export async function buildStreet(scene) {
       const lit = litAll ?? r() > 0.45;
       const tex = windowTexture({ warm: true, figure: false, seed: i + Math.floor(r() * 9) });
       const mat = new THREE.MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: 0xffffff, emissiveIntensity: lit ? 1.4 : 0, color: lit ? 0xffffff : 0x161a24 });
-      const pane = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 1.15), mat); pane.position.set(wx, wy, d / 2 + 0.03); hg.add(pane);
+      const pane = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 1.15), mat); pane.position.set(wx, wy, d / 2 + 0.05); hg.add(pane);
       box(hg, [1.1, 1.3, 0.05], [wx, wy, d / 2 + 0.005], std(0xe8e2d6, 0.6));
       panes.push(mat); windows.push(mat);
     });
@@ -150,6 +177,7 @@ export async function buildStreet(scene) {
     const fenceM = std(0xe8e2d6, 0.7);
     for (let k = -4; k <= 4; k++) if (Math.abs(k * 0.9 - w * 0.22) > 0.8) box(hg, [0.1, 0.8, 0.06], [k * 0.9, 0.4, d / 2 + 3.6], fenceM);
     box(hg, [8, 0.08, 0.06], [0, 0.65, d / 2 + 3.6], fenceM); box(hg, [8, 0.08, 0.06], [0, 0.3, d / 2 + 3.6], fenceM);
+    fences.push({ x, z: z + Math.cos(rotY) * (d / 2 + 3.6) });
     return { group: hg, door, porchLight: pl, panes };
   }
   const homes = {};
@@ -208,7 +236,7 @@ export async function buildStreet(scene) {
   const hemi = new THREE.HemisphereLight(0x51608f, 0x141016, 0.45); g.add(hemi);
   // dawn version of the sky light (for "In the morning")
   const sun = new THREE.DirectionalLight(0xffd2a8, 0); sun.position.set(20, 25, -30); sun.target.position.set(0, 0, 0); g.add(sun, sun.target);
-  return { group: g, homes, lamps, setLights, moonL, hemi, sun, moonBall, windows };
+  return { group: g, homes, lamps, setLights, moonL, hemi, sun, moonBall, windows, fences };
 }
 
 // ---------------------------------------------------------------- fog puffs (freezer fog, ground fog)

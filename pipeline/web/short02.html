@@ -18,9 +18,15 @@ import { W, H, loadCharacter, CLIPS, blendPoses, cam, lerp, ease, easeOut, clamp
 import { hdriSky, plasticize, cinematicComposer, popCaptions, mountCinematic, dustMotes } from './lib/look.js';
 import { buildRoom, buildKitchen, buildStreet, fogFlow, KX, SZ, SAM_HOUSE, LEO_HOUSE } from './short02/sets.js';
 import { loadTruck, makeTub } from './short02/truck.js';
+import { windowTexture } from './lib/fx.js';
 import { WORDS as RAW_WORDS } from './short02_words.js';
 
-const VO = 3.0, DURATION = 150.2, BLACK_AT = 148.1, PI = Math.PI;
+const VO = 0.0, DURATION = 150.2, PI = Math.PI;
+// v3: the voice starts at frame 0 with an exaggerated hook line (voiceover_adam_robloxkid_v3_hook.wav).
+// The animation timeline below is still written in the old v2 times ("story time"); oldT() maps video time to it:
+// the hook (0..4.737 s of video) plays the old 0..6.43 s, after that story time = video time + 1.693.
+const HOOK_NEW = 4.737, HOOK_OLD = 6.43, FLASH_AT = 148.9, BLACK_AT = 149.3;
+const oldT = (n) => n < HOOK_NEW ? n * HOOK_OLD / HOOK_NEW : n + (HOOK_OLD - HOOK_NEW);
 const scale = parseFloat(new URLSearchParams(location.search).get('scale') || '1');
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
 renderer.setSize(W * scale, H * scale); renderer.setPixelRatio(1);
@@ -64,6 +70,7 @@ for (const c of [sam, samD]) {
   const hp = new THREE.Vector3().setFromMatrixPosition(c.p.Head.matrixWorld);
   c.root.traverse(o => { if (o.isMesh && /^Tuft/.test(o.name)) { o.geometry.computeBoundingBox(); const ctr = o.geometry.boundingBox.getCenter(new THREE.Vector3()).applyMatrix4(o.matrixWorld); if (ctr.z < hp.z - 0.02) o.visible = false; } });
 }
+const samTufts = []; sam.root.traverse(o => { if (o.isMesh && /^Tuft/.test(o.name) && o.visible) samTufts.push(o); });   // shown with the beanie, hidden in bed
 const manHat = []; man.root.traverse(o => { if (o.isMesh && /^PaperHat/.test(o.name)) manHat.push(o); });
 // loose paper hat (travels from the ice cream man's head to Sam's)
 const looseHat = new THREE.Group(); manHat.forEach(o => { const c = o.clone(); c.position.set(0, 0, 0); c.rotation.set(0, 0, 0); looseHat.add(c); }); ST.group.add(looseHat);
@@ -96,13 +103,63 @@ function buildCab() {
   // windshield frame with the dark street outside, passing streetlight glows
   const frameM = dash;
   add(new THREE.BoxGeometry(2.4, 0.08, 0.08), frameM, [0, 2.1, -0.95]); add(new THREE.BoxGeometry(0.08, 1.0, 0.08), frameM, [-1.1, 1.6, -0.95]); add(new THREE.BoxGeometry(0.08, 1.0, 0.08), frameM, [1.1, 1.6, -0.95]);
-  const outside = add(new THREE.PlaneGeometry(30, 12), new THREE.MeshBasicMaterial({ color: 0x0a0e1c }), [0, 2, -12]);
+  // the dark street outside the glass: a scrolling mini-street (road, lane dashes, houses with lit windows, lamps, trees)
+  const out = new THREE.Group(); out.position.set(-1.5, -0.7, 0); g.add(out);
+  const L = 66, Z0 = -2;                       // repeating strip length, nearest z
+  const road = new THREE.Mesh(new THREE.PlaneGeometry(9, 140), new THREE.MeshStandardMaterial({ color: 0x1b1d22, roughness: 0.9 })); road.rotation.x = -PI / 2; road.position.z = -60; out.add(road);
+  for (const sx of [-1, 1]) {
+    const walk = new THREE.Mesh(new THREE.PlaneGeometry(3, 140), new THREE.MeshStandardMaterial({ color: 0x3a3c42, roughness: 0.9 })); walk.rotation.x = -PI / 2; walk.position.set(sx * 6, 0.12, -60); out.add(walk);
+    const grass = new THREE.Mesh(new THREE.PlaneGeometry(30, 140), new THREE.MeshStandardMaterial({ color: 0x14221a, roughness: 1 })); grass.rotation.x = -PI / 2; grass.position.set(sx * 22, 0.1, -60); out.add(grass);
+  }
+  const movers = [];                           // [mesh, baseZ]
+  const dashM = new THREE.MeshBasicMaterial({ color: 0xd8c888 });
+  for (let i = 0; i < 11; i++) { const d = new THREE.Mesh(new THREE.PlaneGeometry(0.15, 2.2), dashM); d.rotation.x = -PI / 2; d.position.set(0, 0.02, 0); out.add(d); movers.push([d, -i * 6]); }
+  const winTex = windowTexture({ warm: true, figure: false, seed: 4 });
+  const houseCols = [0x56657a, 0x6e5a48, 0x5a6b58, 0x6b4f4f, 0x5d5f78];
+  for (let i = 0; i < 6; i++) for (const sx of [-1, 1]) {
+    const h = new THREE.Group(); out.add(h);
+    const hh = 4 + (i * 7 % 3) * 0.6;
+    const body = new THREE.Mesh(new THREE.BoxGeometry(6, hh, 6), new THREE.MeshStandardMaterial({ color: houseCols[(i * 3 + (sx > 0 ? 1 : 0)) % 5], roughness: 0.9 })); body.position.y = hh / 2; h.add(body);
+    const roof = new THREE.Mesh(new THREE.ConeGeometry(4.6, 2.2, 4), new THREE.MeshStandardMaterial({ color: 0x2c2f38, roughness: 0.9 })); roof.rotation.y = PI / 4; roof.position.y = hh + 1.1; h.add(roof);
+    for (const [wz, wy] of [[-1.4, 1.5], [1.4, 1.5], [-1.4, hh - 1.0], [1.4, hh - 1.0]]) {
+      const lit = ((i * 5 + wz * 3 + wy + sx) % 3) > 0.8;
+      const wm = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 1.0), new THREE.MeshStandardMaterial({ map: winTex, emissiveMap: winTex, emissive: 0xffffff, emissiveIntensity: lit ? 1.3 : 0.0, color: lit ? 0xffffff : 0x10131c }));
+      wm.position.set(-sx * 3.02, wy, wz); wm.rotation.y = -sx * PI / 2; h.add(wm);
+    }
+    h.position.x = sx * 12.5; movers.push([h, -i * 11 - (sx > 0 ? 5 : 0)]);
+  }
+  const poleM = new THREE.MeshStandardMaterial({ color: 0x222428, roughness: 0.5, metalness: 0.6 });
+  const headM = new THREE.MeshStandardMaterial({ color: 0xffe2b0, emissive: 0xffc070, emissiveIntensity: 3 });
   const glows = [];
-  for (let i = 0; i < 4; i++) { const s = new THREE.Mesh(new THREE.SphereGeometry(0.25, 12, 8), new THREE.MeshBasicMaterial({ color: 0xffc070 })); g.add(s); glows.push(s); }
+  for (let i = 0; i < 6; i++) for (const sx of [-1, 1]) {
+    const lp = new THREE.Group(); out.add(lp);
+    const pole = new THREE.Mesh(new THREE.BoxGeometry(0.14, 5.2, 0.14), poleM); pole.position.y = 2.6; lp.add(pole);
+    const arm = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.1, 0.1), poleM); arm.position.set(-sx * 0.5, 5.15, 0); lp.add(arm);
+    const hd = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.12, 0.22, 16), headM); hd.position.set(-sx * 1.0, 4.98, 0); lp.add(hd); glows.push(hd);
+    const pool = new THREE.Mesh(new THREE.CircleGeometry(2.6, 24), new THREE.MeshBasicMaterial({ color: 0xffb060, transparent: true, opacity: 0.1, depthWrite: false, blending: THREE.AdditiveBlending })); pool.rotation.x = -PI / 2; pool.position.set(-sx * 1.4, 0.05, 0); lp.add(pool);
+    lp.position.x = sx * 4.9; movers.push([lp, -i * 11 - (sx > 0 ? 0 : 5.5)]);
+  }
+  const treeM = new THREE.MeshStandardMaterial({ color: 0x15241a, roughness: 1 });
+  for (let i = 0; i < 8; i++) for (const sx of [-1, 1]) {
+    const t = new THREE.Mesh(new THREE.ConeGeometry(1.4, 4.2, 7), treeM); t.position.set(sx * (8.2 + (i % 3) * 0.5), 2.6, 0); out.add(t); movers.push([t, -i * 8.25 - 3 - (sx > 0 ? 2 : 0)]);
+  }
+  const sky = new THREE.Mesh(new THREE.PlaneGeometry(260, 80), new THREE.MeshBasicMaterial({ color: 0x0d1430, fog: false })); sky.position.set(0, 20, -95); out.add(sky);
+  const moonB = new THREE.Mesh(new THREE.SphereGeometry(3, 24, 16), new THREE.MeshBasicMaterial({ color: 0xe8ecff, fog: false })); moonB.position.set(-22, 26, -90); out.add(moonB);
+  const outLight = new THREE.HemisphereLight(0x51608f, 0x10121a, 0.9); out.add(outLight);
+  const lampLight = new THREE.PointLight(0xffb870, 0, 14, 1.5); out.add(lampLight);
   const key = new THREE.PointLight(0x9fd8c8, 3, 4, 1.5); key.position.set(-0.4, 1.9, 0.6); g.add(key);
   const fill = new THREE.PointLight(0xffb060, 0, 5, 1.5); fill.position.set(0.5, 2.2, -1.2); g.add(fill);
   g.add(new THREE.HemisphereLight(0x405080, 0x101010, 0.4));
-  return { group: g, wheel, glows, fill, update(t, lit = true) { wheel.rotation.z = 0.5 * Math.sin(t * 1.3) + 0.25 * Math.sin(t * 3.1); glows.forEach((s, i) => { const k = ((t * 0.4 + i * 0.25) % 1); s.position.set(-3 + k * 1.5 * (i % 2 ? -1 : 1) * 2, 3 - k, -10 + k * 9); s.visible = lit; }); fill.intensity = lit ? 2 + 2 * Math.sin(t * 2.6) ** 2 : 0; } };
+  return { group: g, wheel, glows, fill, update(t, lit = true) {
+    wheel.rotation.z = 0.5 * Math.sin(t * 1.3) + 0.25 * Math.sin(t * 3.1);
+    const off = t * 9;                           // the truck rolls at ~9 m/s
+    for (const [m, z0] of movers) m.position.z = Z0 - (((-(z0) - off) % L) + L) % L;
+    headM.emissiveIntensity = lit ? 3 : 0.15;
+    // nearest lamp lights the cab as it passes
+    const ph = ((off % 5.5) + 5.5) % 5.5 / 5.5;
+    lampLight.intensity = lit ? 40 * Math.sin(ph * PI) ** 4 : 0; lampLight.position.set(4.2, 5, -1 - 6 * ph);
+    fill.intensity = lit ? 1.5 + 2.5 * Math.sin(ph * PI) ** 4 : 0;
+  } };
 }
 function buildArm() {
   const g = new THREE.Group();
@@ -124,7 +181,7 @@ function buildArm() {
   } };
 }
 
-const post = cinematicComposer(renderer, scene, camera, scale, { bloom: 0.55, aperture: 0.003, maxblur: 0.012,
+const post = cinematicComposer(renderer, scene, camera, scale, { bloom: 0.16, bloomRadius: 0.08, bloomThreshold: 0.95, aperture: 0.003, maxblur: 0.012,
   grade: { saturation: 1.1, contrast: 1.12, shadowTint: [0.86, 0.94, 1.14], highTint: [1.06, 1.0, 0.94], vignette: 1.25, grain: 0.04 } });
 const WORDS = RAW_WORDS.map(w => [w[0] + VO, w[1], w[2] == null ? null : w[2] + VO, w[3]]);
 const captions = await popCaptions(WORDS, { y: 0.7, size: 112, fill: '#ffffff' });
@@ -149,6 +206,22 @@ function walkTo(ch, a, b, T, t0, t1, { speed = 1.7, run = false, face = null } =
   ch.applyPose(moving ? (run ? CLIPS.run(T, { speed: 3.2 }) : CLIPS.walk(T, { speed })) : CLIPS.idle(T));
   ch.place(p.x, p.z, heading(b.x - a.x, b.z - a.z), p.y);
   return k;
+}
+// anyone crossing a garden fence jumps it (instead of walking through the rails)
+function hopFences() {
+  const gz = ST.group.position.z, gx = ST.group.position.x;
+  for (const ch of ALL) {
+    if (!ch.root.visible) continue;
+    const p = ch.root.position;
+    for (const f of ST.fences) {
+      const dz = Math.abs(p.z - (f.z + gz));
+      if (Math.abs(p.x - (f.x + gx)) > 4.1 || dz > 0.6) continue;
+      const k = Math.cos(dz / 0.6 * PI / 2);
+      p.y += 0.7 * k;
+      ch.p.LeftLeg.rotation.x -= 1.0 * k; ch.p.RightLeg.rotation.x -= 0.7 * k;
+      ch.p.LeftArm.rotation.x -= 1.2 * k; ch.p.RightArm.rotation.x -= 1.2 * k;
+    }
+  }
 }
 const show = (...chs) => ALL.forEach(c => { c.root.visible = chs.includes(c); });
 
@@ -177,12 +250,13 @@ function world(T) {
   show();
   // reset bits
   ARM.set(0); gum.visible = false; pockets.forEach(p => { p.visible = false; }); miaCoins.forEach(c => { c.visible = false; }); miaSockCoin.visible = false; leoCoin.visible = false;
-  looseHat.visible = false; manHat.forEach(o => { o.visible = true; }); beanieParts.forEach(o => { o.visible = T < 77; });
+  looseHat.visible = false; manHat.forEach(o => { o.visible = true; }); beanieParts.forEach(o => { o.visible = T < 77; }); samTufts.forEach(o => { o.visible = true; });
   truck.leoTub.visible = T > 69; man.setFace('creepy', 1.4); truck.root.visible = true;
   for (const c of ALL) { c.root.rotation.set(0, 0, 0); c.root.position.y = 0; c.root.scale.setScalar(1); }
   BR.coin.visible = true; BR.coin.children.forEach(ch => { ch.visible = T < 77 || BR.coinTape.includes(ch); }); BR.coinTape.forEach(t => { t.visible = true; });
   BR.clock.set(T < 77 ? '11:59' : '11:58');
   CAB.update(T, true);
+  KT.setStrikes([seg(T, 14.05, 14.95), seg(T, 15.45, 16.4), seg(T, 17.35, 18.25)]);
   streetMode = T >= 69.4 && T < 77.7 ? 'dawn' : (T >= 23 && T < 30.6 ? 'dusk' : 'night');
   let lights = 1, bulbs = 1, doors = 0, menu = T > 69 ? 'leo' : 'base', jiggle = 0, flicker = 0, roll = 0;
 
@@ -193,7 +267,7 @@ function world(T) {
   } else if (T < 30.6) {                             // rules / bedroom / dusk with Leo: truck away
     placeTruck(-80, 1.8, 0); lights = 0;
     lampsAll(1);
-    if (T > 16.8 && T < 19.4) { placeTruck(-10, 1.8, 0); lights = 1; lampsAll(0); }
+    if (T > 18.2 && T < 19.4) { placeTruck(-10, 1.8, 0); lights = 1; lampsAll(0); }
   } else if (T < 69.4) {                             // NIGHT 1
     if (T < 34.2) { lampsOffWave(T, 31.0, 33.9); placeTruck(-80, 1.8, 0); lights = 0; }
     else {
@@ -212,7 +286,7 @@ function world(T) {
     // Leo comes out to the curb, chats, then wanders to the rear doors
     if (T < 66.9) {
       leo.root.visible = true;
-      const door = S(LEO_HOUSE[0] + 1.5, 0, 8.6), curb = S(8.0, 0.14, 4.4), rear = S(5.4, 0.14, 3.3);
+      const door = S(LEO_HOUSE[0] + 1.5, 0, 8.6), curb = S(8.0, 0.14, 4.4), corner = S(5.0, 0.14, 3.7), rear = S(5.15, 0.14, N1.z);
       if (T < 49.2) { walkTo(leo, door, curb, T, 41.6, 44.5); leo.setFace(T < 44 ? 'neutral' : 'grin'); if (T > 44.5) { leo.applyPose(CLIPS.idle(T)); leo.place(curb.x, curb.z, PI, 0.14); } }
       else if (T < 55.2) {
         leo.place(curb.x, curb.z, PI, 0.14);
@@ -221,14 +295,16 @@ function world(T) {
         if (T > 50.6) { pockets.forEach((p, i) => { p.visible = true; const s = i ? -1 : 1; p.position.copy(S(curb.x + s * 0.32, 0.95, curb.z - 0.02)); }); }
         leo.setFace(T < 50.3 ? 'neutral' : T < 53.7 ? 'grin' : 'scared');
       } else {
-        const k = walkTo(leo, curb, rear, T, 55.6, 58.2, { speed: 1.2 });
+        const k = T < 57.4 ? 0 : walkTo(leo, corner, rear, T, 57.4, 58.4, { speed: 1.2 });
+        if (T < 57.4) walkTo(leo, curb, corner, T, 55.6, 57.4, { speed: 1.2 });
         leo.setFace(T < 62.8 ? 'neutral' : 'scream');
-        if (k >= 1) { leo.applyPose(pose({ Torso: [0.25, 0, 0], Head: [-0.1, 0, 0], bob: breathe(T) })); leo.place(rear.x, rear.z, -PI / 2, 0.14); }
+        if (k >= 1) { leo.applyPose(pose({ Torso: [0.25, 0, 0], Head: [-0.1, 0, 0], bob: breathe(T) })); leo.place(rear.x, rear.z, PI / 2, 0.14); }
         // grabbed + dragged into the freezer
         if (T > 64.3) {
-          const g = seg(T, 64.6, 66.4), into = S(N1.x - 2.3, 0.7, N1.z);
+          const g = seg(T, 64.6, 66.2), into = S(N1.x - 2.35, 0.66, N1.z);
           const p = lerpV(V(rear.x, 0.14, rear.z), into, easeOut(g));
-          leo.place(p.x, p.z, -PI / 2, p.y + 0.3 * Math.sin(g * PI));
+          leo.place(p.x, p.z, PI / 2, p.y + 0.25 * Math.sin(g * PI));
+          if (g > 0.9) leo.root.visible = false;          // gone into the dark freezer, never through the shelves
           leo.applyPose(pose({ Torso: [-0.5 * g, 0, 0], LeftArm: [-2.6, 0, 0.4], RightArm: [-2.6, 0, -0.4], LeftLeg: [0.5 * Math.sin(T * 30), 0, 0], RightLeg: [-0.5 * Math.sin(T * 30), 0, 0] }));
           leo.setFace('scream');
         }
@@ -240,7 +316,7 @@ function world(T) {
     // the arm
     if (T > 62.9 && T < 66.6) {
       const out = T < 64.6 ? easeOut(seg(T, 62.9, 64.6)) : 1 - ease(seg(T, 64.6, 66.4));
-      ARM.set(0.2 + 1.65 * out, T > 64.4 ? 1 : 0.1, -0.12, 1.05);
+      ARM.set(0.15 + 0.95 * out, T > 64.4 ? 1 : 0.1, -0.1, 0);
     }
   } else if (T < 77.7) {                              // MORNING
     placeTruck(-36, 3.0, 0.15); lights = 0; bulbs = 0.2; lampsAll(0);
@@ -249,7 +325,7 @@ function world(T) {
   } else {                                            // NIGHT 2
     lampsAll(0);
     if (T >= 105.8) lampsOnWave(T, 105.9, 107.7);
-    const x = T < 137.6 ? N2.x : N2.x - 46 * Math.pow(seg(T, 137.6, 150), 1.4);
+    const x = T < 137.6 ? N2.x : N2.x - 48 * Math.pow(seg(T, 137.6, 152), 1.4);
     placeTruck(x, N2.z, N2.rot); roll = -x;
     // who is in the window
     const manIn = T < 120.2, kidIn = T >= 120.2 && T < 121.0;
@@ -269,7 +345,12 @@ function world(T) {
       // Toby, small again; first in the window, then walking home along the sidewalk
       toby.root.visible = true; toby.setFace(T < 122.5 ? 'shocked' : 'relieved');
       if (T < 121.0) { serve(toby, { drop: 0.1, lean: 0.2 }); toby.applyPose(pose({ Head: [0.1, 0, 0], LeftArm: [-1.2, 0, 0.2], RightArm: [-1.2, 0, -0.2] })); }
-      else if (T < 126) walkTo(toby, S(-1, 0.14, -4.4), S(-16, 0.14, -4.4), T, 121.3, 126, { speed: 1.5 });
+      else {
+        const win = S(N2.x + 0.85, 0.66, N2.z), rearIn = S(N2.x + 2.4, 0.66, N2.z), down = S(N2.x + 3.5, 0.0, N2.z), away = S(N2.x + 16, 0.14, N2.z + 0.6);
+        if (T < 122.2) { const k = walkTo(toby, win, rearIn, T, 121.0, 122.2, { speed: 1.4 }); toby.root.position.y = 0.66; }
+        else if (T < 122.9) { const k = seg(T, 122.2, 122.9); const p = lerpV(rearIn, down, k); toby.place(p.x, p.z, -PI / 2 + PI, lerp(0.66, 0.14, k) + 0.25 * Math.sin(k * PI)); toby.applyPose(pose({ LeftLeg: [-0.6, 0, 0], RightLeg: [0.3, 0, 0], LeftArm: [-0.5, 0, 0.3], RightArm: [-0.5, 0, -0.3] })); }
+        else walkTo(toby, down, away, T, 122.9, 129.5, { speed: 1.5 });
+      }
     }
     // Mia in the street with the coins
     if (T > 81.9 && T < 137.6 + 10) {
@@ -313,7 +394,7 @@ function world(T) {
     // the freezer opens: everyone comes home
     doors = T < 92.5 ? 0 : T < 104.4 ? 0.45 * ease(seg(T, 92.5, 94)) : T < 114.8 ? 0.45 : T < 125.9 ? 0.45 + 0.55 * ease(seg(T, 114.8, 115.8)) * 0 : 1;
     if (T >= 114.8 && T < 125.9) doors = 0.45 + 0.55 * ease(seg(T, 114.8, 116));
-    if (T >= 131.5) doors = Math.max(0, 1 - seg(T, 133.0, 133.4));
+    if (T >= 131.5) doors = Math.max(0, 1 - seg(T, 134.4, 134.8));
     jiggle = T > 125.9 && T < 128 ? 1 : 0;
     truck.leoTub.visible = T < 127.2;
     if (T > 126.8 && T < 160) {
@@ -327,7 +408,7 @@ function world(T) {
     }
     if (T > 128.9 && T < 137.6) {
       kids.forEach((k, i) => {
-        const t0 = 128.9 + (i < 3 ? i * 0.6 : 1.9 + (i - 3) * 0.18);
+        const t0 = 128.9 + i * 0.5;
         if (T < t0) return;
         k.root.visible = true;
         const inside = S(N2.x + 2.0, 0.66, N2.z + (i % 3 - 1) * 0.5), out = S(N2.x + 3.8 + (i % 3) * 0.7, 0, N2.z + (i % 3 - 1) * 1.1);
@@ -361,17 +442,20 @@ function world(T) {
       }
     }
   }
+  hopFences();
   truck.update(T, { lights, bulbs, doors, menu, roll, jiggle, flicker });
   fogRear.update(T, doors); groundFog.update(T, streetMode === 'dawn' ? 0.6 : 1);
 }
 
+const cabFog = new THREE.FogExp2(0x0d1430, 0.03), cabBg = new THREE.Color(0x0d1430);
 function useSet(name) {
   for (const k in SETS) SETS[k].group.visible = k === name;
   if (name === 'street') {
     if (streetMode === 'dawn') { scene.fog = dawnFog; scene.background = dawnBg; scene.environmentIntensity = 0.9; ST.sun.intensity = 3.0; ST.moonL.intensity = 0; ST.hemi.intensity = 1.8; scene.environmentIntensity = 1.2; ST.hemi.color.set(0xbcc8e0); ST.moonBall.visible = false; }
     else if (streetMode === 'dusk') { scene.fog = streetFog; streetFog.density = 0.018; scene.background = nightSky; scene.backgroundIntensity = 0.8; scene.environmentIntensity = 0.45; ST.sun.intensity = 0.0; ST.moonL.intensity = 0.7; ST.hemi.intensity = 0.7; ST.hemi.color.set(0x7a6fa0); ST.moonBall.visible = true; }
     else { scene.fog = streetFog; streetFog.density = 0.017; scene.background = nightSky; scene.backgroundIntensity = 0.45; scene.environmentIntensity = 0.55; ST.sun.intensity = 0; ST.moonL.intensity = 1.5; ST.hemi.intensity = 0.9; ST.hemi.color.set(0x51608f); ST.moonBall.visible = true; }
-  } else { scene.fog = null; scene.background = indoorBg; scene.environmentIntensity = 0.16; }
+  } else if (name === 'cab') { scene.fog = cabFog; scene.background = cabBg; scene.environmentIntensity = 0.16; }
+  else { scene.fog = null; scene.background = indoorBg; scene.environmentIntensity = 0.16; }
 }
 
 // ---------- bedroom actors ----------
@@ -387,11 +471,11 @@ function samInBed(k, o = {}) {      // Sam on his bed (x = 1.8): k 0 lying, 1 si
   const th = -PI / 2 * (1 - k), A2 = 0.35;
   sam.applyPose(pose({ Torso: [th, 0, 0], LeftLeg: [-PI / 2 - th, 0, 0], RightLeg: [-PI / 2 - th, 0, 0], LeftArm: [-0.4 * k, 0, 0.12], RightArm: [-0.4 * k, 0, -0.12], ...o }));
   sam.place(1.8, -1.45 + A2 * Math.sin(th), 0, 0.72 - (1.05 - A2 * Math.cos(th)));
-  beanieParts.forEach(b => { b.visible = false; });
+  beanieParts.forEach(b => { b.visible = false; }); samTufts.forEach(o => { o.visible = false; });
 }
 function bedroom(T, { lamp = 0.6, fairy = 0.5 } = {}) {
   BR.lamp.intensity = 1.4 * lamp; BR.fairy.update(T, fairy); BR.fairy2.update(T, fairy); dust.update(T);
-  BR.moon.intensity = 14; BR.hemi.intensity = 0.75; BR.mirrorGlow.intensity = 0; BR.glassMat.emissiveIntensity = 0.6;
+  BR.moon.intensity = 18; BR.hemi.intensity = lamp < 0.5 ? 1.5 : 0.75; BR.mirrorGlow.intensity = 0; BR.glassMat.emissiveIntensity = 0.6;
 }
 
 // ======================================================================================
@@ -425,7 +509,10 @@ function h4(t, T) {   // "kids who don't pay become the new flavors": menu board
 }
 // --- rules (kitchen) ---
 const note = () => V(KX + 0.15, 1.55, -1.72);
-function k1(t, T) { look(lerpV(V(KX + 0.9, 1.6, 0.8), V(KX + 0.45, 1.58, -0.2), ease(t / 1.7)), note(), 42); focusOn(note()); }
+function k1(t, T) { look(V(KX + 0.75 + 0.02 * Math.sin(T * 0.8), 1.6, 0.55), note(), 42); focusOn(note()); }
+function kN(t, T) {   // the note, held still: "keep a coin... never ask for a free sample... never look inside the freezer"
+  const c = note(); look(V(KX + 0.13 + 0.006 * Math.sin(T * 0.9), 1.5 + 0.004 * Math.sin(T * 1.3), -0.6), c.clone().add(V(0, -0.08, 0)), 36); focusOn(c);
+}
 function k2(t, T) { const p = V(KX + 0.13, 1.64, -1.72); look(lerpV(V(KX + 0.2, 1.62, -1.2), V(KX + 0.17, 1.63, -1.35), ease(t / 1.5)), p, 36); focusOn(p); }
 function k3(t, T) { const p = V(KX + 0.13, 1.52, -1.72); look(lerpV(V(KX + 0.05, 1.53, -1.25), V(KX + 0.1, 1.52, -1.38), ease(t / 1.4)), p, 34); focusOn(p); }
 function k4(t, T) { // "never look inside the freezer": quick cut to the rear doors, closed, frost on them (street, night)
@@ -449,9 +536,9 @@ function d1(t, T) { const p = headOf(leo); look(lerpV(S(LEO_HOUSE[0] - 1.1, 1.5,
 function d2(t, T) { const p = headOf(leo); look(lerpV(S(LEO_HOUSE[0] - 1.9, 1.55, 3.0), S(LEO_HOUSE[0] - 1.7, 1.55, 3.2), ease(t / 1.6)), p, 38); focusOn(p); }
 function d3(t, T) { const p = headOf(leo); look(lerpV(S(LEO_HOUSE[0] - 2.2, 1.35, 2.9), S(LEO_HOUSE[0] - 1.9, 1.45, 3.4), ease(t / 1.8)), p.clone().add(V(0, 0.1, 0)), 36); focusOn(p); }
 // --- night 1 ---
-function n1(t, T) { bedroom(T, { lamp: 0.2, fairy: 0.2 }); show(mia, sam); miaInBed(0); mia.setFace('asleep'); samInBed(0); sam.setFace('asleep'); look(lerpV(V(-0.5, 0.82, -1.5), V(-0.6, 0.78, -1.65), ease(t / 1.2)), V(-0.8, 0.665, -2.09), 34); focusOn(V(-0.8, 0.665, -2.09)); }
+function n1(t, T) { bedroom(T, { lamp: 0.42, fairy: 0.4 }); show(mia, sam); miaInBed(0); mia.setFace('asleep'); samInBed(0); sam.setFace('asleep'); look(lerpV(V(-0.5, 0.82, -1.5), V(-0.6, 0.78, -1.65), ease(t / 1.2)), V(-0.8, 0.665, -2.09), 34); focusOn(V(-0.8, 0.665, -2.09)); }
 function n2(t, T) { const p = S(-4, 2, 0); look(lerpV(S(-16, 3.2, 2.8), S(-15, 3.1, 2.6), ease(t / 2.6)), S(10, 2.6, -1), 44); focusOn(p); }
-function n3(t, T) { bedroom(T, { lamp: 0.1, fairy: 0.1 }); show(mia, sam); miaInBed(0); mia.setFace('asleep'); samInBed(ease(clamp01((t - 0.2) / 0.5))); sam.setFace(t < 0.3 ? 'asleep' : 'scared'); const hd = headOf(sam); look(lerpV(V(0.9, 1.45, 0.5), V(1.0, 1.45, 0.25), ease(t / 1.6)), hd, 44); focusOn(hd); }
+function n3(t, T) { bedroom(T, { lamp: 0.42, fairy: 0.4 }); show(mia, sam); miaInBed(0); mia.setFace('asleep'); samInBed(ease(clamp01((t - 0.2) / 0.5))); sam.setFace(t < 0.3 ? 'asleep' : 'scared'); const hd = headOf(sam); look(lerpV(V(0.9, 1.45, 0.5), V(1.0, 1.45, 0.25), ease(t / 1.6)), hd, 44); focusOn(hd); }
 function n4(t, T) { const p = truckAt(0.3, 3.4, 0); look(lerpV(truckAt(2.6, 2.4, 4.6), truckAt(2.0, 2.8, 3.6), ease(t / 1.9)), p, 40); focusOn(p); }
 function n5(t, T) { move(S(5, 0.3, 3.3), S(4.6, 0.35, 3.3), truckAt(1.5, 1.5, 0), t, 1.8, 50); focusOn(truckAt(1.5, 1.4, 0)); }
 function n6(t, T) { CAB.update(T); look(lerpV(V(40.9, 1.75, 1.6), V(40.8, 1.7, 1.3), ease(t / 1.6)), V(40.35, 1.25, -0.25), 46); focusOn(V(40.35, 1.3, -0.25)); }
@@ -465,24 +552,26 @@ function n10(t, T) {  // name tag, tilt up to the face
   faceCam(man, t, { d: 1.35, h: -0.4, fov: 34, aim: [0, lerp(-0.55, 0, ease(clamp01((t - 1.2) / 1.0))), 0] });
 }
 function n11(t, T) { const hd = headOf(man); look(lerpV(S(N1.x - 2.0, 1.5, 5.6), S(N1.x - 1.8, 1.55, 5.4), ease(t / 1)), hd, 40); focusOn(hd); }   // "Got a coin, Leo?" (over Leo's shoulder)
-function n12(t, T) { faceCam(leo, t, { d: 1.9, d2: 1.6, ang: 35, h: -0.4, fov: 48, aim: [0, -0.5, 0] }); }
+function n12(t, T) { faceCam(leo, t, { d: 1.35, d2: 1.2, ang: 55, h: -0.3, fov: 50, aim: [0, -0.4, 0] }); }
 function n13(t, T) { faceCam(leo, t, { d: 1.25, d2: 1.05, ang: 25, fov: 36, dur: 1.4 }); }
 function n14(t, T) { const hd = headOf(man); look(lerpV(S(N1.x - 0.6, 2.1, 4.3), S(N1.x - 0.6, 2.1, 3.9), ease(t / 1.2)), hd, 30); focusOn(hd); }
 function n15(t, T) { const d = truckAt(-2.8, 1.5, 0); look(lerpV(truckAt(-6.2, 1.3, -2.6), truckAt(-5.6, 1.4, -2.2), ease(t / 1.5)), d, 50); focusOn(d); }
-function n16(t, T) { bedroom(T, { lamp: 0.1, fairy: 0.1 }); show(sam); samInBed(1, { Head: [0.1, -0.4, 0] }); sam.setFace('shocked'); faceCam(sam, t, { d: 1.3, d2: 1.1, ang: -60, fov: 40, dur: 1.1 }); }
+function n16(t, T) { bedroom(T, { lamp: 0.42, fairy: 0.4 }); show(sam); samInBed(1, { Head: [0.1, -0.4, 0] }); sam.setFace('shocked'); faceCam(sam, t, { d: 1.35, d2: 1.15, ang: 35, h: 0.1, fov: 44, dur: 1.1 }); }
 function n17(t, T) { const p = truckAt(-2.3, 1.6, 0); look(lerpV(truckAt(-3.6, 1.6, -0.2), truckAt(-3.1, 1.6, 0.1), ease(t / 2.4)), lerpV(truckAt(-2.3, 1.0, -0.6), truckAt(-2.3, 1.7, 0.6), ease(t / 2.4)), 46); focusOn(p); }
-function n18(t, T) { const p = truckAt(-2.35, 1.7, 0.2); look(lerpV(truckAt(-3.0, 1.75, 0.5), truckAt(-2.85, 1.72, 0.35), ease(t / 1.5)), p, 36); focusOn(p); }
-function n19(t, T) { const p = S(5.9, 1.3, 2.7); look(lerpV(S(3.0, 1.5, 5.6), S(3.3, 1.5, 5.2), ease(t / 1.9)), p, 46); focusOn(headOf(leo)); if (T > 64.5) shake(T, 0.03); }
-function n20(t, T) { const p = headOf(leo); look(S(3.6, 1.1, 4.9), p, 46); focusOn(p); shake(T, 0.05); }
+function n18(t, T) { const p = truckAt(-1.6, 1.6, 0); look(truckAt(-4.5 + 0.03 * Math.sin(T * 1.1), 2.35, 0.95), p, 40); focusOn(truckAt(-2.2, 1.67, 0)); }
+function n19(t, T) { const p = S(5.7, 1.3, N1.z); look(lerpV(S(3.1, 1.5, 4.5), S(3.4, 1.5, 4.2), ease(t / 1.9)), p, 46); focusOn(headOf(leo)); if (T > 64.5) shake(T, 0.03); }
+function n20(t, T) { const p = leo.root.visible ? headOf(leo) : S(6.2, 1.2, N1.z); look(S(3.5, 1.1, 3.9), p, 46); focusOn(p); shake(T, 0.05); }
 function n21(t, T) { const d = truckAt(-2.7, 1.5, 0); look(lerpV(S(1.5, 1.6, 2.8), S(0.5, 1.8, 2.8), ease(t / 2.4)), lerpV(d, truckAt(0, 1.8, 0), ease(t / 2.4)), 44); focusOn(d); if (t < 0.25) shake(T, 0.05); }
 // --- morning ---
 function m1(t, T) { const p = S(LEO_HOUSE[0], 2.5, 12); look(lerpV(S(LEO_HOUSE[0] - 4, 1.5, -1), S(LEO_HOUSE[0] - 3.5, 1.6, 0.2), ease(t / 2.0)), p, 44); focusOn(p); }
 function m2(t, T) { const hd = headOf(sam); look(lerpV(S(LEO_HOUSE[0] - 0.5, 1.6, 1.8), S(LEO_HOUSE[0] - 0.5, 1.6, 2.5), ease(t / 1.9)), hd, 38); focusOn(hd); }
-function m3(t, T) { const m = truckAt(-2.27, 2.05, 0.6); look(lerpV(truckAt(-1.0, 1.9, 6.5), truckAt(-2.2, 2.0, 1.8), ease(t / 3.8)), m, 40); focusOn(m); }
+function m3(t, T) { const m = truckAt(-2.1, 2.0, 1.2); look(truckAt(1.6 + 0.1 * t, 1.25, 5.8), m, 44); focusOn(m); }
+function m4(t, T) { const m = truckAt(-2.27, 2.05, 1.2); look(truckAt(-2.27 + 0.05 * t, 2.0, 3.3), m, 38); focusOn(m); }
+function m5(t, T) { const m = truckAt(-2.27, 1.85, 1.2); look(truckAt(-2.27, 1.75, 2.9), m, 34); focusOn(m); }
 // --- night 2 ---
-function q1(t, T) { bedroom(T, { lamp: 0.15, fairy: 0.15 }); show(); look(lerpV(V(-0.5, 0.82, -1.5), V(-0.6, 0.78, -1.65), ease(t / 1.2)), V(-0.8, 0.665, -2.09), 34); focusOn(V(-0.8, 0.665, -2.09)); }
-function q2(t, T) { bedroom(T, { lamp: 0.15, fairy: 0.15 }); show(); const c = V(-0.3, 1.55, -2.34); BR.coinTape.forEach(tp => { tp.visible = true; }); look(lerpV(V(-0.1, 1.62, -1.25), V(-0.2, 1.6, -1.55), ease(t / 1.4)), c, 40); focusOn(c); }
-function q3(t, T) { bedroom(T, { lamp: 0.15, fairy: 0.15 }); show(sam); samInBed(1, { Head: [0.05, 1.0, 0] }); sam.setFace('scared'); BR.quilt.shape(1); look(V(0.4, 1.5, 0.6), V(-1.8, 0.7, -1.3), 46); focusOn(V(-1.8, 0.8, -1.3)); }
+function q1(t, T) { bedroom(T, { lamp: 0.42, fairy: 0.4 }); show(); look(lerpV(V(-0.5, 0.82, -1.5), V(-0.6, 0.78, -1.65), ease(t / 1.2)), V(-0.8, 0.665, -2.09), 34); focusOn(V(-0.8, 0.665, -2.09)); }
+function q2(t, T) { bedroom(T, { lamp: 0.42, fairy: 0.4 }); show(); const c = V(-0.3, 1.55, -2.34); BR.coinTape.forEach(tp => { tp.visible = true; }); look(lerpV(V(-0.1, 1.62, -1.25), V(-0.2, 1.6, -1.55), ease(t / 1.4)), c, 40); focusOn(c); }
+function q3(t, T) { bedroom(T, { lamp: 0.42, fairy: 0.4 }); show(sam); samInBed(1, { Head: [0.05, 1.0, 0] }); sam.setFace('scared'); BR.quilt.shape(1); look(V(0.4, 1.5, 0.6), V(-1.8, 0.7, -1.3), 46); focusOn(V(-1.8, 0.8, -1.3)); }
 function q4(t, T) {   // POV down from the window: Mia in front of the truck
   const p = headOf(mia);
   look(lerpV(S(SAM_HOUSE[0] + 0.6, 4.2, -8.6), S(SAM_HOUSE[0] + 0.5, 4.0, -8.2), ease(t / 3.7)), lerpV(truckAt(0.5, 1.5, 0), p, ease(t / 2)), 44); focusOn(p);
@@ -512,13 +601,13 @@ function q14(t, T) { faceCam(sam, t, { d: 1.2, ang: 40, h: -1.05, fov: 50, aim: 
 function q15(t, T) { faceCam(man, t, { d: 2.3, d2: 2.0, ang: 0, fov: 32, dur: 0.9 }); }
 function q16(t, T) { const p = S(-2, 3, 0); look(lerpV(S(26, 6.5, -6), S(24, 6.2, -5.6), ease(t / 2.2)), S(-4, 1.2, 0), 42); focusOn(p); }
 function q17(t, T) { faceCam(man, t, { d: 2.4, d2: 2.0, ang: -15, fov: 32, dur: 2.3 }); }
-function q18(t, T) { CAB.update(T, false); look(lerpV(V(40.9, 1.8, 1.6), V(40.75, 1.7, 1.15), ease(t / 3.0)), V(40.35, 1.15, 0.5), 46); focusOn(V(40.35, 1.15, 0.5)); }
+function q18(t, T) { CAB.update(T, true); look(lerpV(V(40.95, 1.8, 1.7), V(40.8, 1.75, 1.35), ease(t / 1.6)), V(40.3, 1.5, -1.5), 46); focusOn(V(40.35, 1.3, -0.25)); }
 function q19(t, T) { faceCam(mia, t, { d: 1.4, ang: 20, h: 0.05, fov: 36 }); }
 function q20(t, T) { fogRear.sprites.forEach(f => { f.sp.visible = false; }); const p = truck.leoTub.getWorldPosition(new THREE.Vector3()).add(V(0, 0.05, 0)); const f = V(-Math.cos(truck.root.rotation.y), 0, Math.sin(truck.root.rotation.y)); look(lerpV(p.clone().addScaledVector(f, 1.5).add(V(0, 0.25, 0)), p.clone().addScaledVector(f, 0.8).add(V(0, 0.1, 0)), ease(t / 1.3)), p, 36); focusOn(p); }
 function q21(t, T) { faceCam(sam, t, { d: 1.5, d2: 1.25, ang: 20, fov: 34, dur: 1.2 }); }
 function q22(t, T) { const a = headOf(man), b = headOf(sam); look(lerpV(S(1.4, 1.7, -4.2), S(1.0, 1.8, -4.0), ease(t / 1.6)), lerpV(a, b, 0.5), 46); focusOn(lerpV(a, b, 0.5)); }
 function q23(t, T) { faceCam(man.root.visible ? man : toby, t, { d: 2.3, ang: 0, fov: 34, h: -0.05 }); }
-function q24(t, T) { const p = toby.root.position.clone().add(V(0, 0.9, 0)); look(lerpV(S(2.5, 1.4, -5.6), S(2.2, 1.6, -5.4), ease(t / 4.6)), p, 40); focusOn(p); }
+function q24(t, T) { const p = toby.root.position.clone().add(V(0, 0.9, 0)); look(lerpV(S(4.2, 1.3, -5.2), S(4.6, 1.5, -5.0), ease(t / 4.6)), p, 44); focusOn(p); }
 function q25(t, T) { const d = truckAt(-2.7, 1.4, 0); look(lerpV(S(4.8, 1.3, -1.2), S(4.3, 1.3, -1.3), ease(t / 1)), d, 46); focusOn(d); }
 function q26(t, T) { faceCam(leo, t, { d: 1.6, d2: 1.3, ang: 20, fov: 40 }); }
 function q27(t, T) { const p = S(3, 0.8, -1.5); look(lerpV(S(10, 2.4, -6.5), S(9.4, 2.6, -6.8), ease(t / 2)), p, 48); focusOn(p); }
@@ -530,9 +619,12 @@ function q32(t, T) { CAB.update(T, true); look(lerpV(V(40.9, 1.75, 1.6), V(40.7,
 function q33(t, T) { const p = truckAt(2.2, 1.3, 0); look(S(-44, 0.6, -0.6), p, 30); focusOn(p); }
 function q34(t, T) { const p = truckAt(0.5, 3.4, 0); look(lerpV(truckAt(2.6, 3.0, -3.8), truckAt(2.0, 3.2, -3.0), ease(t / 1.8)), p, 40); focusOn(p); }
 function q35(t, T) { faceCam(samD, t, { d: 1.6, d2: 1.0, ang: 0, fov: 34 }); }
+function q37(t, T) { const p = truckAt(-0.5, 1.6, 0); look(truckAt(3.8 - 0.3 * t, 0.6, 4.8), p, 46); focusOn(p); }          // low side tracking shot, bulbs above
+function q38(t, T) { const p = truckAt(0, 1.6, 0); look(S(-12, 7.5, 3.5), p, 40); focusOn(p); }                                // high angle: it rolls away down the dark street
+function q39(t, T) { const p = truckAt(2.6, 0.9, 0); look(truckAt(4.6, 0.4, -1.6), p, 50); focusOn(p); }                       // low front: grille + headlights
 function q36(t, T) {  // final: headlights swing into the lens, flash, cut
   const p = truckAt(2.3, 1.1, 0);
-  look(S(-52, 0.9, -1.0), p, lerp(34, 22, ease(t / 2.4))); focusOn(p);
+  look(S(-58, 0.9, -1.0), p, 30); focusOn(p);
   post.grade.uniforms && post.grade.uniforms.exposure && (post.grade.uniforms.exposure.value = 1);
 }
 
@@ -541,7 +633,7 @@ const SHOTS = [
   [0.00, 1.70, 'street', c1], [1.70, 3.00, 'street', c2], [3.00, 4.70, 'street', h1], [4.70, 6.40, 'street', h2],
   [6.40, 8.20, 'street', h3], [8.20, 9.50, 'street', h1], [9.50, 11.90, 'street', h4],
   // rules
-  [11.90, 14.00, 'kitchen', k1], [14.00, 15.50, 'kitchen', k2], [15.50, 16.90, 'kitchen', k3], [16.90, 19.30, 'street', k4],
+  [11.90, 13.40, 'kitchen', k1], [13.40, 18.30, 'kitchen', kN], [18.30, 19.30, 'street', k4],
   // coin + Mia + Leo at dusk
   [19.30, 22.20, 'bedroom', b1], [22.20, 24.40, 'bedroom', b2], [24.40, 26.90, 'street', d1], [26.90, 28.60, 'street', d2], [28.60, 30.60, 'street', d3],
   // night 1
@@ -552,7 +644,7 @@ const SHOTS = [
   [58.30, 61.00, 'street', n17], [61.00, 62.80, 'street', n18], [62.80, 64.90, 'street', n19], [64.90, 66.80, 'street', n20],
   [66.80, 69.40, 'street', n21],
   // morning
-  [69.40, 71.60, 'street', m1], [71.60, 73.60, 'street', m2], [73.60, 77.70, 'street', m3],
+  [69.40, 71.60, 'street', m1], [71.60, 73.60, 'street', m2], [73.60, 75.00, 'street', m3], [75.00, 76.30, 'street', m4], [76.30, 77.70, 'street', m5],
   // night 2
   [77.70, 79.20, 'bedroom', q1], [79.20, 81.10, 'bedroom', q2], [81.10, 82.00, 'bedroom', q3], [82.00, 86.00, 'street', q4],
   [86.00, 87.60, 'street', q5], [87.60, 89.10, 'street', q6], [89.10, 91.30, 'street', q7], [91.30, 92.40, 'street', q8],
@@ -563,13 +655,14 @@ const SHOTS = [
   [119.40, 121.00, 'street', q23], [121.00, 125.80, 'street', q24], [125.80, 126.90, 'street', q25], [126.90, 128.80, 'street', q26],
   [128.80, 131.00, 'street', q27], [131.00, 133.20, 'street', q28], [133.20, 134.30, 'street', q29], [134.30, 137.40, 'street', q30],
   [137.40, 139.40, 'street', q31], [139.40, 141.50, 'cab', q32], [141.50, 143.40, 'street', q34], [143.40, 145.30, 'street', q33],
-  [145.30, 146.40, 'street', q35], [146.40, 150.20, 'street', q36],
+  [145.30, 146.40, 'street', q35], [146.40, 147.80, 'street', q37], [147.80, 149.20, 'street', q38], [149.20, 150.30, 'street', q39], [150.30, 152.00, 'street', q36],
 ];
 
 // per-shot exposure for the bright window close-ups on night 2 (many truck lights)
-const EXPO = { q15: 0.75, q17: 0.75, q20: 0.6, q21: 0.75, q22: 0.85, q23: 0.75, q29: 0.85, q30: 0.8, q35: 0.85, n10: 1.3 };
-function update(T) {
-  post.tick(T);
+const EXPO = { n1: 1.6, n3: 2.0, n16: 1.5, q1: 1.4, q3: 1.5, q15: 0.75, q17: 0.75, q20: 0.6, q21: 0.75, q22: 0.85, q23: 0.75, q29: 0.85, q30: 0.8, q35: 0.85, n10: 1.3 };
+function update(nT) {
+  post.tick(nT);
+  const T = oldT(nT);
   const shot = SHOTS.find(s => T >= s[0] && T < s[1]) || SHOTS[SHOTS.length - 1];
   world(T);
   useSet(shot[2]);
@@ -578,7 +671,7 @@ function update(T) {
 }
 function overlay(ctx, T) {
   if (T < BLACK_AT) captions(ctx, T);
-  if (T >= 147.75 && T < BLACK_AT) { ctx.fillStyle = `rgba(255,250,235,${clamp01((T - 147.75) / 0.3)})`; ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height); }
+  if (T >= FLASH_AT && T < BLACK_AT) { ctx.fillStyle = `rgba(255,250,235,${clamp01((T - FLASH_AT) / 0.3)})`; ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height); }
   if (T >= BLACK_AT) { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height); }
 }
 window.SHOTS = SHOTS; window.__d = { scene, BR, camera, post };

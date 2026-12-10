@@ -127,7 +127,7 @@ export function dustMotes(scene, { count = 220, box = [-2, 2, 0.3, 2.6, -2, 3], 
 }
 
 // Post stack: AO -> depth of field -> bloom -> tone map -> grade (contrast, teal/orange split, vignette, grain).
-export function cinematicComposer(renderer, scene, camera, scale, { ao = true, dof = true, bloom = 0.35, aperture = 0.0025, maxblur = 0.012, grade = {} } = {}) {
+export function cinematicComposer(renderer, scene, camera, scale, { ao = true, dof = true, bloom = 0.35, bloomRadius = 0.55, bloomThreshold = 0.85, aperture = 0.0025, maxblur = 0.012, grade = {} } = {}) {
   const w = W * scale, h = H * scale;
   const composer = new EffectComposer(renderer);
   composer.setSize(w, h);
@@ -135,7 +135,7 @@ export function cinematicComposer(renderer, scene, camera, scale, { ao = true, d
   let gtao = null, bokeh = null;
   if (ao) { gtao = new GTAOPass(scene, camera, w, h); gtao.output = GTAOPass.OUTPUT.Default; gtao.blendIntensity = 0.85; composer.addPass(gtao); }
   if (dof) { bokeh = new BokehPass(scene, camera, { focus: 3, aperture, maxblur }); composer.addPass(bokeh); }
-  if (bloom > 0) composer.addPass(new UnrealBloomPass(new THREE.Vector2(w, h), bloom, 0.55, 0.85));
+  if (bloom > 0) composer.addPass(new UnrealBloomPass(new THREE.Vector2(w, h), bloom, bloomRadius, bloomThreshold));
   composer.addPass(new OutputPass());
   const g = Object.assign({ contrast: 1.08, saturation: 1.08, shadowTint: [0.92, 0.98, 1.08], highTint: [1.06, 1.0, 0.92], vignette: 1.15, grain: 0.035 }, grade);
   const gradePass = new ShaderPass({

@@ -109,7 +109,7 @@ export async function loadTruck(scene) {
   const spots = [];
   for (const s of ['L', 'R']) {
     const aim = P['HeadlightAim' + s];
-    const sp = new THREE.SpotLight(0xfff0cc, 60, 28, 0.42, 0.5, 1.4);
+    const sp = new THREE.SpotLight(0xfff0cc, 32, 28, 0.42, 0.5, 1.4);
     sp.position.set(0, 0, 0); aim.add(sp);
     const tgt = new THREE.Object3D(); tgt.position.set(10, -1.1, 0); aim.add(tgt); sp.target = tgt;
     if (s === 'L') { sp.castShadow = true; sp.shadow.mapSize.set(1024, 1024); sp.shadow.bias = -0.002; }
@@ -143,8 +143,8 @@ export async function loadTruck(scene) {
     // lights 0..1 headlights, bulbs 0..1, doors 0..1 open, menu 'base' | 'leo', roll = metres travelled (spins wheels)
     update(t, { lights = 1, bulbs = 1, doors = 0, menu = 'base', roll = 0, jiggle = 0, flicker = 0 } = {}) {
       const fk = flicker ? (Math.sin(t * 61) * Math.sin(t * 23) > 0.3 ? 0.25 : 1) : 1;
-      spots.forEach(s => { s.intensity = 60 * lights * fk; });
-      beamMat.uniforms.strength.value = 0.22 * lights * fk; beams.forEach(b => { b.visible = lights > 0.01; });
+      spots.forEach(s => { s.intensity = 9 * lights * fk; });
+      beamMat.uniforms.strength.value = 0; beams.forEach(b => { b.visible = false; });   // no hazy beam cones (Harish: no light spread)
       if (mats.truck_headlight) mats.truck_headlight.emissiveIntensity = 4 * lights * fk;
       if (mats.truck_bulb) mats.truck_bulb.emissiveIntensity = 3 * bulbs * (0.85 + 0.15 * Math.sin(t * 9));
       bulbGlow.forEach(l => { l.intensity = 5 * bulbs; }); tube.intensity = 3.5 * bulbs * (flicker ? fk : 1); menuGlow.intensity = 1.5 * bulbs;

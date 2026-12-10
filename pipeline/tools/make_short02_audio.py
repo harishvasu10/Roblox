@@ -15,9 +15,21 @@ from make_short01_audio import (SR, t_axis, lp, hp, bp, env, reverb, bell, music
 DUR = 150.2
 N = int(SR * DUR)
 A.N = N                      # put() in the shared module clips to this length
-put = A.put
 rng = np.random.default_rng(12)
-CUT = 148.1                  # hard cut to black
+# v3: the voice starts at 0 with the exaggerated hook. Cue times below are "story time" (the old v2 timeline);
+# new_t() maps them to video time exactly like oldT() in web/short02.html, inverted.
+HOOK_NEW, HOOK_OLD = 4.737, 6.43
+
+
+def new_t(old):
+    return old * HOOK_NEW / HOOK_OLD if old < HOOK_OLD else old - (HOOK_OLD - HOOK_NEW)
+
+
+def put(bus, x, at, gain=1.0, pan=0.0):
+    A.put(bus, x, new_t(at), gain, pan)
+
+
+CUT = 151.0                  # story time of the hard cut to black (video 149.3)
 
 
 def noise(d):
@@ -166,7 +178,7 @@ def shrink(d=1.2):
 def curve(points):
     T = np.arange(N) / SR
     xs, ys = zip(*points)
-    return np.interp(T, xs, ys)
+    return np.interp(T, [new_t(x) for x in xs], ys)
 
 
 def build():
@@ -174,16 +186,16 @@ def build():
     T = np.arange(N) / SR
 
     # --- the truck's song (diegetic): hook, night 1 arrival + serving, leaving, night 2, the final drive
-    jl = curve([(0, 0.25), (1.7, 0.6), (3, 0.75), (11.6, 0.75), (11.9, 0), (16.9, 0), (17.0, 0.2), (19.2, 0.2), (19.3, 0),
+    jl = curve([(0, 0.25), (1.7, 0.6), (3, 0.75), (11.6, 0.75), (11.9, 0), (18.2, 0), (18.3, 0.2), (19.2, 0.2), (19.3, 0),
                 (34.2, 0), (34.3, 0.15), (41.2, 0.9), (53.8, 0.6), (54.4, 0), (67.6, 0), (67.8, 0.35), (71.5, 0),
-                (81.1, 0), (81.3, 0.45), (92.3, 0.45), (92.6, 0), (137.5, 0), (137.7, 0.7), (146.4, 1.0), (CUT, 1.0), (CUT + 0.01, 0), (DUR, 0)])
+                (81.1, 0), (81.3, 0.45), (92.3, 0.45), (92.6, 0), (137.5, 0), (137.7, 0.7), (146.4, 1.0), (CUT, 1.0), (CUT + 0.01, 0), (DUR + 3, 0)])
     jt = jingle_track(jl)
     put(music, jt, 0, 0.55, -0.15); put(music, np.roll(jt, 900), 0, 0.45, 0.2)
 
     # --- engine rumble whenever the truck is on the street
-    el = curve([(0, 0.6), (11.9, 0.6), (11.95, 0), (16.9, 0), (17.0, 0.4), (19.3, 0.4), (19.35, 0), (34.2, 0), (35, 0.3),
+    el = curve([(0, 0.6), (11.9, 0.6), (11.95, 0), (18.2, 0), (18.3, 0.4), (19.3, 0.4), (19.35, 0), (34.2, 0), (35, 0.3),
                 (41.2, 0.8), (42, 0.45), (67.4, 0.45), (68, 0.9), (72, 0), (81.1, 0), (81.3, 0.4), (137.4, 0.4), (138.5, 0.9),
-                (CUT, 0.6), (CUT + 0.01, 0), (DUR, 0)])
+                (CUT, 0.6), (CUT + 0.01, 0), (DUR + 3, 0)])
     e = engine(el)
     put(sfx, e, 0, 0.5); put(sfx, np.roll(e, 600), 0, 0.0)
 
@@ -193,7 +205,7 @@ def build():
     drone += lp(rng.standard_normal(N), 380) * 0.35 * (0.6 + 0.4 * np.sin(2 * np.pi * 0.11 * T))
     dl = curve([(0, 0.4), (12, 0.55), (19.3, 0.5), (23, 0.3), (30.6, 0.6), (44.4, 0.8), (55, 1.0), (67.6, 1.0), (69.4, 0.2),
                 (73.6, 0.5), (77.7, 0.7), (92.5, 0.9), (105.7, 0.7), (113.2, 1.0), (125.8, 0.5), (128.8, 0.3), (137.4, 0.8),
-                (CUT, 1.0), (CUT + 0.01, 0), (DUR, 0)])
+                (CUT, 1.0), (CUT + 0.01, 0), (DUR + 3, 0)])
     music += np.stack([drone * dl, np.roll(drone, 300) * dl]) * 0.16
 
     # --- minor pads that move the story along (G minor-ish)
@@ -212,7 +224,9 @@ def build():
     put(sfx, wind(12.0) * np.minimum(1, t_axis(12.0) / 1.0), 0, 0.35)                    # cold open: night wind
     put(sfx, sting(2.0, 392), 8.2, 0.3); put(sfx, boom(1.8), 8.2, 0.4)                    # "become the new flavors"
     put(sfx, lp(noise(5.0), 160) * 0.5, 11.9, 0.35)                                         # fridge hum (kitchen)
-    put(sfx, whoosh(0.4), 16.7, 0.5); put(sfx, creak(1.2, 140, 110), 17.2, 0.25)          # "never look inside the freezer"
+    put(sfx, whoosh(0.4), 18.1, 0.5); put(sfx, creak(1.0, 140, 110), 18.35, 0.25)         # "never look inside the freezer"
+    for a in (14.05, 15.45, 17.35):                                                          # red marker strikes on the rules
+        put(sfx, bp(noise(0.75), 1500, 6000) * np.sin(np.pi * np.clip(t_axis(0.75) / 0.75, 0, 1)) * 0.5, a, 0.3)
     put(sfx, tape_rip(), 19.5, 0.5, -0.1); put(sfx, tape_rip(), 19.85, 0.5, 0.1)         # coin taped to the window
     put(sfx, coin_ting(), 20.1, 0.25)
     put(sfx, coin_ting() * 0.7, 23.0, 0.2)                                                  # Mia's sock coin
@@ -257,8 +271,9 @@ def build():
     put(sfx, giggle(6, 500), 88.0, 0.5, 0.1)                                                # "Leo costs three coins"
     put(sfx, coin_ting(0.6), 91.6, 0.2)
     put(sfx, creak(1.4, 190, 130), 92.5, 0.4, -0.2); put(sfx, freezer_hiss(2.0), 92.7, 0.4, -0.2)   # freezer starts to open
-    for at in run_steps(94.2, 99.1, 0.28):                                                  # Sam runs out
+    for at in run_steps(94.2, 99.1, 0.28):                                                  # Sam runs out (and jumps the fence)
         put(sfx, footstep(0.2, wood=at < 95.0), at, 0.28, 0.15)
+    put(sfx, whoosh(0.35), 97.75, 0.3); put(sfx, thump(0.3, 100), 98.25, 0.4)
     for k in range(5):
         put(sfx, heartbeat(), 99.2 + k * 0.62, 0.45)
     put(sfx, whoosh(0.3), 103.15, 0.4)                                                      # Sam points
@@ -272,21 +287,25 @@ def build():
     put(sfx, boom(1.6, 60, 22), 117.1, 0.5)                                                  # "yes"
     put(sfx, whoosh(0.9), 117.85, 0.5)                                                       # the hat flies
     put(sfx, shrink(1.3), 119.3, 0.45)                                                       # the man shrinks
-    for at in run_steps(121.3, 125.8, 0.42):
-        put(sfx, footstep(0.22, wood=False), at, 0.14 * (1 - (at - 121.3) / 6), -0.4)      # Toby walks away
+    for at in run_steps(121.1, 122.2, 0.4):
+        put(sfx, footstep(0.22, wood=True), at, 0.16, 0.3)                                  # Toby walks to the rear doors
+    put(sfx, thump(0.3, 110), 122.85, 0.35, 0.3)                                            # hops down to the road
+    for at in run_steps(123.2, 129.0, 0.42):
+        put(sfx, footstep(0.22, wood=False), at, 0.14 * (1 - (at - 123.2) / 7), 0.4)        # and walks away
     put(sfx, freezer_hiss(2.6), 126.0, 0.5, -0.1)                                            # everyone comes home
     for at in run_steps(127.2, 129.0, 0.4):
         put(sfx, footstep(0.22, wood=False), at, 0.2)
     for k in range(9):
-        put(sfx, footstep(0.2, wood=False), 129.0 + k * 0.33, 0.15, 0.5 * (-1) ** k)
-    put(sfx, slam(), 133.25, 0.6)                                                            # doors shut
-    put(sfx, riser(2.0, 140, 900), 145.6, 0.35)
-    put(sfx, whoosh(0.4), 147.4, 0.6)
-    put(sfx, sting(2.0, 392), 147.75, 0.7); put(sfx, boom(1.8, 80, 25), 147.75, 0.85)      # headlights flash, cut
+        put(sfx, footstep(0.2, wood=False), 129.4 + k * 0.5, 0.15, 0.5 * (-1) ** k)
+    put(sfx, slam(), 134.45, 0.6)                                                            # doors shut
+    put(sfx, whoosh(0.5), 146.35, 0.35); put(sfx, whoosh(0.5), 147.75, 0.35); put(sfx, whoosh(0.4), 149.15, 0.4)   # angle changes
+    put(sfx, riser(2.2, 140, 900), 148.4, 0.35)
+    put(sfx, whoosh(0.4), 150.25, 0.6)
+    put(sfx, sting(2.0, 392), 150.6, 0.7); put(sfx, boom(1.8, 80, 25), 150.6, 0.85)        # headlights flash, cut
 
     music = np.stack([reverb(music[0], 2.5, 0.35, 1), reverb(music[1], 2.5, 0.35, 2)])
     sfx = np.stack([reverb(sfx[0], 1.6, 0.22, 3), reverb(sfx[1], 1.6, 0.22, 4)])
-    cut = int(CUT * SR)
+    cut = int(new_t(CUT) * SR)
     tail = np.exp(-np.arange(N - cut) / (SR * 0.35))
     music[:, cut:] *= tail; sfx[:, cut:] *= tail
     return music, sfx
@@ -294,7 +313,7 @@ def build():
 
 if __name__ == '__main__':
     voice_path, out = sys.argv[1], sys.argv[2]
-    off = float(sys.argv[3]) if len(sys.argv) > 3 else 3.0
+    off = float(sys.argv[3]) if len(sys.argv) > 3 else 0.0
     music, sfx = build()
     v = read_wav(voice_path)
     voice = np.zeros(N); i0 = int(off * SR)
