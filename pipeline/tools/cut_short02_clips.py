@@ -6,7 +6,7 @@ Shot boundaries come from the SHOTS array in web/short02.html (story time) mappe
 import re, subprocess, sys, json
 from pathlib import Path
 
-FPS, BLACK_AT, DUR = 30, 149.6, 150.2
+FPS, BLACK_AT, DUR = 30, 144.95, 145.4
 HOOK_NEW, HOOK_OLD0, HOOK_OLD = 3.13, 3.0, 6.43
 
 

@@ -12,7 +12,7 @@ import make_short01_audio as A
 from make_short01_audio import (SR, t_axis, lp, hp, bp, env, reverb, bell, music_box, pad, boom, sting, whoosh,
                                 thump, footstep, tick, beep, heartbeat, riser, read_wav, write_wav)
 
-DUR = 150.2
+DUR = 145.4
 N = int(SR * DUR)
 A.N = N                      # put() in the shared module clips to this length
 rng = np.random.default_rng(12)
@@ -32,7 +32,7 @@ def put(bus, x, at, gain=1.0, pan=0.0):
     A.put(bus, x, max(0.0, n), gain, pan)
 
 
-CUT = 152.9                  # story time of the hard cut to black (video 149.6)
+CUT = 148.25                 # story time of the hard cut to black (video 144.95, right after the last word)
 
 
 def noise(d):
@@ -301,10 +301,9 @@ def build():
     for k in range(9):
         put(sfx, footstep(0.2, wood=False), 129.4 + k * 0.5, 0.15, 0.5 * (-1) ** k)
     put(sfx, slam(), 134.45, 0.6)                                                            # doors shut
-    put(sfx, whoosh(0.5), 146.35, 0.35); put(sfx, whoosh(0.5), 148.05, 0.35); put(sfx, whoosh(0.4), 149.75, 0.4)   # angle changes
-    put(sfx, riser(2.2, 140, 900), 150.2, 0.35)
-    put(sfx, whoosh(0.4), 151.15, 0.5); put(sfx, whoosh(0.4), 152.05, 0.6)
-    put(sfx, sting(2.0, 392), 152.4, 0.7); put(sfx, boom(1.8, 80, 25), 152.4, 0.85)        # headlights flash, cut
+    put(sfx, whoosh(0.5), 146.35, 0.35)                                                      # angle change
+    put(sfx, riser(1.8, 140, 900), 146.2, 0.35)
+    put(sfx, sting(2.0, 392), 148.0, 0.7); put(sfx, boom(1.8, 80, 25), 148.0, 0.85)        # flash, cut to black
 
     music = np.stack([reverb(music[0], 2.5, 0.35, 1), reverb(music[1], 2.5, 0.35, 2)])
     sfx = np.stack([reverb(sfx[0], 1.6, 0.22, 3), reverb(sfx[1], 1.6, 0.22, 4)])

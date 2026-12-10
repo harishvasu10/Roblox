@@ -133,7 +133,16 @@ export function cinematicComposer(renderer, scene, camera, scale, { ao = true, d
   composer.setSize(w, h);
   composer.addPass(new RenderPass(scene, camera));
   let gtao = null, bokeh = null;
-  if (ao) { gtao = new GTAOPass(scene, camera, w, h); gtao.output = GTAOPass.OUTPUT.Default; gtao.blendIntensity = 0.85; composer.addPass(gtao); }
+  if (ao) {
+    gtao = new GTAOPass(scene, camera, w, h); gtao.output = GTAOPass.OUTPUT.Default; gtao.blendIntensity = 0.85; composer.addPass(gtao);
+    // the AO depth/normal pre-pass would draw fog sprites and other see-through things as solid cards -> dark hard-edged
+    // slabs in the frame. Hide them for that pre-pass only.
+    const aoRender = gtao.render.bind(gtao);
+    gtao.render = (...args) => {
+      const hidden = []; scene.traverse(o => { if (o.visible && (o.isSprite || o.isPoints || (o.isMesh && o.material && o.material.transparent))) { o.visible = false; hidden.push(o); } });
+      aoRender(...args); hidden.forEach(o => { o.visible = true; });   // (the beauty image comes from the composer readBuffer, sprites stay in it)
+    };
+  }
   if (dof) { bokeh = new BokehPass(scene, camera, { focus: 3, aperture, maxblur }); composer.addPass(bokeh); }
   if (bloom > 0) composer.addPass(new UnrealBloomPass(new THREE.Vector2(w, h), bloom, bloomRadius, bloomThreshold));
   composer.addPass(new OutputPass());
