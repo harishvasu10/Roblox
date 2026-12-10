@@ -1,15 +1,16 @@
 {
-  "name": "pipeline",
+  "name": "roblox-animation-pipeline",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Blender characters + three.js animation, rendered headless to vertical MP4",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "setup": "bash setup.sh",
+    "demo": "node render/render.mjs web/demo_character.html out/demo",
+    "preview": "node render/render.mjs web/demo_character.html out/demo_preview --scale 0.5"
   },
-  "keywords": [],
   "author": "",
   "license": "ISC",
   "dependencies": {
     "three": "^0.170.0"
-  }
+  },
+  "private": true
 }
