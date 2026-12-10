@@ -25,8 +25,10 @@ const VO = 0.0, DURATION = 150.2, PI = Math.PI;
 // v3: the voice starts at frame 0 with an exaggerated hook line (voiceover_adam_robloxkid_v3_hook.wav).
 // The animation timeline below is still written in the old v2 times ("story time"); oldT() maps video time to it:
 // the hook (0..4.737 s of video) plays the old 0..6.43 s, after that story time = video time + 1.693.
-const HOOK_NEW = 4.737, HOOK_OLD = 6.43, FLASH_AT = 148.9, BLACK_AT = 149.3;
-const oldT = (n) => n < HOOK_NEW ? n * HOOK_OLD / HOOK_NEW : n + (HOOK_OLD - HOOK_NEW);
+// v4 (voiceover_adam_robloxkid_v4.wav): hook line 0..3.13 s of video plays story time 3.0..6.43, then story = video + 3.30.
+const HOOK_NEW = 3.13, HOOK_OLD0 = 3.0, HOOK_OLD = 6.43, FLASH_AT = 149.1, BLACK_AT = 149.6;
+const oldT = (n) => n < HOOK_NEW ? HOOK_OLD0 + n * (HOOK_OLD - HOOK_OLD0) / HOOK_NEW : n + (HOOK_OLD - HOOK_NEW);
+const NOCAP = new URLSearchParams(location.search).get('nocap') === '1';
 const scale = parseFloat(new URLSearchParams(location.search).get('scale') || '1');
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
 renderer.setSize(W * scale, H * scale); renderer.setPixelRatio(1);
@@ -172,7 +174,7 @@ function buildArm() {
   const thumb = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.05, 0.05), skin); thumb.geometry.translate(0.1, 0, 0); thumb.position.set(0.16, 0.06, -0.1); thumb.rotation.y = 0.6; hand.add(thumb);
   g.traverse(o => { if (o.isMesh) { o.castShadow = true; } });
   g.rotation.y = PI;          // reach out of the rear doors (-X in truck space)
-  g.position.set(-2.6, 1.5, 0);
+  g.position.set(-1.53, 1.26, 0);   // comes out of the dark strip curtain at the back of the freezer aisle
   return { group: g, set(len, grip = 0, aimY = 0, aimZ = 0) {
     upper.scale.x = Math.max(0.01, len); hand.position.x = len;
     g.rotation.z = aimY; g.rotation.y = PI + aimZ;
@@ -251,7 +253,7 @@ function world(T) {
   // reset bits
   ARM.set(0); gum.visible = false; pockets.forEach(p => { p.visible = false; }); miaCoins.forEach(c => { c.visible = false; }); miaSockCoin.visible = false; leoCoin.visible = false;
   looseHat.visible = false; manHat.forEach(o => { o.visible = true; }); beanieParts.forEach(o => { o.visible = T < 77; }); samTufts.forEach(o => { o.visible = true; });
-  truck.leoTub.visible = T > 69; man.setFace('creepy', 1.4); truck.root.visible = true;
+  truck.leoTub.visible = T > 69; man.setFace('creepy', 1.4); truck.root.visible = true; truck.curtain.visible = true;
   for (const c of ALL) { c.root.rotation.set(0, 0, 0); c.root.position.y = 0; c.root.scale.setScalar(1); }
   BR.coin.visible = true; BR.coin.children.forEach(ch => { ch.visible = T < 77 || BR.coinTape.includes(ch); }); BR.coinTape.forEach(t => { t.visible = true; });
   BR.clock.set(T < 77 ? '11:59' : '11:58');
@@ -301,11 +303,12 @@ function world(T) {
         if (k >= 1) { leo.applyPose(pose({ Torso: [0.25, 0, 0], Head: [-0.1, 0, 0], bob: breathe(T) })); leo.place(rear.x, rear.z, PI / 2, 0.14); }
         // grabbed + dragged into the freezer
         if (T > 64.3) {
-          const g = seg(T, 64.6, 66.2), into = S(N1.x - 2.35, 0.66, N1.z);
+          const g = seg(T, 64.6, 66.2), into = S(N1.x - 2.1, 0.66, N1.z), up = ease(seg(T, 64.3, 64.6));
           const p = lerpV(V(rear.x, 0.14, rear.z), into, easeOut(g));
           leo.place(p.x, p.z, PI / 2, p.y + 0.25 * Math.sin(g * PI));
-          if (g > 0.9) leo.root.visible = false;          // gone into the dark freezer, never through the shelves
-          leo.applyPose(pose({ Torso: [-0.5 * g, 0, 0], LeftArm: [-2.6, 0, 0.4], RightArm: [-2.6, 0, -0.4], LeftLeg: [0.5 * Math.sin(T * 30), 0, 0], RightLeg: [-0.5 * Math.sin(T * 30), 0, 0] }));
+          if (T > 66.95) leo.root.visible = false;        // doors are shut by now
+          const kick = Math.min(1, g * 4) * (1 - g * 0.6);
+          leo.applyPose(pose({ Torso: [0.25 - 0.75 * g, 0, 0], LeftArm: [-2.6 * up, 0, 0.4 * up], RightArm: [-2.6 * up, 0, -0.4 * up], LeftLeg: [0.5 * kick * Math.sin(T * 30), 0, 0], RightLeg: [-0.5 * kick * Math.sin(T * 30), 0, 0] }));
           leo.setFace('scream');
         }
       }
@@ -315,8 +318,10 @@ function world(T) {
     jiggle = T > 60.8 && T < 66 ? 1 : 0;
     // the arm
     if (T > 62.9 && T < 66.6) {
-      const out = T < 64.6 ? easeOut(seg(T, 62.9, 64.6)) : 1 - ease(seg(T, 64.6, 66.4));
-      ARM.set(0.15 + 0.95 * out, T > 64.4 ? 1 : 0.1, -0.1, 0);
+      // the hand always ends on Leo's chest: it reaches out to him, then he is dragged in with it (never through him)
+      const chest = -1.53 - (leo.root.position.x - N1.x + 0.22), out = easeOut(seg(T, 62.9, 64.6));
+      ARM.set(T < 64.6 ? 0.3 + (chest - 0.3) * out : Math.max(0.25, chest), T > 64.4 ? 1 : 0.1, 0, 0);
+      ARM.group.position.y = Math.min(1.75, leo.root.position.y + 1.12);
     }
   } else if (T < 77.7) {                              // MORNING
     placeTruck(-36, 3.0, 0.15); lights = 0; bulbs = 0.2; lampsAll(0);
@@ -325,7 +330,7 @@ function world(T) {
   } else {                                            // NIGHT 2
     lampsAll(0);
     if (T >= 105.8) lampsOnWave(T, 105.9, 107.7);
-    const x = T < 137.6 ? N2.x : N2.x - 48 * Math.pow(seg(T, 137.6, 152), 1.4);
+    const x = T < 137.6 ? N2.x : N2.x - 50 * Math.pow(seg(T, 137.6, 154), 1.4);
     placeTruck(x, N2.z, N2.rot); roll = -x;
     // who is in the window
     const manIn = T < 120.2, kidIn = T >= 120.2 && T < 121.0;
@@ -334,7 +339,7 @@ function world(T) {
       const leanOut = T > 87.6 && T < 92.5 ? 0.4 : T > 108 && T < 120.2 ? 0.45 : 0.15;
       serve(man, { lean: leanOut, drop: 0.35 });
       const three = T > 89.2 && T < 91.3;
-      man.applyPose(pose({ Torso: [0.5 * leanOut, 0, 0], Head: [-0.1, 0, T > 87.6 && T < 89.1 ? 0.2 * Math.sin(T * 9) : 0],
+      man.applyPose(pose({ Torso: [0.5 * leanOut, 0, 0], Head: [-0.1, 0, T > 87.6 && T < 89.1 ? 0.2 * Math.sin(T * 9) * Math.sin(PI * seg(T, 87.6, 89.1)) : 0],
         RightArm: three ? [-2.2, 0, -0.1] : T > 117.6 && T < 119.4 ? [-2.9 + 1.2 * ease(seg(T, 117.8, 118.9)), 0, -0.1] : [-0.3, 0, -0.1], bob: breathe(T) }));
       man.setFace(T > 104.4 && T < 108 ? 'stare' : T > 108 ? 'neutral' : T > 87.6 && T < 92.4 ? 'giggle' : 'creepy', T > 108 ? 0 : 1.3);
       if (T > 117.8) manHat.forEach(o => { o.visible = false; });
@@ -347,6 +352,7 @@ function world(T) {
       if (T < 121.0) { serve(toby, { drop: 0.1, lean: 0.2 }); toby.applyPose(pose({ Head: [0.1, 0, 0], LeftArm: [-1.2, 0, 0.2], RightArm: [-1.2, 0, -0.2] })); }
       else {
         const win = S(N2.x + 0.85, 0.66, N2.z), rearIn = S(N2.x + 2.4, 0.66, N2.z), down = S(N2.x + 3.5, 0.0, N2.z), away = S(N2.x + 16, 0.14, N2.z + 0.6);
+        truck.curtain.visible = !(T > 120.9 && T < 122.0);   // Toby slips through the strip curtain
         if (T < 122.2) { const k = walkTo(toby, win, rearIn, T, 121.0, 122.2, { speed: 1.4 }); toby.root.position.y = 0.66; }
         else if (T < 122.9) { const k = seg(T, 122.2, 122.9); const p = lerpV(rearIn, down, k); toby.place(p.x, p.z, -PI / 2 + PI, lerp(0.66, 0.14, k) + 0.25 * Math.sin(k * PI)); toby.applyPose(pose({ LeftLeg: [-0.6, 0, 0], RightLeg: [0.3, 0, 0], LeftArm: [-0.5, 0, 0.3], RightArm: [-0.5, 0, -0.3] })); }
         else walkTo(toby, down, away, T, 122.9, 129.5, { speed: 1.5 });
@@ -365,7 +371,7 @@ function world(T) {
         if (T > 104) mia.root.rotation.y = 0.25 + (T > 113.9 && T < 115 ? 0.6 : 0);
       } else {
         // after: stands on the curb with Leo, watching the truck leave
-        mia.place(-3.1, SZ - 4.5, T > 137.6 ? -PI / 2 - 0.4 : PI, 0.14); mia.applyPose(CLIPS.idle(T)); mia.setFace(T > 137 ? 'crying' : 'relieved');
+        mia.place(-3.1, SZ - 4.5, PI + (PI / 2 - 0.4) * ease(seg(T, 137.6, 138.5)), 0.14); mia.applyPose(CLIPS.idle(T)); mia.setFace(T > 137 ? 'crying' : 'relieved');
       }
     }
     // Sam: runs out of the house, to Mia's side, buys the truck
@@ -397,11 +403,12 @@ function world(T) {
     if (T >= 131.5) doors = Math.max(0, 1 - seg(T, 134.4, 134.8));
     jiggle = T > 125.9 && T < 128 ? 1 : 0;
     truck.leoTub.visible = T < 127.2;
-    if (T > 126.8 && T < 160) {
+    if (T > 125.7 && T < 160) {
       leo.root.visible = true;
-      const inside = S(N2.x + 2.0, 0.66, N2.z), out = S(N2.x + 3.6, 0.0, N2.z + 0.6), curb = S(-1.6, 0.14, -4.6);
-      if (T < 129) { const k = walkTo(leo, inside, out, T, 127.1, 128.6, { speed: 1.0 }); leo.root.position.y = lerp(0.66, 0, ease(k)); }
-      else if (T < 137.6) walkTo(leo, out, curb, T, 131.0, 133.5, { speed: 1.4 });
+      const inside = S(N2.x + 2.0, 0.66, N2.z), out = S(N2.x + 3.6, 0.0, N2.z), aside = S(N2.x + 3.9, 0.14, N2.z + 2.3), curb = S(-1.6, 0.14, -4.6);
+      if (T < 128.6) { const k = walkTo(leo, inside, out, T, 127.1, 128.6, { speed: 1.0 }); leo.root.position.y = lerp(0.66, 0, ease(k)); }
+      else if (T < 134) walkTo(leo, out, aside, T, 128.6, 129.5, { speed: 1.4 });   // steps clear of the kids coming out behind him
+      else if (T < 137.6) walkTo(leo, aside, curb, T, 134.0, 136.6, { speed: 1.4 });
       else { leo.place(curb.x, curb.z, -PI / 2 - 0.3, 0.14); leo.applyPose(CLIPS.idle(T)); }
       if (T < 131) { const sh = Math.sin(T * 40) * 0.04; leo.applyPose(pose({ Torso: [0.1, 0, sh], LeftArm: [-0.9, 0, -0.7], RightArm: [-0.9, 0, 0.7], LeftLeg: leo.p.LeftLeg.rotation.toArray().slice(0, 3), RightLeg: leo.p.RightLeg.rotation.toArray().slice(0, 3) })); }
       leo.setFace(T < 131 ? 'shivering' : T < 137.6 ? 'relieved' : 'scared');
@@ -411,7 +418,7 @@ function world(T) {
         const t0 = 128.9 + i * 0.5;
         if (T < t0) return;
         k.root.visible = true;
-        const inside = S(N2.x + 2.0, 0.66, N2.z + (i % 3 - 1) * 0.5), out = S(N2.x + 3.8 + (i % 3) * 0.7, 0, N2.z + (i % 3 - 1) * 1.1);
+        const inside = S(N2.x + 2.0, 0.66, N2.z), out = S(N2.x + 3.8 + (i % 3) * 0.7, 0, N2.z + (i % 3 - 1) * 1.1);
         const homeDir = i % 2 ? S(18 + i * 3, 0.14, 9) : S(14 + i * 2.5, 0.14, -9);
         if (T < t0 + 1.2) { const kk = walkTo(k, inside, out, T, t0, t0 + 1.2, { speed: 1.4 }); k.root.position.y = lerp(0.66, 0, ease(kk)); }
         else walkTo(k, out, homeDir, T, t0 + 1.2, t0 + 7, { run: true });
@@ -539,7 +546,7 @@ function d3(t, T) { const p = headOf(leo); look(lerpV(S(LEO_HOUSE[0] - 2.2, 1.35
 function n1(t, T) { bedroom(T, { lamp: 0.42, fairy: 0.4 }); show(mia, sam); miaInBed(0); mia.setFace('asleep'); samInBed(0); sam.setFace('asleep'); look(lerpV(V(-0.5, 0.82, -1.5), V(-0.6, 0.78, -1.65), ease(t / 1.2)), V(-0.8, 0.665, -2.09), 34); focusOn(V(-0.8, 0.665, -2.09)); }
 function n2(t, T) { const p = S(-4, 2, 0); look(lerpV(S(-16, 3.2, 2.8), S(-15, 3.1, 2.6), ease(t / 2.6)), S(10, 2.6, -1), 44); focusOn(p); }
 function n3(t, T) { bedroom(T, { lamp: 0.42, fairy: 0.4 }); show(mia, sam); miaInBed(0); mia.setFace('asleep'); samInBed(ease(clamp01((t - 0.2) / 0.5))); sam.setFace(t < 0.3 ? 'asleep' : 'scared'); const hd = headOf(sam); look(lerpV(V(0.9, 1.45, 0.5), V(1.0, 1.45, 0.25), ease(t / 1.6)), hd, 44); focusOn(hd); }
-function n4(t, T) { const p = truckAt(0.3, 3.4, 0); look(lerpV(truckAt(2.6, 2.4, 4.6), truckAt(2.0, 2.8, 3.6), ease(t / 1.9)), p, 40); focusOn(p); }
+function n4(t, T) { const p = truckAt(0.3, 3.4, 0); look(lerpV(truckAt(2.9, 2.9, 2.2), truckAt(2.4, 3.1, 2.0), ease(t / 1.9)), p, 44); focusOn(p); }
 function n5(t, T) { move(S(13.8, 0.4, 3.9), S(13.6, 0.45, 3.85), truckAt(2.0, 1.5, 0), t, 1.8, 46); focusOn(truckAt(2.6, 1.2, 0)); }
 function n6(t, T) { CAB.update(T); look(lerpV(V(40.9, 1.75, 1.6), V(40.8, 1.7, 1.3), ease(t / 1.6)), V(40.35, 1.25, -0.25), 46); focusOn(V(40.35, 1.3, -0.25)); }
 function n7(t, T) {   // from Sam's window: the truck stops at Leo's
@@ -556,9 +563,9 @@ function n12(t, T) { faceCam(leo, t, { d: 1.35, d2: 1.2, ang: 55, h: -0.3, fov: 
 function n13(t, T) { faceCam(leo, t, { d: 1.25, d2: 1.05, ang: 25, fov: 36, dur: 1.4 }); }
 function n14(t, T) { const hd = headOf(man); look(lerpV(S(N1.x - 0.6, 2.1, 4.3), S(N1.x - 0.6, 2.1, 3.9), ease(t / 1.2)), hd, 30); focusOn(hd); }
 function n15(t, T) { const d = truckAt(-2.8, 1.5, 0); look(lerpV(truckAt(-6.2, 1.3, -2.6), truckAt(-5.6, 1.4, -2.2), ease(t / 1.5)), d, 50); focusOn(d); }
-function n16(t, T) { bedroom(T, { lamp: 0.42, fairy: 0.4 }); show(sam); samInBed(1, { Head: [0.1, -0.4, 0] }); sam.setFace('shocked'); faceCam(sam, t, { d: 1.35, d2: 1.15, ang: 35, h: 0.1, fov: 44, dur: 1.1 }); }
-function n17(t, T) { const p = truckAt(-2.3, 1.6, 0); look(lerpV(truckAt(-3.6, 1.6, -0.2), truckAt(-3.1, 1.6, 0.1), ease(t / 2.4)), lerpV(truckAt(-2.3, 1.0, -0.6), truckAt(-2.3, 1.7, 0.6), ease(t / 2.4)), 46); focusOn(p); }
-function n18(t, T) { const p = truckAt(-1.6, 1.6, 0); look(truckAt(-4.5 + 0.03 * Math.sin(T * 1.1), 2.35, 0.95), p, 40); focusOn(truckAt(-2.2, 1.67, 0)); }
+function n16(t, T) { bedroom(T, { lamp: 0.42, fairy: 0.4 }); show(sam); samInBed(1, { Head: [0.1, -0.4, 0] }); sam.setFace('shocked'); const h = headOf(sam); look(lerpV(V(0.6, 2.1, 0.2), V(0.95, 2.0, -0.3), ease(t / 1.6)), h.clone().add(V(0, -0.1, 0)), 46); focusOn(h); }   // in-room medium push (faceCam put the lens inside the wardrobe)
+function n17(t, T) { const k = ease(t / 2.6), p = lerpV(truckAt(-2.1, 1.55, 0.1), truckAt(-2.2, 1.65, 0.5), k); look(lerpV(truckAt(-4.55, 2.5, -0.75), truckAt(-4.25, 2.42, -0.6), k), p, 48); focusOn(p); }   // over Leo's shoulder: rows of named tubs on both racks
+function n18(t, T) { const p = truckAt(-2.25, 1.5, -0.88); look(lerpV(truckAt(-3.3, 2.15, 0.25), truckAt(-3.15, 2.08, 0.12), ease(t / 1.8)), p, 50); focusOn(p); }   // the tubs that move, centred
 function n19(t, T) { const p = S(5.7, 1.3, N1.z); look(lerpV(S(3.1, 1.5, 4.5), S(3.4, 1.5, 4.2), ease(t / 1.9)), p, 46); focusOn(headOf(leo)); if (T > 64.5) shake(T, 0.03); }
 function n20(t, T) { const p = leo.root.visible ? headOf(leo) : S(6.2, 1.2, N1.z); look(S(3.5, 1.1, 3.9), p, 46); focusOn(p); shake(T, 0.05); }
 function n21(t, T) { const d = truckAt(-2.7, 1.5, 0); look(lerpV(S(1.5, 1.6, 2.8), S(0.5, 1.8, 2.8), ease(t / 2.4)), lerpV(d, truckAt(0, 1.8, 0), ease(t / 2.4)), 44); focusOn(d); if (t < 0.25) shake(T, 0.05); }
@@ -603,7 +610,7 @@ function q16(t, T) { const p = S(-2, 3, 0); look(lerpV(S(26, 6.5, -6), S(24, 6.2
 function q17(t, T) { faceCam(man, t, { d: 2.4, d2: 2.0, ang: -15, fov: 32, dur: 2.3 }); }
 function q18(t, T) { CAB.update(T, true); look(lerpV(V(40.95, 1.8, 1.7), V(40.8, 1.75, 1.35), ease(t / 1.6)), V(40.3, 1.5, -1.5), 46); focusOn(V(40.35, 1.3, -0.25)); }
 function q19(t, T) { faceCam(mia, t, { d: 1.4, ang: 20, h: 0.05, fov: 36 }); }
-function q20(t, T) { fogRear.sprites.forEach(f => { f.sp.visible = false; }); const p = truck.leoTub.getWorldPosition(new THREE.Vector3()).add(V(0, 0.05, 0)); const f = V(-Math.cos(truck.root.rotation.y), 0, Math.sin(truck.root.rotation.y)); look(lerpV(p.clone().addScaledVector(f, 1.5).add(V(0, 0.25, 0)), p.clone().addScaledVector(f, 0.8).add(V(0, 0.1, 0)), ease(t / 1.3)), p, 36); focusOn(p); }
+function q20(t, T) { fogRear.sprites.forEach(f => { f.sp.visible = false; }); const p = truck.leoTub.getWorldPosition(new THREE.Vector3()).add(V(0, 0.08, 0)); look(lerpV(truckAt(-3.6, 2.05, 0.15), truckAt(-3.1, 1.9, 0.42), ease(t / 1.4)), p, 36); focusOn(p); }   // from the aisle line: the side door no longer fills the lens
 function q21(t, T) { faceCam(sam, t, { d: 1.5, d2: 1.25, ang: 20, fov: 34, dur: 1.2 }); }
 function q22(t, T) { const a = headOf(man), b = headOf(sam); look(lerpV(S(1.4, 1.7, -4.2), S(1.0, 1.8, -4.0), ease(t / 1.6)), lerpV(a, b, 0.5), 46); focusOn(lerpV(a, b, 0.5)); }
 function q23(t, T) { faceCam(man.root.visible ? man : toby, t, { d: 2.3, ang: 0, fov: 34, h: -0.05 }); }
@@ -655,11 +662,11 @@ const SHOTS = [
   [119.40, 121.00, 'street', q23], [121.00, 125.80, 'street', q24], [125.80, 126.90, 'street', q25], [126.90, 128.80, 'street', q26],
   [128.80, 131.00, 'street', q27], [131.00, 133.20, 'street', q28], [133.20, 134.30, 'street', q29], [134.30, 137.40, 'street', q30],
   [137.40, 139.40, 'street', q31], [139.40, 141.50, 'cab', q32], [141.50, 143.40, 'street', q34], [143.40, 145.30, 'street', q33],
-  [145.30, 146.40, 'street', q35], [146.40, 147.80, 'street', q37], [147.80, 149.20, 'street', q38], [149.20, 150.30, 'street', q39], [150.30, 152.00, 'street', q36],
+  [145.30, 146.40, 'street', q35], [146.40, 148.10, 'street', q37], [148.10, 149.80, 'street', q38], [149.80, 151.20, 'street', q39], [151.20, 153.60, 'street', q36],
 ];
 
 // per-shot exposure for the bright window close-ups on night 2 (many truck lights)
-const EXPO = { n1: 1.6, n3: 2.0, n16: 1.5, q1: 1.4, q3: 1.5, q15: 0.75, q17: 0.75, q20: 0.6, q21: 0.75, q22: 0.85, q23: 0.75, q29: 0.85, q30: 0.8, q35: 0.85, n10: 1.3 };
+const EXPO = { n1: 1.6, n2: 1.8, n3: 2.0, n16: 1.5, q1: 1.4, q3: 1.5, q15: 0.75, q17: 0.75, q20: 0.6, q21: 0.75, q22: 0.85, q23: 0.75, q29: 0.85, q30: 0.8, q35: 0.85, n10: 1.3 };
 function update(nT) {
   post.tick(nT);
   const T = oldT(nT);
@@ -670,11 +677,13 @@ function update(nT) {
   shot[3](T - shot[0], T);
 }
 function overlay(ctx, T) {
-  if (T < BLACK_AT) captions(ctx, T);
+  if (T < BLACK_AT && !NOCAP) captions(ctx, T);
+  { const o = oldT(T); if (o > 120.1 && o < 120.45) { ctx.fillStyle = `rgba(255,255,255,${0.85 * Math.sin(PI * (o - 120.1) / 0.35)})`; ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height); } }   // Toby pops back to a kid
   if (T >= FLASH_AT && T < BLACK_AT) { ctx.fillStyle = `rgba(255,250,235,${clamp01((T - FLASH_AT) / 0.3)})`; ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height); }
   if (T >= BLACK_AT) { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height); }
 }
 window.SHOTS = SHOTS; window.__d = { scene, BR, camera, post };
+window.DBG = { C, camera, truck, ALL, THREE, scene, headOf, S: () => SHOTS };
 mountCinematic({ duration: DURATION, update, composer: post.composer, overlay });
 </script>
 </body>

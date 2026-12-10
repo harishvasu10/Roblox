@@ -128,18 +128,31 @@ export async function loadTruck(scene) {
   const names = ['MAYA', 'RYAN', 'BELLA', 'CHLOE', 'FINN', 'PRIYA', 'CARL', 'ETHAN', 'ZOE', 'NOAH', 'LILY', 'OWEN', 'AVA', 'MILO', 'JADE', 'KAI', 'RUBY', 'ELI', 'NORA', 'LUCA', 'IVY'];
   const cols = [0xf2c9d4, 0xbfe8d0, 0x6b4430, 0xf7e6b0, 0xc9b8f0, 0xffc9a0];
   const shelfY = [1.02, 1.67, 2.32], X0 = -2.7;
+  // walk-in aisle (Harish: nobody may pass through shelves): the GLB cabinet spans the full width, so swap it for
+  // two narrow side racks, leave a 1.4 m aisle down the middle and close its back with a dark strip curtain
+  for (const k of ['FreezerShelf0', 'FreezerShelf1', 'FreezerShelf2', 'FreezerBack']) if (P[k]) P[k].visible = false;
+  const frostM = mats.truck_frost || new THREE.MeshStandardMaterial({ color: 0xcce6f7, roughness: 0.35 });
+  const AZ = 0.72, RW = 0.31, RZ = AZ + RW / 2;          // aisle half-width, rack width, rack centre
+  for (const s of [-1, 1]) {
+    for (const y of [1.0, 1.65, 2.3]) { const sh = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.04, RW), frostM); sh.position.set(X0 + 0.65, y, s * RZ); root.add(sh); }
+    const bk = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.9, RW + 0.04), frostM); bk.position.set(X0 + 1.25, 1.55, s * (RZ + 0.02)); root.add(bk);
+    for (const x of [X0 + 0.1, X0 + 1.2]) { const up = new THREE.Mesh(new THREE.BoxGeometry(0.04, 1.9, 0.04), frostM); up.position.set(x, 1.55, s * (AZ + 0.02)); root.add(up); }   // thin uprights keep the racks readable from the doors
+  }
+  const curtain = new THREE.Group(); root.add(curtain);
+  const stripM = new THREE.MeshStandardMaterial({ color: 0x4f6a7a, roughness: 0.3, transparent: true, opacity: 0.94 });
+  for (let i = 0; i < 8; i++) { const st = new THREE.Mesh(new THREE.BoxGeometry(0.012, 1.9, 0.19), stripM); st.position.set(X0 + 1.24 - (i % 2) * 0.014, 1.55, -AZ + 0.09 + i * 0.18); curtain.add(st); }
   let n = 0;
-  for (const y of shelfY) for (let j = 0; j < 7; j++) {
+  for (const y of shelfY) for (const s of [-1, 1]) for (let j = 0; j < 3; j++) {
+    if (y === shelfY[1] && s === 1 && j === 0) continue;   // Leo's spot
     const tub = makeTub(names[n % names.length], cols[n % cols.length]);
-    tub.position.set(X0 + 0.32 + (j % 2) * 0.32, y - 0.55 + 0.02, -0.84 + j * 0.28);   // truck root sits 0.55 below box floor? see build
-    tub.position.y = y + 0.02;
+    tub.position.set(X0 + 0.28 + j * 0.34, y + 0.02, s * RZ);
     tub.rotation.y = -Math.PI / 2; root.add(tub); tubs.push(tub); n++;
   }
-  const leoTub = makeTub('LEO', 0xb6ff4a); leoTub.position.set(X0 + 0.25, shelfY[1] + 0.02, 0); leoTub.rotation.y = -Math.PI / 2; leoTub.visible = false; root.add(leoTub);
+  const leoTub = makeTub('LEO', 0xb6ff4a); leoTub.position.set(X0 + 0.28, shelfY[1] + 0.02, RZ); leoTub.rotation.y = -Math.PI / 2; leoTub.visible = false; root.add(leoTub);
 
   let menuState = 'base';
   const truck = {
-    root, P, tubs, leoTub, spots, beams, freezerLight: fl,
+    root, P, tubs, leoTub, curtain, spots, beams, freezerLight: fl,
     // lights 0..1 headlights, bulbs 0..1, doors 0..1 open, menu 'base' | 'leo', roll = metres travelled (spins wheels)
     update(t, { lights = 1, bulbs = 1, doors = 0, menu = 'base', roll = 0, jiggle = 0, flicker = 0 } = {}) {
       const fk = flicker ? (Math.sin(t * 61) * Math.sin(t * 23) > 0.3 ? 0.25 : 1) : 1;
@@ -153,7 +166,7 @@ export async function loadTruck(scene) {
       fl.intensity = 2.2 * doors;
       if (mats.truck_frost) mats.truck_frost.emissiveIntensity = 0.05 + 0.15 * doors;
       for (const w of ['WheelFL', 'WheelFR', 'WheelBL', 'WheelBR']) if (P[w]) P[w].rotation.z = -roll / 0.45;
-      tubs.forEach((tb, i) => tb.userData.jiggle(t + i, i % 3 === 1 ? jiggle : 0));
+      tubs.forEach((tb, i) => tb.userData.jiggle(t + i * 0.37, jiggle * (0.6 + 0.4 * (i % 2))));
       leoTub.userData.jiggle(t, jiggle);
       if (menu !== menuState) { const m = menu === 'leo' ? menuLeo : menuBase; P.MenuBoard.material.map = m; P.MenuBoard.material.emissiveMap = m; P.MenuBoard.material.needsUpdate = true; menuState = menu; }
     },

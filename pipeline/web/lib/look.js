@@ -193,9 +193,14 @@ export function mountCinematic({ duration, update, composer, overlay = null, fps
   const gl = composer.renderer.domElement;
   const out = document.createElement('canvas'); out.width = gl.width; out.height = gl.height;
   const ctx = out.getContext('2d');
-  const draw = (t) => { update(t); composer.render(); ctx.drawImage(gl, 0, 0); if (overlay) overlay(ctx, t); };
+  const q = new URLSearchParams(location.search);
+  const overlayOnly = q.get('overlayonly') === '1';     // captions etc. alone on a transparent frame (to composite later)
+  const draw = overlayOnly
+    ? (t) => { ctx.clearRect(0, 0, out.width, out.height); if (overlay) overlay(ctx, t); }
+    : (t) => { update(t); composer.render(); ctx.drawImage(gl, 0, 0); if (overlay) overlay(ctx, t); };
   window.TOTAL_FRAMES = Math.round(duration * fps);
   window.renderFrame = (f) => draw(f / fps);
+  window.updateOnly = (f) => update(f / fps);           // scene state without rendering (render/probe.mjs checks)
   window.captureFrame = (f) => { draw(f / fps); return out.toDataURL('image/png'); };
   window.READY = true;
   if (!new URLSearchParams(location.search).get('headless')) {

@@ -29,7 +29,8 @@ const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--ena
 const page = await browser.newPage({ viewport: { width: Math.round(1080 * scale), height: Math.round(1920 * scale) } });
 page.on('console', m => console.log('[page]', m.text()));
 page.on('pageerror', e => console.log('[page error]', e.message));
-await page.goto(`http://127.0.0.1:${port}/${page_}?headless=1&scale=${scale}`);
+const extraQ = opt('--query', '');            // e.g. --query nocap=1  or  --query overlayonly=1
+await page.goto(`http://127.0.0.1:${port}/${page_}?headless=1&scale=${scale}${extraQ ? '&' + extraQ : ''}`);
 await page.waitForFunction(() => window.READY === true, null, { timeout: 120000 });
 
 const total = parseInt(opt('--frames', '0')) || await page.evaluate(() => window.TOTAL_FRAMES);
@@ -37,6 +38,8 @@ const frames = join(outDir, 'frames');
 await mkdir(frames, { recursive: true });
 const t0 = Date.now();
 const start = parseInt(opt('--start', '0'));
+// warm-up: a slice's first frame used to come out wrong (textures/post still settling), so draw two throwaway frames first
+for (const w of [Math.max(0, start - 2), Math.max(0, start - 1)]) await page.evaluate((f) => window.captureFrame(f), w);
 for (let f = start; f < total; f++) {
   const data = await page.evaluate((f) => window.captureFrame ? window.captureFrame(f) : (window.renderFrame(f), document.querySelector('canvas').toDataURL('image/png')), f);
   await writeFile(join(frames, `f_${String(f).padStart(4, '0')}.png`), Buffer.from(data.split(',')[1], 'base64'));
