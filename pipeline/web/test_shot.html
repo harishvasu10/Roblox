@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Short 01 - 4 second test shot</title>
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+<script type="importmap">
+{ "imports": {
+  "three": "../node_modules/three/build/three.module.js",
+  "three/addons/": "../node_modules/three/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { Reflector } from 'three/addons/objects/Reflector.js';
+
+const W = 1080, H = 1920, FPS = 30;
+const params = new URLSearchParams(location.search);
+const SCALE = parseFloat(params.get('scale') || '1');
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W * SCALE, H * SCALE);
+renderer.setPixelRatio(1);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.6;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x05070f);
+scene.fog = new THREE.FogExp2(0x0a1022, 0.07);
+
+const camera = new THREE.PerspectiveCamera(42, W / H, 0.05, 50);
+
+// ---------- lights: cold moon + warm nightlight + lightning ----------
+scene.add(new THREE.HemisphereLight(0x5a6aa0, 0x201810, 1.6));
+const moon = new THREE.DirectionalLight(0x6f8cff, 1.6);
+moon.position.set(-0.6, 3.5, -5);
+moon.target.position.set(0.5, 0, 0);
+moon.castShadow = true;
+moon.shadow.mapSize.set(1024, 1024);
+moon.shadow.bias = -0.002; moon.shadow.normalBias = 0.05;
+Object.assign(moon.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4 });
+scene.add(moon, moon.target);
+const night = new THREE.PointLight(0xffa35c, 10, 5, 1.4);
+night.position.set(-1.05, 0.95, -2.05);
+night.castShadow = true; night.shadow.bias = -0.002; night.shadow.normalBias = 0.04; night.shadow.mapSize.set(1024, 1024);
+scene.add(night);
+const fill = new THREE.PointLight(0x8fa8ff, 2.5, 5, 2);   // soft cold fill so the mirror corner reads
+fill.position.set(1.2, 2.2, 0.5);
+scene.add(fill);
+const lightning = new THREE.DirectionalLight(0xdfe8ff, 0);
+lightning.position.set(-0.3, 3, -6);
+scene.add(lightning);
+
+// ---------- helpers ----------
+const loader = new GLTFLoader();
+const load = (f) => new Promise((ok, bad) => loader.load('../assets/' + f, ok, undefined, bad));
+const parts = (root) => { const m = {}; root.traverse(o => { if (o.name) m[o.name.replace(/[._:]\d+$/, '')] = o; }); return m; };
+const ease = (x) => x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x);
+const lerp = (a, b, t) => a + (b - a) * t;
+const lerpV = (a, b, t) => new THREE.Vector3(lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t));
+
+function setFace(root, cell, glow = 0) {
+  root.traverse(o => {
+    if (!o.isMesh || !o.material || !o.material.map) return;
+    const m = o.material.clone();
+    const tex = m.map.clone();
+    tex.repeat.set(0.25, 0.5);
+    tex.offset.set((cell % 4) * 0.25, Math.floor(cell / 4) * 0.5);
+    tex.needsUpdate = true;
+    m.map = tex;
+    m.transparent = true;
+    m.alphaTest = 0.4;
+    if (glow) { m.emissiveMap = tex; m.emissive = new THREE.Color(0xffffff); m.emissiveIntensity = glow; }
+    o.material = m;
+  });
+}
+
+function makeReflection(root) {
+  root.traverse(o => {
+    if (!o.isMesh || (o.material && o.material.map)) return;
+    const c = o.material.color.clone().multiplyScalar(0.35).lerp(new THREE.Color(0x1a2448), 0.35);
+    o.material = new THREE.MeshStandardMaterial({ color: c, roughness: 0.4, metalness: 0.2,
+      emissive: new THREE.Color(0x0c1430), emissiveIntensity: 1 });
+  });
+}
+
+function shadowAll(root) { root.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); }
+
+// ---------- load the Blender assets ----------
+const [roomG, miaG, reflG] = await Promise.all([load('bedroom.glb'), load('mia.glb'), load('mia.glb')]);
+const room = roomG.scene; shadowAll(room); scene.add(room);
+const R = parts(room);
+
+// swap the Blender mirror box for a real mirror
+const ms = R.MirrorSurface;
+ms.visible = false;
+const mirror = new Reflector(new THREE.PlaneGeometry(0.68, 1.6), {
+  textureWidth: 512 * SCALE, textureHeight: 1024 * SCALE, color: 0x8894aa });
+mirror.position.copy(ms.getWorldPosition(new THREE.Vector3())).add(new THREE.Vector3(0, 0, 0.012));
+scene.add(mirror);
+// ripple overlay that glows when the surface "breaks"
+const ripple = new THREE.Mesh(new THREE.PlaneGeometry(0.68, 1.6, 24, 48),
+  new THREE.MeshBasicMaterial({ color: 0x7fa0ff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
+ripple.position.copy(mirror.position).add(new THREE.Vector3(0, 0, 0.02));
+scene.add(ripple);
+const rippleBase = ripple.geometry.attributes.position.array.slice();
+
+const clockFace = R.ClockFace;
+const windowGlass = R.WindowGlass;
+const glassBase = windowGlass.material.emissiveIntensity;
+
+const mia = miaG.scene; shadowAll(mia); scene.add(mia);
+const M = parts(mia);
+setFace(mia, 2);                                   // scared
+mia.position.set(-1.85, 0.2, -1.75);
+M.LeftLeg.rotation.x = M.RightLeg.rotation.x = -Math.PI / 2;
+
+const refl = reflG.scene; shadowAll(refl); scene.add(refl);
+const F = parts(refl);
+makeReflection(refl);
+setFace(refl, 5, 2.2);                             // too-wide smile, glowing eyes
+
+// ---------- post: bloom + vignette ----------
+const composer = new EffectComposer(renderer);
+composer.setSize(W * SCALE, H * SCALE);
+composer.addPass(new RenderPass(scene, camera));
+composer.addPass(new UnrealBloomPass(new THREE.Vector2(W * SCALE, H * SCALE), 0.55, 0.6, 0.75));
+composer.addPass(new ShaderPass({
+  uniforms: { tDiffuse: { value: null }, amount: { value: 1.25 } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+  fragmentShader: 'uniform sampler2D tDiffuse; uniform float amount; varying vec2 vUv; void main(){ vec4 c = texture2D(tDiffuse, vUv); vec2 d = vUv - 0.5; d.x *= 0.5625; float v = smoothstep(0.75, 0.2, length(d) * amount); gl_FragColor = vec4(c.rgb * mix(0.35, 1.0, v), c.a); }'
+}));
+composer.addPass(new OutputPass());
+
+// ---------- the 4-second test: 3 shots ----------
+// A 0.0-1.3  close-up: Mia sits bolt upright, lightning, handheld shake
+// B 1.3-2.6  the uncovered mirror, slow push-in, surface starts to ripple
+// C 2.6-4.0  worm's-eye: her reflection steps out, tilt up to the grin
+const DURATION = 4.0;
+const noise = (t, s) => Math.sin(t * 13.1 + s) * 0.6 + Math.sin(t * 7.3 + s * 2.1) * 0.4;
+
+function pose(t) {
+  // lightning flashes
+  const flash = (t > 0.25 && t < 0.33) || (t > 0.42 && t < 0.47) ? 1 : (t > 2.95 && t < 3.02 ? 0.7 : 0);
+  lightning.intensity = flash * 9;
+  windowGlass.material.emissiveIntensity = glassBase + flash * 6;
+
+  // Mia sits up from lying down in the first 0.45 s, then trembles
+  const up = ease(t / 0.45);
+  M.Torso.rotation.x = lerp(-1.35, 0.08, up);
+  M.Head.rotation.x = lerp(0.2, -0.12, up) + Math.sin(t * 40) * 0.01;
+  M.Head.rotation.y = t > 0.9 ? lerp(0, -0.5, ease((t - 0.9) / 0.3)) : 0;   // looks toward the mirror
+  M.LeftArm.rotation.x = M.RightArm.rotation.x = lerp(0, -0.5, up);
+  M.LeftArm.rotation.z = 0.25; M.RightArm.rotation.z = -0.25;
+
+  // mirror ripple from 2.1 s, strongest as it steps out
+  const rip = t < 2.1 ? 0 : Math.min(1, (t - 2.1) / 0.5) * (t < 3.4 ? 1 : Math.max(0, 1 - (t - 3.4) / 0.5));
+  ripple.material.opacity = rip * 0.35;
+  ripple.material.opacity = rip * (0.25 + 0.15 * Math.sin(t * 22));
+  ripple.scale.set(1 + rip * 0.02 * Math.sin(t * 17), 1 + rip * 0.02 * Math.cos(t * 13), 1);
+
+  // the reflection: hidden in the glass until 2.6 s, then steps out with snappy, held poses
+  const ts = Math.floor(t * 8) / 8;                // stepped timing (8 poses a second) so it moves "wrong"
+  const out = ease((ts - 2.6) / 1.1);
+  refl.visible = t >= 2.6;
+  refl.position.set(1.55, 0, lerp(-1.95, -1.25, out));
+  const walk = Math.sin((ts - 2.6) * 9);
+  F.LeftLeg.rotation.x = walk * 0.5 * (out < 1 ? 1 : 0);
+  F.RightLeg.rotation.x = -walk * 0.5 * (out < 1 ? 1 : 0);
+  F.LeftArm.rotation.x = -walk * 0.35; F.RightArm.rotation.x = walk * 0.35;
+  F.Head.rotation.z = ts > 3.5 ? 0.35 : 0;          // sudden head tilt at the end
+
+  // cameras
+  if (t < 1.3) {
+    const k = t / 1.3;
+    camera.fov = 45;
+    camera.position.copy(lerpV([-1.3, 1.45, 0.05], [-1.4, 1.42, -0.3], ease(k)));
+    camera.position.x += noise(t, 1) * 0.012; camera.position.y += noise(t, 2) * 0.012;
+    camera.lookAt(-1.85, 1.1, -1.75);
+  } else if (t < 2.6) {
+    const k = (t - 1.3) / 1.3;
+    camera.fov = 44;
+    camera.position.copy(lerpV([0.95, 1.25, 1.2], [1.2, 1.2, 0.55], ease(k)));
+    camera.lookAt(1.55, 0.95, -1.8);
+  } else {
+    const k = (t - 2.6) / 1.4;
+    camera.fov = 55;
+    camera.position.set(1.2 + noise(t, 3) * 0.006, 0.2, 0.9);
+    camera.lookAt(1.5, lerp(0.5, 1.05, ease(k)), -1.4);
+  }
+  camera.updateProjectionMatrix();
+}
+
+window.TOTAL_FRAMES = Math.round(DURATION * FPS);
+window.renderFrame = (f) => { pose(f / FPS); composer.render(); return true; };
+window.READY = true;
+if (!params.has('headless')) {
+  const t0 = performance.now();
+  const loop = () => { window.renderFrame(Math.floor(((performance.now() - t0) / 1000 % DURATION) * FPS)); requestAnimationFrame(loop); };
+  loop();
+}
+</script>
+</body>
+</html>
