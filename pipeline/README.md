@@ -46,6 +46,16 @@ node render/render.mjs web/test_shot.html out/test --audio voice.wav  # with a v
 
 The output is written to `out/<name>/video.mp4`, and each frame is saved in `out/<name>/frames/`.
 
+### Short #1, the full video
+
+```bash
+python3 tools/make_short01_audio.py ../short01/voiceover.wav out/audio     # music + SFX made in code, mixed under the voice
+node render/render.mjs web/short01.html out/short01 --audio out/audio/mix.wav
+node render/stills.mjs web/short01.html out/stills --scale 0.4 --frames 100,560,1000   # quick look at chosen frames
+```
+
+A full 1080x1920 render takes about 4 s per frame (about 70 min for 35 s). Running three slices at once with `--start`/`--frames` brings that down to about 20 min.
+
 To watch an animation live in a browser, run `npx serve .` from inside `pipeline/`. Then open `http://localhost:3000/web/demo_character.html`.
 
 ## Look at the characters in Blender (desktop app)
@@ -107,3 +117,10 @@ The rig is R6 style. Each body part's pivot sits at its joint, and characters fa
 | `web/demo_character.html` | 8 s demo: walk, wave, look around, scare, jump, run |
 | `web/test_shot.html` | 4 s horror look test for Short #1 (mirror scene) |
 | `render/render.mjs` | Headless renderer that turns a page into PNG frames, then an MP4 |
+| `render/stills.mjs` | Renders chosen frames of a page as PNGs, for quick checks |
+| `web/short01.html` | Short #1, full 35 s video: 26 shots timed to the voiceover (shot list at the bottom of the file) |
+| `web/short01/sets.js` | Short #1 sets: Mia's bedroom, the hallway of covered mirrors, the bathroom, the town and Mia's house |
+| `web/short01_words.js` | Caption timings for Short #1 (one word at a time; yellow keywords, red scary words) |
+| `web/lib/mirror.js` | Magic mirrors: real reflections, ripples, things that exist only in the reflection, creepy reflection doubles |
+| `web/lib/fx.js` | Horror FX: lightning, rain, a sheet thrown over a mirror, digital and analog clocks, lit windows |
+| `tools/make_short01_audio.py` | Synthesises the music bed and every sound effect in code, then mixes them under the voiceover |

@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Short 01 - Every Reflection Gets One Minute Outside</title>
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+<script type="importmap">
+{ "imports": { "three": "../node_modules/three/build/three.module.js", "three/addons/": "../node_modules/three/examples/jsm/" } }
+</script>
+</head>
+<body>
+<script type="module">
+// Short #1, full 35 s. Timed to short01/voiceover_adam_robloxkid.wav (Adam, Roblox kid voice).
+// The shot list is the SHOTS array at the bottom: each shot shows one set, poses the cast and moves the camera.
+import * as THREE from 'three';
+import { W, H, loadCharacter, CLIPS, blendPoses, cam, lerp, ease, easeOut, clamp01, noise } from './lib/roblox.js';
+import { hdriSky, plasticize, cinematicComposer, popCaptions, mountCinematic, dustMotes, propKit } from './lib/look.js';
+import { magicMirror, makeReflectionDouble, nextMirrorFrame } from './lib/mirror.js';
+import { lightningLevel, mirrorSheet } from './lib/fx.js';
+import { buildBedroom, buildHallway, buildBathroom, buildTown, HX, BX, TZ } from './short01/sets.js';
+import { WORDS } from './short01_words.js';
+
+const DURATION = 35.2, PI = Math.PI;
+const STRIKES = [12.62, 14.42, 33.62];
+const scale = parseFloat(new URLSearchParams(location.search).get('scale') || '1');
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W * scale, H * scale); renderer.setPixelRatio(1);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.22;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(40, W / H, 0.03, 400);
+await hdriSky(renderer, scene, 'dikhololo_night_1k.hdr', { envIntensity: 0.25, bgIntensity: 0.5, blur: 0.0 });
+const nightSky = scene.background, indoorBg = new THREE.Color(0x040508);
+const townFog = new THREE.FogExp2(0x0e1428, 0.014);
+
+// ---------- sets ----------
+const BR = await buildBedroom(scene);
+const HL = await buildHallway(scene);
+const BA = await buildBathroom(scene);
+const TW = await buildTown(scene);
+const SETS = { bedroom: BR, hallway: HL, bathroom: BA, town: TW };
+const dust = dustMotes(BR.group, { box: [-1.2, 1.6, 0.2, 2.4, -2.2, 0.8], color: 0xaabfff, size: 0.012, count: 160 });
+const prop = await propKit();
+const teddy = prop(BR.group, 'Teddy', {});
+const handMirror = prop(scene, 'HandMirror', { scale: 1.8 });
+const handGlass = magicMirror(0.17, 0.23, { res: 384, oval: true }); handGlass.position.set(0, 0.28, 0.02); handMirror.add(handGlass);
+// the sheet that covers Mia's standing mirror before the thunder
+const smSheet = mirrorSheet({ w: 0.86, h: 1.89, seed: 8 }); smSheet.position.set(0, 0.05 + BR.MH / 2, 0); BR.SM.add(smSheet);
+
+// ---------- cast ----------
+const mia = await loadCharacter(scene, 'mia_pj'); plasticize(mia.root);
+const bro = await loadCharacter(scene, 'brother'); plasticize(bro.root);
+const man = await loadCharacter(scene, 'man'); plasticize(man.root);
+const miaR = makeReflectionDouble(await loadCharacter(scene, 'mia_pj'));
+const broR = makeReflectionDouble(await loadCharacter(scene, 'brother'));
+const manR = makeReflectionDouble(await loadCharacter(scene, 'man'));
+const ALL = [mia, bro, man, miaR, broR, manR];
+// the brother's hair tufts at the back of his head read like eyebrows from behind: keep only the front/side ones
+for (const c of [bro, broR]) {
+  c.root.updateMatrixWorld(true);
+  const hp = new THREE.Vector3().setFromMatrixPosition(c.p.Head.matrixWorld);
+  c.root.traverse(o => { if (o.isMesh && /^Tuft/.test(o.name)) { o.geometry.computeBoundingBox(); const ctr = o.geometry.boundingBox.getCenter(new THREE.Vector3()).applyMatrix4(o.matrixWorld); if (ctr.z < hp.z - 0.02) o.visible = false; } });
+}
+const cast = (...chs) => ALL.forEach(c => { c.root.visible = chs.includes(c); });
+
+const post = cinematicComposer(renderer, scene, camera, scale, { bloom: 0.5, aperture: 0.0035, maxblur: 0.013,
+  grade: { saturation: 1.12, contrast: 1.12, shadowTint: [0.86, 0.94, 1.14], highTint: [1.06, 1.0, 0.94], vignette: 1.25, grain: 0.04 } });
+const captions = await popCaptions(WORDS, { y: 0.7, size: 112, fill: '#ffffff' });
+
+// ---------- helpers ----------
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const pose = (o = {}) => Object.assign({ Torso: [0, 0, 0], Head: [0, 0, 0], LeftArm: [0, 0, 0.05], RightArm: [0, 0, -0.05], LeftLeg: [0, 0, 0], RightLeg: [0, 0, 0], bob: 0 }, o);
+const breathe = (t) => 0.004 * Math.sin(t * 2.2);
+function look(pos, target, fov) { camera.position.copy(pos); camera.lookAt(target); if (fov) camera.fov = fov; camera.updateProjectionMatrix(); }
+function focusOn(p) { post.focus(camera.position.distanceTo(p)); }
+function handWorld(ch, side = 'Right') { ch.root.updateMatrixWorld(true); return V(0, -0.66, 0).applyMatrix4(ch.p[side + 'Arm'].matrixWorld); }
+const steps = (t, fps = 8) => Math.floor(t * fps) / fps;     // "wrong", stop-motion-ish timing for the reflection
+
+// Mia in bed: k = 0 lying under the quilt, 1 = sitting up. The hip stays put while the torso rotates.
+const KM = 0.78, A = 0.35 * KM, HIP = V(-1.85, 0.76, -1.23);
+function miaInBed(k, o = {}) {
+  const th = -PI / 2 * (1 - k);
+  mia.applyPose(pose({ Torso: [th, 0, 0], LeftLeg: [-PI / 2 - th, 0, 0], RightLeg: [-PI / 2 - th, 0, 0],
+    LeftArm: [lerp(-0.2, -0.55, k), 0, 0.12], RightArm: [lerp(-0.2, -0.55, k), 0, -0.12], ...o }));
+  mia.place(HIP.x, HIP.z + A * Math.sin(th), 0, HIP.y - (1.05 * KM - A * Math.cos(th)));
+  BR.quilt.shape(k);
+  // teddy rides along: on her chest lying down, in her lap sitting up
+  teddy.position.copy(lerp3v(V(-1.52, 0.66, -1.95), V(-1.85, 0.8, -0.98), k));
+  teddy.rotation.set(lerp(-0.1, -0.15, k), lerp(-0.9, 0, k), lerp(0.25, 0, k));
+}
+function onlyArm(ch, arm) {   // insert shots: hide everything but one arm (hand included)
+  const keep = new Set(); ch.p[arm].traverse(o => keep.add(o));
+  ch._hidden = []; ch.root.traverse(o => { if (o.isMesh && !keep.has(o) && o.visible) { o.visible = false; ch._hidden.push(o); } });
+}
+const lerp3v = (a, b, k) => a.clone().lerp(b, k);
+const MIA_HEAD_SIT = V(-1.85, 1.47, -1.23);
+
+// standing mirror frame of reference
+const SMC = V(0.85, 0.925, -2.05), SMN = V(Math.sin(-0.45), 0, Math.cos(-0.45));
+const smPoint = (d) => V(SMC.x + SMN.x * d, 0, SMC.z + SMN.z * d);
+const OUT_START = smPoint(-0.4), OUT_END = smPoint(0.85);
+
+function bedroomLights(t, { lamp = 1, fairy = 1, L = 0 } = {}) {
+  BR.moon.intensity = 45 + 260 * L;
+  BR.glassMat.emissiveIntensity = 0.6 + 8 * L;
+  BR.hemi.intensity = 0.75 + 2.2 * L;
+  BR.lamp.intensity = 1.4 * lamp;
+  BR.fairy.update(t, fairy); BR.fairy2.update(t, fairy);
+  dust.update(t);
+  BR.mirrorGlow.intensity = mirrorGlowLevel;
+}
+let mirrorGlowLevel = 0;
+function useSet(name) {
+  for (const k in SETS) SETS[k].group.visible = k === name;
+  if (name === 'town') { scene.fog = townFog; scene.background = nightSky; scene.backgroundIntensity = 0.45; scene.environmentIntensity = 0.35; }
+  else { scene.fog = null; scene.background = indoorBg; scene.environmentIntensity = 0.16; }
+}
+function resetFrame() {
+  cast();
+  mirrorGlowLevel = 0;
+  for (const c of ALL) if (c._hidden) { c._hidden.forEach(o => { o.visible = true; }); c._hidden = null; }
+  for (const m of [BR.standMirror, HL.hallMirror, BA.bathMirror, handGlass]) { m.onlyInMirror = []; m.hideInMirror = []; m.setRipple(0.5, 0.5, 0, 0); m.setDark(0); }
+  handMirror.visible = false;
+  smSheet.visible = false; BR.sheetOnFloor.visible = true;
+  BR.clock.set('2:58');
+  for (const c of ALL) { c.root.rotation.set(0, 0, 0); c.root.position.y = 0; }
+  for (const c of [miaR, broR, manR]) c.root.scale.x = -1;
+}
+
+// ======================================================================================
+// SHOTS (t = seconds into the shot, T = seconds into the video)
+// ======================================================================================
+
+// S1 "In this town, at 3 AM": aerial over the town, pushing down to the clock tower striking 3:00.
+function s1(t, T) {
+  TW.towerClock.set(2, 59 + clamp01((T - 1.1) / 0.15));
+  const k = ease(t / 2.4);
+  const p = lerp3v(V(26, 34, TZ + 48), V(-5.5, 12.4, TZ + 9), k);
+  const tgt = lerp3v(V(-2, 0, TZ - 4), V(-9, 12.5, TZ - 4), ease(t / 2.0));
+  look(p, tgt, lerp(46, 34, k));
+  post.focus(camera.position.distanceTo(V(-9, 12.6, TZ - 4)));
+  TW.flash.intensity = 0; TW.bolt.show(0); TW.rain.visible = false;
+}
+
+// S2 "every reflection gets one minute outside the mirror": a dark hand pushes out of the bathroom mirror.
+function s2(t, T) {
+  cast(manR);
+  const k = clamp01((t - 0.45) / 1.95);
+  manR.applyPose(pose({ RightArm: [-1.5 + 0.05 * Math.sin(T * 9), 0, 0.12], LeftArm: [-0.3, 0, 0.1], Head: [0, 0, 0] }));
+  manR.place(BX - 0.3, lerp(-2.35, -1.86, easeOut(k)), 0);
+  const cross = clamp01((t - 0.75) / 1.6);
+  BA.bathMirror.setRipple(0.78, 0.3, cross > 0 ? 1.0 * (1 - cross * 0.6) : 0, T);
+  BA.vanity.intensity = 3.0 * (t > 1.6 && t < 1.7 ? 0.25 : 1);
+  look(lerp3v(V(BX - 0.62, 1.55, 0.55), V(BX - 0.5, 1.5, -0.1), ease(t / 2.5)), V(BX + 0.15, 1.42, -1.3), 46);
+  focusOn(V(BX + 0.25, 1.42, -1.3));
+}
+
+// S3 "If yours catches you awake": man at the sink; his reflection is not copying him.
+function s3(t, T) {
+  cast(man);
+  man.applyPose(pose({ Head: [0.12, 0, 0], RightArm: [-0.25, 0, -0.08], LeftArm: [-0.25, 0, 0.08], bob: breathe(T) }));
+  man.place(BX - 0.12, -0.62, PI);
+  man.setFace(t < 0.75 ? 'neutral' : 'shocked');
+  manR.root.visible = false;
+  manR.applyPose(pose({ Head: [0.05, 0, t > 0.5 ? 0.28 : 0.05], bob: breathe(T) }));
+  manR.place(BX - 0.12, -0.62, PI); manR.setFace('creepy', lerp(0.6, 2.4, clamp01((t - 0.5) / 0.3)));
+  BA.bathMirror.hideInMirror = [man.root]; BA.bathMirror.onlyInMirror = [manR.root];
+  look(lerp3v(V(BX + 0.78, 1.95, 0.75), V(BX + 0.7, 1.9, 0.45), ease(t / 1.4)), V(BX - 0.2, 1.6, -1.48), 46);
+  focusOn(V(BX - 0.05, 1.7, -1.9));
+}
+
+// S4 "it takes your place": the reflection is out in the bathroom, the man is trapped in the glass.
+function s4(t, T) {
+  cast(manR);
+  manR.applyPose(pose({ Head: [0.05, 0, 0.22 + 0.04 * Math.sin(steps(T) * 9)], bob: breathe(T) }));
+  manR.place(BX + 0.25, -0.15, -0.2); manR.setFace('creepy', 2.4);
+  man.root.visible = false;
+  const pound = Math.abs(Math.sin(T * 9));
+  man.applyPose(pose({ RightArm: [-1.9 + 0.35 * pound, 0, -0.1], LeftArm: [-1.9 + 0.35 * (1 - pound), 0, 0.1], Head: [-0.1, 0, 0], Torso: [0.1, 0, 0] }));
+  man.place(BX - 0.18, -1.12, PI); man.setFace('crying');
+  BA.bathMirror.onlyInMirror = [man.root]; BA.bathMirror.hideInMirror = [manR.root];
+  BA.bathMirror.setRipple(0.4, 0.45, 0.25 * pound, T);
+  look(lerp3v(V(BX - 0.1, 1.6, 1.8), V(BX - 0.07, 1.6, 1.5), ease(t / 1.2)), V(BX + 0.05, 1.5, -1.0), 52);
+  focusOn(V(BX + 0.25, 1.75, -0.15));
+  if (t < 0.12) cam.shake(camera, T, 0.03);
+}
+
+// S5 "So we cover every mirror at night": the brother throws a sheet over the hallway mirror.
+function s5(t, T) {
+  cast(bro);
+  const throwK = clamp01((t - 0.2) / 0.35);
+  const up = t < 0.2 ? -2.75 : lerp(-2.75, -1.25, easeOut(throwK));
+  bro.applyPose(pose({ RightArm: [up, 0, 0.15], LeftArm: [up, 0, -0.15], Torso: [0.08 * throwK, 0, 0], Head: [-0.05, 0, 0] }));
+  bro.place(HX - 0.22, -0.92, -PI / 2); bro.setFace('scared');
+  HL.sheet.visible = true; HL.fallen.visible = false;
+  HL.sheet.set(clamp01((t - 0.22) / 0.7), T);
+  hallLights(T, 0);
+  look(lerp3v(V(HX + 0.85, 1.65, 1.5), V(HX + 0.8, 1.6, 1.2), ease(t / 1.2)), V(HX - 0.8, 1.25, -1.0), 56);
+  focusOn(V(HX - 0.4, 1.4, -0.92));
+}
+
+// S6 (cont.) tracking down the hallway past covered mirrors.
+function s6(t, T) {
+  cast(bro);
+  const z = lerp(0.6, -0.9, t / 1.06);
+  bro.applyPose(CLIPS.walk(T, { speed: 1.7 })); bro.place(HX + 0.05, z, PI); bro.setFace('neutral');
+  HL.sheet.visible = true; HL.sheet.set(1); HL.fallen.visible = false;
+  hallLights(T, 0);
+  look(V(HX + 0.45, 0.6, z + 2.3), V(HX - 0.05, 1.35, z - 3), 56);
+  focusOn(V(HX, 1.2, z));
+}
+function hallLights(T, L, flick = 0) {
+  HL.moon.intensity = 50 + 260 * L; HL.hemi.intensity = 0.75 + 2.0 * L;
+  HL.sconces.forEach(({ l, shade }, i) => { const f = i === 0 ? 1 - flick : 1; l.intensity = 3.5 * f; shade.material.emissiveIntensity = 2.5 * f; });
+}
+
+// S7 "My little sister Mia sleeps through everything": wide push-in on Mia asleep, mirror covered.
+function s7(t, T) {
+  cast(mia); miaInBed(0, { Head: [0, 0.35, 0], bob: 0 }); mia.setFace('asleep');
+  smSheet.visible = true; smSheet.set(1); BR.sheetOnFloor.visible = false;
+  BR.clock.set('2:58'); bedroomLights(T);
+  look(lerp3v(V(0.9, 1.85, 1.6), V(0.3, 1.6, 0.7), ease(t / 1.5)), V(-1.4, 0.85, -1.6), 46);
+  focusOn(V(-1.8, 0.8, -1.7));
+}
+// S8 close on her sleeping face and the teddy.
+function s8(t, T) {
+  cast(mia); miaInBed(0, { Head: [0, 0.35, 0], bob: breathe(T) * 2 }); mia.setFace('asleep');
+  smSheet.visible = true; smSheet.set(1); BR.sheetOnFloor.visible = false;
+  BR.clock.set('2:58'); bedroomLights(T);
+  look(lerp3v(V(-1.3, 1.5, -1.62), V(-1.4, 1.42, -1.7), ease(t / 1.1)), V(-1.84, 0.82, -1.94), 36);
+  focusOn(V(-1.84, 0.85, -1.94));
+}
+// S9 "Except tonight": Mia's house in the storm, lightning.
+function s9(t, T) {
+  const L = lightningLevel(T, STRIKES);
+  TW.rain.visible = true; TW.rain.update(T);
+  TW.flash.intensity = 9 * L; TW.bolt.show(L); TW.hemi.intensity = 0.5 + 3 * L;
+  scene.backgroundIntensity = 0.45 + 2.5 * L;
+  look(lerp3v(V(4.4, 0.55, TZ + 26.5), V(4.6, 0.6, TZ + 25.6), ease(t / 1.0)), V(7.6, 4.4, TZ + 16), 50);
+  post.focus(9);
+}
+// S10 "2:59": the alarm clock.
+function s10(t, T) {
+  cast(mia); miaInBed(0, { Head: [0, 0.35, 0] }); mia.setFace('asleep');
+  smSheet.visible = true; smSheet.set(1); BR.sheetOnFloor.visible = false;
+  BR.clock.set(t < 0.12 ? '2:58' : '2:59'); bedroomLights(T);
+  look(lerp3v(V(-0.55, 0.8, -1.45), V(-0.62, 0.76, -1.6), ease(t / 1.0)), V(-0.8, 0.665, -2.09), 36);
+  focusOn(V(-0.8, 0.665, -2.09));
+}
+// S11 "Thunder. Mia sat up": the flash wakes her, she sits bolt upright.
+function s11(t, T) {
+  const L = lightningLevel(T, STRIKES);
+  cast(mia);
+  const k = ease(clamp01((T - 15.45) / 0.45));
+  const look_ = T > 15.0 ? Math.sin((T - 15.0) * 5) * 0.25 : 0;
+  miaInBed(k, { Head: [0, lerp(0.35, look_, clamp01((T - 14.9) / 0.2)), 0] });
+  mia.setFace(T < 14.95 ? 'asleep' : 'scared');
+  smSheet.visible = true; smSheet.set(1); BR.sheetOnFloor.visible = false;
+  BR.clock.set('2:59'); bedroomLights(T, { L });
+  look(lerp3v(V(-0.35, 1.65, 0.45), V(-0.55, 1.6, 0.15), ease(t / 1.6)), V(-1.85, 1.0, -1.45), 50);
+  if (T > 14.42) cam.shake(camera, T, 0.012 * (1 - clamp01((T - 14.9) / 1)));
+  focusOn(V(-1.85, 1.1, -1.4));
+}
+function miaSitting(T, face = 'scared', o = {}) {
+  cast(mia);
+  miaInBed(1, { Head: [0.05, 0.15 * Math.sin(T * 1.3), 0], LeftArm: [-0.6, 0, 0.3], RightArm: [-0.6, 0, -0.3], ...o });
+  mia.setFace(face);
+}
+// S12 "and her mirror wasn't covered": slow push on the bare standing mirror, sheet on the floor; clock flips to 3:00.
+function s12(t, T) {
+  miaSitting(T);
+  BR.clock.set(T < 17.2 ? '2:59' : '3:00'); bedroomLights(T, { fairy: 0.8 });
+  look(lerp3v(V(1.85, 1.3, 0.45), V(1.45, 1.22, -0.35), ease(t / 2.0)), V(0.82, 0.95, -2.05), 42);
+  focusOn(SMC);
+}
+// S13 "Something stepped out": the glass ripples and Mia's reflection walks out of it.
+function s13(t, T) {
+  mirrorGlowLevel = 1.2;
+  miaSitting(T);
+  cast(mia, miaR);
+  const k = clamp01((t - 0.2) / 1.25);
+  const p = OUT_START.clone().lerp(OUT_END, ease(k));
+  miaR.applyPose(blendPoses(CLIPS.walk(steps(T, 10), { speed: 1.3 }), pose(), ease((k - 0.85) / 0.15)));
+  miaR.place(p.x, p.z, -0.45); miaR.setFace('neutral', 0);
+  BR.standMirror.hideInMirror = [mia.root];
+  BR.standMirror.setRipple(0.5, 0.45, k > 0 && k < 0.75 ? 1.2 * Math.sin(k / 0.75 * PI) : 0, T);
+  BR.clock.set('3:00'); bedroomLights(T, { fairy: 0.6, lamp: T > 18.4 && T < 18.5 ? 0.2 : 0.9 });
+  look(lerp3v(V(0.05, 1.1, 0.25), V(0.12, 1.08, 0.0), ease(t / 1.5)), V(0.78, 0.9, -1.9), 46);
+  focusOn(V(p.x, 1.0, p.z));
+}
+function miaROut(T, heading, o = {}, face = 'neutral', glow = 0) {
+  cast(mia, miaR);
+  miaR.applyPose(pose({ bob: breathe(T), ...o }));
+  miaR.place(OUT_END.x, OUT_END.z, heading); miaR.setFace(face, glow);
+  BR.standMirror.hideInMirror = [mia.root];
+  BR.clock.set('3:00');
+}
+// S14 "Her height. Her pajamas.": worm's-eye tilt-up from her bare feet to her face.
+function s14(t, T) {
+  mirrorGlowLevel = 0.7;
+  miaSitting(T, 'scared'); miaROut(T, -0.45);
+  bedroomLights(T, { fairy: 0.5, lamp: 0.8 });
+  cam.tiltUp(camera, t, 1.25, [OUT_END.x - 0.48 + 0.25, 0.1, OUT_END.z + 1.0], [OUT_END.x, 0.25, OUT_END.z], [OUT_END.x, 1.3, OUT_END.z], 62);
+  focusOn(V(OUT_END.x, 0.7, OUT_END.z));
+}
+// S15 "Her smile...": from Mia's side, the reflection turns to her and smiles.
+function s15(t, T) {
+  mirrorGlowLevel = 0.7;
+  miaSitting(T, 'scared'); miaROut(T, -1.55, { Head: [0, lerp(0.6, 0, ease(t / 0.35)), 0] }, t < 0.45 ? 'neutral' : 'happy', 0);
+  bedroomLights(T, { fairy: 0.5, lamp: 0.8 });
+  look(lerp3v(V(-0.75, 1.32, -1.0), V(-0.5, 1.3, -1.08), ease(t / 0.95)), V(OUT_END.x, 1.2, OUT_END.z), 40);
+  focusOn(V(OUT_END.x, 1.27, OUT_END.z));
+}
+// S16 "too wide": snap zoom, the grin stretches, head jerks sideways.
+function s16(t, T) {
+  mirrorGlowLevel = 0.7;
+  const jerk = t > 0.32 ? 0.42 : t > 0.28 ? 0.2 : 0;
+  miaSitting(T, 'scared'); miaROut(T, -1.55, { Head: [0.05, 0, jerk] }, 'creepy', lerp(0.6, 1.7, clamp01(t / 0.2)));
+  bedroomLights(T, { fairy: 0.35, lamp: 0.55 + 0.3 * Math.sin(T * 40) });
+  cam.snapZoom(camera, t, 40, 27, [-0.5, 1.3, -1.08], [OUT_END.x, 1.27, OUT_END.z], 0.12);
+  if (t > 0.3) { cam.shake(camera, T, 0.008); camera.lookAt(OUT_END.x, 1.27, OUT_END.z); }
+  focusOn(V(OUT_END.x, 1.27, OUT_END.z));
+}
+// S17 "It only takes what it sees awake": the brother freezes in the doorway.
+function s17(t, T) {
+  mirrorGlowLevel = 0.7;
+  miaSitting(T, 'scared'); miaROut(T, -1.55, {}, 'creepy', 2.2);
+  cast(mia, miaR, bro);
+  bro.applyPose(blendPoses(CLIPS.scared(T), pose({ Head: [-0.05, 0.2, 0] }), 0.3)); bro.place(2.95, 0.72, -PI / 2);
+  bro.setFace(t < 0.5 ? 'shocked' : 'scared');
+  bedroomLights(T, { fairy: 0.4, lamp: 0.7 });
+  look(lerp3v(V(0.95, 1.38, -0.15), V(1.25, 1.4, 0.05), ease(t / 1.4)), V(2.8, 1.45, 0.72), 38);
+  cam.shake(camera, T, 0.006);
+  focusOn(V(2.9, 1.5, 0.72));
+}
+// S18 "So I held a mirror...": he grabs the hand mirror off the nightstand next to the clock (3:00).
+function s18(t, T) {
+  miaSitting(T, 'scared'); cast(mia, bro);
+  const reach = ease(clamp01(t / 0.35)), lift = ease(clamp01((t - 0.5) / 0.4));
+  bro.applyPose(pose({ Torso: [0.5 * reach - 0.3 * lift, 0, 0], LeftArm: [lerp(-0.2, -0.75, reach) - 0.9 * lift, 0, 0.05], RightArm: [-0.2, 0, -0.1], Head: [0.25 * reach, 0, 0],
+    LeftLeg: [-0.5 * reach + 0.3 * lift, 0, 0], RightLeg: [-0.5 * reach + 0.3 * lift, 0, 0] }));
+  bro.place(-0.42, -1.45, PI); bro.setFace('scared');
+  onlyArm(bro, 'LeftArm');
+  const rest = V(-0.98, 0.615, -1.72);
+  handMirror.visible = true;
+  const grab = handWorld(bro, 'Left').add(V(0, -0.1, 0));
+  const held = t > 0.4;
+  handMirror.position.copy(held ? grab : rest);
+  handMirror.rotation.set(held ? 0 : -PI / 2, held ? 0.3 : 0.4, 0);
+  BR.clock.set('3:00'); bedroomLights(T, { fairy: 0.4, lamp: 0.7 });
+  look(lerp3v(V(-0.95, 1.12, -1.05), V(-0.98, 1.05, -1.2), ease(t / 1.1)), V(-0.85, 0.66, -2.0), 44);
+  focusOn(V(-0.9, 0.66, -1.95));
+}
+// S19 "...to her face": over Mia's shoulder, he holds the mirror up; the reflection leans in.
+const MIRROR_AT = V(-1.85, 1.0, -0.97);
+// the brother kneels on the bed behind Mia and holds the hand mirror out in front of her face
+function broKneel(T) {
+  bro.applyPose(pose({ Torso: [0.12, 0, 0], LeftLeg: [1.45, 0, 0], RightLeg: [1.45, 0, 0], RightArm: [-1.5, 0, -0.32], LeftArm: [-0.9, 0, 0.25],
+    Head: [0.15, 0.25, 0], bob: breathe(T) }));
+  bro.place(-1.6, -1.68, 0, 0.12); bro.setFace('scared');
+}
+function s19(t, T) {
+  mirrorGlowLevel = 0.7;
+  miaSitting(T, 'scared', { Head: [-0.05, 0, 0] }); cast(mia, bro, miaR);
+  broKneel(T);
+  handMirror.visible = true; handMirror.position.copy(MIRROR_AT); handMirror.rotation.set(0.18, 0, 0);
+  const k = ease(clamp01(t / 1.2));
+  const lean = lerp(0.15, 0.62, k);
+  miaR.applyPose(pose({ Torso: [lean, 0, 0], Head: [-lean * 0.6, 0, 0.1 * Math.sin(steps(T) * 3)], LeftLeg: [-lean, 0, 0], RightLeg: [-lean, 0, 0],
+    LeftArm: [-0.3, 0, 0.15], RightArm: [-0.3, 0, -0.15] }));
+  miaR.place(-1.83, lerp(0.75, 0.38, k), PI); miaR.setFace('creepy', 2.2);
+  BR.clock.set('3:00'); bedroomLights(T, { fairy: 0.35, lamp: 0.6 });
+  look(lerp3v(V(-0.75, 1.45, 1.05), V(-0.82, 1.45, 0.85), ease(t / 1.2)), V(-1.8, 1.3, -0.9), 50);
+  focusOn(V(-1.85, 1.45, -1.0));
+}
+// S20 "It saw itself": from behind the reflection's head, the hand mirror shows its own grin.
+function s20(t, T) {
+  mirrorGlowLevel = 0.7;
+  miaSitting(T, 'scared'); cast(mia, bro, miaR);
+  broKneel(T);
+  handMirror.visible = true; handMirror.position.copy(MIRROR_AT); handMirror.rotation.set(0.18, 0, 0);
+  miaR.applyPose(pose({ Torso: [0.62, 0, 0], Head: [-0.37, 0, 0.05], LeftLeg: [-0.62, 0, 0], RightLeg: [-0.62, 0, 0], LeftArm: [-0.3, 0, 0.15], RightArm: [-0.3, 0, -0.15] }));
+  miaR.place(-1.83, 0.38, PI); miaR.setFace('creepy', 2.4);
+  handGlass.hideInMirror = [mia.root, bro.root];
+  BR.clock.set('3:00'); bedroomLights(T, { fairy: 0.35, lamp: 0.6 });
+  const head = V(-1.83, 1.12, 0.05);
+  look(lerp3v(V(-1.8, 1.58, 0.6), V(-1.82, 1.56, 0.48), ease(t / 1.1)), V(-1.85, 1.45, -0.97), 30);
+  focusOn(V(-1.85, 1.48, -0.97));
+}
+// S21 "Thought she was already one of them": the reflection tilts its head... and straightens up.
+function s21(t, T) {
+  mirrorGlowLevel = 0.7;
+  miaSitting(T, 'scared'); cast(mia, miaR);
+  handMirror.visible = true; handMirror.position.copy(MIRROR_AT); handMirror.rotation.set(0.18, 0, 0);
+  const tilt = steps(T, 6);
+  miaR.applyPose(pose({ Torso: [lerp(0.62, 0.1, ease((t - 0.6) / 0.5)), 0, 0], Head: [-0.2, 0, lerp(0.05, 0.55, ease(clamp01((tilt - 27.75) / 0.5)))],
+    LeftLeg: [-0.4, 0, 0], RightLeg: [-0.4, 0, 0], LeftArm: [-0.2, 0, 0.1], RightArm: [-0.2, 0, -0.1] }));
+  miaR.place(-1.83, 0.38, PI); miaR.setFace('creepy', 2.2);
+  BR.clock.set('3:00'); bedroomLights(T, { fairy: 0.35, lamp: 0.6 });
+  look(lerp3v(V(-1.4, 0.95, -1.05), V(-1.45, 0.97, -0.92), ease(t / 1.15)), V(-1.83, 1.15, 0.2), 46);
+  focusOn(V(-1.83, 1.25, 0.25));
+}
+// S22 "And went back in": it walks backwards into the standing mirror, which ripples shut. Orbit.
+function s22(t, T) {
+  mirrorGlowLevel = 1.2;
+  miaSitting(T, 'scared'); cast(mia, miaR);
+  const k = clamp01(t / 0.95);
+  const p = OUT_END.clone().lerp(OUT_START, ease(k));
+  miaR.applyPose(CLIPS.walk(-steps(T, 10), { speed: 1.4 })); miaR.place(p.x, p.z, -0.45); miaR.setFace('creepy', 2.0);
+  const inside = k > 0.7;
+  BR.standMirror.hideInMirror = inside ? [] : [mia.root];
+  BR.standMirror.setRipple(0.5, 0.45, k > 0.4 ? 1.3 * (1 - clamp01((t - 0.55) / 0.5)) : 0, T);
+  BR.clock.set('3:00'); bedroomLights(T, { fairy: 0.5, lamp: 0.8 });
+  cam.orbit(camera, t, 1.05, [0.72, 0.95, -1.75], 2.3, 1.25, 0.35, -0.2, 46);
+  focusOn(V(p.x, 1.0, p.z));
+}
+// S23 relief: he hugs her (warm light back).
+function s23(t, T) {
+  cast(mia, bro);
+  miaInBed(1, { LeftArm: [-1.5, 0, -0.2], RightArm: [-1.5, 0, 0.2], Head: [0.1, 0.25, 0] }); mia.setFace('crying');
+  bro.applyPose(pose({ Torso: [0.25, 0, 0], RightArm: [-1.45, 0, 0.45], LeftArm: [-1.45, 0, -0.45], Head: [0.15, 0, 0], LeftLeg: [-0.25, 0, 0], RightLeg: [-0.25, 0, 0] }));
+  bro.place(-1.22, -0.98, -PI / 2 - 0.35); bro.setFace('relieved');
+  BR.clock.set('3:00'); bedroomLights(T, { fairy: 1.1, lamp: 1.25 });
+  look(lerp3v(V(-1.95, 1.5, 0.55), V(-1.9, 1.47, 0.35), ease(t / 0.6)), V(-1.65, 1.3, -1.1), 46);
+  focusOn(V(-1.55, 1.3, -1.15));
+}
+// S24 "3:01".
+function s24(t, T) {
+  cast();
+  BR.clock.set(t < 0.12 ? '3:00' : '3:01'); bedroomLights(T, { fairy: 1, lamp: 1.1 });
+  look(lerp3v(V(-0.55, 0.8, -1.45), V(-0.62, 0.76, -1.6), ease(t / 0.9)), V(-0.8, 0.665, -2.09), 36);
+  focusOn(V(-0.8, 0.665, -2.09));
+}
+// S25 "Every reflection went back...": hallway, he walks past the bare mirror; it shows the hall, not him.
+function s25(t, T) {
+  cast(bro);
+  const k = clamp01(t / 1.2);
+  const z = lerp(0.15, -1.45, k);
+  const walking = t < 1.1;
+  bro.applyPose(walking ? CLIPS.walk(T, { speed: 1.6 }) : blendPoses(CLIPS.walk(T, { speed: 1.6 }), pose({ Head: [0, -0.9, 0] }), ease((t - 1.1) / 0.25)));
+  bro.place(HX - 0.3, z, PI); bro.setFace('neutral');
+  HL.sheet.visible = false; HL.fallen.visible = true;
+  HL.hallMirror.hideInMirror = [bro.root];
+  hallLights(T, 0, T > 32.2 && T < 32.28 ? 0.7 : 0);
+  look(lerp3v(V(HX + 0.95, 1.42, 0.55), V(HX + 0.92, 1.4, 0.3), ease(t / 1.45)), V(HX - 1.0, 1.3, -0.95), 44);
+  focusOn(V(HX - 0.6, 1.3, -0.6));
+}
+// S26 "except mine": from inside the mirror, he stares at a glass with no him in it. Behind him, in the dark, his reflection smiles.
+function s26(t, T) {
+  cast(bro, broR);
+  bro.applyPose(pose({ Head: [0.05, 0, 0], bob: breathe(T), LeftArm: [-0.1, 0, 0.1], RightArm: [-0.1, 0, -0.1] }));
+  bro.place(HX - 0.28, -0.72, -PI / 2 - 0.35);
+  bro.setFace(T < 33.25 ? 'neutral' : T < 33.9 ? 'scared' : 'shocked');
+  broR.applyPose(pose({ Head: [0.05, 0, 0.3], bob: breathe(T) }));
+  broR.place(HX + 0.3, 2.2, PI + 0.3); broR.setFace('creepy', T > 33.55 ? 2.8 : 0.6);
+  HL.sheet.visible = false; HL.fallen.visible = true;
+  const L = lightningLevel(T, STRIKES);
+  hallLights(T, L, T > 33.0 ? 1 : 0);
+  const rack = ease(clamp01((T - 33.75) / 0.3));
+  const aim = lerp3v(V(HX - 0.4, 1.55, -0.3), V(HX + 0.0, 1.5, 0.6), rack);
+  if (T < 34.05) look(lerp3v(V(HX - 1.0, 1.6, -1.7), V(HX - 0.98, 1.6, -1.6), ease(t / 1.1)), aim, 48);
+  else cam.snapZoom(camera, T - 34.05, 48, 22, [HX - 0.98, 1.6, -1.6], [HX + 0.3, 1.5, 2.2], 0.1);
+  post.focus(lerp(camera.position.distanceTo(V(HX - 0.28, 1.6, -0.72)), camera.position.distanceTo(V(HX + 0.3, 1.5, 2.2)), rack));
+}
+
+const SHOTS = [
+  [0.00, 2.40, 'town', s1], [2.40, 4.88, 'bathroom', s2], [4.88, 6.28, 'bathroom', s3], [6.28, 7.50, 'bathroom', s4],
+  [7.50, 8.72, 'hallway', s5], [8.72, 9.78, 'hallway', s6], [9.78, 11.30, 'bedroom', s7], [11.30, 12.40, 'bedroom', s8],
+  [12.40, 13.42, 'town', s9], [13.42, 14.38, 'bedroom', s10], [14.38, 16.00, 'bedroom', s11], [16.00, 18.00, 'bedroom', s12],
+  [18.00, 19.55, 'bedroom', s13], [19.55, 20.80, 'bedroom', s14], [20.80, 21.75, 'bedroom', s15], [21.75, 22.88, 'bedroom', s16],
+  [22.88, 24.30, 'bedroom', s17], [24.30, 25.40, 'bedroom', s18], [25.40, 26.62, 'bedroom', s19], [26.62, 27.75, 'bedroom', s20],
+  [27.75, 28.90, 'bedroom', s21], [28.90, 29.95, 'bedroom', s22], [29.95, 30.55, 'bedroom', s23], [30.55, 31.45, 'bedroom', s24],
+  [31.45, 32.90, 'hallway', s25], [32.90, 35.20, 'hallway', s26],
+];
+
+function update(T) {
+  nextMirrorFrame(); post.tick(T);
+  const shot = SHOTS.find(s => T >= s[0] && T < s[1]) || SHOTS[SHOTS.length - 1];
+  useSet(shot[2]);
+  resetFrame();
+  shot[3](T - shot[0], T);
+}
+function overlay(ctx, T) {
+  if (T < 34.55) captions(ctx, T);
+  if (T >= 34.55) { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height); }
+}
+window.SHOTS = SHOTS;
+mountCinematic({ duration: DURATION, update, composer: post.composer, overlay });
+</script>
+</body>
+</html>

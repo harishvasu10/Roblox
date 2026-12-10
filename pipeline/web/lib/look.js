@@ -164,14 +164,14 @@ export function cinematicComposer(renderer, scene, camera, scale, { ao = true, d
 }
 
 // One-word pop captions: yellow fill, thick black outline, drop shadow (competitor style).
-// words = [[startSec, 'word'], ...]. Returns draw(ctx, t). Needs fonts/LilitaOne-Regular.ttf.
+// words = [[startSec, 'word', endSec?, colour?], ...]. Returns draw(ctx, t). Needs fonts/LilitaOne-Regular.ttf.
 export async function popCaptions(words, { y = 0.62, size = 118, fill = '#ffe600', stroke = '#000', font = 'Lilita One' } = {}) {
   const face = new FontFace(font, `url(${ASSET('fonts/LilitaOne-Regular.ttf')})`);
   await face.load(); document.fonts.add(face);
   return (ctx, t) => {
     let cur = null;
     for (const w of words) if (t >= w[0]) cur = w;
-    if (!cur || (cur[2] !== undefined && t > cur[2])) return;
+    if (!cur || (cur[2] != null && t > cur[2])) return;
     const age = t - cur[0];
     const k = age < 0.08 ? 0.7 + 0.45 * (age / 0.08) : age < 0.14 ? 1.15 - 0.15 * ((age - 0.08) / 0.06) : 1;
     const s = ctx.canvas.width / W;
@@ -183,7 +183,7 @@ export async function popCaptions(words, { y = 0.62, size = 118, fill = '#ffe600
     ctx.lineJoin = 'round';
     ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillText(cur[1], 6, 10);
     ctx.lineWidth = size * 0.22; ctx.strokeStyle = stroke; ctx.strokeText(cur[1], 0, 0);
-    ctx.fillStyle = fill; ctx.fillText(cur[1], 0, 0);
+    ctx.fillStyle = cur[3] || fill; ctx.fillText(cur[1], 0, 0);
     ctx.restore();
   };
 }
