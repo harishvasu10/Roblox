@@ -540,7 +540,7 @@ function n1(t, T) { bedroom(T, { lamp: 0.42, fairy: 0.4 }); show(mia, sam); miaI
 function n2(t, T) { const p = S(-4, 2, 0); look(lerpV(S(-16, 3.2, 2.8), S(-15, 3.1, 2.6), ease(t / 2.6)), S(10, 2.6, -1), 44); focusOn(p); }
 function n3(t, T) { bedroom(T, { lamp: 0.42, fairy: 0.4 }); show(mia, sam); miaInBed(0); mia.setFace('asleep'); samInBed(ease(clamp01((t - 0.2) / 0.5))); sam.setFace(t < 0.3 ? 'asleep' : 'scared'); const hd = headOf(sam); look(lerpV(V(0.9, 1.45, 0.5), V(1.0, 1.45, 0.25), ease(t / 1.6)), hd, 44); focusOn(hd); }
 function n4(t, T) { const p = truckAt(0.3, 3.4, 0); look(lerpV(truckAt(2.6, 2.4, 4.6), truckAt(2.0, 2.8, 3.6), ease(t / 1.9)), p, 40); focusOn(p); }
-function n5(t, T) { move(S(5, 0.3, 3.3), S(4.6, 0.35, 3.3), truckAt(1.5, 1.5, 0), t, 1.8, 50); focusOn(truckAt(1.5, 1.4, 0)); }
+function n5(t, T) { move(S(13.8, 0.4, 3.9), S(13.6, 0.45, 3.85), truckAt(2.0, 1.5, 0), t, 1.8, 46); focusOn(truckAt(2.6, 1.2, 0)); }
 function n6(t, T) { CAB.update(T); look(lerpV(V(40.9, 1.75, 1.6), V(40.8, 1.7, 1.3), ease(t / 1.6)), V(40.35, 1.25, -0.25), 46); focusOn(V(40.35, 1.3, -0.25)); }
 function n7(t, T) {   // from Sam's window: the truck stops at Leo's
   const tp = truckAt(-0.5, 1.6, 0);
