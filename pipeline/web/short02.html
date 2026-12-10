@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Short 02 - The Ice Cream Truck Only Comes At Midnight</title>
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+<script type="importmap">
+{ "imports": { "three": "../node_modules/three/build/three.module.js", "three/addons/": "../node_modules/three/examples/jsm/" } }
+</script>
+</head>
+<body>
+<script type="module">
+// Short #2, 2:30. Voice (short02/voiceover_adam_robloxkid_v2_tight.wav) starts at VO = 3 s, after a cold open.
+// How it works: world(T) puts every actor, the truck and the lights where they are at time T (continuous action),
+// then the shot in SHOTS (bottom) picks the set and moves the camera. Captions come from short02_words.js.
+import * as THREE from 'three';
+import { W, H, loadCharacter, CLIPS, blendPoses, cam, lerp, ease, easeOut, clamp01, noise, useFaceAtlas2 } from './lib/roblox.js';
+import { hdriSky, plasticize, cinematicComposer, popCaptions, mountCinematic, dustMotes } from './lib/look.js';
+import { buildRoom, buildKitchen, buildStreet, fogFlow, KX, SZ, SAM_HOUSE, LEO_HOUSE } from './short02/sets.js';
+import { loadTruck, makeTub } from './short02/truck.js';
+import { WORDS as RAW_WORDS } from './short02_words.js';
+
+const VO = 3.0, DURATION = 150.2, BLACK_AT = 148.1, PI = Math.PI;
+const scale = parseFloat(new URLSearchParams(location.search).get('scale') || '1');
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W * scale, H * scale); renderer.setPixelRatio(1);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.2;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(40, W / H, 0.03, 400);
+await hdriSky(renderer, scene, 'dikhololo_night_1k.hdr', { envIntensity: 0.25, bgIntensity: 0.45, blur: 0.0 });
+await useFaceAtlas2();
+const nightSky = scene.background, indoorBg = new THREE.Color(0x040508);
+const streetFog = new THREE.FogExp2(0x0d1226, 0.03), dawnFog = new THREE.FogExp2(0x8d97a8, 0.022);
+const dawnBg = new THREE.Color(0x9fb0c8);
+
+// ---------- sets ----------
+{ const ff = new FontFace('Lilita One', `url(${new URL('../assets/fonts/LilitaOne-Regular.ttf', location.href).href})`); await ff.load(); document.fonts.add(ff); }
+const BR = await buildRoom(scene);
+const KT = await buildKitchen(scene);
+const ST = await buildStreet(scene);
+const CAB = buildCab();
+const SETS = { bedroom: BR, kitchen: KT, street: ST, cab: CAB };
+const dust = dustMotes(BR.group, { box: [-1.2, 1.6, 0.2, 2.4, -2.2, 0.8], color: 0xaabfff, size: 0.012, count: 140 });
+const truck = await loadTruck(ST.group);
+const manFill = new THREE.PointLight(0xffe8cc, 2.2, 4, 2); manFill.position.set(-0.85, 2.15, 2.3); truck.root.add(manFill);   // soft fill on the serving window
+const fogRear = fogFlow(truck.root, { n: 40, origin: [-2.75, 0.8, 0], dir: [-1, -0.45, 0], spread: 2.2, size: [0.7, 1.8], life: 3.2, opacity: 0.09 });
+const groundFog = fogFlow(ST.group, { n: 50, origin: [-30, 0.4, 0], dir: [1, 0, 0], spread: 9, size: [3, 6], life: 40, opacity: 0.12, color: 0x9fb0d0, seed: 9 });
+
+// ---------- cast ----------
+const C = {};
+for (const n of ['brother', 'mia_pj', 'leo', 'icecream_man', 'toby_kid', 'sam_driver', 'kid_a', 'kid_b', 'kid_c']) { C[n] = await loadCharacter(scene, n); plasticize(C[n].root); }
+const extras = [];
+for (const n of ['kid_b', 'kid_c', 'kid_a', 'kid_c', 'kid_b', 'kid_a']) { const c = await loadCharacter(scene, n); plasticize(c.root); extras.push(c); }
+const sam = C.brother, mia = C.mia_pj, leo = C.leo, man = C.icecream_man, toby = C.toby_kid, samD = C.sam_driver;
+const kids = [C.kid_a, C.kid_b, C.kid_c, ...extras];
+const ALL = [sam, mia, leo, man, toby, samD, ...kids];
+const beanieParts = []; sam.root.traverse(o => { if (o.isMesh && /^(Beanie|BeanieCuff|Pompom)/.test(o.name)) beanieParts.push(o); });
+// the brother's back hair tufts read like eyebrows from behind (Short #1 note): hide the back ones
+for (const c of [sam, samD]) {
+  c.root.updateMatrixWorld(true);
+  const hp = new THREE.Vector3().setFromMatrixPosition(c.p.Head.matrixWorld);
+  c.root.traverse(o => { if (o.isMesh && /^Tuft/.test(o.name)) { o.geometry.computeBoundingBox(); const ctr = o.geometry.boundingBox.getCenter(new THREE.Vector3()).applyMatrix4(o.matrixWorld); if (ctr.z < hp.z - 0.02) o.visible = false; } });
+}
+const manHat = []; man.root.traverse(o => { if (o.isMesh && /^PaperHat/.test(o.name)) manHat.push(o); });
+// loose paper hat (travels from the ice cream man's head to Sam's)
+const looseHat = new THREE.Group(); manHat.forEach(o => { const c = o.clone(); c.position.set(0, 0, 0); c.rotation.set(0, 0, 0); looseHat.add(c); }); ST.group.add(looseHat);
+const looseHatOffsets = manHat.map(o => o.position.clone());
+looseHat.children.forEach((c, i) => c.position.copy(looseHatOffsets[i]));
+
+// props
+const coinMat = new THREE.MeshStandardMaterial({ color: 0xffc83a, metalness: 0.6, roughness: 0.3, emissive: 0x8a5a00, emissiveIntensity: 0.9 });
+function coin() { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.008, 24), coinMat); m.castShadow = true; return m; }
+const miaCoins = [coin(), coin()]; miaCoins.forEach(c => scene.add(c));
+const miaSockCoin = coin(); scene.add(miaSockCoin);
+const leoCoin = coin(); scene.add(leoCoin);
+const gum = new THREE.Mesh(new THREE.SphereGeometry(0.1, 20, 14), new THREE.MeshPhysicalMaterial({ color: 0xff8fc4, roughness: 0.3, clearcoat: 0.8, transparent: true, opacity: 0.92 })); scene.add(gum);
+const pockets = [0, 1].map(() => { const m = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.02, 0.16), new THREE.MeshStandardMaterial({ color: 0xf2efe8, roughness: 0.9 })); scene.add(m); return m; });
+// the long grey arm that comes out of the freezer
+const ARM = buildArm(); truck.root.add(ARM.group);
+// steering wheel + seat insert set ("nobody in the driver's seat")
+function buildCab() {
+  const g = new THREE.Group(); g.name = 'cab'; g.position.set(40, 0, 0); scene.add(g);
+  const dash = new THREE.MeshStandardMaterial({ color: 0x8fc9b8, roughness: 0.5 }), dark = new THREE.MeshStandardMaterial({ color: 0x1a1c20, roughness: 0.7 });
+  const seatM = new THREE.MeshStandardMaterial({ color: 0xb8475a, roughness: 0.7 });
+  const add = (geo, m, p, r = [0, 0, 0]) => { const o = new THREE.Mesh(geo, m); o.position.set(...p); o.rotation.set(...r); o.castShadow = o.receiveShadow = true; g.add(o); return o; };
+  add(new THREE.BoxGeometry(2.2, 0.5, 0.6), dash, [0, 1.0, -0.6]);
+  add(new THREE.BoxGeometry(0.9, 0.12, 0.8), seatM, [0.35, 0.55, 0.6]); add(new THREE.BoxGeometry(0.9, 0.9, 0.14), seatM, [0.35, 1.0, 1.0], [-0.15, 0, 0]);
+  add(new THREE.BoxGeometry(3, 0.05, 3), dark, [0, 0.0, 0.3]);
+  const wheel = new THREE.Group(); wheel.position.set(0.35, 1.3, -0.25); wheel.rotation.x = -0.9; g.add(wheel);
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.028, 12, 40), dark); wheel.add(rim);
+  for (let i = 0; i < 3; i++) { const sp = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.24, 0.02), new THREE.MeshStandardMaterial({ color: 0xd8dade, metalness: 1, roughness: 0.25 })); sp.rotation.z = i * 2.094; sp.position.set(Math.sin(i * 2.094) * 0.12, -Math.cos(i * 2.094) * -0.12, 0); wheel.add(sp); }
+  add(new THREE.CylinderGeometry(0.03, 0.03, 0.5), dark, [0.35, 1.15, -0.45], [0.7, 0, 0]);
+  // windshield frame with the dark street outside, passing streetlight glows
+  const frameM = dash;
+  add(new THREE.BoxGeometry(2.4, 0.08, 0.08), frameM, [0, 2.1, -0.95]); add(new THREE.BoxGeometry(0.08, 1.0, 0.08), frameM, [-1.1, 1.6, -0.95]); add(new THREE.BoxGeometry(0.08, 1.0, 0.08), frameM, [1.1, 1.6, -0.95]);
+  const outside = add(new THREE.PlaneGeometry(30, 12), new THREE.MeshBasicMaterial({ color: 0x0a0e1c }), [0, 2, -12]);
+  const glows = [];
+  for (let i = 0; i < 4; i++) { const s = new THREE.Mesh(new THREE.SphereGeometry(0.25, 12, 8), new THREE.MeshBasicMaterial({ color: 0xffc070 })); g.add(s); glows.push(s); }
+  const key = new THREE.PointLight(0x9fd8c8, 3, 4, 1.5); key.position.set(-0.4, 1.9, 0.6); g.add(key);
+  const fill = new THREE.PointLight(0xffb060, 0, 5, 1.5); fill.position.set(0.5, 2.2, -1.2); g.add(fill);
+  g.add(new THREE.HemisphereLight(0x405080, 0x101010, 0.4));
+  return { group: g, wheel, glows, fill, update(t, lit = true) { wheel.rotation.z = 0.5 * Math.sin(t * 1.3) + 0.25 * Math.sin(t * 3.1); glows.forEach((s, i) => { const k = ((t * 0.4 + i * 0.25) % 1); s.position.set(-3 + k * 1.5 * (i % 2 ? -1 : 1) * 2, 3 - k, -10 + k * 9); s.visible = lit; }); fill.intensity = lit ? 2 + 2 * Math.sin(t * 2.6) ** 2 : 0; } };
+}
+function buildArm() {
+  const g = new THREE.Group();
+  const skin = new THREE.MeshPhysicalMaterial({ color: 0x8f989c, roughness: 0.6, clearcoat: 0.2 });
+  const upper = new THREE.Mesh(new THREE.BoxGeometry(1, 0.2, 0.2), skin); upper.geometry.translate(0.5, 0, 0); g.add(upper);
+  const hand = new THREE.Group(); g.add(hand);
+  const palm = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.24, 0.26), skin); palm.position.x = 0.1; hand.add(palm);
+  const fingers = [];
+  for (let i = 0; i < 4; i++) { const f = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.05, 0.05), skin); f.geometry.translate(0.17, 0, 0); f.position.set(0.2, 0.08 - i * 0.055, 0.06); hand.add(f); fingers.push(f); }
+  const thumb = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.05, 0.05), skin); thumb.geometry.translate(0.1, 0, 0); thumb.position.set(0.16, 0.06, -0.1); thumb.rotation.y = 0.6; hand.add(thumb);
+  g.traverse(o => { if (o.isMesh) { o.castShadow = true; } });
+  g.rotation.y = PI;          // reach out of the rear doors (-X in truck space)
+  g.position.set(-2.6, 1.5, 0);
+  return { group: g, set(len, grip = 0, aimY = 0, aimZ = 0) {
+    upper.scale.x = Math.max(0.01, len); hand.position.x = len;
+    g.rotation.z = aimY; g.rotation.y = PI + aimZ;
+    fingers.forEach(f => { f.rotation.z = -grip * 1.4; }); thumb.rotation.z = grip * 0.9;
+    g.visible = len > 0.02;
+  } };
+}
+
+const post = cinematicComposer(renderer, scene, camera, scale, { bloom: 0.55, aperture: 0.003, maxblur: 0.012,
+  grade: { saturation: 1.1, contrast: 1.12, shadowTint: [0.86, 0.94, 1.14], highTint: [1.06, 1.0, 0.94], vignette: 1.25, grain: 0.04 } });
+const WORDS = RAW_WORDS.map(w => [w[0] + VO, w[1], w[2] == null ? null : w[2] + VO, w[3]]);
+const captions = await popCaptions(WORDS, { y: 0.7, size: 112, fill: '#ffffff' });
+
+// ---------- helpers ----------
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const S = (x, y, z) => new THREE.Vector3(x, y, z + SZ);           // street-local -> world
+const pose = (o = {}) => Object.assign({ Torso: [0, 0, 0], Head: [0, 0, 0], LeftArm: [0, 0, 0.05], RightArm: [0, 0, -0.05], LeftLeg: [0, 0, 0], RightLeg: [0, 0, 0], bob: 0 }, o);
+const breathe = (t) => 0.004 * Math.sin(t * 2.2);
+const seg = (T, a, b) => clamp01((T - a) / (b - a));
+const lerpV = (a, b, k) => a.clone().lerp(b, k);
+function look(pos, target, fov) { camera.position.copy(pos); camera.lookAt(target); if (fov) camera.fov = fov; camera.updateProjectionMatrix(); }
+function move(from, to, target, t, dur, fov, { targetTo = null, e = ease } = {}) { const k = e(clamp01(t / dur)); look(lerpV(from, to, k), targetTo ? lerpV(target, targetTo, k) : target, fov); }
+function focusOn(p) { post.focus(camera.position.distanceTo(p)); }
+function headOf(ch) { ch.root.updateMatrixWorld(true); return V(0, 0.22, 0).applyMatrix4(ch.p.Head.matrixWorld); }
+function handOf(ch, side = 'Right') { ch.root.updateMatrixWorld(true); return V(0, -0.66, 0).applyMatrix4(ch.p[side + 'Arm'].matrixWorld); }
+function shake(T, a = 0.02) { cam.shake(camera, T, a); }
+const heading = (dx, dz) => Math.atan2(dx, dz);
+function walkTo(ch, a, b, T, t0, t1, { speed = 1.7, run = false, face = null } = {}) {
+  const k = seg(T, t0, t1); const p = lerpV(a, b, k);
+  const moving = k > 0 && k < 1;
+  ch.applyPose(moving ? (run ? CLIPS.run(T, { speed: 3.2 }) : CLIPS.walk(T, { speed })) : CLIPS.idle(T));
+  ch.place(p.x, p.z, heading(b.x - a.x, b.z - a.z), p.y);
+  return k;
+}
+const show = (...chs) => ALL.forEach(c => { c.root.visible = chs.includes(c); });
+
+// truck placements
+const N1 = { x: 8.85, z: 1.8, rot: 0 };      // night 1, at Leo's (window faces Leo's house, +Z)
+const N2 = { x: -2.85, z: -1.8, rot: PI };   // night 2, at Sam's (window faces Sam's house, -Z)
+function placeTruck(x, z, rot) { truck.root.position.set(x, 0, z); truck.root.rotation.y = rot; }
+function serve(ch, { lean = 0, drop = 0.35, dx = 0 } = {}) {
+  truck.serve(ch);
+  const f = V(Math.sin(truck.root.rotation.y), 0, Math.cos(truck.root.rotation.y));
+  ch.root.position.addScaledVector(f, lean); ch.root.position.y -= drop;
+  ch.root.position.x += dx;
+}
+// streetlight sequences
+function lampsAll(k) { ST.setLights(() => k); }
+function lampsOffWave(T, t0, t1) {  // far (east) to near (west), one by one
+  ST.setLights((l) => { const order = clamp01((60 - l.x) / 120); const tl = lerp(t0, t1, order); return T < tl ? 1 : (T < tl + 0.08 ? 0.3 : 0); });
+}
+function lampsOnWave(T, t0, t1, cx = -2) {   // far to near around cx, popping on
+  ST.setLights((l) => { const d = 1 - clamp01(Math.abs(l.x - cx) / 60); const tl = lerp(t0, t1, d); return T < tl ? 0 : (T < tl + 0.06 ? 1.6 : 1); }, 0.22);
+}
+
+// ---------- the world at time T ----------
+let streetMode = 'night';
+function world(T) {
+  show();
+  // reset bits
+  ARM.set(0); gum.visible = false; pockets.forEach(p => { p.visible = false; }); miaCoins.forEach(c => { c.visible = false; }); miaSockCoin.visible = false; leoCoin.visible = false;
+  looseHat.visible = false; manHat.forEach(o => { o.visible = true; }); beanieParts.forEach(o => { o.visible = T < 77; });
+  truck.leoTub.visible = T > 69; man.setFace('creepy', 1.4); truck.root.visible = true;
+  for (const c of ALL) { c.root.rotation.set(0, 0, 0); c.root.position.y = 0; c.root.scale.setScalar(1); }
+  BR.coin.visible = true; BR.coin.children.forEach(ch => { ch.visible = T < 77 || BR.coinTape.includes(ch); }); BR.coinTape.forEach(t => { t.visible = true; });
+  BR.clock.set(T < 77 ? '11:59' : '11:58');
+  CAB.update(T, true);
+  streetMode = T >= 69.4 && T < 77.7 ? 'dawn' : (T >= 23 && T < 30.6 ? 'dusk' : 'night');
+  let lights = 1, bulbs = 1, doors = 0, menu = T > 69 ? 'leo' : 'base', jiggle = 0, flicker = 0, roll = 0;
+
+  if (T < 12.2) {                                    // cold open + hook: the truck cruising in fog (flash-forward)
+    const x = lerp(-42, -6, T / 12.2); placeTruck(x, 1.8, 0); roll = x; lampsAll(0);
+    serve(man, { drop: 0.35 }); man.root.visible = true; man.applyPose(pose({ Head: [0, 0.3 * Math.sin(T * 0.6), 0], bob: breathe(T) }));
+    jiggle = T > 9.3 ? 1 : 0;
+  } else if (T < 30.6) {                             // rules / bedroom / dusk with Leo: truck away
+    placeTruck(-80, 1.8, 0); lights = 0;
+    lampsAll(1);
+    if (T > 16.8 && T < 19.4) { placeTruck(-10, 1.8, 0); lights = 1; lampsAll(0); }
+  } else if (T < 69.4) {                             // NIGHT 1
+    if (T < 34.2) { lampsOffWave(T, 31.0, 33.9); placeTruck(-80, 1.8, 0); lights = 0; }
+    else {
+      lampsAll(0);
+      const x = T < 37.8 ? lerp(-70, -26, seg(T, 34.2, 37.8)) : T < 41.4 ? lerp(-26, N1.x, easeOut(seg(T, 37.8, 41.4))) : T < 67.6 ? N1.x : lerp(N1.x, 70, Math.pow(seg(T, 67.6, 72), 2));
+      placeTruck(x, N1.z, 0); roll = x;
+    }
+    // ice cream man in the window
+    man.root.visible = true;
+    const leanOut = T < 42.8 ? 0 : T < 53.8 ? ease(seg(T, 42.8, 43.8)) * 0.45 : lerp(0.45, 0.1, seg(T, 53.8, 54.6));
+    serve(man, { lean: leanOut, drop: T > 46.4 && T < 49.25 ? 0.12 : 0.35 });
+    man.applyPose(pose({ Torso: [0.25 * leanOut / 0.45, 0, 0], Head: [-0.1, T > 47 && T < 49 ? 0.15 : 0, T > 44.4 && T < 46.5 ? 0.25 * Math.sin(seg(T, 44.4, 46.5) * PI) : 0],
+      RightArm: [-0.6 * leanOut, 0, -0.1], LeftArm: [-0.4 * leanOut, 0, 0.1], bob: breathe(T) }));
+    man.setFace(T > 53.6 ? 'stare' : (T > 49.2 && T < 50.2) || (T > 52 && T < 53.7) ? 'giggle' : 'creepy', T > 53.6 ? 0.6 : 1.4);
+    flicker = T > 53.8 && T < 55.0 ? 1 : 0;
+    // Leo comes out to the curb, chats, then wanders to the rear doors
+    if (T < 66.9) {
+      leo.root.visible = true;
+      const door = S(LEO_HOUSE[0] + 1.5, 0, 8.6), curb = S(8.0, 0.14, 4.4), rear = S(5.4, 0.14, 3.3);
+      if (T < 49.2) { walkTo(leo, door, curb, T, 41.6, 44.5); leo.setFace(T < 44 ? 'neutral' : 'grin'); if (T > 44.5) { leo.applyPose(CLIPS.idle(T)); leo.place(curb.x, curb.z, PI, 0.14); } }
+      else if (T < 55.2) {
+        leo.place(curb.x, curb.z, PI, 0.14);
+        const pk = seg(T, 50.4, 51.0);
+        leo.applyPose(pose({ LeftArm: [-0.5 * pk, 0, 0.9 * pk], RightArm: [-0.5 * pk, 0, -0.9 * pk], Head: [0, 0, 0.15 * pk], bob: breathe(T) }));
+        if (T > 50.6) { pockets.forEach((p, i) => { p.visible = true; const s = i ? -1 : 1; p.position.copy(S(curb.x + s * 0.32, 0.95, curb.z - 0.02)); }); }
+        leo.setFace(T < 50.3 ? 'neutral' : T < 53.7 ? 'grin' : 'scared');
+      } else {
+        const k = walkTo(leo, curb, rear, T, 55.6, 58.2, { speed: 1.2 });
+        leo.setFace(T < 62.8 ? 'neutral' : 'scream');
+        if (k >= 1) { leo.applyPose(pose({ Torso: [0.25, 0, 0], Head: [-0.1, 0, 0], bob: breathe(T) })); leo.place(rear.x, rear.z, -PI / 2, 0.14); }
+        // grabbed + dragged into the freezer
+        if (T > 64.3) {
+          const g = seg(T, 64.6, 66.4), into = S(N1.x - 2.3, 0.7, N1.z);
+          const p = lerpV(V(rear.x, 0.14, rear.z), into, easeOut(g));
+          leo.place(p.x, p.z, -PI / 2, p.y + 0.3 * Math.sin(g * PI));
+          leo.applyPose(pose({ Torso: [-0.5 * g, 0, 0], LeftArm: [-2.6, 0, 0.4], RightArm: [-2.6, 0, -0.4], LeftLeg: [0.5 * Math.sin(T * 30), 0, 0], RightLeg: [-0.5 * Math.sin(T * 30), 0, 0] }));
+          leo.setFace('scream');
+        }
+      }
+    }
+    // gum bubble + coin earlier (dusk) handled in the dusk block; freezer
+    doors = T < 55.3 ? 0 : T < 66.9 ? ease(seg(T, 55.3, 57.6)) : Math.max(0, 1 - seg(T, 66.9, 67.15));
+    jiggle = T > 60.8 && T < 66 ? 1 : 0;
+    // the arm
+    if (T > 62.9 && T < 66.6) {
+      const out = T < 64.6 ? easeOut(seg(T, 62.9, 64.6)) : 1 - ease(seg(T, 64.6, 66.4));
+      ARM.set(0.2 + 1.65 * out, T > 64.4 ? 1 : 0.1, -0.12, 1.05);
+    }
+  } else if (T < 77.7) {                              // MORNING
+    placeTruck(-36, 3.0, 0.15); lights = 0; bulbs = 0.2; lampsAll(0);
+    sam.root.visible = true;
+    sam.place(LEO_HOUSE[0] - 0.5, SZ + 4.6, PI, 0.14); sam.applyPose(CLIPS.idle(T)); sam.setFace('lost');
+  } else {                                            // NIGHT 2
+    lampsAll(0);
+    if (T >= 105.8) lampsOnWave(T, 105.9, 107.7);
+    const x = T < 137.6 ? N2.x : N2.x - 46 * Math.pow(seg(T, 137.6, 150), 1.4);
+    placeTruck(x, N2.z, N2.rot); roll = -x;
+    // who is in the window
+    const manIn = T < 120.2, kidIn = T >= 120.2 && T < 121.0;
+    if (manIn) {
+      man.root.visible = true;
+      const leanOut = T > 87.6 && T < 92.5 ? 0.4 : T > 108 && T < 120.2 ? 0.45 : 0.15;
+      serve(man, { lean: leanOut, drop: 0.35 });
+      const three = T > 89.2 && T < 91.3;
+      man.applyPose(pose({ Torso: [0.5 * leanOut, 0, 0], Head: [-0.1, 0, T > 87.6 && T < 89.1 ? 0.2 * Math.sin(T * 9) : 0],
+        RightArm: three ? [-2.2, 0, -0.1] : T > 117.6 && T < 119.4 ? [-2.9 + 1.2 * ease(seg(T, 117.8, 118.9)), 0, -0.1] : [-0.3, 0, -0.1], bob: breathe(T) }));
+      man.setFace(T > 104.4 && T < 108 ? 'stare' : T > 108 ? 'neutral' : T > 87.6 && T < 92.4 ? 'giggle' : 'creepy', T > 108 ? 0 : 1.3);
+      if (T > 117.8) manHat.forEach(o => { o.visible = false; });
+      // grey -> pink flash: shrink toward the kid
+      if (T > 119.4) { const k = seg(T, 119.4, 120.2); man.root.scale.setScalar(lerp(1, 0.75, k)); }
+    }
+    if (T >= 120.2) {
+      // Toby, small again; first in the window, then walking home along the sidewalk
+      toby.root.visible = true; toby.setFace(T < 122.5 ? 'shocked' : 'relieved');
+      if (T < 121.0) { serve(toby, { drop: 0.1, lean: 0.2 }); toby.applyPose(pose({ Head: [0.1, 0, 0], LeftArm: [-1.2, 0, 0.2], RightArm: [-1.2, 0, -0.2] })); }
+      else if (T < 126) walkTo(toby, S(-1, 0.14, -4.4), S(-16, 0.14, -4.4), T, 121.3, 126, { speed: 1.5 });
+    }
+    // Mia in the street with the coins
+    if (T > 81.9 && T < 137.6 + 10) {
+      mia.root.visible = true;
+      const spot = S(-2.4, 0.0, -4.45);           // in the street, just off the window
+      if (T < 125.8) {
+        mia.place(spot.x, spot.z, 0.25, 0.14);
+        const hold = T < 93.8;
+        mia.applyPose(pose({ RightArm: hold ? [-1.25, 0, 0.25] : [-0.3, 0, -0.1], LeftArm: hold ? [-1.25, 0, -0.25] : [-0.4, 0, 0.3], Head: [-0.25, 0, 0], bob: breathe(T) }));
+        mia.setFace(T < 86 ? 'neutral' : T < 87.6 ? 'determined' : T < 104 ? 'scared' : T < 113.9 ? 'shocked' : 'crying');
+        if (hold) miaCoins.forEach((c, i) => { c.visible = true; const h = handOf(mia, i ? 'Left' : 'Right'); c.position.copy(h); c.position.y += 0.05; c.rotation.set(PI / 2, 0, 0); });
+        if (T > 104) mia.root.rotation.y = 0.25 + (T > 113.9 && T < 115 ? 0.6 : 0);
+      } else {
+        // after: stands on the curb with Leo, watching the truck leave
+        mia.place(-3.1, SZ - 4.5, T > 137.6 ? -PI / 2 - 0.4 : PI, 0.14); mia.applyPose(CLIPS.idle(T)); mia.setFace(T > 137 ? 'crying' : 'relieved');
+      }
+    }
+    // Sam: runs out of the house, to Mia's side, buys the truck
+    if (T > 94.0 && T < 133.2) {
+      sam.root.visible = true;
+      const doorP = S(SAM_HOUSE[0] + 1.6, 0.2, -8.4), curb = S(-1.4, 0.14, -6.0), street = S(-1.2, 0.14, -4.5);
+      if (T < 97.3) walkTo(sam, doorP, curb, T, 94.1, 97.3, { run: true });
+      else if (T < 99.1) walkTo(sam, curb, street, T, 97.3, 99.1, { run: true });
+      else {
+        sam.place(street.x, street.z, T > 113.9 && T < 114.8 ? -0.6 : -0.15, 0.14);
+        const point = T > 103.2 && T < 104.6;
+        const nod = T > 116.6 && T < 117.4 ? 0.25 * Math.sin(seg(T, 116.6, 117.4) * PI * 2) : 0;
+        sam.applyPose(pose({ RightArm: point ? [-1.7, 0, -0.1] : [-0.1, 0, -0.1], Head: [-0.15 + nod, 0, 0], bob: breathe(T) }));
+        sam.setFace(T < 103 ? 'scared' : T < 113.9 ? 'determined' : T < 117.6 ? 'lost' : 'neutral');
+      }
+      if (T < 99.1) sam.setFace('determined');
+      // the paper hat flies from his head to Sam's
+      if (T > 117.8 && T < 133.2) {
+        looseHat.visible = true;
+        const from = headOf(man), to = headOf(sam);
+        const k = ease(seg(T, 117.9, 118.9));
+        const p = lerpV(from, to, k); p.y += 0.25 * Math.sin(k * PI) - 0.17;
+        looseHat.position.copy(p).sub(ST.group.position); looseHat.rotation.set(0, lerp(truck.root.rotation.y, PI, k), 0);
+      }
+    }
+    // the freezer opens: everyone comes home
+    doors = T < 92.5 ? 0 : T < 104.4 ? 0.45 * ease(seg(T, 92.5, 94)) : T < 114.8 ? 0.45 : T < 125.9 ? 0.45 + 0.55 * ease(seg(T, 114.8, 115.8)) * 0 : 1;
+    if (T >= 114.8 && T < 125.9) doors = 0.45 + 0.55 * ease(seg(T, 114.8, 116));
+    if (T >= 131.5) doors = Math.max(0, 1 - seg(T, 133.0, 133.4));
+    jiggle = T > 125.9 && T < 128 ? 1 : 0;
+    truck.leoTub.visible = T < 127.2;
+    if (T > 126.8 && T < 160) {
+      leo.root.visible = true;
+      const inside = S(N2.x + 2.0, 0.66, N2.z), out = S(N2.x + 3.6, 0.0, N2.z + 0.6), curb = S(-1.6, 0.14, -4.6);
+      if (T < 129) { const k = walkTo(leo, inside, out, T, 127.1, 128.6, { speed: 1.0 }); leo.root.position.y = lerp(0.66, 0, ease(k)); }
+      else if (T < 137.6) walkTo(leo, out, curb, T, 131.0, 133.5, { speed: 1.4 });
+      else { leo.place(curb.x, curb.z, -PI / 2 - 0.3, 0.14); leo.applyPose(CLIPS.idle(T)); }
+      if (T < 131) { const sh = Math.sin(T * 40) * 0.04; leo.applyPose(pose({ Torso: [0.1, 0, sh], LeftArm: [-0.9, 0, -0.7], RightArm: [-0.9, 0, 0.7], LeftLeg: leo.p.LeftLeg.rotation.toArray().slice(0, 3), RightLeg: leo.p.RightLeg.rotation.toArray().slice(0, 3) })); }
+      leo.setFace(T < 131 ? 'shivering' : T < 137.6 ? 'relieved' : 'scared');
+    }
+    if (T > 128.9 && T < 137.6) {
+      kids.forEach((k, i) => {
+        const t0 = 128.9 + (i < 3 ? i * 0.6 : 1.9 + (i - 3) * 0.18);
+        if (T < t0) return;
+        k.root.visible = true;
+        const inside = S(N2.x + 2.0, 0.66, N2.z + (i % 3 - 1) * 0.5), out = S(N2.x + 3.8 + (i % 3) * 0.7, 0, N2.z + (i % 3 - 1) * 1.1);
+        const homeDir = i % 2 ? S(18 + i * 3, 0.14, 9) : S(14 + i * 2.5, 0.14, -9);
+        if (T < t0 + 1.2) { const kk = walkTo(k, inside, out, T, t0, t0 + 1.2, { speed: 1.4 }); k.root.position.y = lerp(0.66, 0, ease(kk)); }
+        else walkTo(k, out, homeDir, T, t0 + 1.2, t0 + 7, { run: true });
+        k.setFace(T < t0 + 1.5 ? 'shivering' : 'happy');
+      });
+    }
+    // Sam is the new driver
+    if (T >= 133.2) {
+      samD.root.visible = true; serve(samD, { drop: 0.2, lean: T < 137.6 ? 0.1 : 0 });
+      samD.applyPose(pose({ Head: [0.05, 0, 0], LeftArm: [-0.2, 0, 0.05], RightArm: [-0.2, 0, -0.05], bob: breathe(T) }));
+      samD.setFace(T < 141.6 ? 'hollow' : 'hollow', T > 145 ? 0.9 : 0);
+    }
+  }
+  if (streetMode === 'dusk') {                       // evening before night 1: Leo and Sam on the sidewalk
+    if (T >= 23) {
+      leo.root.visible = true; sam.root.visible = true;
+      leo.place(LEO_HOUSE[0] - 0.6, SZ + 4.7, -PI / 2 - 0.5, 0.14); sam.place(LEO_HOUSE[0] - 1.6, SZ + 4.4, PI / 2 + 0.3, 0.14);
+      sam.applyPose(CLIPS.idle(T)); sam.setFace(T < 27 ? 'neutral' : 'scared');
+      const talk = Math.sin(T * 7);
+      if (T < 28.6) { leo.applyPose(pose({ RightArm: [-0.8 + 0.3 * talk, 0, -0.4], LeftArm: [-0.2, 0, 0.3], Head: [0, 0, 0.1 * talk], bob: breathe(T) })); leo.setFace('grin'); }
+      else {
+        // flips his coin, catches it, then blows a gum bubble
+        const fl = seg(T, 28.7, 29.4);
+        leo.applyPose(pose({ RightArm: [-1.3, 0, -0.2], LeftArm: [-0.1, 0, 0.1], Head: [-0.1, 0, 0], bob: breathe(T) })); leo.setFace(T < 29.5 ? 'grin' : 'giggle');
+        leoCoin.visible = T < 29.6;
+        const h = handOf(leo); leoCoin.position.copy(h); leoCoin.position.y += 0.08 + 0.7 * Math.sin(fl * PI); leoCoin.rotation.set(T * 25, 0, 0);
+        if (T > 29.6) { gum.visible = true; const hp = headOf(leo); const f = V(Math.sin(leo.root.rotation.y), 0, Math.cos(leo.root.rotation.y)); gum.position.copy(hp).addScaledVector(f, 0.3); gum.position.y -= 0.12; gum.scale.setScalar(0.5 + 1.4 * ease(seg(T, 29.6, 30.6))); }
+      }
+    }
+  }
+  truck.update(T, { lights, bulbs, doors, menu, roll, jiggle, flicker });
+  fogRear.update(T, doors); groundFog.update(T, streetMode === 'dawn' ? 0.6 : 1);
+}
+
+function useSet(name) {
+  for (const k in SETS) SETS[k].group.visible = k === name;
+  if (name === 'street') {
+    if (streetMode === 'dawn') { scene.fog = dawnFog; scene.background = dawnBg; scene.environmentIntensity = 0.9; ST.sun.intensity = 3.0; ST.moonL.intensity = 0; ST.hemi.intensity = 1.8; scene.environmentIntensity = 1.2; ST.hemi.color.set(0xbcc8e0); ST.moonBall.visible = false; }
+    else if (streetMode === 'dusk') { scene.fog = streetFog; streetFog.density = 0.018; scene.background = nightSky; scene.backgroundIntensity = 0.8; scene.environmentIntensity = 0.45; ST.sun.intensity = 0.0; ST.moonL.intensity = 0.7; ST.hemi.intensity = 0.7; ST.hemi.color.set(0x7a6fa0); ST.moonBall.visible = true; }
+    else { scene.fog = streetFog; streetFog.density = 0.017; scene.background = nightSky; scene.backgroundIntensity = 0.45; scene.environmentIntensity = 0.55; ST.sun.intensity = 0; ST.moonL.intensity = 1.5; ST.hemi.intensity = 0.9; ST.hemi.color.set(0x51608f); ST.moonBall.visible = true; }
+  } else { scene.fog = null; scene.background = indoorBg; scene.environmentIntensity = 0.16; }
+}
+
+// ---------- bedroom actors ----------
+const KM = 0.78, A = 0.35 * KM, HIP = V(-1.85, 0.76, -1.23);
+function miaInBed(k, o = {}) {
+  const th = -PI / 2 * (1 - k);
+  mia.applyPose(pose({ Torso: [th, 0, 0], LeftLeg: [-PI / 2 - th, 0, 0], RightLeg: [-PI / 2 - th, 0, 0],
+    LeftArm: [lerp(-0.2, -0.55, k), 0, 0.12], RightArm: [lerp(-0.2, -0.55, k), 0, -0.12], ...o }));
+  mia.place(HIP.x, HIP.z + A * Math.sin(th), 0, HIP.y - (1.05 * KM - A * Math.cos(th)));
+  BR.quilt.shape(k);
+}
+function samInBed(k, o = {}) {      // Sam on his bed (x = 1.8): k 0 lying, 1 sitting up
+  const th = -PI / 2 * (1 - k), A2 = 0.35;
+  sam.applyPose(pose({ Torso: [th, 0, 0], LeftLeg: [-PI / 2 - th, 0, 0], RightLeg: [-PI / 2 - th, 0, 0], LeftArm: [-0.4 * k, 0, 0.12], RightArm: [-0.4 * k, 0, -0.12], ...o }));
+  sam.place(1.8, -1.45 + A2 * Math.sin(th), 0, 0.72 - (1.05 - A2 * Math.cos(th)));
+  beanieParts.forEach(b => { b.visible = false; });
+}
+function bedroom(T, { lamp = 0.6, fairy = 0.5 } = {}) {
+  BR.lamp.intensity = 1.4 * lamp; BR.fairy.update(T, fairy); BR.fairy2.update(T, fairy); dust.update(T);
+  BR.moon.intensity = 14; BR.hemi.intensity = 0.75; BR.mirrorGlow.intensity = 0; BR.glassMat.emissiveIntensity = 0.6;
+}
+
+// ======================================================================================
+// SHOTS (t = seconds into the shot, T = seconds into the video)
+// ======================================================================================
+const T0 = V(0, 0, 0);
+const truckAt = (lx, ly, lz) => { truck.root.updateMatrixWorld(true); return V(lx, ly, lz).applyMatrix4(truck.root.matrixWorld); };
+
+// --- cold open + hook ---
+function c1(t, T) {   // fog, darkness, two headlights appear far down the road
+  const tp = truckAt(1.5, 1.2, 0);
+  look(S(-14, 0.5, 0.6), tp, 34); focusOn(tp);
+}
+function c2(t, T) {   // low angle, the truck rolls past, bulbs glowing
+  move(S(-12, 0.35, 3.1), S(-11.2, 0.4, 3.1), truckAt(0, 2.2, 0), t, 2.5, 52); focusOn(truckAt(0, 1.8, 0));
+}
+function h1(t, T) {   // "In this town, the ice cream truck only comes at midnight"
+  move(S(-26, 1.0, 7), S(-23, 1.4, 6.2), truckAt(0, 2.0, 0), t, 3.3, 46); focusOn(truckAt(0, 1.8, 0));
+}
+function h2(t, T) {   // "If you hear its song": speaker horns on the roof, tilt up
+  const p = truckAt(0.3, 3.4, 1.6);
+  look(lerpV(truckAt(-0.2, 2.6, 4.2), truckAt(0.1, 3.1, 3.4), ease(t / 2.6)), lerpV(truckAt(0.4, 2.9, 0), truckAt(0.4, 3.45, 0), ease(t / 2.6)), 38); focusOn(p);
+}
+function h3(t, T) {   // "you have to buy something": the ice cream man in the window, push-in
+  const hd = headOf(man);
+  look(lerpV(truckAt(-0.4, 1.9, 4.6), truckAt(-0.6, 2.05, 3.5), ease(t / 2.5)), hd.clone().add(V(0, -0.2, 0)), 40); focusOn(hd);
+}
+function h4(t, T) {   // "kids who don't pay become the new flavors": menu board + tubs jiggling
+  const m = truckAt(-2.27, 2.05, 1.2);
+  look(lerpV(truckAt(-2.0, 2.0, 3.0), truckAt(-2.2, 2.05, 2.2), ease(t / 1.5)), m, 42); focusOn(m);
+}
+// --- rules (kitchen) ---
+const note = () => V(KX + 0.15, 1.55, -1.72);
+function k1(t, T) { look(lerpV(V(KX + 0.9, 1.6, 0.8), V(KX + 0.45, 1.58, -0.2), ease(t / 1.7)), note(), 42); focusOn(note()); }
+function k2(t, T) { const p = V(KX + 0.13, 1.64, -1.72); look(lerpV(V(KX + 0.2, 1.62, -1.2), V(KX + 0.17, 1.63, -1.35), ease(t / 1.5)), p, 36); focusOn(p); }
+function k3(t, T) { const p = V(KX + 0.13, 1.52, -1.72); look(lerpV(V(KX + 0.05, 1.53, -1.25), V(KX + 0.1, 1.52, -1.38), ease(t / 1.4)), p, 34); focusOn(p); }
+function k4(t, T) { // "never look inside the freezer": quick cut to the rear doors, closed, frost on them (street, night)
+  const d = truckAt(-2.75, 1.6, 0);
+  look(lerpV(truckAt(-5.2, 1.3, 1.5), truckAt(-4.6, 1.4, 1.0), ease(t / 2.0)), d, 46); focusOn(d);
+}
+// --- bedroom: coin, Mia ---
+function b1(t, T) {
+  bedroom(T); show(); const c = V(-0.3, 1.55, -2.34);
+  BR.coinTape.forEach((tp, i) => { tp.visible = t > 0.25 + i * 0.35; });
+  look(lerpV(V(0.1, 1.62, -1.0), V(-0.15, 1.58, -1.65), ease(t / 2.7)), c, 38); focusOn(c);
+}
+function b2(t, T) {   // "My little sister Mia keeps hers in her sock"
+  bedroom(T); show(mia); miaInBed(1, { RightArm: [-1.9, 0, -0.1], Head: [-0.15, 0, 0] }); mia.setFace('happy');
+  miaSockCoin.visible = true; const h = handOf(mia); miaSockCoin.position.copy(h); miaSockCoin.position.y += 0.06; miaSockCoin.rotation.set(PI / 2, 0, T);
+  const hd = headOf(mia);
+  look(lerpV(V(-0.4, 1.45, 0.9), V(-0.7, 1.4, 0.5), ease(t / 2.0)), hd.clone().add(V(0, -0.25, 0)), 44); focusOn(hd);
+}
+// --- dusk: Leo ---
+function d1(t, T) { const p = headOf(leo); look(lerpV(S(LEO_HOUSE[0] - 1.1, 1.5, 1.6), S(LEO_HOUSE[0] - 1.1, 1.5, 2.0), ease(t / 2.0)), S(LEO_HOUSE[0] - 1.1, 1.3, 4.6), 44); focusOn(p); }
+function d2(t, T) { const p = headOf(leo); look(lerpV(S(LEO_HOUSE[0] - 1.9, 1.55, 3.0), S(LEO_HOUSE[0] - 1.7, 1.55, 3.2), ease(t / 1.6)), p, 38); focusOn(p); }
+function d3(t, T) { const p = headOf(leo); look(lerpV(S(LEO_HOUSE[0] - 2.2, 1.35, 2.9), S(LEO_HOUSE[0] - 1.9, 1.45, 3.4), ease(t / 1.8)), p.clone().add(V(0, 0.1, 0)), 36); focusOn(p); }
+// --- night 1 ---
+function n1(t, T) { bedroom(T, { lamp: 0.2, fairy: 0.2 }); show(mia, sam); miaInBed(0); mia.setFace('asleep'); samInBed(0); sam.setFace('asleep'); look(lerpV(V(-0.5, 0.82, -1.5), V(-0.6, 0.78, -1.65), ease(t / 1.2)), V(-0.8, 0.665, -2.09), 34); focusOn(V(-0.8, 0.665, -2.09)); }
+function n2(t, T) { const p = S(-4, 2, 0); look(lerpV(S(-16, 3.2, 2.8), S(-15, 3.1, 2.6), ease(t / 2.6)), S(10, 2.6, -1), 44); focusOn(p); }
+function n3(t, T) { bedroom(T, { lamp: 0.1, fairy: 0.1 }); show(mia, sam); miaInBed(0); mia.setFace('asleep'); samInBed(ease(clamp01((t - 0.2) / 0.5))); sam.setFace(t < 0.3 ? 'asleep' : 'scared'); const hd = headOf(sam); look(lerpV(V(0.9, 1.45, 0.5), V(1.0, 1.45, 0.25), ease(t / 1.6)), hd, 44); focusOn(hd); }
+function n4(t, T) { const p = truckAt(0.3, 3.4, 0); look(lerpV(truckAt(2.6, 2.4, 4.6), truckAt(2.0, 2.8, 3.6), ease(t / 1.9)), p, 40); focusOn(p); }
+function n5(t, T) { move(S(5, 0.3, 3.3), S(4.6, 0.35, 3.3), truckAt(1.5, 1.5, 0), t, 1.8, 50); focusOn(truckAt(1.5, 1.4, 0)); }
+function n6(t, T) { CAB.update(T); look(lerpV(V(40.9, 1.75, 1.6), V(40.8, 1.7, 1.3), ease(t / 1.6)), V(40.35, 1.25, -0.25), 46); focusOn(V(40.35, 1.3, -0.25)); }
+function n7(t, T) {   // from Sam's window: the truck stops at Leo's
+  const tp = truckAt(-0.5, 1.6, 0);
+  look(lerpV(S(SAM_HOUSE[0] + 0.4, 3.8, -8.4), S(SAM_HOUSE[0] + 0.6, 3.75, -8.0), ease(t / 1.3)), lerpV(tp, S(LEO_HOUSE[0], 1.4, 4), 0.3), 40); focusOn(tp);
+}
+function n8(t, T) { const hd = headOf(man); look(lerpV(S(N1.x + 0.6, 1.7, 6.6), S(N1.x + 0.4, 1.8, 5.8), ease(t / 1.4)), hd.clone().add(V(0, -0.3, 0)), 42); focusOn(hd); }
+function n9(t, T) { const hd = headOf(man); const cp = S(N1.x + 0.9, 1.9, 4.7); cam.snapZoom(camera, t, 40, 24, [cp.x, cp.y, cp.z], [hd.x, hd.y, hd.z], 0.12); focusOn(hd); if (t < 0.15) shake(T, 0.03); }
+function n10(t, T) {  // name tag, tilt up to the face
+  faceCam(man, t, { d: 1.35, h: -0.4, fov: 34, aim: [0, lerp(-0.55, 0, ease(clamp01((t - 1.2) / 1.0))), 0] });
+}
+function n11(t, T) { const hd = headOf(man); look(lerpV(S(N1.x - 2.0, 1.5, 5.6), S(N1.x - 1.8, 1.55, 5.4), ease(t / 1)), hd, 40); focusOn(hd); }   // "Got a coin, Leo?" (over Leo's shoulder)
+function n12(t, T) { faceCam(leo, t, { d: 1.9, d2: 1.6, ang: 35, h: -0.4, fov: 48, aim: [0, -0.5, 0] }); }
+function n13(t, T) { faceCam(leo, t, { d: 1.25, d2: 1.05, ang: 25, fov: 36, dur: 1.4 }); }
+function n14(t, T) { const hd = headOf(man); look(lerpV(S(N1.x - 0.6, 2.1, 4.3), S(N1.x - 0.6, 2.1, 3.9), ease(t / 1.2)), hd, 30); focusOn(hd); }
+function n15(t, T) { const d = truckAt(-2.8, 1.5, 0); look(lerpV(truckAt(-6.2, 1.3, -2.6), truckAt(-5.6, 1.4, -2.2), ease(t / 1.5)), d, 50); focusOn(d); }
+function n16(t, T) { bedroom(T, { lamp: 0.1, fairy: 0.1 }); show(sam); samInBed(1, { Head: [0.1, -0.4, 0] }); sam.setFace('shocked'); faceCam(sam, t, { d: 1.3, d2: 1.1, ang: -60, fov: 40, dur: 1.1 }); }
+function n17(t, T) { const p = truckAt(-2.3, 1.6, 0); look(lerpV(truckAt(-3.6, 1.6, -0.2), truckAt(-3.1, 1.6, 0.1), ease(t / 2.4)), lerpV(truckAt(-2.3, 1.0, -0.6), truckAt(-2.3, 1.7, 0.6), ease(t / 2.4)), 46); focusOn(p); }
+function n18(t, T) { const p = truckAt(-2.35, 1.7, 0.2); look(lerpV(truckAt(-3.0, 1.75, 0.5), truckAt(-2.85, 1.72, 0.35), ease(t / 1.5)), p, 36); focusOn(p); }
+function n19(t, T) { const p = S(5.9, 1.3, 2.7); look(lerpV(S(3.0, 1.5, 5.6), S(3.3, 1.5, 5.2), ease(t / 1.9)), p, 46); focusOn(headOf(leo)); if (T > 64.5) shake(T, 0.03); }
+function n20(t, T) { const p = headOf(leo); look(S(3.6, 1.1, 4.9), p, 46); focusOn(p); shake(T, 0.05); }
+function n21(t, T) { const d = truckAt(-2.7, 1.5, 0); look(lerpV(S(1.5, 1.6, 2.8), S(0.5, 1.8, 2.8), ease(t / 2.4)), lerpV(d, truckAt(0, 1.8, 0), ease(t / 2.4)), 44); focusOn(d); if (t < 0.25) shake(T, 0.05); }
+// --- morning ---
+function m1(t, T) { const p = S(LEO_HOUSE[0], 2.5, 12); look(lerpV(S(LEO_HOUSE[0] - 4, 1.5, -1), S(LEO_HOUSE[0] - 3.5, 1.6, 0.2), ease(t / 2.0)), p, 44); focusOn(p); }
+function m2(t, T) { const hd = headOf(sam); look(lerpV(S(LEO_HOUSE[0] - 0.5, 1.6, 1.8), S(LEO_HOUSE[0] - 0.5, 1.6, 2.5), ease(t / 1.9)), hd, 38); focusOn(hd); }
+function m3(t, T) { const m = truckAt(-2.27, 2.05, 0.6); look(lerpV(truckAt(-1.0, 1.9, 6.5), truckAt(-2.2, 2.0, 1.8), ease(t / 3.8)), m, 40); focusOn(m); }
+// --- night 2 ---
+function q1(t, T) { bedroom(T, { lamp: 0.15, fairy: 0.15 }); show(); look(lerpV(V(-0.5, 0.82, -1.5), V(-0.6, 0.78, -1.65), ease(t / 1.2)), V(-0.8, 0.665, -2.09), 34); focusOn(V(-0.8, 0.665, -2.09)); }
+function q2(t, T) { bedroom(T, { lamp: 0.15, fairy: 0.15 }); show(); const c = V(-0.3, 1.55, -2.34); BR.coinTape.forEach(tp => { tp.visible = true; }); look(lerpV(V(-0.1, 1.62, -1.25), V(-0.2, 1.6, -1.55), ease(t / 1.4)), c, 40); focusOn(c); }
+function q3(t, T) { bedroom(T, { lamp: 0.15, fairy: 0.15 }); show(sam); samInBed(1, { Head: [0.05, 1.0, 0] }); sam.setFace('scared'); BR.quilt.shape(1); look(V(0.4, 1.5, 0.6), V(-1.8, 0.7, -1.3), 46); focusOn(V(-1.8, 0.8, -1.3)); }
+function q4(t, T) {   // POV down from the window: Mia in front of the truck
+  const p = headOf(mia);
+  look(lerpV(S(SAM_HOUSE[0] + 0.6, 4.2, -8.6), S(SAM_HOUSE[0] + 0.5, 4.0, -8.2), ease(t / 3.7)), lerpV(truckAt(0.5, 1.5, 0), p, ease(t / 2)), 44); focusOn(p);
+}
+// faceCam: camera in front of a character (ang = degrees around them, 0 = straight on), looking at the head.
+function faceCam(ch, t, { d = 1.3, d2 = null, h = 0, ang = 0, fov = 38, dur = 1.5, aim = [0, 0, 0] } = {}) {
+  const hd = headOf(ch), yaw = ch.root.rotation.y + ang * PI / 180;
+  const dist = d2 == null ? d : lerp(d, d2, ease(clamp01(t / dur)));
+  const p = hd.clone().add(V(Math.sin(yaw) * dist, h, Math.cos(yaw) * dist));
+  look(p, hd.clone().add(V(...aim)), fov); focusOn(hd); return hd;
+}
+function q5(t, T) { faceCam(mia, t, { d: 1.35, d2: 1.1, ang: 12, h: 0.05, fov: 40 }); }        // "I wanna buy Leo back"
+function q6(t, T) { faceCam(man, t, { d: 2.3, d2: 2.0, ang: -45, h: -0.9, fov: 40, aim: [0, -0.2, 0] }); }   // giggle, low angle
+function q7(t, T) { faceCam(man, t, { d: 2.6, d2: 2.2, ang: -30, h: -0.4, fov: 42, aim: [0, -0.3, 0] }); }
+function q8(t, T) {   // "you only have two": both coins in Mia's cupped hand, top-down
+  const h = handOf(mia), yaw = mia.root.rotation.y, rx = Math.cos(yaw), rz = -Math.sin(yaw);
+  miaCoins.forEach((c, i) => { c.visible = true; c.position.set(h.x + rx * (i ? 0.045 : -0.045), h.y + 0.17, h.z + rz * (i ? 0.045 : -0.045)); c.rotation.set(0, 0, 0); });
+  const fw = V(Math.sin(yaw), 0, Math.cos(yaw));
+  const c0 = h.clone().add(V(0, 0.17, 0)); look(c0.clone().addScaledVector(fw, lerp(0.6, 0.5, ease(t / 1.1))).add(V(0, 0.32, 0)), c0, 38); focusOn(c0);
+}
+function q9(t, T) { const d = truckAt(-2.7, 1.4, 0); look(lerpV(S(3.6, 1.0, -4.9), S(3.0, 1.1, -4.6), ease(t / 1.4)), d, 46); focusOn(d); }
+function q10(t, T) { const p = sam.root.position.clone().add(V(0, 1.0, 0)); look(S(SAM_HOUSE[0] - 2.5, 1.3, -3.9), p, 46); focusOn(p); shake(T, 0.03); }
+function q11(t, T) { faceCam(sam, t, { d: 1.4, ang: 15, h: 0.05, fov: 40 }); shake(T, 0.035); }
+function q12(t, T) { faceCam(sam, t, { d: 1.1, d2: 0.85, ang: 30, fov: 36, dur: 1.8 }); }
+function q13(t, T) { const a = headOf(sam), b = headOf(mia); look(lerpV(S(-1.8, 1.4, -6.6), S(-1.8, 1.4, -6.2), ease(t / 2.5)), lerpV(a, b, 0.5).add(V(0, -0.1, 0)), 40); focusOn(a); }
+function q14(t, T) { faceCam(sam, t, { d: 1.2, ang: 40, h: -1.05, fov: 50, aim: [0, 0.1, 0] }); }   // low hero angle
+function q15(t, T) { faceCam(man, t, { d: 2.3, d2: 2.0, ang: 0, fov: 32, dur: 0.9 }); }
+function q16(t, T) { const p = S(-2, 3, 0); look(lerpV(S(26, 6.5, -6), S(24, 6.2, -5.6), ease(t / 2.2)), S(-4, 1.2, 0), 42); focusOn(p); }
+function q17(t, T) { faceCam(man, t, { d: 2.4, d2: 2.0, ang: -15, fov: 32, dur: 2.3 }); }
+function q18(t, T) { CAB.update(T, false); look(lerpV(V(40.9, 1.8, 1.6), V(40.75, 1.7, 1.15), ease(t / 3.0)), V(40.35, 1.15, 0.5), 46); focusOn(V(40.35, 1.15, 0.5)); }
+function q19(t, T) { faceCam(mia, t, { d: 1.4, ang: 20, h: 0.05, fov: 36 }); }
+function q20(t, T) { fogRear.sprites.forEach(f => { f.sp.visible = false; }); const p = truck.leoTub.getWorldPosition(new THREE.Vector3()).add(V(0, 0.05, 0)); const f = V(-Math.cos(truck.root.rotation.y), 0, Math.sin(truck.root.rotation.y)); look(lerpV(p.clone().addScaledVector(f, 1.5).add(V(0, 0.25, 0)), p.clone().addScaledVector(f, 0.8).add(V(0, 0.1, 0)), ease(t / 1.3)), p, 36); focusOn(p); }
+function q21(t, T) { faceCam(sam, t, { d: 1.5, d2: 1.25, ang: 20, fov: 34, dur: 1.2 }); }
+function q22(t, T) { const a = headOf(man), b = headOf(sam); look(lerpV(S(1.4, 1.7, -4.2), S(1.0, 1.8, -4.0), ease(t / 1.6)), lerpV(a, b, 0.5), 46); focusOn(lerpV(a, b, 0.5)); }
+function q23(t, T) { faceCam(man.root.visible ? man : toby, t, { d: 2.3, ang: 0, fov: 34, h: -0.05 }); }
+function q24(t, T) { const p = toby.root.position.clone().add(V(0, 0.9, 0)); look(lerpV(S(2.5, 1.4, -5.6), S(2.2, 1.6, -5.4), ease(t / 4.6)), p, 40); focusOn(p); }
+function q25(t, T) { const d = truckAt(-2.7, 1.4, 0); look(lerpV(S(4.8, 1.3, -1.2), S(4.3, 1.3, -1.3), ease(t / 1)), d, 46); focusOn(d); }
+function q26(t, T) { faceCam(leo, t, { d: 1.6, d2: 1.3, ang: 20, fov: 40 }); }
+function q27(t, T) { const p = S(3, 0.8, -1.5); look(lerpV(S(10, 2.4, -6.5), S(9.4, 2.6, -6.8), ease(t / 2)), p, 48); focusOn(p); }
+function q28(t, T) { const p = S(8, 0.8, 0); look(lerpV(S(-9, 7, -6), S(-8.5, 7.3, -5.6), ease(t / 2.3)), p, 50); focusOn(p); }
+function q29(t, T) { const hd = headOf(samD); const yaw = truck.root.rotation.y; const a = yaw + lerp(0.9, 0.1, ease(t / 1.1)); look(hd.clone().add(V(Math.sin(a) * 1.7, 0, Math.cos(a) * 1.7)), hd, 38); focusOn(hd); }
+function q30(t, T) { faceCam(samD, t, { d: 1.4, h: -0.4, fov: 30, aim: [0, lerp(-0.5, 0, ease(clamp01((t - 1.5) / 1.1))), 0] }); }
+function q31(t, T) { const p = S(-7, 1.6, -2); look(S(0.8, 1.3, -7.6), p, 46); focusOn(headOf(mia)); }
+function q32(t, T) { CAB.update(T, true); look(lerpV(V(40.9, 1.75, 1.6), V(40.7, 1.7, 1.2), ease(t / 1.9)), V(40.35, 1.25, -0.25), 46); focusOn(V(40.35, 1.3, -0.25)); }
+function q33(t, T) { const p = truckAt(2.2, 1.3, 0); look(S(-44, 0.6, -0.6), p, 30); focusOn(p); }
+function q34(t, T) { const p = truckAt(0.5, 3.4, 0); look(lerpV(truckAt(2.6, 3.0, -3.8), truckAt(2.0, 3.2, -3.0), ease(t / 1.8)), p, 40); focusOn(p); }
+function q35(t, T) { faceCam(samD, t, { d: 1.6, d2: 1.0, ang: 0, fov: 34 }); }
+function q36(t, T) {  // final: headlights swing into the lens, flash, cut
+  const p = truckAt(2.3, 1.1, 0);
+  look(S(-52, 0.9, -1.0), p, lerp(34, 22, ease(t / 2.4))); focusOn(p);
+  post.grade.uniforms && post.grade.uniforms.exposure && (post.grade.uniforms.exposure.value = 1);
+}
+
+const SHOTS = [
+  // cold open + hook
+  [0.00, 1.70, 'street', c1], [1.70, 3.00, 'street', c2], [3.00, 4.70, 'street', h1], [4.70, 6.40, 'street', h2],
+  [6.40, 8.20, 'street', h3], [8.20, 9.50, 'street', h1], [9.50, 11.90, 'street', h4],
+  // rules
+  [11.90, 14.00, 'kitchen', k1], [14.00, 15.50, 'kitchen', k2], [15.50, 16.90, 'kitchen', k3], [16.90, 19.30, 'street', k4],
+  // coin + Mia + Leo at dusk
+  [19.30, 22.20, 'bedroom', b1], [22.20, 24.40, 'bedroom', b2], [24.40, 26.90, 'street', d1], [26.90, 28.60, 'street', d2], [28.60, 30.60, 'street', d3],
+  // night 1
+  [30.60, 31.80, 'bedroom', n1], [31.80, 34.20, 'street', n2], [34.20, 35.80, 'bedroom', n3], [35.80, 37.80, 'street', n4],
+  [37.80, 39.50, 'street', n5], [39.50, 41.20, 'cab', n6], [41.20, 42.80, 'street', n7], [42.80, 44.40, 'street', n8],
+  [44.40, 46.50, 'street', n9], [46.50, 49.20, 'street', n10], [49.20, 50.30, 'street', n11], [50.30, 52.10, 'street', n12],
+  [52.10, 53.70, 'street', n13], [53.70, 55.20, 'street', n14], [55.20, 56.70, 'street', n15], [56.70, 58.30, 'bedroom', n16],
+  [58.30, 61.00, 'street', n17], [61.00, 62.80, 'street', n18], [62.80, 64.90, 'street', n19], [64.90, 66.80, 'street', n20],
+  [66.80, 69.40, 'street', n21],
+  // morning
+  [69.40, 71.60, 'street', m1], [71.60, 73.60, 'street', m2], [73.60, 77.70, 'street', m3],
+  // night 2
+  [77.70, 79.20, 'bedroom', q1], [79.20, 81.10, 'bedroom', q2], [81.10, 82.00, 'bedroom', q3], [82.00, 86.00, 'street', q4],
+  [86.00, 87.60, 'street', q5], [87.60, 89.10, 'street', q6], [89.10, 91.30, 'street', q7], [91.30, 92.40, 'street', q8],
+  [92.40, 94.00, 'street', q9], [94.00, 95.70, 'street', q10], [95.70, 97.20, 'street', q11], [97.20, 99.10, 'street', q10],
+  [99.10, 100.60, 'street', q12], [100.60, 103.20, 'street', q13], [103.20, 104.40, 'street', q14], [104.40, 105.70, 'street', q15],
+  [105.70, 108.00, 'street', q16], [108.00, 110.50, 'street', q17], [110.50, 112.20, 'street', q17], [112.20, 113.80, 'cab', q18],
+  [113.80, 114.70, 'street', q19], [114.70, 116.40, 'street', q20], [116.40, 117.60, 'street', q21], [117.60, 119.40, 'street', q22],
+  [119.40, 121.00, 'street', q23], [121.00, 125.80, 'street', q24], [125.80, 126.90, 'street', q25], [126.90, 128.80, 'street', q26],
+  [128.80, 131.00, 'street', q27], [131.00, 133.20, 'street', q28], [133.20, 134.30, 'street', q29], [134.30, 137.40, 'street', q30],
+  [137.40, 139.40, 'street', q31], [139.40, 141.50, 'cab', q32], [141.50, 143.40, 'street', q34], [143.40, 145.30, 'street', q33],
+  [145.30, 146.40, 'street', q35], [146.40, 150.20, 'street', q36],
+];
+
+// per-shot exposure for the bright window close-ups on night 2 (many truck lights)
+const EXPO = { q15: 0.75, q17: 0.75, q20: 0.6, q21: 0.75, q22: 0.85, q23: 0.75, q29: 0.85, q30: 0.8, q35: 0.85, n10: 1.3 };
+function update(T) {
+  post.tick(T);
+  const shot = SHOTS.find(s => T >= s[0] && T < s[1]) || SHOTS[SHOTS.length - 1];
+  world(T);
+  useSet(shot[2]);
+  renderer.toneMappingExposure = EXPO[shot[3].name] ?? 1.2;
+  shot[3](T - shot[0], T);
+}
+function overlay(ctx, T) {
+  if (T < BLACK_AT) captions(ctx, T);
+  if (T >= 147.75 && T < BLACK_AT) { ctx.fillStyle = `rgba(255,250,235,${clamp01((T - 147.75) / 0.3)})`; ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height); }
+  if (T >= BLACK_AT) { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height); }
+}
+window.SHOTS = SHOTS; window.__d = { scene, BR, camera, post };
+mountCinematic({ duration: DURATION, update, composer: post.composer, overlay });
+</script>
+</body>
+</html>

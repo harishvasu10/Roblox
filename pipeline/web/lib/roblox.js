@@ -11,7 +11,14 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 export const W = 1080, H = 1920, FPS = 30;
-export const FACE = { neutral: 0, happy: 1, scared: 2, shocked: 3, asleep: 4, creepy: 5, relieved: 6, crying: 7 };
+export const FACE = { neutral: 0, happy: 1, scared: 2, shocked: 3, asleep: 4, creepy: 5, relieved: 6, crying: 7,
+  // second atlas (assets/faces2.png, call useFaceAtlas2() once before loading characters)
+  grin: 8, stare: 9, giggle: 10, determined: 11, lost: 12, shivering: 13, scream: 14, hollow: 15 };
+let FACES2 = null;
+export async function useFaceAtlas2() {
+  FACES2 = await new THREE.TextureLoader().loadAsync(new URL('../../assets/faces2.png', import.meta.url).href);
+  FACES2.colorSpace = THREE.SRGBColorSpace; FACES2.flipY = false;
+}
 
 // ---------- math helpers ----------
 export const clamp01 = (x) => Math.max(0, Math.min(1, x));
@@ -118,7 +125,8 @@ export class Character {
     this.faceMeshes.forEach(o => {               // give each character its own copy of the face texture
       const m = o.material.clone(); m.map = m.map.clone();
       m.map.repeat.set(0.25, 0.5); m.transparent = true; m.alphaTest = 0.4;
-      o.material = m;
+      o.material = m; o.userData.maps = [m.map];
+      if (FACES2) { const m2 = FACES2.clone(); m2.repeat.set(0.25, 0.5); o.userData.maps.push(m2); }
     });
     this.setFace('neutral');
   }
@@ -128,7 +136,9 @@ export class Character {
     if (c === this._face && glow === this._glow) return;
     this._face = c; this._glow = glow;
     for (const o of this.faceMeshes) {
-      o.material.map.offset.set((c % 4) * 0.25, Math.floor(c / 4) * 0.5);
+      const atlas = c >= 8 && o.userData.maps[1] ? 1 : 0, cc = c % 8;
+      if (o.material.map !== o.userData.maps[atlas]) o.material.map = o.userData.maps[atlas];
+      o.material.map.offset.set((cc % 4) * 0.25, Math.floor(cc / 4) * 0.5);
       o.material.map.needsUpdate = true;
       if (glow) { o.material.emissiveMap = o.material.map; o.material.emissive = new THREE.Color(0xffffff); o.material.emissiveIntensity = glow; }
       else { o.material.emissiveIntensity = 0; }

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Short 02 lookdev: cast + truck</title>
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+<script type="importmap">
+{ "imports": { "three": "../node_modules/three/build/three.module.js", "three/addons/": "../node_modules/three/examples/jsm/" } }
+</script>
+</head>
+<body>
+<script type="module">
+// Frame 0-29: cast lineup. Frame 30+: the truck at night, 3/4 view. Frame 60+: serving window close-up.
+import * as THREE from 'three';
+import { W, H, loadCharacter, loadGLB, CLIPS, useFaceAtlas2 } from './lib/roblox.js';
+import { hdriSky, plasticize, cinematicComposer, mountCinematic } from './lib/look.js';
+import { loadTruck } from './short02/truck.js';
+
+const q = new URLSearchParams(location.search);
+const scale = parseFloat(q.get('scale') || '1');
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W * scale, H * scale); renderer.setPixelRatio(1);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.1;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(30, W / H, 0.05, 200);
+await hdriSky(renderer, scene, 'dikhololo_night_1k.hdr', { envIntensity: 0.35, bgIntensity: 0.4, blur: 0.2 });
+await useFaceAtlas2();
+const key = new THREE.DirectionalLight(0x9fb4ff, 1.2); key.position.set(-4, 8, 6); key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0015; key.shadow.normalBias = 0.04; scene.add(key);
+const warm = new THREE.PointLight(0xffb36b, 30, 12, 1.6); warm.position.set(2, 3.5, 4); scene.add(warm);
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshStandardMaterial({ color: 0x24262b, roughness: 0.7 }));
+floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+
+const names = ['leo', 'icecream_man', 'toby_kid', 'sam_driver', 'kid_a', 'kid_b', 'kid_c'];
+const faces = ['grin', 'giggle', 'lost', 'hollow', 'shivering', 'scared', 'scream'];
+const cast = [];
+for (let i = 0; i < names.length; i++) { const c = await loadCharacter(scene, names[i]); plasticize(c.root); c.place(-3.3 + i * 1.1, 2, 0); c.setFace(faces[i]); cast.push(c); }
+const truck = await loadTruck(scene);
+truck.root.position.set(0, 0, -4);
+const man2 = await loadCharacter(scene, 'icecream_man'); plasticize(man2.root);
+const post = cinematicComposer(renderer, scene, camera, scale, { dof: false, bloom: 0.4, grade: { grain: 0.02 } });
+
+function update(t) {
+  const f = Math.round(t * 30);
+  cast.forEach((c, i) => c.applyPose(CLIPS.idle(t + i)));
+  truck.update(t, { lights: 1, bulbs: 1, doors: f >= 90 ? 1 : 0, menu: f >= 60 ? 'leo' : 'base' });
+  truck.serve(man2);
+  man2.setFace(f >= 60 ? 'creepy' : 'giggle', f >= 60 ? 1.5 : 0);
+  cast.forEach(c => { c.root.visible = f < 30; });
+  if (f < 30) { camera.position.set(0, 1.3, 12); camera.lookAt(0, 1.0, 2); camera.fov = 34; }
+  else if (f < 60) { camera.position.set(5.5, 1.4, 5.5); camera.lookAt(-0.3, 1.6, -4); camera.fov = 50; }
+  else if (f < 90) { camera.position.set(-0.9, 1.9, 0.2); camera.lookAt(-1.0, 2.0, -3); camera.fov = 45; }
+  else { camera.position.set(-6.5, 1.8, -2.5); camera.lookAt(-2.5, 1.6, -4); camera.fov = 45; }
+  camera.updateProjectionMatrix();
+}
+mountCinematic({ duration: 4, update, composer: post.composer });
+</script>
+</body>
+</html>
