@@ -16,20 +16,23 @@ DUR = 150.2
 N = int(SR * DUR)
 A.N = N                      # put() in the shared module clips to this length
 rng = np.random.default_rng(12)
-# v3: the voice starts at 0 with the exaggerated hook. Cue times below are "story time" (the old v2 timeline);
-# new_t() maps them to video time exactly like oldT() in web/short02.html, inverted.
-HOOK_NEW, HOOK_OLD = 4.737, 6.43
+# v4: the voice (voiceover_adam_robloxkid_v4.wav) starts at 0; its hook line ends at 3.13 s. Cue times below are
+# "story time" (the old v2 timeline); new_t() is the inverse of oldT() in web/short02.html.
+HOOK_NEW, HOOK_OLD0, HOOK_OLD = 3.13, 3.0, 6.43
 
 
 def new_t(old):
-    return old * HOOK_NEW / HOOK_OLD if old < HOOK_OLD else old - (HOOK_OLD - HOOK_NEW)
+    return (old - HOOK_OLD0) * HOOK_NEW / (HOOK_OLD - HOOK_OLD0) if old < HOOK_OLD else old - (HOOK_OLD - HOOK_NEW)
 
 
 def put(bus, x, at, gain=1.0, pan=0.0):
-    A.put(bus, x, new_t(at), gain, pan)
+    n = new_t(at)
+    if n < -0.05:            # cold-open cues before the hook are no longer in the video
+        return
+    A.put(bus, x, max(0.0, n), gain, pan)
 
 
-CUT = 151.0                  # story time of the hard cut to black (video 149.3)
+CUT = 152.9                  # story time of the hard cut to black (video 149.6)
 
 
 def noise(d):
@@ -298,10 +301,10 @@ def build():
     for k in range(9):
         put(sfx, footstep(0.2, wood=False), 129.4 + k * 0.5, 0.15, 0.5 * (-1) ** k)
     put(sfx, slam(), 134.45, 0.6)                                                            # doors shut
-    put(sfx, whoosh(0.5), 146.35, 0.35); put(sfx, whoosh(0.5), 147.75, 0.35); put(sfx, whoosh(0.4), 149.15, 0.4)   # angle changes
-    put(sfx, riser(2.2, 140, 900), 148.4, 0.35)
-    put(sfx, whoosh(0.4), 150.25, 0.6)
-    put(sfx, sting(2.0, 392), 150.6, 0.7); put(sfx, boom(1.8, 80, 25), 150.6, 0.85)        # headlights flash, cut
+    put(sfx, whoosh(0.5), 146.35, 0.35); put(sfx, whoosh(0.5), 148.05, 0.35); put(sfx, whoosh(0.4), 149.75, 0.4)   # angle changes
+    put(sfx, riser(2.2, 140, 900), 150.2, 0.35)
+    put(sfx, whoosh(0.4), 151.15, 0.5); put(sfx, whoosh(0.4), 152.05, 0.6)
+    put(sfx, sting(2.0, 392), 152.4, 0.7); put(sfx, boom(1.8, 80, 25), 152.4, 0.85)        # headlights flash, cut
 
     music = np.stack([reverb(music[0], 2.5, 0.35, 1), reverb(music[1], 2.5, 0.35, 2)])
     sfx = np.stack([reverb(sfx[0], 1.6, 0.22, 3), reverb(sfx[1], 1.6, 0.22, 4)])

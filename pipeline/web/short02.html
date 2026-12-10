@@ -280,7 +280,7 @@ function world(T) {
     // ice cream man in the window
     man.root.visible = true;
     const leanOut = T < 42.8 ? 0 : T < 53.8 ? ease(seg(T, 42.8, 43.8)) * 0.45 : lerp(0.45, 0.1, seg(T, 53.8, 54.6));
-    serve(man, { lean: leanOut, drop: T > 46.4 && T < 49.25 ? 0.12 : 0.35 });
+    serve(man, { lean: leanOut, drop: 0.35 - 0.23 * ease(seg(T, 46.15, 46.45)) * (1 - ease(seg(T, 49.2, 49.5))) });   // ducks + pops up smoothly (no snap)
     man.applyPose(pose({ Torso: [0.25 * leanOut / 0.45, 0, 0], Head: [-0.1, T > 47 && T < 49 ? 0.15 : 0, T > 44.4 && T < 46.5 ? 0.25 * Math.sin(seg(T, 44.4, 46.5) * PI) : 0],
       RightArm: [-0.6 * leanOut, 0, -0.1], LeftArm: [-0.4 * leanOut, 0, 0.1], bob: breathe(T) }));
     man.setFace(T > 53.6 ? 'stare' : (T > 49.2 && T < 50.2) || (T > 52 && T < 53.7) ? 'giggle' : 'creepy', T > 53.6 ? 0.6 : 1.4);
@@ -336,11 +336,12 @@ function world(T) {
     const manIn = T < 120.2, kidIn = T >= 120.2 && T < 121.0;
     if (manIn) {
       man.root.visible = true;
-      const leanOut = T > 87.6 && T < 92.5 ? 0.4 : T > 108 && T < 120.2 ? 0.45 : 0.15;
+      const win = (a, b, r) => ease(seg(T, a - r, a)) * (1 - ease(seg(T, b, b + r)));
+      const leanOut = 0.15 + 0.25 * win(87.6, 92.5, 0.35) + 0.3 * win(108, 120.2, 0.35);   // smooth, no pop at the cuts
       serve(man, { lean: leanOut, drop: 0.35 });
-      const three = T > 89.2 && T < 91.3;
+      const three = win(89.5, 91.3, 0.3);   // raises after the cut to q7, not across the q6 lens
       man.applyPose(pose({ Torso: [0.5 * leanOut, 0, 0], Head: [-0.1, 0, T > 87.6 && T < 89.1 ? 0.2 * Math.sin(T * 9) * Math.sin(PI * seg(T, 87.6, 89.1)) : 0],
-        RightArm: three ? [-2.2, 0, -0.1] : T > 117.6 && T < 119.4 ? [-2.9 + 1.2 * ease(seg(T, 117.8, 118.9)), 0, -0.1] : [-0.3, 0, -0.1], bob: breathe(T) }));
+        RightArm: three > 0 ? [-0.3 - 1.9 * three, 0, -0.1] : T > 117.6 && T < 119.4 ? [-2.9 + 1.2 * ease(seg(T, 117.8, 118.9)), 0, -0.1] : [-0.3, 0, -0.1], bob: breathe(T) }));
       man.setFace(T > 104.4 && T < 108 ? 'stare' : T > 108 ? 'neutral' : T > 87.6 && T < 92.4 ? 'giggle' : 'creepy', T > 108 ? 0 : 1.3);
       if (T > 117.8) manHat.forEach(o => { o.visible = false; });
       // grey -> pink flash: shrink toward the kid
@@ -406,8 +407,8 @@ function world(T) {
     if (T > 125.7 && T < 160) {
       leo.root.visible = true;
       const inside = S(N2.x + 2.0, 0.66, N2.z), out = S(N2.x + 3.6, 0.0, N2.z), aside = S(N2.x + 3.9, 0.14, N2.z + 2.3), curb = S(-1.6, 0.14, -4.6);
-      if (T < 128.6) { const k = walkTo(leo, inside, out, T, 127.1, 128.6, { speed: 1.0 }); leo.root.position.y = lerp(0.66, 0, ease(k)); }
-      else if (T < 134) walkTo(leo, out, aside, T, 128.6, 129.5, { speed: 1.4 });   // steps clear of the kids coming out behind him
+      if (T < 128.85) { const k = walkTo(leo, inside, out, T, 127.1, 128.6, { speed: 1.0 }); leo.root.position.y = lerp(0.66, 0, ease(k)); }
+      else if (T < 134) walkTo(leo, out, aside, T, 128.85, 129.7, { speed: 1.4 });   // steps clear of the kids coming out behind him
       else if (T < 137.6) walkTo(leo, aside, curb, T, 134.0, 136.6, { speed: 1.4 });
       else { leo.place(curb.x, curb.z, -PI / 2 - 0.3, 0.14); leo.applyPose(CLIPS.idle(T)); }
       if (T < 131) { const sh = Math.sin(T * 40) * 0.04; leo.applyPose(pose({ Torso: [0.1, 0, sh], LeftArm: [-0.9, 0, -0.7], RightArm: [-0.9, 0, 0.7], LeftLeg: leo.p.LeftLeg.rotation.toArray().slice(0, 3), RightLeg: leo.p.RightLeg.rotation.toArray().slice(0, 3) })); }
@@ -455,7 +456,11 @@ function world(T) {
 }
 
 const cabFog = new THREE.FogExp2(0x0d1430, 0.03), cabBg = new THREE.Color(0x0d1430);
+// lamp poles (thin tall boxes in the street set) that would sweep across a lens riding along with the truck
+const POLES = []; ST.group.traverse(o => { if (o.isMesh && o.geometry.type === 'BoxGeometry') { const p = o.geometry.parameters; if (p.height > 3 && p.width < 0.3 && p.depth < 0.3) POLES.push(o); } });
+function hidePolesNear(r) { const c = camera.position; for (const o of POLES) { const w = o.getWorldPosition(new THREE.Vector3()); if (Math.hypot(w.x - c.x, w.z - c.z) < r) o.visible = false; } }
 function useSet(name) {
+  POLES.forEach(o => { o.visible = true; });
   for (const k in SETS) SETS[k].group.visible = k === name;
   if (name === 'street') {
     if (streetMode === 'dawn') { scene.fog = dawnFog; scene.background = dawnBg; scene.environmentIntensity = 0.9; ST.sun.intensity = 3.0; ST.moonL.intensity = 0; ST.hemi.intensity = 1.8; scene.environmentIntensity = 1.2; ST.hemi.color.set(0xbcc8e0); ST.moonBall.visible = false; }
@@ -513,6 +518,7 @@ function h3(t, T) {   // "you have to buy something": the ice cream man in the w
 function h4(t, T) {   // "kids who don't pay become the new flavors": menu board + tubs jiggling
   const m = truckAt(-2.27, 2.05, 1.2);
   look(lerpV(truckAt(-2.0, 2.0, 3.0), truckAt(-2.2, 2.05, 2.2), ease(t / 1.5)), m, 42); focusOn(m);
+  hidePolesNear(2.4);   // the truck rolls past lamp poles: one swept across the lens
 }
 // --- rules (kitchen) ---
 const note = () => V(KX + 0.15, 1.55, -1.72);
@@ -553,7 +559,7 @@ function n7(t, T) {   // from Sam's window: the truck stops at Leo's
   const tp = truckAt(-0.5, 1.6, 0);
   look(lerpV(S(SAM_HOUSE[0] + 0.4, 3.8, -8.4), S(SAM_HOUSE[0] + 0.6, 3.75, -8.0), ease(t / 1.3)), lerpV(tp, S(LEO_HOUSE[0], 1.4, 4), 0.3), 40); focusOn(tp);
 }
-function n8(t, T) { const hd = headOf(man); look(lerpV(S(N1.x + 0.6, 1.7, 6.6), S(N1.x + 0.4, 1.8, 5.8), ease(t / 1.4)), hd.clone().add(V(0, -0.3, 0)), 42); focusOn(hd); }
+function n8(t, T) { const hd = headOf(man); look(lerpV(S(N1.x + 1.9, 1.6, 6.6), S(N1.x + 1.7, 1.7, 5.9), ease(t / 1.4)), hd.clone().add(V(0, -0.3, 0)), 42); focusOn(hd); }
 function n9(t, T) { const hd = headOf(man); const cp = S(N1.x + 0.9, 1.9, 4.7); cam.snapZoom(camera, t, 40, 24, [cp.x, cp.y, cp.z], [hd.x, hd.y, hd.z], 0.12); focusOn(hd); if (t < 0.15) shake(T, 0.03); }
 function n10(t, T) {  // name tag, tilt up to the face
   faceCam(man, t, { d: 1.35, h: -0.4, fov: 34, aim: [0, lerp(-0.55, 0, ease(clamp01((t - 1.2) / 1.0))), 0] });
@@ -669,7 +675,7 @@ const SHOTS = [
 const EXPO = { n1: 1.6, n2: 1.8, n3: 2.0, n16: 1.5, q1: 1.4, q3: 1.5, q15: 0.75, q17: 0.75, q20: 0.6, q21: 0.75, q22: 0.85, q23: 0.75, q29: 0.85, q30: 0.8, q35: 0.85, n10: 1.3 };
 function update(nT) {
   post.tick(nT);
-  const T = oldT(nT);
+  const T = oldT(nT) + 1e-4;     // nudge: shot starts land exactly on world-event boundaries (T > 94.0 etc.) and showed stale first frames
   const shot = SHOTS.find(s => T >= s[0] && T < s[1]) || SHOTS[SHOTS.length - 1];
   world(T);
   useSet(shot[2]);
