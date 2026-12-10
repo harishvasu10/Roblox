@@ -1,5 +1,6 @@
 // Render a three.js shot page frame by frame with headless Chromium, then encode an MP4.
-// Usage: node render/render.mjs web/test_shot.html out/test_shot [--scale 0.5] [--frames N] [--audio file]
+// Usage: node render/render.mjs web/test_shot.html out/test_shot [--scale 0.5] [--frames N] [--start F] [--audio file]
+// (--start/--frames render a slice of frames for quick checks; the MP4 step then only covers a full run.)
 import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
 import { createServer } from 'node:http';
@@ -11,7 +12,7 @@ const [page_, outDir, ...rest] = process.argv.slice(2);
 const opt = (k, d) => { const i = rest.indexOf(k); return i >= 0 ? rest[i + 1] : d; };
 const scale = parseFloat(opt('--scale', '1'));
 const root = resolve(new URL('..', import.meta.url).pathname);
-const types = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.glb': 'model/gltf-binary', '.png': 'image/png', '.json': 'application/json' };
+const types = { '.hdr': 'application/octet-stream', '.jpg': 'image/jpeg', '.ttf': 'font/ttf', '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.glb': 'model/gltf-binary', '.png': 'image/png', '.json': 'application/json' };
 
 const server = createServer(async (req, res) => {
   try {
@@ -35,8 +36,9 @@ const total = parseInt(opt('--frames', '0')) || await page.evaluate(() => window
 const frames = join(outDir, 'frames');
 await mkdir(frames, { recursive: true });
 const t0 = Date.now();
-for (let f = 0; f < total; f++) {
-  const data = await page.evaluate((f) => { window.renderFrame(f); return document.querySelector('canvas').toDataURL('image/png'); }, f);
+const start = parseInt(opt('--start', '0'));
+for (let f = start; f < total; f++) {
+  const data = await page.evaluate((f) => window.captureFrame ? window.captureFrame(f) : (window.renderFrame(f), document.querySelector('canvas').toDataURL('image/png')), f);
   await writeFile(join(frames, `f_${String(f).padStart(4, '0')}.png`), Buffer.from(data.split(',')[1], 'base64'));
   if (f % 15 === 0) console.log(`frame ${f}/${total}  ${((Date.now() - t0) / 1000).toFixed(1)}s`);
 }

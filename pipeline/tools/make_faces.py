@@ -42,24 +42,24 @@ def draw(img):
     ox, oy = cell(1)
     eyes_oval(d, ox, oy, pupil=(10, WHITE))
     mouth_arc(d, ox, oy)
-    # 2 scared: big eyes, raised brows, small wobbly mouth, sweat drop
+    # 2 scared (classic Roblox style, bold like the competitors): solid eyes with a glint,
+    #   worried brows (inner ends up), small frown, sweat drop
     ox, oy = cell(2)
-    eyes_oval(d, ox, oy, w=70, h=96, fill=WHITE)
+    eyes_oval(d, ox, oy, w=58, h=92, y=205, gap=92, pupil=(11, WHITE))
     for sx in (-1, 1):
-        cx = ox + C // 2 + sx * 95
-        d.ellipse([cx - 35, oy + 152, cx + 35, oy + 248], outline=INK, width=10)
-        d.ellipse([cx - 13, oy + 187, cx + 13, oy + 213], fill=INK)
-        d.line([cx - 40 * sx, oy + 110, cx + 30 * sx, oy + 130], fill=INK, width=12)
-    d.ellipse([ox + 226, oy + 330, ox + 286, oy + 380], outline=INK, width=12)
-    d.polygon([(ox + 400, oy + 120), (ox + 380, oy + 175), (ox + 420, oy + 175)], fill=(120, 200, 255, 255))
-    d.ellipse([ox + 378, oy + 160, ox + 422, oy + 200], fill=(120, 200, 255, 255))
-    # 3 shocked: tiny pupils, big O mouth
+        cx = ox + C // 2 + sx * 92
+        d.line([cx - 48 * sx, oy + 112, cx + 30 * sx, oy + 140], fill=INK, width=22)   # inner end higher = worried
+    mouth_arc(d, ox, oy, w=110, top=335, h=60, width=16, start=200, end=340)
+    d.polygon([(ox + 412, oy + 112), (ox + 392, oy + 170), (ox + 432, oy + 170)], fill=(120, 200, 255, 255))
+    d.ellipse([ox + 390, oy + 152, ox + 434, oy + 196], fill=(120, 200, 255, 255))
+    # 3 shocked: wide white eyes with tiny pupils, raised brows, big O mouth
     ox, oy = cell(3)
     for sx in (-1, 1):
         cx = ox + C // 2 + sx * 95
-        d.ellipse([cx - 45, oy + 150, cx + 45, oy + 250], fill=WHITE, outline=INK, width=10)
-        d.ellipse([cx - 8, oy + 192, cx + 8, oy + 208], fill=INK)
-    d.ellipse([ox + 206, oy + 300, ox + 306, oy + 420], fill=INK)
+        d.ellipse([cx - 50, oy + 145, cx + 50, oy + 255], fill=WHITE, outline=INK, width=16)
+        d.ellipse([cx - 11, oy + 189, cx + 11, oy + 211], fill=INK)
+        d.line([cx - 45, oy + 100, cx + 45, oy + 96], fill=INK, width=20)
+    d.ellipse([ox + 211, oy + 300, ox + 301, oy + 420], fill=INK)
     # 4 asleep: closed eyes, small mouth
     ox, oy = cell(4)
     for sx in (-1, 1):
