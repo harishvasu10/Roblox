@@ -7,6 +7,8 @@ import re, subprocess, sys, json
 from pathlib import Path
 
 FPS, BLACK_AT, DUR = 30, 144.95, 145.4
+import os
+TAG = os.environ.get('TAG', 'v6')
 HOOK_NEW, HOOK_OLD0, HOOK_OLD = 3.13, 3.0, 6.43
 
 
@@ -51,7 +53,7 @@ def review(frames, mix, out, font):
                      f":enable='between(n,{f0},{f1 - 1})'")
     run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', str(FPS), '-i', str(frames / 'f_%04d.png'), '-i', mix,
          '-vf', ','.join(draws), '-c:v', 'libx264', '-preset', 'medium', '-crf', '20', '-pix_fmt', 'yuv420p',
-         '-c:a', 'aac', '-b:a', '192k', '-t', f'{DUR:.2f}', str(out / 'short02_v4_review_reel.mp4')])
+         '-c:a', 'aac', '-b:a', '192k', '-t', f'{DUR:.2f}', str(out / f'short02_{TAG}_review_reel.mp4')])
     W, H, cols = 216, 384, 10
     rows = (len(sh) + cols - 1) // cols
     sheet = Image.new('RGB', (W * cols, H * rows), 'black'); d = ImageDraw.Draw(sheet)
@@ -60,7 +62,7 @@ def review(frames, mix, out, font):
         im = Image.open(frames / f'f_{(f0 + f1) // 2:04d}.png').convert('RGB').resize((W, H))
         x, y = (i % cols) * W, (i // cols) * H
         sheet.paste(im, (x, y)); d.text((x + 8, y + 6), f'{i + 1:02d}', font=fnt, fill='white', stroke_width=3, stroke_fill='black')
-    sheet.save(out / 'short02_v4_contact_sheet.jpg', quality=88)
+    sheet.save(out / f'short02_{TAG}_contact_sheet.jpg', quality=88)
 
 
 if __name__ == '__main__':

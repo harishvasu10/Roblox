@@ -372,7 +372,7 @@ function world(T) {
         mia.applyPose(pose({ RightArm: hold ? [-1.25, 0, 0.25] : [-0.3, 0, -0.1], LeftArm: hold ? [-1.25, 0, -0.25] : [-0.4, 0, 0.3], Head: [-0.25, 0, 0], bob: breathe(T) }));
         mia.setFace(T < 86 ? 'neutral' : T < 87.6 ? 'determined' : T < 104 ? 'scared' : T < 113.9 ? 'shocked' : 'crying');
         if (hold) miaCoins.forEach((c, i) => { c.visible = true; const h = handOf(mia, i ? 'Left' : 'Right'); c.position.copy(h); c.position.y += 0.05; c.rotation.set(PI / 2, 0, 0); });
-        if (T > 104) mia.root.rotation.y = 0.25 + (T > 113.9 && T < 115 ? 0.6 : 0);
+        if (T > 104) mia.root.rotation.y = 0.25 + (T > 113.75 && T < 115 ? 0.6 : 0);
       } else {
         // after: stands on the curb with Leo, watching the truck leave
         mia.place(-3.1, SZ - 4.5, PI + (PI / 2 - 0.4) * ease(seg(T, 137.6, 138.5)), 0.14); mia.applyPose(CLIPS.idle(T)); mia.setFace(T > 137 ? 'crying' : 'relieved');
@@ -411,7 +411,7 @@ function world(T) {
       leo.root.visible = true;
       const inside = S(N2.x + 2.0, 0.66, N2.z), out = S(N2.x + 3.6, 0.0, N2.z), aside = S(N2.x + 3.9, 0.14, N2.z + 2.3), curb = S(-1.6, 0.14, -4.6);
       if (T < 128.85) { const k = walkTo(leo, inside, out, T, 127.1, 128.6, { speed: 1.0 }); leo.root.position.y = lerp(0.66, 0, ease(k)); }
-      else if (T < 137.35) walkTo(leo, out, aside, T, 128.85, 129.7, { speed: 1.4 });   // waits behind the truck, out of the kids' way and out of the window shots   // steps clear of the kids coming out behind him
+      else if (T < 137.4) walkTo(leo, out, aside, T, 128.85, 129.7, { speed: 1.4 });   // waits behind the truck, out of the kids' way and out of the window shots   // steps clear of the kids coming out behind him
       else { leo.place(curb.x, curb.z, -PI / 2 - 0.3, 0.14); leo.applyPose(CLIPS.idle(T)); }
       if (T < 131) { const sh = Math.sin(T * 40) * 0.04; leo.applyPose(pose({ Torso: [0.1, 0, sh], LeftArm: [-0.9, 0, -0.7], RightArm: [-0.9, 0, 0.7], LeftLeg: leo.p.LeftLeg.rotation.toArray().slice(0, 3), RightLeg: leo.p.RightLeg.rotation.toArray().slice(0, 3) })); }
       leo.setFace(T < 131 ? 'shivering' : T < 137.6 ? 'relieved' : 'scared');
@@ -542,6 +542,7 @@ function b1(t, T) {
   BR.coinTape.forEach((tp, i) => { tp.visible = t > 0.25 + i * 0.35; });
   look(lerpV(V(0.1, 1.62, -1.0), V(-0.15, 1.58, -1.65), ease(t / 2.7)), c, 38); focusOn(c);
 }
+function b1b(t, T) { bedroom(T); show(); BR.coinTape.forEach(tp => { tp.visible = true; }); const c = V(-0.3, 1.55, -2.34); look(lerpV(V(-0.85, 1.32, -1.8), V(-0.75, 1.36, -1.95), ease(t / 1.3)), c, 40); focusOn(c); }   // "every night": the coin from low and to the side
 function b2(t, T) {   // "My little sister Mia keeps hers in her sock"
   bedroom(T); show(mia); miaInBed(1, { RightArm: [-1.9, 0, -0.1], Head: [-0.15, 0, 0] }); mia.setFace('happy');
   miaSockCoin.visible = true; const h = handOf(mia); miaSockCoin.position.copy(h); miaSockCoin.position.y += 0.06; miaSockCoin.rotation.set(PI / 2, 0, T);
@@ -549,9 +550,9 @@ function b2(t, T) {   // "My little sister Mia keeps hers in her sock"
   look(lerpV(V(-0.4, 1.45, 0.9), V(-0.7, 1.4, 0.5), ease(t / 2.0)), hd.clone().add(V(0, -0.25, 0)), 44); focusOn(hd);
 }
 // --- dusk: Leo ---
-function d1(t, T) { const p = headOf(leo); look(lerpV(S(LEO_HOUSE[0] - 1.1, 1.5, 1.6), S(LEO_HOUSE[0] - 1.1, 1.5, 2.0), ease(t / 2.0)), S(LEO_HOUSE[0] - 1.1, 1.3, 4.6), 44); focusOn(p); }
-function d2(t, T) { const p = headOf(leo); look(lerpV(S(LEO_HOUSE[0] - 1.9, 1.55, 3.0), S(LEO_HOUSE[0] - 1.7, 1.55, 3.2), ease(t / 1.6)), p, 38); focusOn(p); }
-function d3(t, T) { const p = headOf(leo); look(lerpV(S(LEO_HOUSE[0] - 2.2, 1.35, 2.9), S(LEO_HOUSE[0] - 1.9, 1.45, 3.4), ease(t / 1.8)), p.clone().add(V(0, 0.1, 0)), 36); focusOn(p); }
+function d1(t, T) { const p = headOf(leo); look(lerpV(S(LEO_HOUSE[0] - 1.1, 1.6, 0.6), S(LEO_HOUSE[0] - 1.1, 1.6, 0.95), ease(t / 2.0)), S(LEO_HOUSE[0] - 1.1, 1.2, 4.6), 50); focusOn(p); }
+function d2(t, T) { const p = headOf(leo); look(lerpV(S(LEO_HOUSE[0] - 1.9, 1.55, 3.0), S(LEO_HOUSE[0] - 1.7, 1.55, 3.2), ease(t / 1.6)), p.clone().add(V(0, -0.3, 0)), 48); focusOn(p); }
+function d3(t, T) { const p = headOf(leo); look(lerpV(S(LEO_HOUSE[0] - 2.2, 1.35, 2.9), S(LEO_HOUSE[0] - 1.9, 1.45, 3.4), ease(t / 1.8)), p.clone().add(V(0, -0.2, 0)), 46); focusOn(p); }
 // --- night 1 ---
 function n1(t, T) { bedroom(T, { lamp: 0.42, fairy: 0.4 }); show(mia, sam); miaInBed(0); mia.setFace('asleep'); samInBed(0); sam.setFace('asleep'); look(lerpV(V(-0.5, 0.82, -1.5), V(-0.6, 0.78, -1.65), ease(t / 1.2)), V(-0.8, 0.665, -2.09), 34); focusOn(V(-0.8, 0.665, -2.09)); }
 function n2(t, T) { const p = S(-4, 2, 0); look(lerpV(S(-16, 3.2, 2.8), S(-15, 3.1, 2.6), ease(t / 2.6)), S(10, 2.6, -1), 44); focusOn(p); }
@@ -564,22 +565,24 @@ function n7(t, T) {   // from Sam's window: the truck stops at Leo's
   look(lerpV(S(SAM_HOUSE[0] + 0.4, 3.8, -8.4), S(SAM_HOUSE[0] + 0.6, 3.75, -8.0), ease(t / 1.3)), lerpV(tp, S(LEO_HOUSE[0], 1.4, 4), 0.3), 40); focusOn(tp);
 }
 function n8(t, T) { const hd = headOf(man); look(lerpV(S(N1.x + 1.9, 1.6, 6.6), S(N1.x + 1.7, 1.7, 5.9), ease(t / 1.4)), hd.clone().add(V(0, -0.3, 0)), 42); focusOn(hd); }
-function n9(t, T) { const hd = headOf(man); const cp = S(N1.x + 0.9, 1.9, 4.7); cam.snapZoom(camera, t, 40, 24, [cp.x, cp.y, cp.z], [hd.x, hd.y, hd.z], 0.12); focusOn(hd); if (t < 0.15) shake(T, 0.03); }
+function n9(t, T) { const hd = headOf(man); const cp = S(N1.x + 0.9, 1.9, 4.7); cam.snapZoom(camera, t, 44, 33, [cp.x, cp.y, cp.z], [hd.x, hd.y, hd.z], 0.12); focusOn(hd); if (t < 0.15) shake(T, 0.03); }
 function n10(t, T) {  // name tag, tilt up to the face
   faceCam(man, t, { d: 1.35, h: -0.4, fov: 34, aim: [0, lerp(-0.55, 0, ease(clamp01((t - 1.2) / 1.0))), 0] });
 }
 function n11(t, T) { const hd = headOf(man); look(lerpV(S(N1.x - 2.0, 1.5, 5.6), S(N1.x - 1.8, 1.55, 5.4), ease(t / 1)), hd, 40); focusOn(hd); }   // "Got a coin, Leo?" (over Leo's shoulder)
 function n12(t, T) { faceCam(leo, t, { d: 1.35, d2: 1.2, ang: 55, h: -0.3, fov: 50, aim: [0, -0.4, 0] }); }
 function n13(t, T) { faceCam(leo, t, { d: 1.25, d2: 1.05, ang: 25, fov: 36, dur: 1.4 }); }
-function n14(t, T) { const hd = headOf(man); look(lerpV(S(N1.x - 0.6, 2.1, 4.3), S(N1.x - 0.6, 2.1, 3.9), ease(t / 1.2)), hd, 30); focusOn(hd); }
+function n14(t, T) { const hd = headOf(man); look(lerpV(S(N1.x + 0.5, 2.0, 5.0), S(N1.x + 0.45, 2.0, 4.75), ease(t / 1.2)), hd.clone().add(V(0, -0.35, 0)), 40); focusOn(hd); }   // waist-up, not a giant face
 function n15(t, T) { const d = truckAt(-2.8, 1.5, 0); look(lerpV(truckAt(-6.2, 1.3, -2.6), truckAt(-5.6, 1.4, -2.2), ease(t / 1.5)), d, 50); focusOn(d); }
-function n16(t, T) { bedroom(T, { lamp: 0.42, fairy: 0.4 }); show(sam); samInBed(1, { Head: [0.1, -0.4, 0] }); sam.setFace('shocked'); const h = headOf(sam); look(lerpV(V(0.6, 2.1, 0.2), V(0.95, 2.0, -0.3), ease(t / 1.6)), h.clone().add(V(0, -0.1, 0)), 46); focusOn(h); }   // in-room medium push (faceCam put the lens inside the wardrobe)
-function n17(t, T) { const k = ease(t / 2.6), p = lerpV(truckAt(-2.1, 1.55, 0.1), truckAt(-2.2, 1.65, 0.5), k); look(lerpV(truckAt(-4.55, 2.5, -0.75), truckAt(-4.25, 2.42, -0.6), k), p, 48); focusOn(p); }   // over Leo's shoulder: rows of named tubs on both racks
+function n16(t, T) { bedroom(T, { lamp: 0.42, fairy: 0.4 }); show(sam); samInBed(1, { Head: [0.1, -0.4, 0] }); sam.setFace('shocked'); const h = headOf(sam); look(lerpV(V(0.55, 2.1, 0.3), V(0.75, 2.05, 0.05), ease(t / 1.6)), h.clone().add(V(0, -0.25, 0)), 50); focusOn(h); }   // in-room medium push (faceCam put the lens inside the wardrobe)
+function n17(t, T) { leo.root.visible = false; const k = ease(t / 2.6), p = lerpV(truckAt(-2.1, 1.55, 0.1), truckAt(-2.2, 1.65, 0.5), k); look(lerpV(truckAt(-4.55, 2.5, -0.75), truckAt(-4.25, 2.42, -0.6), k), p, 48); focusOn(p); }   // Leo's POV from the doors: rows of named tubs
+function n17b(t, T) { leo.root.visible = false; const p = truckAt(-2.3, 1.8, 0.6); look(lerpV(truckAt(-3.7, 2.15, -0.3), truckAt(-3.4, 2.1, -0.2), ease(t / 1.6)), p, 42); focusOn(p); }   // POV, closer: the names on the lids
 function n18(t, T) { const p = truckAt(-2.25, 1.5, -0.88); look(lerpV(truckAt(-3.3, 2.15, 0.25), truckAt(-3.15, 2.08, 0.12), ease(t / 1.8)), p, 50); focusOn(p); }   // the tubs that move, centred
 function n19(t, T) { const p = S(5.7, 1.3, N1.z); look(lerpV(S(3.1, 1.5, 4.5), S(3.4, 1.5, 4.2), ease(t / 1.9)), p, 46); focusOn(headOf(leo)); if (T > 64.5) shake(T, 0.03); }
 function n20(t, T) { const p = leo.root.visible ? headOf(leo) : S(6.2, 1.2, N1.z); look(S(3.5, 1.1, 3.9), p, 46); focusOn(p); shake(T, 0.05); }
 function n21(t, T) { const d = truckAt(-2.7, 1.5, 0); look(lerpV(S(1.5, 1.6, 2.8), S(0.5, 1.8, 2.8), ease(t / 2.4)), lerpV(d, truckAt(0, 1.8, 0), ease(t / 2.4)), 44); focusOn(d); if (t < 0.25) shake(T, 0.05); }
 // --- morning ---
+function n21b(t, T) { const p = truckAt(0, 1.5, 0); look(lerpV(S(2.2, 0.35, 0.9), S(2.0, 0.4, 0.7), ease(t / 1.4)), p, 40); focusOn(p); }   // low on the road: the truck drives off, song still playing
 function m1(t, T) { const p = S(LEO_HOUSE[0], 2.5, 12); look(lerpV(S(LEO_HOUSE[0] - 4, 1.5, -1), S(LEO_HOUSE[0] - 3.5, 1.6, 0.2), ease(t / 2.0)), p, 44); focusOn(p); }
 function m2(t, T) { const hd = headOf(sam); look(lerpV(S(LEO_HOUSE[0] - 0.5, 1.6, 1.8), S(LEO_HOUSE[0] - 0.5, 1.6, 2.5), ease(t / 1.9)), hd, 38); focusOn(hd); }
 function m3(t, T) { const m = truckAt(-2.1, 2.0, 1.2); look(truckAt(1.6 + 0.1 * t, 1.25, 5.8), m, 44); focusOn(m); }
@@ -589,6 +592,11 @@ function m5(t, T) { const m = truckAt(-2.27, 2.03, 1.2); look(lerpV(truckAt(-2.2
 function q1(t, T) { bedroom(T, { lamp: 0.42, fairy: 0.4 }); show(); look(lerpV(V(-0.5, 0.82, -1.5), V(-0.6, 0.78, -1.65), ease(t / 1.2)), V(-0.8, 0.665, -2.09), 34); focusOn(V(-0.8, 0.665, -2.09)); }
 function q2(t, T) { bedroom(T, { lamp: 0.42, fairy: 0.4 }); show(); const c = V(-0.3, 1.55, -2.34); BR.coinTape.forEach(tp => { tp.visible = true; }); look(lerpV(V(-0.1, 1.62, -1.25), V(-0.2, 1.6, -1.55), ease(t / 1.4)), c, 40); focusOn(c); }
 function q3(t, T) { bedroom(T, { lamp: 0.42, fairy: 0.4 }); show(sam); samInBed(1, { Head: [0.05, 1.0, 0] }); sam.setFace('scared'); BR.quilt.shape(1); look(V(0.4, 1.5, 0.6), V(-1.8, 0.7, -1.3), 46); focusOn(V(-1.8, 0.8, -1.3)); }
+function q4b(t, T) { const r = mia.root.rotation.y, f = V(Math.sin(r), 0, Math.cos(r)), rt = V(f.z, 0, -f.x), m = mia.root.position, c = lerpV(headOf(man), headOf(mia), 0.45); look(lerpV(m.clone().addScaledVector(f, -2.4).addScaledVector(rt, 0.9).add(V(0, 0.9, 0)), m.clone().addScaledVector(f, -2.1).addScaledVector(rt, 0.8).add(V(0, 0.95, 0)), ease(t / 1.6)), c, 50); focusOn(headOf(mia)); }   // behind Mia: her, the coins up, the truck window
+function q13b(t, T) { m4(t, T); }   // "it never said with money": the menu, all lines in frame
+function q17b(t, T) { const hd = headOf(man), c = hd.clone().add(V(0, -0.35, 0)); look(lerpV(hd.clone().add(V(0.7, 0.45, -2.6)), hd.clone().add(V(0.6, 0.4, -2.3)), ease(t / 1.7)), c, 40); focusOn(hd); }   // high, over the kids: second angle   // "he whispered": second angle
+function q24b(t, T) { faceCam(toby, t, { d: 1.8, d2: 1.6, ang: 10, h: -0.2, fov: 40, dur: 1.4 }); }   // Toby, age 10, relieved
+function q24c(t, T) { const p = toby.root.position.clone().add(V(0, 1.0, 0)); look(lerpV(S(N2.x + 4.5, 1.6, N2.z - 3.2), S(N2.x + 5.0, 1.7, N2.z - 3.2), ease(t / 1.5)), p, 46); focusOn(p); }   // walking home under the lamps
 function q4(t, T) {   // POV down from the window: Mia in front of the truck
   const p = headOf(mia);
   look(lerpV(S(SAM_HOUSE[0] + 0.6, 4.2, -8.6), S(SAM_HOUSE[0] + 0.5, 4.0, -8.2), ease(t / 3.7)), lerpV(truckAt(0.5, 1.5, 0), p, ease(t / 2)), 44); focusOn(p);
@@ -599,20 +607,28 @@ function q4(t, T) {   // POV down from the window: Mia in front of the truck
 // set the push-in ratio; h tilts the camera height (low/high angle). If a wall/prop is between the head and the lens,
 // the camera stops in front of it and widens its fov instead.
 const _rc = new THREE.Raycaster();
-let CUR_SHOT = '', PROBE = null; const ANG_CACHE = {}, ANG_TRY = [[0, 0], [15, 0], [-15, 0], [0, 0.7], [30, 0], [-30, 0], [15, 0.7], [-15, 0.7], [45, 0], [-45, 0], [30, 0.7], [-30, 0.7], [60, 0], [-60, 0]];   // [angle offset, extra camera height]
+let CUR_SHOT = '', PROBE = null; const ANG_CACHE = {}, CLEAR = {}, ANG_TRY = [[0, 0], [15, 0], [-15, 0], [0, 0.7], [30, 0], [-30, 0], [15, 0.7], [-15, 0.7], [45, 0], [-45, 0], [30, 0.7], [-30, 0.7], [60, 0], [-60, 0]];   // [angle offset, extra camera height]
 function sceneBlockers(exclude) {
   const ms = [];
   scene.traverse(o => { if (!o.isMesh || !o.visible || (o.material && o.material.transparent)) return; let p = o; while (p) { if (!p.visible || p === exclude) return; p = p.parent; } ms.push(o); });
   return ms;
 }
 function clearRay(from, to, ms) { const v = to.clone().sub(from), L = v.length(); _rc.set(from, v.normalize()); _rc.far = L; const h = _rc.intersectObjects(ms, false)[0]; return h ? h.distance / L : 1; }
-function faceCam(ch, t, { d = 1.3, d2 = null, h = 0, ang = 0, fov = 38, dur = 1.5, aim = [0, 0, 0], W = 1.35, drop = 0.5 } = {}) {
+function faceCam(ch, t, { d = 1.3, d2 = null, h = 0, ang = 0, fov = 38, dur = 1.5, aim = [0, 0, 0], W = 1.35, drop = 0.5, body = false, fixed = false } = {}) {
   const hd = headOf(ch);
   const push = d2 == null ? 1 : lerp(1, d2 / d, ease(clamp01(t / dur)));
   const w = Math.max(1.15, W * push);
   const tgt = hd.clone().add(V(aim[0] * 0.4, -drop + aim[1] * 0.4, aim[2] * 0.4));
   const half = Math.tan(fov * PI / 360) * camera.aspect, dist0 = w / (2 * half), camH = 0.45 + h * 0.6;
   const camAt = (a, dist, up = 0) => { const y = ch.root.rotation.y + a * PI / 180; return tgt.clone().add(V(Math.sin(y) * dist, (camH + up) * dist / dist0, Math.cos(y) * dist)); };
+  if (PROBE && PROBE.mode === 'L') {   // load-time pass 2: how far from the character the lens can sit for the WHOLE shot (one fixed value per shot, so the camera never hops)
+    const [ao2, up2] = fixed ? [0, 0] : ANG_CACHE[CUR_SHOT] ?? [0, 0], cp = camAt(ang + ao2, dist0, up2), roots = new Set(ALL.map(c => c.root)), ms = sceneBlockers(ch.root).filter(m => { let p = m; while (p) { if (roots.has(p)) return false; p = p.parent; } return true; });
+    const fwd = cp.clone().sub(tgt).setY(0).normalize(), rt = V(fwd.z, 0, -fwd.x);
+    for (const o of (body ? [V(0, -0.12, 0), V(0, -0.3, 0), rt.clone().multiplyScalar(0.3).add(V(0, -0.12, 0)), rt.clone().multiplyScalar(-0.3).add(V(0, -0.12, 0))] : [V(0, -0.12, 0)]).map(v => hd.clone().add(v))) {
+      const L = o.distanceTo(cp), k = clearRay(o, cp, ms); if (k < 1) { const key = ALL.indexOf(ch); PROBE.L[key] = Math.min(PROBE.L[key] ?? Infinity, k * L * dist0 / cp.distanceTo(tgt)); }
+    }
+    return hd;
+  }
   if (PROBE) {   // load-time pass: which angle offsets give a clear view (no other character / prop between lens and face)?
     const ms = sceneBlockers(ch.root), pc = camera.clone(); pc.fov = fov; pc.updateProjectionMatrix();
     const others = ALL.filter(c => c !== ch && c.root.visible);
@@ -632,16 +648,15 @@ function faceCam(ch, t, { d = 1.3, d2 = null, h = 0, ang = 0, fov = 38, dur = 1.
     });
     return hd;
   }
-  const [ao, up] = ANG_CACHE[CUR_SHOT] ?? [0, 0], a = ang + ao;
+  const [ao, up] = fixed ? [0, 0] : ANG_CACHE[CUR_SHOT] ?? [0, 0], a = ang + ao;
   let dist = dist0, f = fov;
-  // static props/walls (deterministic per frame): stop in front of them and widen the lens instead
-  const ms = []; const roots = new Set(ALL.map(c => c.root));
-  scene.traverse(o => { if (!o.isMesh || !o.visible || (o.material && o.material.transparent)) return; let p = o; while (p) { if (!p.visible || roots.has(p)) return; p = p.parent; } ms.push(o); });
-  const k = clearRay(hd.clone().add(V(0, -0.12, 0)), camAt(a, dist0, up), ms);
-  if (k < 1) { dist = dist0 * Math.max(0.35, k - 0.25 / dist0); f = Math.min(75, 2 * Math.atan(w / (2 * dist) / camera.aspect) * 360 / PI); }
+  // static props/walls: stop in front of them and widen the lens instead. The clear distance is measured once per shot
+  // at load time (CLEAR), so the lens sits still instead of hopping in and out frame by frame.
+  const Lc = CLEAR[CUR_SHOT]?.[ALL.indexOf(ch)];
+  if (Lc != null && Lc - 0.3 < dist0) { dist = Math.max(0.35 * dist0, Lc - 0.3); f = Math.min(75, 2 * Math.atan(w / (2 * dist) / camera.aspect) * 360 / PI); }
   look(camAt(a, dist, up), tgt, f); focusOn(hd); return hd;
 }
-function q5(t, T) { faceCam(mia, t, { d: 1.35, d2: 1.1, ang: 12, h: 0.05, fov: 40 }); }        // "I wanna buy Leo back"
+function q5(t, T) { faceCam(mia, t, { d: 1.35, d2: 1.1, ang: 12, h: 0.05, fov: 40, body: true }); }        // "I wanna buy Leo back"
 function q6(t, T) { faceCam(man, t, { d: 2.3, d2: 2.0, ang: -45, h: -0.45, fov: 40, aim: [0, -0.2, 0] }); }   // giggle, low angle
 function q7(t, T) { faceCam(man, t, { d: 2.6, d2: 2.2, ang: -30, h: -0.4, fov: 42, aim: [0, -0.3, 0] }); }
 function q8(t, T) {   // "you only have two": both coins in Mia's cupped hand, top-down
@@ -660,7 +675,7 @@ function q15(t, T) { faceCam(man, t, { d: 2.3, d2: 2.0, ang: 0, fov: 32, dur: 0.
 function q16(t, T) { const p = S(-2, 3, 0); look(lerpV(S(26, 6.5, -6), S(24, 6.2, -5.6), ease(t / 2.2)), S(-4, 1.2, 0), 42); focusOn(p); }
 function q17(t, T) { faceCam(man, t, { d: 2.4, d2: 2.0, ang: -15, fov: 32, dur: 2.3 }); }
 function q18(t, T) { CAB.update(T, true); look(lerpV(V(40.95, 1.8, 1.7), V(40.8, 1.75, 1.35), ease(t / 1.6)), V(40.3, 1.5, -1.5), 46); focusOn(V(40.35, 1.3, -0.25)); }
-function q19(t, T) { faceCam(mia, t, { d: 1.4, ang: -35, h: 0.05, fov: 36 }); }
+function q19(t, T) { faceCam(mia, t, { d: 1.4, ang: -30, h: 0.05, fov: 36, fixed: true }); }
 function q20(t, T) { fogRear.sprites.forEach(f => { f.sp.visible = false; }); const p = truck.leoTub.getWorldPosition(new THREE.Vector3()).add(V(0, 0.08, 0)); look(lerpV(truckAt(-3.6, 2.05, 0.15), truckAt(-3.1, 1.9, 0.42), ease(t / 1.4)), p, 36); focusOn(p); }   // from the aisle line: the side door no longer fills the lens
 function q21(t, T) { faceCam(sam, t, { d: 1.5, d2: 1.25, ang: 20, fov: 34, dur: 1.2 }); }
 function q22(t, T) { const a = headOf(man), b = headOf(sam); look(lerpV(S(1.4, 1.7, -4.2), S(1.0, 1.8, -4.0), ease(t / 1.6)), lerpV(a, b, 0.5), 46); focusOn(lerpV(a, b, 0.5)); }
@@ -670,14 +685,14 @@ function q25(t, T) { const d = truckAt(-2.7, 1.4, 0); look(lerpV(S(4.8, 1.3, -1.
 function q26(t, T) { faceCam(leo, t, { d: 1.6, d2: 1.3, ang: 20, fov: 40 }); }
 function q27(t, T) { const p = S(3, 0.8, -1.5); look(lerpV(S(10, 2.4, -6.5), S(9.4, 2.6, -6.8), ease(t / 2)), p, 48); focusOn(p); }
 function q28(t, T) { const p = S(8, 0.8, 0); look(lerpV(S(-9, 7, -6), S(-8.5, 7.3, -5.6), ease(t / 2.3)), p, 50); focusOn(p); }
-function q29(t, T) { const hd = headOf(samD); const yaw = truck.root.rotation.y; const a = yaw + lerp(0.9, 0.1, ease(t / 1.1)); look(hd.clone().add(V(Math.sin(a) * 1.7, 0, Math.cos(a) * 1.7)), hd, 38); focusOn(hd); }
+function q29(t, T) { const hd = headOf(samD); const yaw = truck.root.rotation.y; const a = yaw + lerp(0.35, 0.0, ease(t / 1.1)); look(hd.clone().add(V(Math.sin(a) * 2.6, -0.1, Math.cos(a) * 2.6)), hd.clone().add(V(0, -0.35, 0)), 40); focusOn(hd); }
 function q30(t, T) { faceCam(samD, t, { d: 1.4, h: -0.4, fov: 30, aim: [0, lerp(-0.5, 0, ease(clamp01((t - 1.5) / 1.1))), 0] }); }
 function q31(t, T) { const p = S(-7, 1.6, -2); look(S(0.8, 1.3, -7.6), p, 46); focusOn(headOf(mia)); }
 function q32(t, T) { CAB.update(T, true); look(lerpV(V(40.9, 1.75, 1.6), V(40.7, 1.7, 1.2), ease(t / 1.9)), V(40.35, 1.25, -0.25), 46); focusOn(V(40.35, 1.3, -0.25)); }
 function q33(t, T) { const p = truckAt(2.2, 1.3, 0); look(S(-44, 0.6, -0.6), p, 30); focusOn(p); }
 function q34(t, T) { const p = truckAt(0.5, 3.4, 0); look(lerpV(truckAt(2.6, 3.0, -3.8), truckAt(2.0, 3.2, -3.0), ease(t / 1.8)), p, 40); focusOn(p); }
 function q35(t, T) { faceCam(samD, t, { d: 1.6, d2: 1.0, ang: 0, fov: 34 }); }
-function q37(t, T) { const p = truckAt(-0.5, 1.6, 0); look(truckAt(3.8 - 0.3 * t, 0.6, 4.8), p, 46); focusOn(p); hidePolesNear(5); }          // low side tracking shot, bulbs above
+function q37(t, T) { const p = truckAt(-0.5, 1.6, 0); look(truckAt(3.8 - 0.3 * t, 0.7, 3.3), p, 54); focusOn(p); hidePolesNear(5); }          // low side tracking shot, bulbs above
 function q38(t, T) { const p = truckAt(0, 1.6, 0); look(S(-12, 7.5, 3.5), p, 40); focusOn(p); }                                // high angle: it rolls away down the dark street
 function q39(t, T) { const p = truckAt(2.6, 0.9, 0); look(truckAt(4.6, 0.4, -1.6), p, 50); focusOn(p); }                       // low front: grille + headlights
 function q36(t, T) {  // final: headlights swing into the lens, flash, cut
@@ -693,24 +708,24 @@ const SHOTS = [
   // rules
   [11.90, 13.40, 'kitchen', k1], [13.40, 18.30, 'kitchen', kN], [18.30, 19.30, 'street', k4],
   // coin + Mia + Leo at dusk
-  [19.30, 22.20, 'bedroom', b1], [22.20, 24.40, 'bedroom', b2], [24.40, 26.90, 'street', d1], [26.90, 28.60, 'street', d2], [28.60, 30.60, 'street', d3],
+  [19.30, 21.00, 'bedroom', b1], [21.00, 22.20, 'bedroom', b1b], [22.20, 24.40, 'bedroom', b2], [24.40, 26.90, 'street', d1], [26.90, 28.60, 'street', d2], [28.60, 30.60, 'street', d3],
   // night 1
   [30.60, 31.80, 'bedroom', n1], [31.80, 34.20, 'street', n2], [34.20, 35.80, 'bedroom', n3], [35.80, 37.80, 'street', n4],
   [37.80, 39.50, 'street', n5], [39.50, 41.20, 'cab', n6], [41.20, 42.80, 'street', n7], [42.80, 44.40, 'street', n8],
   [44.40, 46.50, 'street', n9], [46.50, 49.20, 'street', n10], [49.20, 50.30, 'street', n11], [50.30, 52.10, 'street', n12],
   [52.10, 53.70, 'street', n13], [53.70, 55.20, 'street', n14], [55.20, 56.70, 'street', n15], [56.70, 58.30, 'bedroom', n16],
-  [58.30, 61.00, 'street', n17], [61.00, 62.80, 'street', n18], [62.80, 64.90, 'street', n19], [64.90, 66.80, 'street', n20],
-  [66.80, 69.40, 'street', n21],
+  [58.30, 59.45, 'street', n17], [59.45, 61.00, 'street', n17b], [61.00, 62.80, 'street', n18], [62.80, 64.90, 'street', n19], [64.90, 66.80, 'street', n20],
+  [66.80, 68.00, 'street', n21], [68.00, 69.40, 'street', n21b],
   // morning
   [69.40, 71.60, 'street', m1], [71.60, 73.60, 'street', m2], [73.60, 75.00, 'street', m3], [75.00, 76.30, 'street', m4], [76.30, 77.70, 'street', m5],
   // night 2
-  [77.70, 79.20, 'bedroom', q1], [79.20, 81.10, 'bedroom', q2], [81.10, 82.00, 'bedroom', q3], [82.00, 86.00, 'street', q4],
+  [77.70, 79.20, 'bedroom', q1], [79.20, 81.10, 'bedroom', q2], [81.10, 82.00, 'bedroom', q3], [82.00, 84.40, 'street', q4], [84.40, 86.00, 'street', q4b],
   [86.00, 87.60, 'street', q5], [87.60, 89.10, 'street', q6], [89.10, 91.30, 'street', q7], [91.30, 92.40, 'street', q8],
   [92.40, 94.00, 'street', q9], [94.00, 95.70, 'street', q10], [95.70, 97.20, 'street', q11], [97.20, 99.10, 'street', q10],
-  [99.10, 100.60, 'street', q12], [100.60, 103.20, 'street', q13], [103.20, 104.40, 'street', q14], [104.40, 105.70, 'street', q15],
-  [105.70, 108.00, 'street', q16], [108.00, 110.50, 'street', q17], [110.50, 112.20, 'street', q17], [112.20, 113.80, 'cab', q18],
+  [99.10, 100.60, 'street', q12], [100.60, 101.80, 'street', q13], [101.80, 103.20, 'street', q13b], [103.20, 104.40, 'street', q14], [104.40, 105.70, 'street', q15],
+  [105.70, 108.00, 'street', q16], [108.00, 110.50, 'street', q17], [110.50, 112.20, 'street', q17b], [112.20, 113.80, 'cab', q18],
   [113.80, 114.70, 'street', q19], [114.70, 116.40, 'street', q20], [116.40, 117.60, 'street', q21], [117.60, 119.40, 'street', q22],
-  [119.40, 121.00, 'street', q23], [121.00, 125.80, 'street', q24], [125.80, 126.90, 'street', q25], [126.90, 128.80, 'street', q26],
+  [119.40, 121.00, 'street', q23], [121.00, 122.95, 'street', q24], [122.95, 124.40, 'street', q24b], [124.40, 125.80, 'street', q24c], [125.80, 126.90, 'street', q25], [126.90, 128.80, 'street', q26],
   [128.80, 131.00, 'street', q27], [131.00, 133.20, 'street', q28], [133.20, 134.30, 'street', q29], [134.30, 137.40, 'street', q30],
   [137.40, 139.40, 'street', q31], [139.40, 141.50, 'cab', q32], [141.50, 143.40, 'street', q34], [143.40, 145.30, 'street', q33],
   [145.30, 146.40, 'street', q35], [146.40, 160.00, 'street', q37],   // q38/q39/q36 cut: they had no voiceover
@@ -729,6 +744,7 @@ function update(nT) {
 }
 function overlay(ctx, T) {
   if (T < BLACK_AT && !NOCAP) captions(ctx, T);
+  if (new URLSearchParams(location.search).get('overlayonly') === '1') return;   // caption layer alone: flashes/black are already in the picture frames
   { const o = oldT(T); if (o > 120.1 && o < 120.45) { ctx.fillStyle = `rgba(255,255,255,${0.85 * Math.sin(PI * (o - 120.1) / 0.35)})`; ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height); } }   // Toby pops back to a kid
   if (T >= FLASH_AT && T < BLACK_AT) { ctx.fillStyle = `rgba(255,250,235,${clamp01((T - FLASH_AT) / 0.3)})`; ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height); }
   if (T >= BLACK_AT) { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height); }
@@ -742,10 +758,13 @@ for (const sh of SHOTS) {
   }
   const best = Math.min(...PROBE.cnt), i = PROBE.cnt.indexOf(best);   // clearest angle, closest to the planned one
   ANG_CACHE[fn.name + '@' + s0] = ANG_TRY[i]; if (PROBE.cnt.some(x => x)) (window.ANG_DBG ??= {})[fn.name + '@' + s0] = PROBE.cnt.join('');
+  PROBE = { mode: 'L', L: {} };
+  for (let T = s0 + 0.02; T < Math.min(s1, s0 + 6); T += 0.1) { world(T); useSet(set); CUR_SHOT = fn.name + '@' + s0; fn(T - s0, T); }
+  if (Object.keys(PROBE.L).length) CLEAR[fn.name + '@' + s0] = PROBE.L;
   PROBE = null;
 }
-window.ANG_CACHE = ANG_CACHE;
-window.DBG = { C, camera, truck, ALL, THREE, scene, headOf, S: () => SHOTS };
+window.ANG_CACHE = ANG_CACHE; window.CLEAR = CLEAR;
+window.DBG = { C, camera, truck, ALL, THREE, scene, headOf, S: () => SHOTS, faceCam, mia, get cur() { return CUR_SHOT; } };
 mountCinematic({ duration: DURATION, update, composer: post.composer, overlay });
 </script>
 </body>

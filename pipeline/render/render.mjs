@@ -40,7 +40,9 @@ const t0 = Date.now();
 const start = parseInt(opt('--start', '0'));
 // warm-up: a slice's first frame used to come out wrong (textures/post still settling), so draw two throwaway frames first
 for (const w of [Math.max(0, start - 2), Math.max(0, start - 1)]) await page.evaluate((f) => window.captureFrame(f), w);
-for (let f = start; f < total; f++) {
+const listFile = opt('--list', null);   // render only these frames (one number per line), e.g. the frames a fix changed
+const todo = listFile ? (await import('node:fs')).readFileSync(listFile, 'utf8').split(/\s+/).filter(Boolean).map(Number) : Array.from({ length: Math.max(0, total - start) }, (_, i) => start + i);
+for (const f of todo) {
   const data = await page.evaluate((f) => window.captureFrame ? window.captureFrame(f) : (window.renderFrame(f), document.querySelector('canvas').toDataURL('image/png')), f);
   await writeFile(join(frames, `f_${String(f).padStart(4, '0')}.png`), Buffer.from(data.split(',')[1], 'base64'));
   if (f % 15 === 0) console.log(`frame ${f}/${total}  ${((Date.now() - t0) / 1000).toFixed(1)}s`);
@@ -48,7 +50,7 @@ for (let f = start; f < total; f++) {
 await browser.close();
 server.close();
 
-if (start > 0) { console.log(`wrote frames ${start}..${total - 1} to ${frames} (slice: no MP4)`); process.exit(0); }
+if (start > 0 || listFile) { console.log(`wrote frames ${start}..${total - 1} to ${frames} (slice: no MP4)`); process.exit(0); }
 const mp4 = join(outDir, 'video.mp4');
 const audio = opt('--audio', null);
 const args = ['-y', '-loglevel', 'error', '-framerate', '30', '-i', join(frames, 'f_%04d.png')];
