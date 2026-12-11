@@ -22,4 +22,6 @@ For a NEW Short there is no old voice: generate, then pitch +4 st / tempo 1.2 (f
        rubberband -3 -p 4 -T 1.03 raw.wav kid.wav        # +4 semitones (x1.26), formants shift -> kid voice
        rubberband -3 -F -p -2 kid.wav kid_final.wav       # pitch back down 2 semitones, kid formants kept (~154 Hz)
 4. Re-voicing an existing video: `asr_words.py` then `place_phrases.py <words.js> <old.wav> <take.wav> <out.wav> 4 -2`.
+   Final approved Short #2 voice = "voice A fixed" (`voiceover_adam_robloxkid_v9A_paid_fixed.wav`): same chain, chunk tails
+   cut at the gap midpoint so no sound plays twice (no stutters). QA: `qa/asr.py` -> `qa/compare_words.py`, `qa/voice_match.py`.
 5. Mix: VOICE_DB -16.2 (make_short02_audio.py), master -14 LUFS / -1.5 dBTP.
