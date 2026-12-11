@@ -1,0 +1,89 @@
+"""Cleaner re-voicing (Harish: "the voiceover is a little bit shattering"): the WHOLE take is pitched/sped in ONE
+continuous rubberband R3 pass (no per-phrase processing = no warble/crackle), then each phrase of the old voice is
+cut from it at real silences and placed at its caption time. Only a phrase that would run into the next one is
+time-squeezed on its own, and only as much as needed.
+Usage: place_phrases.py <words.js> <old_voice.wav> <take.wav> <out.wav> [semitones=4]  (take.words.json beside it)"""
+import json, subprocess, sys
+import numpy as np, soundfile as sf
+
+wjs, oldv, take, out = sys.argv[1:5]
+SEMI = float(sys.argv[5]) if len(sys.argv) > 5 else 4.0
+# optional pitch correction that keeps the (kid) formants: e.g. -2 = pitch back down 2 semitones after the +4 kid shift,
+# for takes read higher than the reference voice
+PCORR = float(sys.argv[6]) if len(sys.argv) > 6 else 0.0
+s = open(wjs).read(); s = s[s.index('['): s.rindex(']') + 1].replace('null', 'None'); OW = eval(s)
+x, SR = sf.read(take)
+NW = json.load(open(take[:-4] + '.words.json'))
+
+# old voice phrases (split at its pauses)
+o, osr = sf.read(oldv)
+OLD_END = len(o) / osr
+hop = int(osr * 0.005)
+env = np.array([np.sqrt(np.mean(o[i:i + hop] ** 2)) for i in range(0, len(o), hop)])
+db = 20 * np.log10(env + 1e-9); voiced = db > db.max() - 38
+def old_end(a, b):
+    run = 0
+    for k in range(int(a / 0.005) + 6, int(b / 0.005)):
+        run = run + 1 if not voiced[min(k, len(voiced) - 1)] else 0
+        if run >= 10: return (k - run + 1) * 0.005
+    return None
+last = max(np.where(voiced)[0]) * 0.005 + 0.03
+ends = [old_end(OW[k][0], OW[k + 1][0]) for k in range(len(OW) - 1)] + [last]
+phr, cur = [], []
+for k in range(len(OW)):
+    cur.append(k)
+    if ends[k] is not None: phr.append(cur); cur = []
+if cur: phr.append(cur)
+
+# new take: voiced map, phrase spans at real sound edges
+xe = np.array([np.sqrt(np.mean(x[i:i + int(SR * 0.005)] ** 2)) for i in range(0, len(x), int(SR * 0.005))])
+xdb = 20 * np.log10(xe + 1e-9); xv = xdb > xdb.max() - 40; xt = xdb > xdb.max() - 50   # xt: quiet tails ("s")
+def onset(t, floor):
+    i = int(t / 0.005)
+    while i > 0 and xv[i - 1] and (i - 1) * 0.005 > floor: i -= 1
+    return max(floor, i * 0.005 - 0.015)
+def offset(t, ceil):
+    i = min(int(t / 0.005), len(xv) - 1)
+    while i < len(xt) - 1 and xt[i + 1] and (i + 1) * 0.005 < ceil: i += 1
+    return min(ceil, i * 0.005 + 0.05)
+spans = []
+for ph in phr:
+    k0, k1 = ph[0], ph[-1]
+    lo = NW[k0 - 1][2] if k0 > 0 else 0.0
+    hi = NW[k1 + 1][1] if k1 + 1 < len(NW) else len(x) / SR
+    a = onset(NW[k0][1], lo); b = offset(max(NW[k1][2] - 0.05, NW[k1][1]), hi)
+    spans.append((a, b, NW[k0][1]))
+
+# one global tempo so phrases fit their slots (slot = caption start .. next caption start - 25 ms)
+slots = [((OW[ph[-1] + 1][0] if ph[-1] + 1 < len(OW) else OLD_END) - 0.025) - OW[ph[0]][0] for ph in phr]
+need = np.array([(b - a) / sl for (a, b, _), sl in zip(spans, slots)])
+tempo = float(np.clip(np.percentile(need, 75), 1.0, 1.35))
+print('global tempo %.3f (phrase/slot ratio median %.2f p75 %.2f)' % (tempo, np.median(need), np.percentile(need, 75)))
+sf.write('/tmp/pp_in.wav', x, SR)
+subprocess.run(['rubberband', '-3', '-q', '-p', str(SEMI), '-T', f'{tempo:.4f}', '/tmp/pp_in.wav', '/tmp/pp_proc.wav'],
+               check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+if PCORR:
+    subprocess.run(['rubberband', '-3', '-q', '-F', '-p', str(PCORR), '/tmp/pp_proc.wav', '/tmp/pp_proc2.wav'],
+                   check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    subprocess.run(['mv', '/tmp/pp_proc2.wav', '/tmp/pp_proc.wav'], check=True)
+y, _ = sf.read('/tmp/pp_proc.wav')
+outbuf = np.zeros(int(OLD_END * SR) + SR)
+squeezed = 0
+for ph, (a, b, w0), sl in zip(phr, spans, slots):
+    a2, b2, w2 = a / tempo, b / tempo, w0 / tempo
+    seg = y[int(a2 * SR): int(b2 * SR)].copy()
+    lead = w2 - a2
+    room = sl + lead
+    if len(seg) / SR > room:                                   # would run into the next phrase: squeeze just this one
+        squeezed += 1
+        sf.write('/tmp/pp_seg.wav', seg, SR)
+        subprocess.run(['rubberband', '-3', '-q', '-D', f'{room:.4f}', '/tmp/pp_seg.wav', '/tmp/pp_seg2.wav'],
+                       check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        seg, _ = sf.read('/tmp/pp_seg2.wav'); lead *= room / ((b2 - a2) or 1)
+    f = int(0.012 * SR); seg[:f] *= np.linspace(0, 1, f); seg[-f:] *= np.linspace(1, 0, f)
+    i = max(0, int((OW[ph[0]][0] - lead) * SR)); outbuf[i: i + len(seg)] += seg[: len(outbuf) - i]
+outbuf = outbuf[: int(OLD_END * SR)]
+print(len(phr), 'phrases,', squeezed, 'squeezed individually')
+sf.write('/tmp/pp_out.wav', outbuf / (np.abs(outbuf).max() + 1e-9) * 0.9, SR)
+subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', '/tmp/pp_out.wav', '-ar', '48000', '-ac', '1', out], check=True)
+print('wrote', out)

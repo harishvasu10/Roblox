@@ -92,7 +92,7 @@ for ph in phr:
     lead = min(n0 - se.onset(n0), max(0.0, o0 - prev_end - 0.02))
     if k0 > 0: lead = min(lead, max(0.0, n0 - NW[k0 - 1][2]) + 0.02)   # nor back into the previous word
     seg = x[int((n0 - lead) * SR): int(n1 * SR)].copy()
-    f = int(0.006 * SR); seg[:f] *= np.linspace(0, 1, f); seg[-f:] *= np.linspace(1, 0, f)
+    f = int(0.012 * SR); seg[:f] *= np.linspace(0, 1, f); seg[-f:] *= np.linspace(1, 0, f)
     sf.write('/tmp/fit_in.wav', seg, SR)
     with open('/tmp/fit_map.txt', 'w') as fm:
         L = int(lead * SR)
