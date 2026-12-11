@@ -14,9 +14,12 @@ Short #2:
     kvenv/bin/python voice/fit_to_words.py web/short02_words.js <old_voice.wav> <out.wav> /tmp/kv/full.wav /tmp/kv/fast.wav
 For a NEW Short there is no old voice: generate, then pitch +4 st / tempo 1.2 (ffmpeg rubberband) and time captions from it.
 
-## APPROVED VOICE TEMPLATE (Harish, 2026-12-11) - use for every Short
+## APPROVED VOICE TEMPLATE = "voice V7" (Harish, 2026-12-11) - use for every Short
 1. ElevenLabs (paid Creator plan), voice **Adam - Dominant, Firm** (`pNInz6obpgDQGcFmaJgB`), model **eleven_v4**,
-   plain script with ONE tag at the very start: `[dramatic, exaggerated]` (no per-line emotion tags).
-2. Kid voice = the v4 chain exactly: `ffmpeg -i raw.mp3 -af "rubberband=pitch=1.26:tempo=1.2" -ar 48000 kid.wav`
-   (formants shift with the pitch), then cut every pause to ~0.12 s.
-3. Re-voicing an existing video: tempo 1.035 instead of 1.2, `asr_words.py`, then `FIT_SEMI=0 fit_to_words.py`.
+   plain script, **no audio tags** (a `[dramatic, exaggerated]` tag makes the hook shout an octave high).
+2. Cut every pause to ~0.12 s.
+3. ONE continuous rubberband R3 pass on the whole take (never per phrase, that warbles/"shatters"):
+       rubberband -3 -p 4 -T 1.03 raw.wav kid.wav        # +4 semitones (x1.26), formants shift -> kid voice
+       rubberband -3 -F -p -2 kid.wav kid_final.wav       # pitch back down 2 semitones, kid formants kept (~154 Hz)
+4. Re-voicing an existing video: `asr_words.py` then `place_phrases.py <words.js> <old.wav> <take.wav> <out.wav> 4 -2`.
+5. Mix: VOICE_DB -16.2 (make_short02_audio.py), master -14 LUFS / -1.5 dBTP.
