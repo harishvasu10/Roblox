@@ -1,5 +1,7 @@
 # Roblox-style animation pipeline
 
+> **Making a new Short? Follow [WORKFLOW.md](WORKFLOW.md)**, the approved step-by-step process (Short #2 v15 is the reference).
+
 **Blender** models the characters and sets. **three.js** animates them. The renderer turns the animation into a vertical **1080x1920, 30 fps MP4** that you can drop straight into CapCut.
 
 ```

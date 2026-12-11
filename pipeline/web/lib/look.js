@@ -127,15 +127,24 @@ export function dustMotes(scene, { count = 220, box = [-2, 2, 0.3, 2.6, -2, 3], 
 }
 
 // Post stack: AO -> depth of field -> bloom -> tone map -> grade (contrast, teal/orange split, vignette, grain).
-export function cinematicComposer(renderer, scene, camera, scale, { ao = true, dof = true, bloom = 0.35, aperture = 0.0025, maxblur = 0.012, grade = {} } = {}) {
+export function cinematicComposer(renderer, scene, camera, scale, { ao = true, dof = true, bloom = 0.35, bloomRadius = 0.55, bloomThreshold = 0.85, aperture = 0.0025, maxblur = 0.012, grade = {} } = {}) {
   const w = W * scale, h = H * scale;
   const composer = new EffectComposer(renderer);
   composer.setSize(w, h);
   composer.addPass(new RenderPass(scene, camera));
   let gtao = null, bokeh = null;
-  if (ao) { gtao = new GTAOPass(scene, camera, w, h); gtao.output = GTAOPass.OUTPUT.Default; gtao.blendIntensity = 0.85; composer.addPass(gtao); }
+  if (ao) {
+    gtao = new GTAOPass(scene, camera, w, h); gtao.output = GTAOPass.OUTPUT.Default; gtao.blendIntensity = 0.85; composer.addPass(gtao);
+    // the AO depth/normal pre-pass would draw fog sprites and other see-through things as solid cards -> dark hard-edged
+    // slabs in the frame. Hide them for that pre-pass only.
+    const aoRender = gtao.render.bind(gtao);
+    gtao.render = (...args) => {
+      const hidden = []; scene.traverse(o => { if (o.visible && (o.isSprite || o.isPoints || (o.isMesh && o.material && o.material.transparent))) { o.visible = false; hidden.push(o); } });
+      aoRender(...args); hidden.forEach(o => { o.visible = true; });   // (the beauty image comes from the composer readBuffer, sprites stay in it)
+    };
+  }
   if (dof) { bokeh = new BokehPass(scene, camera, { focus: 3, aperture, maxblur }); composer.addPass(bokeh); }
-  if (bloom > 0) composer.addPass(new UnrealBloomPass(new THREE.Vector2(w, h), bloom, 0.55, 0.85));
+  if (bloom > 0) composer.addPass(new UnrealBloomPass(new THREE.Vector2(w, h), bloom, bloomRadius, bloomThreshold));
   composer.addPass(new OutputPass());
   const g = Object.assign({ contrast: 1.08, saturation: 1.08, shadowTint: [0.92, 0.98, 1.08], highTint: [1.06, 1.0, 0.92], vignette: 1.15, grain: 0.035 }, grade);
   const gradePass = new ShaderPass({
@@ -193,10 +202,20 @@ export function mountCinematic({ duration, update, composer, overlay = null, fps
   const gl = composer.renderer.domElement;
   const out = document.createElement('canvas'); out.width = gl.width; out.height = gl.height;
   const ctx = out.getContext('2d');
-  const draw = (t) => { update(t); composer.render(); ctx.drawImage(gl, 0, 0); if (overlay) overlay(ctx, t); };
-  window.TOTAL_FRAMES = Math.round(duration * fps);
-  window.renderFrame = (f) => draw(f / fps);
-  window.captureFrame = (f) => { draw(f / fps); return out.toDataURL('image/png'); };
+  const q = new URLSearchParams(location.search);
+  const overlayOnly = q.get('overlayonly') === '1';     // captions etc. alone on a transparent frame (to composite later)
+  const draw = overlayOnly
+    ? (t) => { ctx.clearRect(0, 0, out.width, out.height); if (overlay) overlay(ctx, t); }
+    : (t) => { update(t); composer.render(); ctx.drawImage(gl, 0, 0); if (overlay) overlay(ctx, t); };
+  // ?tmap=file.json : re-time the video to a new voiceover. The file lists, per NEW frame, the OLD video time to draw
+  // (a smooth monotone map built from the word timings), so every frame is rendered fresh: no dropped/doubled frames.
+  let tmap = null;
+  if (q.get('tmap')) { const x = new XMLHttpRequest(); x.open('GET', q.get('tmap'), false); x.send(); tmap = JSON.parse(x.responseText).frames; }
+  const at = (f) => tmap ? tmap[Math.min(f, tmap.length - 1)] : f / fps;
+  window.TOTAL_FRAMES = tmap ? tmap.length : Math.round(duration * fps);
+  window.renderFrame = (f) => draw(at(f));
+  window.updateOnly = (f) => update(at(f));             // scene state without rendering (render/probe.mjs checks)
+  window.captureFrame = (f) => { draw(at(f)); return out.toDataURL('image/png'); };
   window.READY = true;
   if (!new URLSearchParams(location.search).get('headless')) {
     gl.style.display = 'none'; document.body.appendChild(out);
