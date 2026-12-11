@@ -153,6 +153,59 @@ def pop(d=0.15):
     return (np.sin(2 * np.pi * 900 * t * (1 - 2 * t)) * np.exp(-t / 0.012) + hp(noise(d), 2000) * np.exp(-t / 0.008)) * 0.8
 
 
+def bubble_stretch(d=0.9):
+    """chewing-gum bubble inflating: rubbery squeak rising in pitch"""
+    t = t_axis(d)
+    f = 180 + 520 * (t / d) ** 1.6
+    x = np.sin(2 * np.pi * np.cumsum(f) / SR) * (0.6 + 0.4 * np.sin(2 * np.pi * 23 * t))
+    return lp(x, 1800) * np.minimum(1, t / 0.05) * np.minimum(1, (d - t) / 0.05) * 0.5
+
+
+def tyre_roll(d=2.0):
+    """slow tyres rolling over asphalt"""
+    t = t_axis(d)
+    return lp(noise(d), 420) * (0.7 + 0.3 * np.sin(2 * np.pi * 3.1 * t)) * np.minimum(1, t / 0.4) * np.minimum(1, (d - t) / 0.5)
+
+
+def brakes(d=1.3):
+    """old truck stopping: brake squeal, then an air hiss"""
+    t = t_axis(d)
+    sq = np.sin(2 * np.pi * (2300 + 140 * np.sin(2 * np.pi * 7 * t)) * t) * np.exp(-t / 0.35) * 0.35
+    hiss = bp(noise(d), 2500, 9000) * np.exp(-np.maximum(0, t - 0.45) / 0.3) * (t > 0.45) * 0.6
+    return sq + hiss
+
+
+def tube_buzz(t0, t1):
+    """fluorescent tube buzzing, cutting out in the same pattern as the truck's flickering light"""
+    d = t1 - t0
+    t = t_axis(d)
+    on = (np.sin((t + t0) * 61) * np.sin((t + t0) * 23) > 0.3)
+    hum = sum(a * np.sin(2 * np.pi * f * t) for f, a in [(120, 0.5), (240, 0.3), (360, 0.2), (1200, 0.05)])
+    clicks = np.abs(np.diff(on.astype(float), prepend=0)) * 1.0
+    return (hum * on * 0.35 + lp(clicks, 3000) * 4) * np.minimum(1, (d - t) / 0.1)
+
+
+def shimmer(d=1.4):
+    """magic sparkle: quick rising bell arpeggio"""
+    out = np.zeros(int(SR * d))
+    for k, f in enumerate([1046.5, 1318.5, 1568, 2093, 2637, 3136]):
+        b = bell(f, 1.0)[: len(out) - int(SR * 0.05 * k)]
+        out[int(SR * 0.05 * k): int(SR * 0.05 * k) + len(b)] += b * 0.25
+    return out
+
+
+def box_winddown(d=1.6):
+    """the music box running out of spring: last notes slowing and drooping"""
+    out = np.zeros(int(SR * d)); at = 0.0
+    for k, f in enumerate([784, 659.3, 587.3, 523.3, 440]):
+        n = music_box(f * (1 - 0.03 * k), 0.8)
+        i = int(SR * at)
+        if i >= len(out): break
+        out[i: i + len(n)] += n[: len(out) - i]
+        at += 0.16 + 0.1 * k
+    return out
+
+
 def run_steps(t0, t1, rate=0.3):
     return list(np.arange(t0, t1, rate))
 
@@ -191,7 +244,7 @@ def build():
     # --- the truck's song (diegetic): hook, night 1 arrival + serving, leaving, night 2, the final drive
     jl = curve([(0, 0.25), (1.7, 0.6), (3, 0.75), (11.6, 0.75), (11.9, 0), (18.2, 0), (18.3, 0.2), (19.2, 0.2), (19.3, 0),
                 (34.2, 0), (34.3, 0.15), (41.2, 0.9), (53.8, 0.6), (54.4, 0), (67.6, 0), (67.8, 0.35), (71.5, 0),
-                (81.1, 0), (81.3, 0.45), (92.3, 0.45), (92.6, 0), (137.5, 0), (137.7, 0.7), (146.4, 1.0), (CUT, 1.0), (CUT + 0.01, 0), (DUR + 3, 0)])
+                (81.1, 0), (81.3, 0.45), (92.3, 0.45), (92.6, 0), (99.0, 0), (99.4, 0.4), (104.8, 0.45), (104.85, 0), (137.5, 0), (137.7, 0.7), (146.4, 1.0), (CUT, 1.0), (CUT + 0.01, 0), (DUR + 3, 0)])
     jt = jingle_track(jl)
     put(music, jt, 0, 0.55, -0.15); put(music, np.roll(jt, 900), 0, 0.45, 0.2)
 
@@ -303,6 +356,30 @@ def build():
     put(sfx, slam(), 134.45, 0.6)                                                            # doors shut
     put(sfx, whoosh(0.5), 146.35, 0.35)                                                      # angle change
     put(sfx, riser(1.8, 140, 900), 146.2, 0.35)
+    # ---- v7 sound pass (Harish 2026-12-11): fill the quiet stretches, sync to the new shots, hits on the reveal words
+    for at in [19.3, 24.4, 30.6, 31.8, 34.2, 35.8, 56.7, 58.3, 69.4, 77.7, 82.0]:
+        put(sfx, whoosh(0.45), at - 0.18, 0.18)                                              # soft swish on every change of place
+    put(sfx, bubble_stretch(0.9), 29.62, 0.35)                                               # gum bubble grows from his mouth
+    put(sfx, tyre_roll(2.2), 37.8, 0.4, 0.2)                                                 # "the truck rolled down our street"
+    put(sfx, whoosh(0.4, up=False), 39.3, 0.3); put(sfx, sting(1.6, 349), 39.6, 0.2)       # cut into the empty cab: "nobody"
+    put(sfx, brakes(), 41.3, 0.35, 0.1)                                                      # "it stopped at Leo's house"
+    put(sfx, sting(1.8, 415), 47.75, 0.3); put(sfx, thump(0.3, 85), 48.55, 0.35)           # name tag: "TOBY" ... "age 10"
+    put(sfx, tube_buzz(53.8, 55.0), 53.8, 0.3, -0.1)                                         # the truck light flickers with the stare
+    put(sfx, creak(0.9, 300, 230), 82.0, 0.25)                                               # looking down from the window
+    put(sfx, coin_ting(0.5), 84.65, 0.16, -0.2); put(sfx, coin_ting(0.5) * 0.8, 85.5, 0.16, 0.2)   # Mia's two coins clink
+    put(sfx, boom(1.4, 70, 30), 102.7, 0.35)                                                 # "...with MONEY" (on the menu)
+    put(sfx, box_winddown(1.6), 104.82, 0.55, -0.1)                                          # "the music stopped": the song winds down
+    put(sfx, shimmer(1.4), 120.05, 0.4); put(sfx, whoosh(0.5), 119.95, 0.3)                # grey to pink flash
+    for k, at in enumerate([134.45, 135.0, 135.45, 135.8]):
+        put(sfx, heartbeat(), at, 0.35 + 0.08 * k)                                           # "now my name tag says..."
+    put(sfx, riser(1.5, 120, 1000), 134.65, 0.3)
+    put(sfx, sting(2.6, 311.1), 136.15, 0.65); put(sfx, boom(2.2, 75, 24), 136.15, 0.8)    # twist: "SAM"
+    put(sfx, thump(0.3, 90), 136.8, 0.35)                                                    # "age 12"
+    put(sfx, tyre_roll(2.0), 137.5, 0.35, -0.2); put(sfx, brakes()[:int(SR * 0.4)] * 0.4, 137.45, 0.2)   # "the truck drives itself"
+    put(sfx, creak(0.8, 260, 200), 139.55, 0.2)                                              # the wheel turns by itself again
+    put(sfx, bell(196, 4.0) * 0.5, 141.0, 0.3)                                               # "every MIDNIGHT": distant bell
+    put(sfx, whoosh(0.8), 143.2, 0.35)                                                       # the truck rushes the lens
+    put(sfx, coin_ting(0.6), 144.6, 0.22)                                                    # "have a COIN ready"
     put(sfx, sting(2.0, 392), 148.0, 0.7); put(sfx, boom(1.8, 80, 25), 148.0, 0.85)        # flash, cut to black
 
     music = np.stack([reverb(music[0], 2.5, 0.35, 1), reverb(music[1], 2.5, 0.35, 2)])
