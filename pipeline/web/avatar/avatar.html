@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Channel profile picture (square, 800x800 final)</title>
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+<script type="importmap">
+{ "imports": { "three": "../../node_modules/three/build/three.module.js", "three/addons/": "../../node_modules/three/examples/jsm/" } }
+</script>
+</head>
+<body>
+<script type="module">
+// Square channel-avatar renderer. Uses the same cast (assets/*.glb) and face decals as the Shorts.
+// ?design=<name> picks a layout from DESIGNS below; ?size=1600 sets the render size (downscale to 800 after).
+// Render: node render/avatar.mjs  (writes out/avatar/<design>.png)
+import * as THREE from 'three';
+import { loadCharacter, loadGLB, useFaceAtlas2, CLIPS } from '../lib/roblox.js';
+import { plasticize } from '../lib/look.js';
+
+const q = new URLSearchParams(location.search);
+const S = parseInt(q.get('size') || '1600');
+const designName = q.get('design') || 'lineup';
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(S, S); renderer.setPixelRatio(1);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(22, 1, 0.05, 100);
+await useFaceAtlas2();
+
+// ---- backgrounds: flat 2D canvas behind everything (radial glow + optional rays), crisp, no bloom ----
+function backdrop({ inner, outer, rays = 0, rayAlpha = 0.10, cx = 0.5, cy = 0.42, r = 0.75, vignette = 0.0 }) {
+  const c = document.createElement('canvas'); c.width = c.height = 2048; const g = c.getContext('2d');
+  const R = c.width;
+  const grd = g.createRadialGradient(cx * R, cy * R, 0, cx * R, cy * R, r * R);
+  grd.addColorStop(0, inner); grd.addColorStop(1, outer);
+  g.fillStyle = grd; g.fillRect(0, 0, R, R);
+  if (rays) {
+    g.save(); g.translate(cx * R, cy * R); g.fillStyle = `rgba(255,255,255,${rayAlpha})`;
+    for (let i = 0; i < rays; i++) {
+      const a0 = (i / rays) * Math.PI * 2, a1 = a0 + Math.PI / rays;
+      g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(a0) * R * 1.5, Math.sin(a0) * R * 1.5);
+      g.lineTo(Math.cos(a1) * R * 1.5, Math.sin(a1) * R * 1.5); g.closePath(); g.fill();
+    }
+    g.restore();
+  }
+  if (vignette) {
+    const v = g.createRadialGradient(R / 2, R / 2, R * 0.35, R / 2, R / 2, R * 0.75);
+    v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, `rgba(0,0,0,${vignette})`);
+    g.fillStyle = v; g.fillRect(0, 0, R, R);
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; scene.background = t;
+}
+
+function studioLights({ key = 0xfff1e0, keyI = 2.6, rimL = 0x66ccff, rimR = 0xff4fd8, rimI = 6, fill = 0x8899ff, fillI = 0.9, keyPos = [1.6, 2.6, 3.2] }) {
+  scene.add(new THREE.HemisphereLight(fill, 0x221122, fillI));
+  const k = new THREE.DirectionalLight(key, keyI); k.position.set(...keyPos); k.castShadow = true;
+  k.shadow.mapSize.set(2048, 2048); k.shadow.bias = -0.001; k.shadow.normalBias = 0.03; scene.add(k);
+  const l1 = new THREE.DirectionalLight(rimL, rimI); l1.position.set(-3, 2.5, -3); scene.add(l1);
+  const l2 = new THREE.DirectionalLight(rimR, rimI); l2.position.set(3, 2.2, -3); scene.add(l2);
+  return { k, l1, l2 };
+}
+
+// frame a character's head: head width fills `fill` of the frame, head centre sits at screen y `yPos` (0=centre, +up)
+function frameHead(ch, { fill = 0.5, yPos = 0.08, yaw = 0, pitch = 0.05, fov = 22 } = {}) {
+  ch.root.updateMatrixWorld(true);
+  const hm = ch.p.Head.isMesh ? ch.p.Head : ch.p.Head.children.find(o => o.isMesh); hm.geometry.computeBoundingBox();
+  const b = hm.geometry.boundingBox.clone().applyMatrix4(hm.matrixWorld); const c = b.getCenter(new THREE.Vector3()); const s = b.getSize(new THREE.Vector3());
+  camera.fov = fov; camera.updateProjectionMatrix();
+  const halfH = Math.tan(THREE.MathUtils.degToRad(fov / 2));
+  const dist = (Math.max(s.x, s.z) / fill) / (2 * halfH) + s.z / 2;
+  const dir = new THREE.Vector3(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch));
+  const aim = c.clone(); aim.y -= yPos * 2 * halfH * dist;
+  camera.position.copy(c).addScaledVector(dir, dist); camera.position.y += 0;
+  camera.lookAt(aim);
+  return { center: c, size: s, dist };
+}
+
+const DESIGNS = {
+  // all cast heads side by side, for choosing
+  async lineup() {
+    backdrop({ inner: '#5a5f73', outer: '#22242e' });
+    studioLights({});
+    const names = ['brother', 'mia', 'leo', 'toby_kid', 'kid_a', 'kid_b', 'kid_c', 'sam_driver', 'man', 'icecream_man'];
+    let x = -((names.length - 1) / 2) * 1.1;
+    for (const n of names) { try { const ch = await loadCharacter(scene, n); plasticize(ch.root); ch.place(x, 0, 0); ch.setFace('happy'); } catch (e) { console.log('skip', n); } x += 1.1; }
+    camera.fov = 30; camera.updateProjectionMatrix(); camera.position.set(0, 1.3, 15); camera.lookAt(0, 1.1, 0);
+  },
+  // A: our hero kid, shocked, Gneef/Volze-style head-and-shoulders on a bold violet glow
+  async hero() {
+    backdrop({ inner: '#9b4dff', outer: '#16062b', rays: 18, rayAlpha: 0.07, cy: 0.40, r: 0.72 });
+    studioLights({ rimL: 0x39e6ff, rimR: 0xff4fd8, rimI: 7, keyI: 2.8 });
+    const k = await loadCharacter(scene, q.get('char') || 'brother'); plasticize(k.root);
+    k.place(0, 0, 0); k.applyPose({ Head: [0.06, -0.22, 0.04], LeftArm: [0, 0, 0.08], RightArm: [0, 0, -0.08] });
+    k.setFace(q.get('face') || 'shocked');
+    frameHead(k, { fill: parseFloat(q.get('fill') || 0.44), yPos: 0.02, yaw: -0.18, pitch: 0.04 });
+  },
+  // B: hero kid with a shadow thing grinning over his shoulder (the channel in one picture)
+  async behind() {
+    backdrop({ inner: '#3d7bff', outer: '#020818', cy: 0.38, r: 0.70, vignette: 0.35 });
+    studioLights({ rimL: 0x9fd0ff, rimR: 0x9fd0ff, rimI: 6, keyI: 2.6, fill: 0x88aacc, fillI: 0.7 });
+    const k = await loadCharacter(scene, q.get('char') || 'brother'); plasticize(k.root);
+    k.place(0.32, 0.25, -0.12); k.applyPose({ Head: [0.02, 0.32, 0], LeftArm: [0, 0, 0.08], RightArm: [0, 0, -0.08] });
+    k.setFace(q.get('face') || 'scared');
+    const m = await loadCharacter(scene, 'man');
+    m.root.traverse(o => { if (o.isMesh && !/^Face/.test(o.name)) o.material = new THREE.MeshStandardMaterial({ color: 0x07090c, roughness: 0.9 }); });
+    m.place(-0.5, -0.6, 0.35, 0.12); m.applyPose({ Head: [0.12, 0.3, -0.18] });
+    m.setFace('creepy', 2.2);
+    frameHead(k, { fill: parseFloat(q.get('fill') || 0.37), yPos: 0.06, yaw: 0.0, pitch: 0.05 });
+    const mid = k.p.Head.getWorldPosition(new THREE.Vector3()).lerp(m.p.Head.getWorldPosition(new THREE.Vector3()), 0.5);
+    camera.lookAt(mid.x, mid.y - 0.07, mid.z);
+  },
+  // C: the "possessed kid": our kid with the creepy grin on a blood-red glow
+  async grin() {
+    backdrop({ inner: '#ffb21f', outer: '#2e0b00', rays: 16, rayAlpha: 0.06, cy: 0.40, r: 0.72 });
+    studioLights({ rimL: 0xffd27a, rimR: 0xffd27a, rimI: 5, keyI: 2.4, key: 0xfff0e0, fill: 0xffcc88, fillI: 0.6 });
+    const k = await loadCharacter(scene, q.get('char') || 'brother'); plasticize(k.root);
+    k.place(0, 0, 0); k.applyPose({ Head: [-0.12, 0.0, 0.14], LeftArm: [0, 0, 0.08], RightArm: [0, 0, -0.08] });
+    k.setFace('creepy', 0.6);
+    frameHead(k, { fill: parseFloat(q.get('fill') || 0.44), yPos: 0.02, yaw: 0.12, pitch: 0.1 });
+  },
+};
+
+await DESIGNS[designName]();
+window.READY = true;
+window.captureFrame = () => { renderer.render(scene, camera); return renderer.domElement.toDataURL('image/png'); };
+</script>
+</body>
+</html>
