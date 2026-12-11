@@ -207,10 +207,15 @@ export function mountCinematic({ duration, update, composer, overlay = null, fps
   const draw = overlayOnly
     ? (t) => { ctx.clearRect(0, 0, out.width, out.height); if (overlay) overlay(ctx, t); }
     : (t) => { update(t); composer.render(); ctx.drawImage(gl, 0, 0); if (overlay) overlay(ctx, t); };
-  window.TOTAL_FRAMES = Math.round(duration * fps);
-  window.renderFrame = (f) => draw(f / fps);
-  window.updateOnly = (f) => update(f / fps);           // scene state without rendering (render/probe.mjs checks)
-  window.captureFrame = (f) => { draw(f / fps); return out.toDataURL('image/png'); };
+  // ?tmap=file.json : re-time the video to a new voiceover. The file lists, per NEW frame, the OLD video time to draw
+  // (a smooth monotone map built from the word timings), so every frame is rendered fresh: no dropped/doubled frames.
+  let tmap = null;
+  if (q.get('tmap')) { const x = new XMLHttpRequest(); x.open('GET', q.get('tmap'), false); x.send(); tmap = JSON.parse(x.responseText).frames; }
+  const at = (f) => tmap ? tmap[Math.min(f, tmap.length - 1)] : f / fps;
+  window.TOTAL_FRAMES = tmap ? tmap.length : Math.round(duration * fps);
+  window.renderFrame = (f) => draw(at(f));
+  window.updateOnly = (f) => update(at(f));             // scene state without rendering (render/probe.mjs checks)
+  window.captureFrame = (f) => { draw(at(f)); return out.toDataURL('image/png'); };
   window.READY = true;
   if (!new URLSearchParams(location.search).get('headless')) {
     gl.style.display = 'none'; document.body.appendChild(out);

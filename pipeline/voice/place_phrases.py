@@ -89,14 +89,21 @@ if PCORR:
 y, _ = sf.read('/tmp/pp_proc.wav')
 outbuf = np.zeros(int(OLD_END * SR) + SR)
 squeezed = []
-cursor = 0.0
+dup_fixed = []
+cursor = 0.0; prev_tail = 0.0
 for n, (ph, (a, b, w0)) in enumerate(zip(phr, spans)):
     # keep 60 ms of the take's own room tone on both sides, so chunks overlap and crossfade instead of
     # leaving short digital-silence holes between them (those holes read as stutter)
-    a2, b2, w2 = max(0.0, a / tempo - 0.06), min(len(y) / SR, b / tempo + 0.06), w0 / tempo
+    # ...but never past the middle of the take's gap to the neighbouring chunk: a tail that reached into the next
+    # chunk's first sound played that sound twice (= the stutter Harish heard)
+    lo = (spans[n - 1][1] + a) / 2 / tempo if n > 0 else 0.0
+    hi = (b + spans[n + 1][0]) / 2 / tempo if n + 1 < len(spans) else len(y) / SR
+    a2, b2, w2 = max(lo, a / tempo - 0.06), min(hi, b / tempo + 0.06), w0 / tempo
+    if n > 0 and a / tempo - 0.06 < (spans[n - 1][1] + 0.06 * tempo) / tempo: dup_fixed.append(round(OW[ph[0]][0], 2))
     seg = y[int(a2 * SR): int(b2 * SR)].copy()
     lead = w2 - a2
-    start = max(OW[ph[0]][0] - lead, cursor - 0.06)          # tails overlap the phrase before by <= 60 ms
+    head = a / tempo - a2                                     # room tone kept before this chunk's first sound
+    start = max(OW[ph[0]][0] - lead, cursor - min(head, prev_tail))   # only room tone ever overlaps (crossfade)
     nxt = OW[phr[n + 1][0]][0] if n + 1 < len(phr) else OLD_END
     # may run up to 0.2 s past the next caption start (the next phrase then starts a bit late); beyond that, squeeze
     room = nxt + (0.2 if n + 1 < len(phr) else -0.02) - start
@@ -109,8 +116,10 @@ for n, (ph, (a, b, w0)) in enumerate(zip(phr, spans)):
     f = int(0.04 * SR); seg[:f] *= np.sin(np.linspace(0, np.pi / 2, f)); seg[-f:] *= np.cos(np.linspace(0, np.pi / 2, f))
     i = int(start * SR); outbuf[i: i + len(seg)] += seg[: len(outbuf) - i]
     cursor = start + len(seg) / SR
+    prev_tail = b2 - b / tempo
 outbuf = outbuf[: int(OLD_END * SR)]
 print(len(phr), 'chunks,', len(squeezed), 'squeezed (ratios', sorted(squeezed), ')')
+print(len(dup_fixed), 'joins where the old tails overlapped (doubled sound), now clean, at', dup_fixed)
 sf.write('/tmp/pp_out.wav', outbuf / (np.abs(outbuf).max() + 1e-9) * 0.9, SR)
 subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', '/tmp/pp_out.wav', '-ar', '48000', '-ac', '1', out], check=True)
 print('wrote', out)
