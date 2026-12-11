@@ -12,7 +12,7 @@ import json, re, subprocess, sys
 import numpy as np, soundfile as sf
 
 wjs, oldv, out, *raws = sys.argv[1:]
-SEMI = 4.0
+SEMI = float(__import__("os").environ.get("FIT_SEMI", "4.0"))
 import os
 DEBUG = [float(v) for v in os.environ.get('FITDBG', '').split(',') if v]
 s = open(wjs).read(); s = s[s.index('['): s.rindex(']') + 1].replace('null', 'None'); OW = eval(s)
