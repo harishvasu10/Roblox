@@ -190,6 +190,12 @@ const DESIGNS = {
       teal:   ['#18e0c8', '#00191a', 0x9ffff0],
       pink:   ['#ff4fb8', '#2a0420', 0xffb0e0],
       lime:   ['#b6ff2e', '#0d1d00', 0xe0ff9a],
+      sky:    ['#5fd4ff', '#012235', 0xc8f0ff],
+      lemon:  ['#ffe94a', '#2b2200', 0xfff4b0],
+      tangerine: ['#ff7a1a', '#2a0c00', 0xffc08a],
+      lavender:  ['#c9a7ff', '#1d1233', 0xeadcff],
+      slate:  ['#7f8fa6', '#0b0f16', 0xd8e2f0],
+      mint:   ['#7dffb2', '#00200e', 0xd0ffe4],
     }[q.get('bg') || 'amber'];
     backdrop({ inner: BG[0], outer: BG[1], rays: 16, rayAlpha: 0.06, cy: 0.40, r: 0.72 });
     studioLights({ rimL: BG[2], rimR: BG[2], rimI: 5, keyI: 2.4, key: 0xfff0e0, fill: 0xffeedd });
@@ -199,6 +205,8 @@ const DESIGNS = {
     if (q.get('print')) shirtDesign(k);
     const shirt = q.get('shirt');
     if (shirt) k.root.traverse(o => { if (o.isMesh && /^(Torso|Hood|LeftArm|RightArm)$/.test(o.name)) o.material.color.set(shirt); });
+    const hatc = q.get('hatc');
+    if (hatc) k.root.traverse(o => { if (o.isMesh && /^(Beanie|BeanieCuff)$/.test(o.name)) o.material.color.set(hatc); });
     k.place(0, 0, 0); k.applyPose({ Head: [-0.12, 0.0, 0.14], LeftArm: [0, 0, 0.08], RightArm: [0, 0, -0.08] });
     k.setFace('creepy', 0.6);
     const dressed = q.get('hat') || q.get('print') || q.get('props');
