@@ -113,6 +113,28 @@ const DESIGNS = {
     const mid = k.p.Head.getWorldPosition(new THREE.Vector3()).lerp(m.p.Head.getWorldPosition(new THREE.Vector3()), 0.5);
     camera.lookAt(mid.x, mid.y - 0.07, mid.z);
   },
+  // Universal mascot (Harish's pick, from option 3): plain blocky kid, no hair/hat/print, creepy white eyes + teeth,
+  // same lighting as "grin"; ?bg= picks the background colour.
+  async universal() {
+    const BG = {
+      amber:  ['#ffb21f', '#2e0b00', 0xffd27a],
+      red:    ['#ff2f3d', '#2a0006', 0xff9a8a],
+      blue:   ['#2f8cff', '#020a24', 0x9fd0ff],
+      purple: ['#a24dff', '#16052e', 0xe0b0ff],
+      teal:   ['#18e0c8', '#00191a', 0x9ffff0],
+      pink:   ['#ff4fb8', '#2a0420', 0xffb0e0],
+      lime:   ['#b6ff2e', '#0d1d00', 0xe0ff9a],
+    }[q.get('bg') || 'amber'];
+    backdrop({ inner: BG[0], outer: BG[1], rays: 16, rayAlpha: 0.06, cy: 0.40, r: 0.72 });
+    studioLights({ rimL: BG[2], rimR: BG[2], rimI: 5, keyI: 2.4, key: 0xfff0e0, fill: 0xffeedd });
+    const k = await loadCharacter(scene, 'brother'); plasticize(k.root);
+    k.root.traverse(o => { if (/^(Beanie|BeanieCuff|Pompom|Tuft\d|ShirtPrint)$/.test(o.name)) o.visible = false; });
+    const shirt = q.get('shirt');
+    if (shirt) k.root.traverse(o => { if (o.isMesh && /^(Torso|Hood|LeftArm|RightArm)$/.test(o.name)) o.material.color.set(shirt); });
+    k.place(0, 0, 0); k.applyPose({ Head: [-0.12, 0.0, 0.14], LeftArm: [0, 0, 0.08], RightArm: [0, 0, -0.08] });
+    k.setFace('creepy', 0.6);
+    frameHead(k, { fill: parseFloat(q.get('fill') || 0.46), yPos: 0.0, yaw: 0.12, pitch: 0.1 });
+  },
   // C: the "possessed kid": our kid with the creepy grin on a blood-red glow
   async grin() {
     backdrop({ inner: '#ffb21f', outer: '#2e0b00', rays: 16, rayAlpha: 0.06, cy: 0.40, r: 0.72 });
