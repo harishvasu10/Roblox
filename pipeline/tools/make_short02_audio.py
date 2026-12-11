@@ -34,6 +34,7 @@ def put(bus, x, at, gain=1.0, pan=0.0):
 
 
 TRUCK_DB = -12.0             # truck song level vs the voice (Harish: audible but never disturbing)
+VOICE_DB = -16.2             # speaking level of the voice in the mix (= v4 Adam peak-normalised to 0.8)
 NEAR_TRIM = 0.25             # Harish v8 review: the song is 25 % quieter when the truck is near / on screen
 CUT = 148.25                 # story time of the hard cut to black (video 144.95, right after the last word)
 
@@ -438,7 +439,10 @@ if __name__ == '__main__':
     mpk = np.max(np.abs(music + jref * duck)) + 1e-9   # v7's music-bus peak (with the old jingle)
     write_wav(f'{out}/music.wav', music / (np.max(np.abs(music)) + 1e-9) * 0.9)
     write_wav(f'{out}/sfx.wav', sfx / (np.max(np.abs(sfx)) + 1e-9) * 0.9)
-    vpk = np.max(np.abs(voice)) + 1e-9
+    # voice gain by its speaking level (not its peak), so a different voice lands at the approved balance:
+    # VOICE_DB = the v4 Adam voice's level in the approved mix
+    act = voice[e > np.percentile(e, 40)]
+    vpk = 0.8 * np.sqrt(np.mean(act ** 2)) / 10 ** (VOICE_DB / 20)
     # truck song: its near/full level sits TRUCK_DB under the speaking voice (RMS), ducked a little more while he talks
     vr = np.sqrt(np.mean((voice[e > np.percentile(e, 40)] / vpk * 0.8) ** 2))
     full = np.abs(truck).max(0) > 1e-4
