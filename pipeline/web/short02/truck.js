@@ -88,6 +88,14 @@ export async function loadTruck(scene) {
   const root = gltf.scene; root.name = 'truckRoot';
   const P = {};
   root.traverse(o => { if (o.name) P[o.name.replace(/[._:]\d+$/, '')] = o; if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  // Harish's review (2026-12-11): the box's floor slab and end wall shared faces with the outer side panels, so the
+  // bottom of the truck z-fought (flickered) as the camera moved. Pull each inner part 1-2 cm inside the shell.
+  const squeeze = (m, f) => { if (!m || !m.geometry) return; const g = m.geometry; g.computeBoundingBox(); const b = g.boundingBox, pos = g.attributes.position;
+    for (let i = 0; i < pos.count; i++) for (const [ax, lo, hi] of f) { const v = pos.getComponent(i, ax), mn = b.min.getComponent(ax), mx = b.max.getComponent(ax); pos.setComponent(i, ax, lo + (v - mn) / (mx - mn) * (hi - lo)); }
+    pos.needsUpdate = true; g.computeBoundingBox(); g.computeBoundingSphere(); };
+  squeeze(P.BoxFloor, [[0, -2.685, 0.985], [1, 0.565, 0.62], [2, -1.135, 1.135]]);
+  squeeze(P.BoxWallFront, [[0, 0.93, 0.99], [1, 0.565, 2.94], [2, -1.07, 1.07]]);
+  squeeze(P.TrimL, [[0, -1.81, -1.742], [1, 1.542, 2.508]]); squeeze(P.TrimR, [[0, 0.042, 0.11], [1, 1.542, 2.508]]);   // window trims stand proud of the opening's edges
   scene.add(root);
   const mats = {};
   root.traverse(o => { if (o.isMesh && o.material) mats[o.material.name] = o.material; });

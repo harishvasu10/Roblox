@@ -85,7 +85,7 @@ function coin() { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05
 const miaCoins = [coin(), coin()]; miaCoins.forEach(c => scene.add(c));
 const miaSockCoin = coin(); scene.add(miaSockCoin);
 const leoCoin = coin(); scene.add(leoCoin);
-const gum = new THREE.Mesh(new THREE.SphereGeometry(0.1, 20, 14), new THREE.MeshPhysicalMaterial({ color: 0xff8fc4, roughness: 0.3, clearcoat: 0.8, transparent: true, opacity: 0.92 })); scene.add(gum);
+const gum = new THREE.Mesh(new THREE.SphereGeometry(0.1, 20, 14), new THREE.MeshPhysicalMaterial({ color: 0xff8fc4, roughness: 0.3, clearcoat: 0.8 })); scene.add(gum);
 const pockets = [0, 1].map(() => { const m = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.02, 0.16), new THREE.MeshStandardMaterial({ color: 0xf2efe8, roughness: 0.9 })); scene.add(m); return m; });
 // the long grey arm that comes out of the freezer
 const ARM = buildArm(); truck.root.add(ARM.group);
@@ -267,7 +267,7 @@ function world(T) {
 
   if (T < 12.2) {                                    // cold open + hook: the truck cruising in fog (flash-forward)
     const x = lerp(-42, -6, T / 12.2); placeTruck(x, 1.8, 0); roll = x; lampsAll(0);
-    serve(man, { drop: 0.35 }); man.root.visible = true; man.applyPose(pose({ Head: [0, 0.3 * Math.sin(T * 0.6), 0], bob: breathe(T) }));
+    serve(man, { drop: 0.4 }); man.root.visible = true; man.applyPose(pose({ Head: [0, 0.3 * Math.sin(T * 0.6), 0], bob: breathe(T) }));
     jiggle = T > 9.3 ? 1 : 0;
   } else if (T < 30.6) {                             // rules / bedroom / dusk with Leo: truck away
     placeTruck(-80, 1.8, 0); lights = 0;
@@ -283,7 +283,7 @@ function world(T) {
     // ice cream man in the window
     man.root.visible = true;
     const leanOut = T < 42.8 ? 0 : T < 53.8 ? ease(seg(T, 42.8, 43.8)) * 0.45 : lerp(0.45, 0.1, seg(T, 53.8, 54.6));
-    serve(man, { lean: leanOut, drop: 0.35 - 0.23 * ease(seg(T, 46.15, 46.45)) * (1 - ease(seg(T, 49.2, 49.5))) });   // ducks + pops up smoothly (no snap)
+    serve(man, { lean: leanOut, drop: 0.4 });   // no pop-up: his paper hat went through the window header (Harish, shot 24)
     man.applyPose(pose({ Torso: [0.25 * leanOut / 0.45, 0, 0], Head: [-0.1, T > 47 && T < 49 ? 0.15 : 0, T > 44.4 && T < 46.5 ? 0.25 * Math.sin(seg(T, 44.4, 46.5) * PI) : 0],
       RightArm: [-0.6 * leanOut, 0, -0.1], LeftArm: [-0.4 * leanOut, 0, 0.1], bob: breathe(T) }));
     man.setFace(T > 53.6 ? 'stare' : (T > 49.2 && T < 50.2) || (T > 52 && T < 53.7) ? 'giggle' : 'creepy', T > 53.6 ? 0.6 : 1.4);
@@ -341,10 +341,10 @@ function world(T) {
       man.root.visible = true;
       const win = (a, b, r) => ease(seg(T, a - r, a)) * (1 - ease(seg(T, b, b + r)));
       const leanOut = 0.15 + 0.25 * win(87.6, 92.5, 0.35) + 0.3 * win(108, 120.2, 0.35);   // smooth, no pop at the cuts
-      serve(man, { lean: leanOut, drop: 0.35 });
-      const three = win(89.5, 91.3, 0.3);   // raises after the cut to q7, not across the q6 lens
+      serve(man, { lean: leanOut, drop: 0.4 });
+      const three = win(87.4, 91.3, 1.0);   // raised off-screen during q5 and held still through q6-q7 ("three coins"): a swing on camera read as shake
       man.applyPose(pose({ Torso: [0.5 * leanOut, 0, 0], Head: [-0.1, 0, T > 87.6 && T < 89.1 ? 0.2 * Math.sin(T * 9) * Math.sin(PI * seg(T, 87.6, 89.1)) : 0],
-        RightArm: three > 0 ? [-0.3 - 1.9 * three, 0, -0.1] : T > 117.6 && T < 119.4 ? [-2.9 + 1.2 * ease(seg(T, 117.8, 118.9)), 0, -0.1] : [-0.3, 0, -0.1], bob: breathe(T) }));
+        RightArm: three > 0 ? [-0.3 - 1.3 * three, 0, -0.1 - 0.9 * three] : T > 117.6 && T < 119.4 ? [-2.9 + 1.2 * ease(seg(T, 117.8, 118.9)), 0, -0.1] : [-0.3, 0, -0.1], bob: breathe(T) }));
       man.setFace(T > 104.4 && T < 108 ? 'stare' : T > 108 ? 'neutral' : T > 87.6 && T < 92.4 ? 'giggle' : 'creepy', T > 108 ? 0 : 1.3);
       if (T > 117.8) manHat.forEach(o => { o.visible = false; });
       // grey -> pink flash: shrink toward the kid
@@ -448,7 +448,7 @@ function world(T) {
         leo.applyPose(pose({ RightArm: [-1.3, 0, -0.2], LeftArm: [-0.1, 0, 0.1], Head: [-0.1, 0, 0], bob: breathe(T) })); leo.setFace(T < 29.5 ? 'grin' : 'giggle');
         leoCoin.visible = T < 29.6;
         const h = handOf(leo); leoCoin.position.copy(h); leoCoin.position.y += 0.08 + 0.7 * Math.sin(fl * PI); leoCoin.rotation.set(T * 25, 0, 0);
-        if (T > 29.6) { gum.visible = true; const hp = headOf(leo); const f = V(Math.sin(leo.root.rotation.y), 0, Math.cos(leo.root.rotation.y)); gum.position.copy(hp).addScaledVector(f, 0.3); gum.position.y -= 0.12; gum.scale.setScalar(0.5 + 1.4 * ease(seg(T, 29.6, 30.6))); }
+        if (T > 29.6) { gum.visible = true; gum.userData.T = T; }   // placed at his mouth after the set/shot are applied (gumAtMouth in update)
       }
     }
   }
@@ -741,6 +741,11 @@ function update(nT) {
   useSet(shot[2]); CUR_SHOT = shot[3].name + '@' + shot[0];
   renderer.toneMappingExposure = EXPO[shot[3].name] ?? 1.2;
   shot[3](T - shot[0], T);
+  if (gum.visible) {   // bubble grows out of Leo's mouth (Harish: it floated at his chest)
+    const sc = 0.4 + 1.2 * ease(seg(gum.userData.T, 29.6, 30.6)), H = leo.p.Head; scene.updateMatrixWorld(true);
+    const lips = V(0, 0.12, 0.215).applyMatrix4(H.matrixWorld), f = V(0, 0, 1).transformDirection(H.matrixWorld);
+    gum.position.copy(lips).addScaledVector(f, 0.09 * sc); gum.scale.setScalar(sc);
+  }
 }
 function overlay(ctx, T) {
   if (T < BLACK_AT && !NOCAP) captions(ctx, T);
