@@ -34,6 +34,7 @@ def put(bus, x, at, gain=1.0, pan=0.0):
 
 
 TRUCK_DB = -12.0             # truck song level vs the voice (Harish: audible but never disturbing)
+NEAR_TRIM = 0.25             # Harish v8 review: the song is 25 % quieter when the truck is near / on screen
 CUT = 148.25                 # story time of the hard cut to black (video 144.95, right after the last word)
 
 
@@ -397,29 +398,30 @@ def build():
     return music, sfx, truck, jref
 
 
-def truck_song():
+def truck_song(trim=NEAR_TRIM):
     """v8: the truck's music-box song, placed in VIDEO time on the shots/words where the truck is there.
     Arrivals come from far + muffled to near; departures slow down (spring running out) and drift away."""
     bus = np.zeros((2, N))
     def place(x, at):
         i = int(at * SR); bus[:, i: i + x.shape[1]] += x[:, : N - i]
     # hook (0-8.6): the truck cruising toward the lens in the fog; cut with the hard cut to the kitchen
-    place(segment(8.7, [(0, 0.55), (7.0, 1.0)], [(0, 0), (0.04, 1), (8.56, 1), (8.66, 0)]), 0.0)
-    # rules insert k4 (15.0-16.0): the truck flashes past, lights on
-    place(segment(1.05, [(0, 0.85)], [(0, 0), (0.05, 0.7), (0.98, 0.7), (1.04, 0)]), 15.0)
+    place(segment(8.7, [(0, 0.55), (7.0, 1.0)], [(0, 0), (0.04, 1), (8.56, 1), (8.66, 0)], near_trim=trim), 0.0)
+    # rules insert k4 (15.0-16.0, the freezer's rear doors): the song eases in just before the cut, plays right through the
+    # freezer shot and fades slowly into the bedroom (Harish v8 review: don't cut the music off on the freezer)
+    place(segment(4.4, [(0, 0.85)], [(0, 0), (0.3, 0.7), (1.35, 0.7), (4.3, 0)], near_trim=trim), 14.7)
     # night 1 (31.0-66.7): "then I HEARD it" -> far, muffled from Sam's bedroom; rolls in, near when it stops at
     # Leo's (38.1). Dips low (still playing) from "the smile DISAPPEARED" (51.06) through the freezer; back up at
     # "the door SLAMMED" (63.96); "the song kept playing" as it drives off (64.3), slowing + fading at the morning cut (66.1)
     place(segment(35.7, [(0, 0.0), (7.1, 1.0), (33.3, 1.0), (35.7, 0.35)],
                   [(0, 0), (0.3, 1), (20.06, 1), (20.7, 0.35), (32.9, 0.35), (33.3, 0.9), (34.6, 0.8), (35.6, 0)],
-                  rate=[(0, 1), (33.3, 1), (35.7, 0.78)]), 31.0)
+                  rate=[(0, 1), (33.3, 1), (35.7, 0.78)], near_trim=trim), 31.0)
     # night 2 (74.6-101.6): "the NEXT night" -> heard through the bedroom window (q1-q3), clear once we're on the
     # street (78.7); dips as "the freezer started to open" (89.4); winds down and stops on "the music STOPPED" (101.58)
     place(segment(27.0, [(0, 0.18), (4.0, 0.3), (4.2, 1.0)],
                   [(0, 0), (0.6, 1), (14.8, 1), (15.2, 0.65), (17.4, 0.9), (26.3, 0.9), (27.0, 0)],
-                  rate=[(0, 1), (26.3, 1), (27.0, 0.55)]), 74.6)
+                  rate=[(0, 1), (26.3, 1), (27.0, 0.55)], near_trim=trim), 74.6)
     # ending (134.1-cut): "the TRUCK DRIVES itself and the song still plays": the lens rides with it, swelling to the cut
-    place(segment(11.3, [(0, 0.9), (1.5, 1.0)], [(0, 0), (0.35, 0.85), (10.85, 1.0)]), 134.1)
+    place(segment(11.3, [(0, 0.9), (1.5, 1.0)], [(0, 0), (0.35, 0.85), (10.85, 1.0)], near_trim=trim), 134.1)
     return bus
 
 
@@ -440,7 +442,8 @@ if __name__ == '__main__':
     # truck song: its near/full level sits TRUCK_DB under the speaking voice (RMS), ducked a little more while he talks
     vr = np.sqrt(np.mean((voice[e > np.percentile(e, 40)] / vpk * 0.8) ** 2))
     full = np.abs(truck).max(0) > 1e-4
-    tr = np.sqrt(np.mean(truck[:, full] ** 2))
+    ref = truck_song(0.0)                           # level reference = the untrimmed song, so NEAR_TRIM really lowers it
+    tr = np.sqrt(np.mean(ref[:, np.abs(ref).max(0) > 1e-4] ** 2))
     tduck = 1 - 0.4 * np.clip(e / (np.percentile(e[e > 0], 95) + 1e-9), 0, 1)
     truck = truck / (tr + 1e-12) * vr * 10 ** (TRUCK_DB / 20) * tduck
     write_wav(f'{out}/truck.wav', truck / (np.max(np.abs(truck)) + 1e-9) * 0.9)

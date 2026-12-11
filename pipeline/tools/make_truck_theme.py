@@ -73,15 +73,17 @@ def curve(points, n):
     xs, ys = zip(*points)
     return np.interp(np.arange(n) / SR, xs, ys)
 
-def segment(d, k, level, rate=None, depth=0.0035):
+def segment(d, k, level, rate=None, depth=0.0035, near_trim=0.0):
     """one stretch of the truck's song for the video: d seconds, k = distance curve (0 far .. 1 near),
-    level = volume curve, rate = playback-speed curve (spring running down). Curves are (seconds, value) lists."""
+    level = volume curve, rate = playback-speed curve (spring running down). Curves are (seconds, value) lists.
+    near_trim: extra cut (0.25 = 25 %) that grows as the truck gets near, leaving the far/muffled parts as they are."""
     n = int(SR * d)
     dry = phrase(int(d / LOOP) + 1)
     r = np.ones(len(dry))
     if rate is not None: r[:n] = curve(rate, n)
     x = tape(dry, depth, r)[:n]
-    return distance_mix(x, curve(k, n)) * curve(level, n)
+    kc = curve(k, n)
+    return distance_mix(x, kc) * curve(level, n) * (1 - near_trim * kc)
 
 def main(out):
     base = speaker(tape(phrase(2)))
