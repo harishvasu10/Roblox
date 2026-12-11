@@ -17,7 +17,7 @@ merged.mkdir(parents=True)
 for f in sorted(base.iterdir()): os.link(f, merged / f.name)
 for p in patches:
     for f in sorted(p.iterdir()):
-        (merged / f.name).unlink(missing_ok=True); shutil.copy2(f, merged / f.name)
+        (merged / f.name).unlink(missing_ok=True); os.link(f, merged / f.name)
 n = len(list(merged.iterdir()))
 print('frames', n)
 subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', '30', '-i', str(merged / 'f_%04d.png'), '-framerate', '30', '-i', f'{caps}/f_%04d.png',
