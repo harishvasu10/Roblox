@@ -68,6 +68,21 @@ def distance_mix(x, k):
     g = 0.08 + 0.92 * k ** 1.5
     return (near * k + far * (1 - k)) * g
 
+def curve(points, n):
+    """piecewise-linear envelope over n samples; points are (seconds, value)"""
+    xs, ys = zip(*points)
+    return np.interp(np.arange(n) / SR, xs, ys)
+
+def segment(d, k, level, rate=None, depth=0.0035):
+    """one stretch of the truck's song for the video: d seconds, k = distance curve (0 far .. 1 near),
+    level = volume curve, rate = playback-speed curve (spring running down). Curves are (seconds, value) lists."""
+    n = int(SR * d)
+    dry = phrase(int(d / LOOP) + 1)
+    r = np.ones(len(dry))
+    if rate is not None: r[:n] = curve(rate, n)
+    x = tape(dry, depth, r)[:n]
+    return distance_mix(x, curve(k, n)) * curve(level, n)
+
 def main(out):
     base = speaker(tape(phrase(2)))
     n_loop = int(SR * LOOP * 2)

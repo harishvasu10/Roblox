@@ -9,6 +9,7 @@ Reuses the instruments from make_short01_audio.py.
 import sys
 import numpy as np
 import make_short01_audio as A
+from make_truck_theme import segment
 from make_short01_audio import (SR, t_axis, lp, hp, bp, env, reverb, bell, music_box, pad, boom, sting, whoosh,
                                 thump, footstep, tick, beep, heartbeat, riser, read_wav, write_wav)
 
@@ -32,6 +33,7 @@ def put(bus, x, at, gain=1.0, pan=0.0):
     A.put(bus, x, max(0.0, n), gain, pan)
 
 
+TRUCK_DB = -12.0             # truck song level vs the voice (Harish: audible but never disturbing)
 CUT = 148.25                 # story time of the hard cut to black (video 144.95, right after the last word)
 
 
@@ -245,8 +247,11 @@ def build():
     jl = curve([(0, 0.25), (1.7, 0.6), (3, 0.75), (11.6, 0.75), (11.9, 0), (18.2, 0), (18.3, 0.2), (19.2, 0.2), (19.3, 0),
                 (34.2, 0), (34.3, 0.15), (41.2, 0.9), (53.8, 0.6), (54.4, 0), (67.6, 0), (67.8, 0.35), (71.5, 0),
                 (81.1, 0), (81.3, 0.45), (92.3, 0.45), (92.6, 0), (99.0, 0), (99.4, 0.4), (104.8, 0.45), (104.85, 0), (137.5, 0), (137.7, 0.7), (146.4, 1.0), (CUT, 1.0), (CUT + 0.01, 0), (DUR + 3, 0)])
+    # v8: the old chime jingle is replaced by the truck's own creepy music-box song (make_truck_theme.py), on its own bus.
+    # It is still built (not mixed) so the music bus keeps v7's normalisation and the drone/pads keep their approved level.
     jt = jingle_track(jl)
-    put(music, jt, 0, 0.55, -0.15); put(music, np.roll(jt, 900), 0, 0.45, 0.2)
+    jref = np.zeros((2, N)); put(jref, jt, 0, 0.55, -0.15); put(jref, np.roll(jt, 900), 0, 0.45, 0.2)
+    jref = np.stack([reverb(jref[0], 2.5, 0.35, 1), reverb(jref[1], 2.5, 0.35, 2)])
 
     # --- engine rumble whenever the truck is on the street
     el = curve([(0, 0.6), (11.9, 0.6), (11.95, 0), (18.2, 0), (18.3, 0.4), (19.3, 0.4), (19.35, 0), (34.2, 0), (35, 0.3),
@@ -387,23 +392,62 @@ def build():
     cut = int(new_t(CUT) * SR)
     tail = np.exp(-np.arange(N - cut) / (SR * 0.35))
     music[:, cut:] *= tail; sfx[:, cut:] *= tail
-    return music, sfx
+    truck = truck_song()
+    truck[:, cut:] *= tail; jref[:, cut:] *= tail
+    return music, sfx, truck, jref
+
+
+def truck_song():
+    """v8: the truck's music-box song, placed in VIDEO time on the shots/words where the truck is there.
+    Arrivals come from far + muffled to near; departures slow down (spring running out) and drift away."""
+    bus = np.zeros((2, N))
+    def place(x, at):
+        i = int(at * SR); bus[:, i: i + x.shape[1]] += x[:, : N - i]
+    # hook (0-8.6): the truck cruising toward the lens in the fog; cut with the hard cut to the kitchen
+    place(segment(8.7, [(0, 0.55), (7.0, 1.0)], [(0, 0), (0.04, 1), (8.56, 1), (8.66, 0)]), 0.0)
+    # rules insert k4 (15.0-16.0): the truck flashes past, lights on
+    place(segment(1.05, [(0, 0.85)], [(0, 0), (0.05, 0.7), (0.98, 0.7), (1.04, 0)]), 15.0)
+    # night 1 (31.0-66.7): "then I HEARD it" -> far, muffled from Sam's bedroom; rolls in, near when it stops at
+    # Leo's (38.1). Dips low (still playing) from "the smile DISAPPEARED" (51.06) through the freezer; back up at
+    # "the door SLAMMED" (63.96); "the song kept playing" as it drives off (64.3), slowing + fading at the morning cut (66.1)
+    place(segment(35.7, [(0, 0.0), (7.1, 1.0), (33.3, 1.0), (35.7, 0.35)],
+                  [(0, 0), (0.3, 1), (20.06, 1), (20.7, 0.35), (32.9, 0.35), (33.3, 0.9), (34.6, 0.8), (35.6, 0)],
+                  rate=[(0, 1), (33.3, 1), (35.7, 0.78)]), 31.0)
+    # night 2 (74.6-101.6): "the NEXT night" -> heard through the bedroom window (q1-q3), clear once we're on the
+    # street (78.7); dips as "the freezer started to open" (89.4); winds down and stops on "the music STOPPED" (101.58)
+    place(segment(27.0, [(0, 0.18), (4.0, 0.3), (4.2, 1.0)],
+                  [(0, 0), (0.6, 1), (14.8, 1), (15.2, 0.65), (17.4, 0.9), (26.3, 0.9), (27.0, 0)],
+                  rate=[(0, 1), (26.3, 1), (27.0, 0.55)]), 74.6)
+    # ending (134.1-cut): "the TRUCK DRIVES itself and the song still plays": the lens rides with it, swelling to the cut
+    place(segment(11.3, [(0, 0.9), (1.5, 1.0)], [(0, 0), (0.35, 0.85), (10.85, 1.0)]), 134.1)
+    return bus
 
 
 if __name__ == '__main__':
     voice_path, out = sys.argv[1], sys.argv[2]
     off = float(sys.argv[3]) if len(sys.argv) > 3 else 0.0
-    music, sfx = build()
+    music, sfx, truck, jref = build()
     v = read_wav(voice_path)
     voice = np.zeros(N); i0 = int(off * SR)
     voice[i0: i0 + len(v)] = v[: N - i0]
     e = lp(np.abs(voice), 8, 1)                     # duck music + engine under the voice (~-7 dB)
     duck = 1 - 0.55 * np.clip(e / (np.percentile(e[e > 0], 95) + 1e-9), 0, 1)
     music *= duck
+    mpk = np.max(np.abs(music + jref * duck)) + 1e-9   # v7's music-bus peak (with the old jingle)
     write_wav(f'{out}/music.wav', music / (np.max(np.abs(music)) + 1e-9) * 0.9)
     write_wav(f'{out}/sfx.wav', sfx / (np.max(np.abs(sfx)) + 1e-9) * 0.9)
     vpk = np.max(np.abs(voice)) + 1e-9
-    mix = np.stack([voice, voice]) / vpk * 0.8 + music / (np.max(np.abs(music)) + 1e-9) * 0.27 + sfx / (np.max(np.abs(sfx)) + 1e-9) * 0.34
+    # truck song: its near/full level sits TRUCK_DB under the speaking voice (RMS), ducked a little more while he talks
+    vr = np.sqrt(np.mean((voice[e > np.percentile(e, 40)] / vpk * 0.8) ** 2))
+    full = np.abs(truck).max(0) > 1e-4
+    tr = np.sqrt(np.mean(truck[:, full] ** 2))
+    tduck = 1 - 0.4 * np.clip(e / (np.percentile(e[e > 0], 95) + 1e-9), 0, 1)
+    truck = truck / (tr + 1e-12) * vr * 10 ** (TRUCK_DB / 20) * tduck
+    write_wav(f'{out}/truck.wav', truck / (np.max(np.abs(truck)) + 1e-9) * 0.9)
+    mix = truck + np.stack([voice, voice]) / vpk * 0.8 + music / mpk * 0.27 + sfx / (np.max(np.abs(sfx)) + 1e-9) * 0.34
     mix /= max(1.0, np.max(np.abs(mix)) / 0.97)
     write_wav(f'{out}/mix_raw.wav', mix)
+    rms = lambda x: 20 * np.log10(np.sqrt(np.mean(x ** 2)) + 1e-12)
+    print(f'voice {rms(voice[e > np.percentile(e, 40)] / vpk * 0.8):.1f} dB | truck song (where playing) '
+          f'{rms(truck[:, full]):.1f} dB')
     print('wrote', out)
