@@ -15,7 +15,7 @@
 // Render: node render/avatar.mjs  (writes out/avatar/<design>.png)
 import * as THREE from 'three';
 import { loadCharacter, loadGLB, useFaceAtlas2, CLIPS } from '../lib/roblox.js';
-import { plasticize } from '../lib/look.js';
+import { plasticize, propKit } from '../lib/look.js';
 
 const q = new URLSearchParams(location.search);
 const S = parseInt(q.get('size') || '1600');
@@ -79,6 +79,72 @@ function frameHead(ch, { fill = 0.5, yPos = 0.08, yaw = 0, pitch = 0.05, fov = 2
   return { center: c, size: s, dist };
 }
 
+
+// ---- shirt artwork: chest badge with the mascot grin, stars, sleeve stripes (all crisp canvas/mesh, no glow) ----
+function chestTexture() {
+  const c = document.createElement('canvas'); c.width = c.height = 1024; const g = c.getContext('2d');
+  const star = (x, y, r, col) => { g.fillStyle = col; g.beginPath();
+    for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r; g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } g.closePath(); g.fill(); };
+  // badge
+  g.fillStyle = '#f4f1e8'; g.beginPath(); g.arc(512, 470, 250, 0, Math.PI * 2); g.fill();
+  g.lineWidth = 34; g.strokeStyle = '#111'; g.stroke();
+  g.fillStyle = '#111'; g.beginPath(); g.ellipse(420, 400, 48, 40, 0, 0, Math.PI * 2); g.ellipse(604, 400, 48, 40, 0, 0, Math.PI * 2); g.fill();
+  g.beginPath(); g.moveTo(330, 500); g.quadraticCurveTo(512, 520, 694, 500); g.quadraticCurveTo(512, 700, 330, 500); g.fill();
+  g.fillStyle = '#f4f1e8';
+  for (let i = 0; i < 8; i++) { const x0 = 352 + i * 42; g.beginPath(); g.moveTo(x0, 506); g.lineTo(x0 + 42, 508); g.lineTo(x0 + 21, 548); g.closePath(); g.fill(); }
+  // stars around it
+  star(170, 190, 52, '#ffd23f'); star(860, 210, 40, '#ffd23f'); star(140, 770, 34, '#ffd23f'); star(880, 760, 48, '#ffd23f'); star(800, 100, 22, '#f4f1e8'); star(230, 900, 22, '#f4f1e8');
+  // drawstrings
+  g.strokeStyle = '#e8e4da'; g.lineWidth = 16; g.lineCap = 'round';
+  g.beginPath(); g.moveTo(452, 0); g.lineTo(440, 200); g.moveTo(572, 0); g.lineTo(584, 200); g.stroke();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+function localBox(o) { o.geometry.computeBoundingBox(); return o.geometry.boundingBox; }
+function shirtDesign(k) {
+  const torso = k.p.Torso; const b = localBox(torso); const sz = b.getSize(new THREE.Vector3());
+  const plane = new THREE.Mesh(new THREE.PlaneGeometry(sz.x * 0.86, sz.y * 0.86),
+    new THREE.MeshStandardMaterial({ map: chestTexture(), transparent: true, alphaTest: 0.3, roughness: 0.7, polygonOffset: true, polygonOffsetFactor: -2 }));
+  plane.position.set((b.min.x + b.max.x) / 2, (b.min.y + b.max.y) / 2 - sz.y * 0.04, b.max.z + 0.004);
+  torso.add(plane);
+  const stripeMat = new THREE.MeshStandardMaterial({ color: 0xf4f1e8, roughness: 0.6 });
+  const accentMat = new THREE.MeshStandardMaterial({ color: 0xffd23f, roughness: 0.6 });
+  for (const arm of [k.p.LeftArm, k.p.RightArm]) {
+    const ab = localBox(arm), as = ab.getSize(new THREE.Vector3()), cx = (ab.min.x + ab.max.x) / 2, cz = (ab.min.z + ab.max.z) / 2;
+    [[0.62, stripeMat], [0.52, accentMat], [0.42, stripeMat]].forEach(([f, m]) => {
+      const band = new THREE.Mesh(new THREE.BoxGeometry(as.x * 1.03, as.y * 0.045, as.z * 1.03), m);
+      band.position.set(cx, ab.min.y + as.y * f, cz); arm.add(band);
+    });
+  }
+}
+// ---- props: tidy, symmetrical, low in frame (torch in hand, jack-o'-lantern + lantern in front), moon + bats on the backdrop ----
+async function addProps(k) {
+  const prop = await propKit();
+  const torso = k.p.Torso; torso.updateMatrixWorld(true);
+  const tb = localBox(torso).clone().applyMatrix4(torso.matrixWorld); const ts = tb.getSize(new THREE.Vector3());
+  const front = tb.max.z + 0.28, low = tb.min.y + ts.y * 0.30;
+  const jack = prop(scene, 'JackOLantern', { at: [tb.min.x + ts.x * 0.12, 0, front], rotY: 0.35 });
+  const lan = prop(scene, 'Lantern', { at: [tb.max.x - ts.x * 0.10, 0, front], rotY: -0.3 });
+  for (const [o, w] of [[jack, ts.x * 0.5], [lan, ts.x * 0.4]]) {
+    const bb = new THREE.Box3().setFromObject(o); const sc = w / bb.getSize(new THREE.Vector3()).x; o.scale.setScalar(sc);
+    const bb2 = new THREE.Box3().setFromObject(o); o.position.y += low - bb2.min.y;
+  }
+  lan.traverse(m => { if (m.name === 'Lantern_post') m.visible = false; });
+  lan.traverse(m => { if (m.isMesh && /glass/i.test(m.name)) { m.material = m.material.clone(); m.material.emissive = new THREE.Color(0xffb347); m.material.emissiveIntensity = 1.2; } });
+  jack.traverse(m => { if (m.isMesh && /eye|mouth|nose/i.test(m.name)) { m.material = m.material.clone(); m.material.emissive = new THREE.Color(0xffa030); m.material.emissiveIntensity = 1.4; } });
+  // 2D moon + bats painted onto the existing backdrop
+  const c = scene.background.image, g = c.getContext('2d'), R = c.width;
+  const mc = document.createElement('canvas'); mc.width = mc.height = R; const mg = mc.getContext('2d');
+  mg.fillStyle = '#fff4d6'; mg.beginPath(); mg.arc(R * 0.80, R * 0.17, R * 0.075, 0, Math.PI * 2); mg.fill();
+  mg.globalCompositeOperation = 'destination-out'; mg.beginPath(); mg.arc(R * 0.835, R * 0.145, R * 0.068, 0, Math.PI * 2); mg.fill();
+  g.drawImage(mc, 0, 0);
+  const bat = (x, y, s) => { g.save(); g.translate(x, y); g.scale(s, s); g.fillStyle = '#120a14'; g.beginPath();
+    g.moveTo(0, 0); g.quadraticCurveTo(-20, -28, -60, -18); g.quadraticCurveTo(-48, -8, -52, 6); g.quadraticCurveTo(-36, -2, -30, 10);
+    g.quadraticCurveTo(-18, 0, 0, 12); g.quadraticCurveTo(18, 0, 30, 10); g.quadraticCurveTo(36, -2, 52, 6); g.quadraticCurveTo(48, -8, 60, -18);
+    g.quadraticCurveTo(20, -28, 0, 0); g.fill(); g.restore(); };
+  bat(R * 0.17, R * 0.16, 1.6); bat(R * 0.28, R * 0.08, 1.0); bat(R * 0.64, R * 0.09, 1.1);
+  scene.background.needsUpdate = true;
+}
+
 const DESIGNS = {
   // all cast heads side by side, for choosing
   async lineup() {
@@ -128,12 +194,17 @@ const DESIGNS = {
     backdrop({ inner: BG[0], outer: BG[1], rays: 16, rayAlpha: 0.06, cy: 0.40, r: 0.72 });
     studioLights({ rimL: BG[2], rimR: BG[2], rimI: 5, keyI: 2.4, key: 0xfff0e0, fill: 0xffeedd });
     const k = await loadCharacter(scene, 'brother'); plasticize(k.root);
-    k.root.traverse(o => { if (/^(Beanie|BeanieCuff|Pompom|Tuft\d|ShirtPrint)$/.test(o.name)) o.visible = false; });
+    const hide = q.get('hat') ? /^(Tuft\d|ShirtPrint)$/ : /^(Beanie|BeanieCuff|Pompom|Tuft\d|ShirtPrint)$/;
+    k.root.traverse(o => { if (hide.test(o.name)) o.visible = false; });
+    if (q.get('print')) shirtDesign(k);
     const shirt = q.get('shirt');
     if (shirt) k.root.traverse(o => { if (o.isMesh && /^(Torso|Hood|LeftArm|RightArm)$/.test(o.name)) o.material.color.set(shirt); });
     k.place(0, 0, 0); k.applyPose({ Head: [-0.12, 0.0, 0.14], LeftArm: [0, 0, 0.08], RightArm: [0, 0, -0.08] });
     k.setFace('creepy', 0.6);
-    frameHead(k, { fill: parseFloat(q.get('fill') || 0.46), yPos: 0.0, yaw: 0.12, pitch: 0.1 });
+    const dressed = q.get('hat') || q.get('print') || q.get('props');
+    frameHead(k, dressed ? { fill: parseFloat(q.get('fill') || 0.35), yPos: parseFloat(q.get('ypos') || 0.13), yaw: 0.12, pitch: 0.12 }
+                         : { fill: parseFloat(q.get('fill') || 0.46), yPos: 0.0, yaw: 0.12, pitch: 0.1 });
+    if (q.get('props')) await addProps(k);
   },
   // C: the "possessed kid": our kid with the creepy grin on a blood-red glow
   async grin() {
