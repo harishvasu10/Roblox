@@ -33,7 +33,8 @@ def put(bus, x, at, gain=1.0, pan=0.0):
     A.put(bus, x, max(0.0, n), gain, pan)
 
 
-TRUCK_DB = -12.0             # truck song level vs the voice (Harish: audible but never disturbing)
+TRUCK_DB = -19.0             # truck song level vs the voice (v15, Harish: 'way too loud', keep it very low; was -12)
+BED_TRIM_DB = -3.0           # v15: background music bed is also 3 dB lower while the truck song plays
 VOICE_DB = -16.2             # speaking level of the voice in the mix (= v4 Adam peak-normalised to 0.8)
 NEAR_TRIM = 0.25             # Harish v8 review: the song is 25 % quieter when the truck is near / on screen
 CUT = 148.25                 # story time of the hard cut to black (video 144.95, right after the last word)
@@ -436,6 +437,8 @@ if __name__ == '__main__':
     e = lp(np.abs(voice), 8, 1)                     # duck music + engine under the voice (~-7 dB)
     duck = 1 - 0.55 * np.clip(e / (np.percentile(e[e > 0], 95) + 1e-9), 0, 1)
     music *= duck
+    tplay = lp((np.abs(truck).max(0) > 1e-4).astype(float), 2, 1)   # where the truck song plays (smoothed)
+    music_t = music * (1 - (1 - 10 ** (BED_TRIM_DB / 20)) * np.clip(tplay, 0, 1))
     mpk = np.max(np.abs(music + jref * duck)) + 1e-9   # v7's music-bus peak (with the old jingle)
     write_wav(f'{out}/music.wav', music / (np.max(np.abs(music)) + 1e-9) * 0.9)
     write_wav(f'{out}/sfx.wav', sfx / (np.max(np.abs(sfx)) + 1e-9) * 0.9)
@@ -451,7 +454,7 @@ if __name__ == '__main__':
     tduck = 1 - 0.4 * np.clip(e / (np.percentile(e[e > 0], 95) + 1e-9), 0, 1)
     truck = truck / (tr + 1e-12) * vr * 10 ** (TRUCK_DB / 20) * tduck
     write_wav(f'{out}/truck.wav', truck / (np.max(np.abs(truck)) + 1e-9) * 0.9)
-    mix = truck + np.stack([voice, voice]) / vpk * 0.8 + music / mpk * 0.27 + sfx / (np.max(np.abs(sfx)) + 1e-9) * 0.34
+    mix = truck + np.stack([voice, voice]) / vpk * 0.8 + music_t / mpk * 0.27 + sfx / (np.max(np.abs(sfx)) + 1e-9) * 0.34
     mix /= max(1.0, np.max(np.abs(mix)) / 0.97)
     write_wav(f'{out}/mix_raw.wav', mix)
     rms = lambda x: 20 * np.log10(np.sqrt(np.mean(x ** 2)) + 1e-12)
