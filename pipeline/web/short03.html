@@ -349,16 +349,21 @@ const SHOTS = [
   () => { mood('street', 'day'); const k = BU; at(nb[2], lerp(-23.9, -23.1, k), -6.8, PI / 2, { ...POSE.roll(), bob: -0.06 + 0.02 * Math.sin(T * 9) }, 'happy'); prop(ball, lerp(-23.2, -22.4, k), 0.4, -6.8); ball.rotation.z = -k * 3;
           at(nb[1], -11.6, -6.6, -PI / 2, 'roll', 'happy'); camS([-20.5, 1.2, -5.8], [-23, 0.6, -6.8], 44, 'truck'); },
   () => { mood('street', 'day'); sm(buttons, -1.2, -7, 0); camS([-30, 16, 6], [0, 0, -7], 44, 'truck'); },
-  () => { mood('street', 'dusk'); const s = street[6]; sm(s, s.x, -7, PI); s.haunted(true); camS([s.x + 1.7, 1.3, -5.9], [s.x, 1.0, -7.2], 42, PART ? 'in' : 'punch'); },
-  () => { mood('street', 'day'); prop(boot, -22.5, 0.32, -6.4, 0.4); camS([-21.5, 1.0, -5.8], [-22.5, 0.3, -6.5], 44, 'in'); },
+  () => { mood('street', 'dusk'); const s = street[6];
+          if (PART) { FIXED = true; const hit = snap(0.45, 0.08); if (hit < 0.5) { sm(s, s.x, -7, PI); s.haunted(true); } else { s.root.visible = false; prop(chunks, s.x, 0, -7, 0, lerp(0.6, 1, hit)); const c = easeOut(k01(0.6, 0.95)); prop(coals[0], s.x + 0.7 * c, 0.05 + 0.6 * Math.sin(c * PI), -7 + 0.5 * c); }
+            at(nb[3], s.x + 0.95, -7.35, [s.x, -7], mix(mix('holdShovel', 'swingUp', k01(0.5, 0.75)), 'swingDown', hit), 'determined'); shovelIn(nb[3]); camS([s.x + 0.5, 1.6, -3.4], [s.x + 0.5, 1.0, -7.1], 48, hit > 0 ? 'punch' : 'in'); }
+          else { FIXED = true; const k = k01(0.15, 0.7); sm(s, s.x, -7, PI * k); s.haunted(k > 0.55); camS([s.x + 0.3, 1.35, -4.2], [s.x, 1.05, -7], 44, 'in'); } },
+  () => { mood('street', 'morning'); FIXED = true; const s = street[6]; prop(chunks, s.x, 0, -7, 0.4, 0.9); prop(boot, s.x + 1.2, 0.09, -6.0, 0.4); prop(trk, s.x + 0.9, 0, -5.4, 0.15);
+          ST.panes.forEach(p => { if (Math.abs(p.x - s.x) < 4) p.mat.emissiveIntensity = 0.02; });
+          const e = ease(U); camS([s.x + 4.5, lerp(5.5, 3.4, e), lerp(2.0, 0.6, e)], [s.x + 0.4, 0.6, -6.4], 46, 'none'); },
   // 10-18 our snowman
   () => { mood('street', 'flash'); sm(buttons, -1.2, -7, PI); camS([0.5, 1.6, -3.3], [-1.2, 1.1, -7.5], 44, 'in'); },
   () => { mood('street', 'flash'); const hit = snap(0.7); if (hit < 0.5) sm(buttons, -1.2, -7, PI); else prop(chunks, -1.2, 0, -7); at(young, -1.2, -6.0, [-1.2, -7], mix('swingUp', 'swingDown', hit), 'determined'); shovelIn(young); camS([1.6, 1.4, -4.4], [-1.0, 1.2, -6.6], 46, hit > 0 ? 'punch' : 'in'); },
   () => { mood('street', 'flash'); prop(scarf, 1.0, 0.26, -6.6, 0.3); camS([2.4, 1.3, -4.6], [1.0, 0.3, -6.8], 40, 'in'); },
-  () => { mood('room', 'day'); atRoom(dad, -0.3, -1.8, PI, mix('idle', 'reach', k01(0.1, 0.5)), 'determined'); camR([1.9, 1.6, 0.6], [-0.3, 1.1, -1.9], 50, 'in'); },
+  () => { mood('room', 'day'); FIXED = true; atRoom(dad, -0.3, -1.8, PI, mix('idle', 'reach', k01(0.1, 0.5)), 'determined'); camR([1.1, 1.5, 1.0], [-0.3, 1.15, -1.8], 50, 'in'); },
   () => { mood('street', 'day'); const k = BU, mx = lerp(-1.9, -1.0, k); at(mia, mx, -6.8, PI / 2, { ...POSE.roll(), bob: -0.06 + 0.02 * Math.sin(T * 9) }, 'happy'); prop(ball, mx + 0.65, 0.4, -6.8); ball.rotation.z = -k * 3;
           if (PART) { FIXED = true; at(jake, 1.9, -8.3, [mx, -6.8], 'idle', 'neutral', 0.23); camS([mx + 0.45, 1.75, -3.2], [mx + 0.3, 0.6, -6.8], 50, 'in'); }
-          else { at(jake, 1.9, -8.3, [-1.0, -6.8], 'idle', 'neutral', 0.23); camS([2.5, 1.5, -5.8], [-0.3, 0.8, -7.4], 44, 'truck'); } },
+          else { FIXED = true; NOHH = true; at(jake, 1.9, -8.3, [mx, -6.8], 'idle', 'neutral', 0.23); camS([mx - 0.5, 1.65, -3.3], [mx + 0.3, 0.65, -6.8], 50, 'none'); } },
   () => { mood('street', 'day'); sm(buttons, -1.2, -7, 0); at(mia, -0.75, -6.4, [-1.2, -7], mix('idle', 'touch', 0.5 + 0.5 * Math.sin(BS * 5)), 'happy'); camS([0.3, 1.5, -4.0], [-1.0, 1.1, -6.8], 44, 'in'); },
   () => { mood('street', 'day'); sm(buttons, -1.2, -7, 0); at(mia, -0.3, -6.7, 0.3, { ...POSE.idle(), bob: 0.06 * Math.abs(Math.sin(BS * 7)) }, 'happy'); camS([-0.6, 1.1, -3.2], [-0.8, 0.9, -7], 40, 'in'); },
   () => { mood('street', 'day'); sm(buttons, -1.2, -7, 0); const p = POSE.hug(); p.Torso = [0.1, 0, 0.08 * Math.sin(BS * 3)]; at(mia, -1.2, -6.55, PI, p, 'giggle'); FIXED = true; camS([-0.8, 1.55, -3.5], [-1.2, 0.95, -6.8], 46, 'in'); },
@@ -401,8 +406,9 @@ const SHOTS = [
   () => { mood('street', 'night'); FIXED = true; NOHH = true; const p = P2([1.0, -6.2], [-0.2, -7.0], BU); walkTo(jake, [1.0, -6.2], [-0.2, -7.0], BU, 'scared', 'tiptoe'); camS([p[0] + 0.3, 1.6, -2.7], [p[0], 0.95, p[1]], 48, 'none'); },
   () => { mood('street', 'night'); sm(buttons, MIA_WIN[0], -8.0, PI); buttons.haunted(true); at(jake, -1.3, -7.2, [-2.1, -9], 'idle', 'scared'); camS([-1.5, 1.8, -6.2], [-2.1, 1.45, -9], 40, 'in'); },
   () => { mood('room', 'night'); miaAsleep(); camR([-0.7, 2.1, -0.9], [-1.85, 0.85, -2.0], 52, 'in'); },
-  () => { mood('room', 'night'); FIXED = true; miaAsleep(); thawFolded(); thaw.p.LeftArm.rotation.x += 0.05 * Math.sin(T * 2);
-          if (PART) camR([-0.6, 1.4, -1.9], [1.7, 1.9, 1.8], 60, 'in'); else camR([-0.8, 1.2, -1.6], [1.5, 1.9, 1.5], 50, 'tilt'); },
+  () => { mood('room', 'night'); FIXED = true; NOHH = true; miaAsleep(); thawFolded(); thaw.p.LeftArm.rotation.x += 0.05 * Math.sin(T * 2);
+          thaw.root.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(thaw.root), c = b.getCenter(new THREE.Vector3()); c.y = Math.min(c.y + 0.1, 2.3);
+          if (PART) camR([-0.4, 1.5, -1.8], [c.x, c.y, c.z], 64, 'in'); else camR([-1.0, 1.3, -1.6], [c.x, c.y, c.z], 64, 'in'); },
   () => { mood('room', 'night'); FIXED = true; miaAsleep(); thawFolded(); const k = ease(BU); thaw.p.LeftArm.rotation.x += 0.4 * k; thaw.p.RightArm.rotation.x += 0.3 * k; thawLight.intensity = 5;
           camR([-2.3, 2.5, -2.3], [-0.55, 1.0, 0.25], 74, 'punch'); },
   () => { mood('room', 'night'); thawFolded(); thawLight.intensity = 7; thaw.p.Head.rotation.y = 0.6 * snap(0.15, 0.2); thaw.root.updateMatrixWorld(true); const hp = thaw.p.Head.getWorldPosition(new THREE.Vector3()); prop(steam, hp.x, hp.y + 0.15 + 0.3 * BU, hp.z, 0, 0.7, true); camR([-0.2, 1.6, -1.2], [1.75, 1.9, 1.85], 56, 'punch'); },
@@ -424,7 +430,7 @@ const SHOTS = [
           camS([1.4, 0.85, -2.4], [-1.0, 0.95, -7.0], 50, 'in'); },
   () => { mood('street', 'night'); at(dad, -0.6, -5.7, [-1.4, -7.6], 'holdShovel', 'determined'); shovelIn(dad); camS([-1.5, 1.5, -7.6], [-0.6, 1.3, -5.7], 52, 'in'); },
   () => { mood('street', 'night'); sm(buttons, MIA_WIN[0], -8.0, PI); const pk = k01(0.3, 0.6); at(jake, -1.0, -7.0, [-0.4, -5.9], mix('idle', { ...POSE.point(), RightArm: [-2.3, 0, 0.6] }, pk), 'scared'); at(dad, -0.4, -5.9, [-1.0, -7.0], 'holdShovel', 'determined'); shovelIn(dad); camS([1.6, 1.5, -5.9], [-1.0, 1.3, -7.3], 44, 'in'); },
-  () => { mood('street', 'night'); sm(buttons, MIA_WIN[0], -8.0, PI); const hit = snap(0.35, 0.08); buttons.head.visible = hit < 0.5; at(dad, -1.6, -6.9, [-2.1, -8.0], mix('swingUp', 'swingDown', hit), 'determined'); shovelIn(dad); camS([-4.0, 1.2, -6.4], [-1.9, 1.0, -7.7], 42, 'punch'); },
+  () => { mood('street', 'night'); FIXED = true; sm(buttons, MIA_WIN[0], -8.0, PI); const hit = snap(0.35, 0.08); buttons.head.visible = hit < 0.5; at(dad, -1.6, -6.9, [-2.1, -8.0], mix('swingUp', 'swingDown', hit), 'determined'); shovelIn(dad); camS([0.9, 1.45, -5.2], [-1.85, 1.1, -7.5], 46, 'punch'); },
   () => { mood('street', 'night'); prop(chunks, -1.4, 0, -7.6, 0, 0.35); const k = easeOut(k01(0, 0.5)); prop(carrot, -1.3, lerp(1.0, 0.1, k), -7.4, k * 4); camS([-0.6, 0.5, -6.6], [-1.4, 0.1, -7.6], 36, 'in'); },
   () => { mood('street', 'night'); const k = easeOut(k01(0, 0.8)); prop(coals[0], -1.0, 0.045, lerp(-7.4, -6.95, k), k * 5); prop(coals[1], -0.85, 0.045, lerp(-7.3, -6.85, k), k * 5); at(jake, -0.9, -7.6, 0, 'idle', 'scared'); camS([-0.2, 1.4, -4.6], [-0.9, 0.8, -7.2], 50, 'in'); },
   () => { mood('room', 'night'); miaAsleep(); thawAt(k01(0.05, 0.9)); camR([2.2, 1.8, 1.9], [-0.6, 1.3, -0.8], 55, 'in'); },
@@ -435,15 +441,14 @@ const SHOTS = [
   // 63-69 rebuild + rescue
   () => { mood('street', 'night'); sm(buttons, MIA_WIN[0], -8.0, 0); const w = Math.sin(BS * 9); at(dad, -3.1, -8.0, PI / 2, { ...POSE.carry(), LeftArm: [-0.9 + 0.3 * w, 0, -0.25], RightArm: [-0.9 - 0.3 * w, 0, 0.25] }, 'determined'); at(jake, -1.1, -8.0, -PI / 2, { ...POSE.touch(), RightArm: [-1.55 + 0.3 * w, 0, 0.1] }, 'determined'); camS([-2.1, 1.7, -4.6], [-2.1, 1.1, -8.0], 50, 'in'); },
   () => { mood('street', 'night'); FIXED = true; NOHH = true; sm(buttons, MIA_WIN[0], -8.0, 0); scene.updateMatrixWorld(true);
-          const hc = headBallOf(buttons), mouth = hc.clone().add(new THREE.Vector3(0.0, -0.1, 0.25));
+          const last = buttons.root.getObjectByName('Smile4') || buttons.root.getObjectByName('Smile0'); if (last) { last.userData.p0 = last.userData.p0 || last.position.clone(); last.position.copy(last.userData.p0); }
+          const tip = last ? last.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, 0, 0.02)) : headBallOf(buttons).add(new THREE.Vector3(0, -0.1, 0.27));
           const reach = (r) => ({ ...POSE.idle(), Torso: [0.12 * r, 0, 0], LeftArm: [lerp(-0.5, -1.42, r), 0, lerp(-0.1, -0.35, r)] });
           let jx = -1.3, jz = -7.55; at(jake, jx, jz, [-2.05, -7.75], reach(1), 'determined'); scene.updateMatrixWorld(true);
-          const h1 = jake.p.LeftArm.localToWorld(new THREE.Vector3(0, -0.74, 0)); jx += mouth.x - h1.x; jz += mouth.z - SZ - (h1.z - SZ);
-          const r = k01(0.05, 0.5) - 0.35 * k01(0.75, 1), press = k01(0.5, 0.62);            // reach, press it in, pull the hand back
-          at(jake, jx + 0.06 * press, jz + 0.04 * press, [-2.05, -7.75], reach(Math.max(0, r)), 'determined'); scene.updateMatrixWorld(true);
-          const hp = jake.p.LeftArm.localToWorld(new THREE.Vector3(0, -0.74, 0));
-          redBtn.visible = true; scene.attach(redBtn); redBtn.scale.setScalar(0.62); redBtn.rotation.set(PI / 2, 0, 0);
-          redBtn.position.copy(BU < 0.55 ? hp : mouth.clone().add(new THREE.Vector3(0, 0, -0.012 * press)));
+          const h1 = jake.p.LeftArm.localToWorld(new THREE.Vector3(0, -0.74, 0)); jx += tip.x - h1.x; jz += tip.z - h1.z;
+          const r = k01(0.05, 0.5) - 0.35 * k01(0.75, 1), press = k01(0.5, 0.62) * (1 - k01(0.72, 0.8));
+          at(jake, jx + 0.05 * press, jz - 0.04 * press, [-2.05, -7.75], reach(Math.max(0, r)), 'determined');
+          if (last) last.position.copy(last.userData.p0).add(new THREE.Vector3(0, 0, -0.012 * k01(0.5, 0.62)));   // the button sinks into the smile and stays
           camS([-2.25, 1.7, -5.75], [-1.9, 1.35, -7.7], 42, 'in'); },
   () => { mood('street', 'night'); FIXED = true; const k = k01(0.08, 0.8); sm(buttons, MIA_WIN[0], -8.0, 0, PI * k); buttons.haunted(k > 0.55); const e = ease(U);
           camS([lerp(-3.9, -0.3, e), 1.45, -5.4], [-2.1, 1.45, -8.5], 40, 'none'); },

@@ -324,7 +324,8 @@ export async function buildMiaRoom(scene) {
   const sm = SNOW();
   for (const [x, z, r, h] of [[-0.4, -1.9, 1.0, 0.35], [0.6, -1.6, 0.8, 0.25], [-1.85, -0.9, 0.7, 0.3], [0.2, -0.6, 1.1, 0.18], [1.4, 0.4, 0.9, 0.2]]) mound(drift, x, z, r, h, sm);
   const snowOnBed = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), sm);
-  snowOnBed.scale.set(0.65, 0.12, 0.8); snowOnBed.position.set(-1.85, 0.86, -0.9); drift.add(snowOnBed);
+  snowOnBed.material = sm.clone(); snowOnBed.material.polygonOffset = true; snowOnBed.material.polygonOffsetFactor = -2; snowOnBed.material.polygonOffsetUnits = -2;
+  snowOnBed.scale.set(0.65, 0.12, 0.8); snowOnBed.position.set(-1.85, 0.895, -0.9);   // lifted off the quilt: no flicker (v4 note 81) drift.add(snowOnBed);
   return { ...R, heater, drops, prints, drift, melt, meltOff };
 }
 
