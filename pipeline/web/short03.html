@@ -352,7 +352,7 @@ const SHOTS = [
           at(nb[1], -11.6, -6.6, -PI / 2, 'roll', 'happy'); camS([-20.5, 1.2, -5.8], [-23, 0.6, -6.8], 44, 'truck'); },
   () => { mood('street', 'day'); sm(buttons, -1.2, -7, 0); camS([-30, 16, 6], [0, 0, -7], 44, 'truck'); },
   () => { mood('street', 'dusk'); const s = street[6];
-          if (PART) { FIXED = true; const hit = snap(0.45, 0.08); if (hit < 0.5) { sm(s, s.x, -7, PI); s.haunted(true); } else { s.root.visible = false; prop(chunks, s.x, 0, -7, 0, lerp(0.6, 1, hit)); const c = easeOut(k01(0.6, 0.95)); prop(coals[0], s.x + 0.7 * c, 0.05 + 0.6 * Math.sin(c * PI), -7 + 0.5 * c); }
+          if (PART) { FIXED = true; const hit = snap(2.95, 0.08); if (hit < 0.5) { sm(s, s.x, -7, PI); s.haunted(true); } else { s.root.visible = false; prop(chunks, s.x, 0, -7, 0, lerp(0.6, 1, hit)); const c = easeOut(k01(0.6, 0.95)); prop(coals[0], s.x + 0.7 * c, 0.05 + 0.6 * Math.sin(c * PI), -7 + 0.5 * c); }
             at(nb[3], s.x + 0.95, -7.35, [s.x, -7], mix(mix('holdShovel', 'swingUp', k01(0.5, 0.75)), 'swingDown', hit), 'determined'); shovelIn(nb[3]); camS([s.x + 0.5, 1.6, -3.4], [s.x + 0.5, 1.0, -7.1], 48, hit > 0 ? 'punch' : 'in'); }
           else { FIXED = true; const k = k01(0.15, 0.7); sm(s, s.x, -7, PI * k); s.haunted(k > 0.55); camS([s.x + 0.3, 1.35, -4.2], [s.x, 1.05, -7], 44, 'in'); } },
   () => { mood('street', 'morning'); FIXED = true; const s = street[6]; prop(chunks, s.x, 0, -7, 0.4, 0.9); prop(boot, s.x + 1.2, 0.09, -6.0, 0.4); prop(trk, s.x + 0.9, 0, -5.4, 0.15);
