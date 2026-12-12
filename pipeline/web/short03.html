@@ -594,7 +594,7 @@ function place(t, ci) {          // world + camera of cut ci at time t (auto-fit
 }
 // v10 (Harish): when two cuts in a row are in the SAME place (outside->outside, room->room), the camera glides from the
 // last angle into the new one instead of a hard cut; inside<->outside (or day<->night) stays a hard cut.
-const ENDC = new Map(), GLIDE = new URLSearchParams(location.search).get('glide') !== '0';
+const ENDC = new Map(), GLIDE = new URLSearchParams(location.search).get('glide') === '1'   // Harish rejected the glides (v11): hard cuts by default;
 const where = () => `${RM.group.visible ? 'room' : 'street'}|${scene.background.getHex ? scene.background.getHex() : 0}|${army.visible}`;
 function camEnd(ci) {
   if (!ENDC.has(ci)) { const [, , , b] = CUTS[ci]; place(b - 2e-3, ci);
