@@ -94,6 +94,10 @@ LOOKS2 = {
        for k, st in enumerate([dict(s3_hair="shaggy"), dict(s3_hair="spiky"), dict(s3_hair="sidepart"), dict(s3_hair="buzz"),
                                dict(s3_hair="curly"), dict(s3_hair="mohawk"), dict(s3_hair="curtains"), dict(s3_hair="swoop"),
                                dict(s3_hair="quiff"), dict(hair_style="messy")], 1)},
+    **{f"s3_mhair_{k:02d}": P(shirt=(0.69, 0.18, 0.20), pants=(0.30, 0.31, 0.34), hair=(0.93, 0.78, 0.40), print="s3_knit_red",
+                              shoes=((0.95, 0.95, 0.93), (0.75, 0.1, 0.1)), mesh_hair=st)
+       for k, st in enumerate(["ref_shaggy", "spiky_up", "side_sweep", "middle_part", "messy_fluffy", "mullet",
+                               "emo_fringe", "short_crop", "wolf_cut", "faux_hawk"], 1)},
     "s3_mia_5": P(scale=0.78, skin=(0.96, 0.80, 0.62), shirt=(0.98, 0.96, 0.89), pants=(0.27, 0.41, 0.65),
                   hair=(0.98, 0.80, 0.30), s3_hair="highpigtails", bobbles=(0.95, 0.35, 0.55), sleeves=False,
                   print="s3_overalls", shoes=((0.97, 0.96, 0.95), (0.95, 0.45, 0.6))),
@@ -294,6 +298,9 @@ def accessories(name, spec, root, coll):
 
 def build_person(name, spec, coll):
     root = bc.build(name, spec, coll)
+    if spec.get("mesh_hair"):
+        import s3_meshhair
+        s3_meshhair.build(name, spec["mesh_hair"], spec["hair"], child(root, "Head"), coll)
     hair_extra(name, spec, child(root, "Head"), coll)
     accessories(name, spec, root, coll)
     return root
