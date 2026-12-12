@@ -116,6 +116,10 @@ export async function buildSnowStreet(scene) {
   const pm = { bark, needles: std(0x1d3324, 0.9), snow: snowM };
   for (let i = 0; i < 70; i++) pine(g, -90 + i * 2.6 + rnd() * 1.5, 9 + rnd() * 18, 7 + rnd() * 5, pm);
   for (let i = 0; i < 30; i++) pine(g, -90 + i * 6 + rnd() * 3, -22 - rnd() * 8, 8 + rnd() * 4, pm);
+  // deep-woods clearing (ending): a ring of tall pines around (0, 52), open towards the city side (the path in)
+  for (let i = 0; i < 46; i++) { const ang = i / 46 * Math.PI * 2, r = 19 + rnd() * 6; if (Math.cos(ang) < -0.93) continue;
+    pine(g, Math.sin(ang) * r, 52 + Math.cos(ang) * r, 9 + rnd() * 5, pm); }
+  for (let i = 0; i < 16; i++) { const x = (i % 2 ? 1 : -1) * (8 + rnd() * 4), z = 26 + i * 0.6; pine(g, x, z, 8 + rnd() * 4, pm); }
 
   // street lamps on our side
   const poleM = std(0x222428, 0.5, { metalness: 0.6 });
