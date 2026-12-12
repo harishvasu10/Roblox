@@ -17,7 +17,7 @@ import { W, H, loadCharacter, loadGLB, CLIPS } from './lib/roblox.js';
 import { hdriSky, plasticize, cinematicComposer, mountCinematic } from './lib/look.js';
 
 const ROUND = new URLSearchParams(location.search).get('round');
-const LOOKS = ROUND === 'hair' || ROUND === 'mhair' ? Array.from({ length: 10 }, (_, i) => (ROUND === 'mhair' ? 's3_mhair_' : 's3_hair_') + String(i + 1).padStart(2, '0')) : (ROUND === '2')
+const LOOKS = ROUND === 'hair' || ROUND === 'mhair' || ROUND === 'uhair' ? Array.from({ length: 10 }, (_, i) => ({ mhair: 's3_mhair_', uhair: 's3_uhair_' }[ROUND] || 's3_hair_') + String(i + 1).padStart(2, '0')) : (ROUND === '2')
   ? ['s3_jake_a', 's3_jake_b', 's3_jake_c', 's3_mia_5', 's3_dad_5', 's3_holt_1', 's3_buttons:normal', 's3_buttons:haunted', 's3_giant', 's3_giant:scale', 's3_jake_c2']
   : ['s3_jake_1', 's3_jake_2', 's3_jake_3', 's3_jake_4', 's3_mia_1', 's3_mia_2', 's3_mia_3', 's3_mia_4',
      's3_dad_1', 's3_dad_2', 's3_dad_3', 's3_dad_4', 's3_holt_1', 's3_holt_2', 's3_holt_3', 's3_holt_4',
@@ -54,7 +54,7 @@ for (const entry of LOOKS) {
     c.applyPose(CLIPS.idle(0.3)); actors.push({ root: c.root, h: n.includes('mia') ? 1.45 : 1.9, ch: c });
   }
 }
-actors.forEach(a => { a.root.rotation.y = (ROUND === 'hair' || ROUND === 'mhair') ? -0.3 : -0.45; a.root.visible = false; });
+actors.forEach(a => { a.root.rotation.y = (ROUND === 'hair' || ROUND === 'mhair' || ROUND === 'uhair') ? -0.3 : -0.45; a.root.visible = false; });
 const post = cinematicComposer(renderer, scene, camera, scale, { dof: false, bloom: 0.1, bloomThreshold: 0.95, grade: { grain: 0.0 } });
 
 function update(t) {
@@ -62,6 +62,12 @@ function update(t) {
   actors.forEach((a, k) => a.root.visible = k === i);
   const h = actors[i].h;
   camera.position.set(0, h * 0.6, h * 3.6); camera.lookAt(0, h * 0.5, 0);
+  if (q.get('head')) {               // bust close-up for hair checks; yaw= turns the character
+    const a = actors[i]; a.root.rotation.y = parseFloat(q.get('yaw') || '-0.3');
+    const hd = a.ch && a.ch.p.Head;
+    const p = new THREE.Vector3(); (hd || a.root).getWorldPosition(p); p.y += 0.3;
+    camera.position.set(p.x, p.y + 0.35, p.z + 2.6); camera.lookAt(p.x, p.y - 0.08, p.z);
+  }
 }
 mountCinematic({ duration: LOOKS.length / 30, update, composer: post.composer });
 </script>

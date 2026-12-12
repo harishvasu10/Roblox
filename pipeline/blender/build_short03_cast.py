@@ -98,6 +98,11 @@ LOOKS2 = {
                               shoes=((0.95, 0.95, 0.93), (0.75, 0.1, 0.1)), mesh_hair=st)
        for k, st in enumerate(["ref_shaggy", "spiky_up", "side_sweep", "middle_part", "messy_fluffy", "mullet",
                                "emo_fringe", "short_crop", "wolf_cut", "faux_hawk"], 1)},
+    # Round 4 (Harish: "study our competitors' hairstyles"): smooth sculpted UGC hair (blender/s3_ugchair.py)
+    **{f"s3_uhair_{k:02d}": P(shirt=(0.69, 0.18, 0.20), pants=(0.30, 0.31, 0.34), hair=(0.93, 0.78, 0.40), print="s3_knit_red",
+                              shoes=((0.95, 0.95, 0.93), (0.75, 0.1, 0.1)), ugc_hair=st)
+       for k, st in enumerate(["ref_flicks", "big_wave", "side_swoop", "messy_top", "bowl_bob", "spiky_up",
+                               "curtains", "slick_back", "curly_puffs", "long_fringe"], 1)},
     "s3_mia_5": P(scale=0.78, skin=(0.96, 0.80, 0.62), shirt=(0.98, 0.96, 0.89), pants=(0.27, 0.41, 0.65),
                   hair=(0.98, 0.80, 0.30), s3_hair="highpigtails", bobbles=(0.95, 0.35, 0.55), sleeves=False,
                   print="s3_overalls", shoes=((0.97, 0.96, 0.95), (0.95, 0.45, 0.6))),
@@ -301,6 +306,9 @@ def build_person(name, spec, coll):
     if spec.get("mesh_hair"):
         import s3_meshhair
         s3_meshhair.build(name, spec["mesh_hair"], spec["hair"], child(root, "Head"), coll)
+    if spec.get("ugc_hair"):
+        import s3_ugchair
+        s3_ugchair.build(name, spec["ugc_hair"], spec["hair"], child(root, "Head"), coll)
     hair_extra(name, spec, child(root, "Head"), coll)
     accessories(name, spec, root, coll)
     return root
