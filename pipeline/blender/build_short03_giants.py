@@ -301,7 +301,9 @@ def creeper(coll):
 def _anatomy():
     """Readable starved anatomy for the torso: ribcage, rib arcs, sternum, collarbones, shoulder blades,
     spine bumps, pelvis bones, sunken belly line. All world coordinates (torso is built around them)."""
-    el = [E((0, -0.02, 3.1), 0.36, (0.95, 0.75, 1.05))]                 # ribcage volume
+    el = [E((0, -0.02, 3.1), 0.36, (0.95, 0.75, 1.05)),                 # ribcage volume
+          E((0, -0.04, 3.42), 0.40, (1.2, 0.72, 0.62)),                  # upper chest filled up to the shoulders
+          E((0.2, -0.1, 3.38), 0.22, (1.0, 0.65, 0.8)), E((-0.2, -0.1, 3.38), 0.22, (1.0, 0.65, 0.8))]   # flat bony pecs
     for k in range(5):                                                   # rib arcs wrapping the front
         z = 3.32 - 0.13 * k
         w = 0.30 - 0.012 * k
