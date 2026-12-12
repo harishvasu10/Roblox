@@ -70,18 +70,23 @@ class Rig:
         return self.root
 
 
+CHAIN_K = 1.0     # thins every chain (limbs/spine) of the creature being built
+
+
 def chain(a, b, r0, r1, n):
     a, b = Vector(a), Vector(b)
+    r0, r1 = r0 * CHAIN_K, r1 * CHAIN_K
     n = max(n, int((b - a).length / (0.3 * min(r0, r1))) + 2)      # dense enough to merge into one smooth limb
     return [B(a.lerp(b, i / (n - 1)), r0 + (r1 - r0) * i / (n - 1)) for i in range(n)]
 
 
 # ---------------------------------------------------------------------------------------------------------
-def thaw(coll):
-    skin = bc.mat("thaw_skin", (0.62, 0.70, 0.78), 0.18)          # wet slush grey-blue, glossy
-    dark = bc.mat("thaw_mouth", (0.04, 0.05, 0.08), 0.9)
-    ice = bc.mat("thaw_ice", (0.88, 0.95, 1.0), 0.1)
-    r = Rig("s3_cr_thaw", coll, (0, 0, 2.2), [
+def thaw(coll, name="s3_cr_thaw", skin_rgb=(0.62, 0.70, 0.78), rough=0.18, eyes=None, grin=False,
+         mouth_glow=None, frost=False, teeth_rgb=(0.88, 0.95, 1.0)):
+    skin = bc.mat(f"{name}_skin", skin_rgb, rough)
+    dark = glow(f"{name}_mouth", mouth_glow, 3.0) if mouth_glow else bc.mat(f"{name}_mouth", (0.02, 0.02, 0.03), 0.9)
+    ice = bc.mat(f"{name}_ice", teeth_rgb, 0.15)
+    r = Rig(name, coll, (0, 0, 2.2), [
         E((0, 0.05, 2.3), 0.30, (1.0, 0.8, 1.2)),                 # narrow hips
         *chain((0, 0.05, 2.4), (0, 0.25, 3.5), 0.26, 0.30, 7),    # thin spine, bending forward at the top
         E((0, 0.2, 3.65), 0.42, (1.5, 0.8, 0.6)),                  # bony shoulders
@@ -91,12 +96,27 @@ def thaw(coll):
         *chain((0, 0.15, 3.8), (0, -0.25, 3.95), 0.14, 0.16, 5),   # long neck reaching forward
         E((0, -0.42, 4.05), 0.34, (0.75, 1.0, 1.35)),               # long eyeless skull
     ])
-    r.ball("Head", "Mouth", (0, -0.70, 3.92), 0.2, dark, (1.0, 0.25, 0.45))
-    for k in range(7):
-        x = -0.15 + 0.05 * k
-        r.tube("Head", f"ToothU{k}", [(x, -0.73, 4.0), (x, -0.75, 3.95), (x, -0.75, 3.90)], 0.022, 0.003, ice)
+    r.ball("Head", "Mouth", (0, -0.61, 3.93), 0.22, dark, (1.0, 0.3, 0.32))
+    for k in range(11):                                            # thin needle teeth, top and bottom
+        x = -0.15 + 0.03 * k
+        y = -0.66 + abs(x) * 0.4
+        r.tube("Head", f"ToothU{k}", [(x, y, 3.99), (x, y - 0.01, 3.95), (x, y - 0.01, 3.91)], 0.012, 0.002, ice)
+        if True:
+            r.tube("Head", f"ToothL{k}", [(x, y, 3.85), (x, y - 0.01, 3.88), (x, y - 0.01, 3.92)], 0.011, 0.002, ice)
     for sx in (-1, 1):
-        r.ball("Head", f"Socket{sx}", (sx * 0.12, -0.66, 4.22), 0.07, dark, (1, 0.4, 0.6))
+        r.ball("Head", f"Socket{sx}", (sx * 0.075, -0.62, 4.2), 0.06, bc.mat(f"{name}_socket", (0.01, 0.01, 0.01), 0.9), (1, 0.4, 0.6))
+        if eyes:                                                  # tiny glowing pinpoints deep in the sockets
+            r.ball("Head", f"Eye{sx}", (sx * 0.075, -0.655, 4.2), 0.018, glow(f"{name}_eye", eyes, 8.0))
+    if grin:                                                      # a too-wide grin of teeth across the skull
+        for k in range(13):
+            a = math.radians(-60 + 120 * k / 12)                 # grin wraps round the sides of the skull
+            r.tube("Head", f"Grin{k}", [(math.sin(a) * 0.2, -0.45 - math.cos(a) * 0.22, 3.99),
+                                        (math.sin(a) * 0.2, -0.45 - math.cos(a) * 0.23, 3.93)], 0.012, 0.002, ice)
+    if frost:                                                     # pale frost patches on the dark skin
+        fm = bc.mat(f"{name}_frost", (0.75, 0.82, 0.90), 0.6)
+        for k, (p, rr) in enumerate((((0.35, 0.05, 3.72), 0.16), ((-0.3, 0.1, 3.7), 0.13),                                      ((-0.12, -0.12, 2.9), 0.1), ((0.15, -0.1, 2.55), 0.08))):
+            nm = "Head" if p[2] > 4.0 else "Torso"
+            r.ball(nm, f"Frost{k}", p, rr, fm, (1, 1, 0.35))
     for side, nm in ((1, "Left"), (-1, "Right")):
         sp = (side * 0.6, 0.2, 3.65)
         r.part(f"{nm}Arm", sp, [
@@ -117,7 +137,7 @@ def thaw(coll):
     for k in range(6):                                              # drips hanging off the shoulders
         sx = -1 if k % 2 else 1
         p = (sx * (0.2 + 0.08 * k), 0.0, 3.55)
-        r.tube("Torso", f"Drip{k}", [p, (p[0], p[1] - 0.02, p[2] - 0.15), (p[0], p[1] - 0.02, p[2] - 0.3)], 0.03, 0.004, ice)
+        r.tube("Torso", f"Drip{k}", [p, (p[0], p[1] - 0.02, p[2] - 0.15), (p[0], p[1] - 0.02, p[2] - 0.3)], 0.03, 0.004, skin if name != "s3_cr_thaw" else ice)
     return r.finish()
 
 
@@ -262,7 +282,27 @@ def creeper(coll):
     return r.finish()
 
 
-BUILDERS = {"s3_cr_thaw": thaw, "s3_cr_yeti": yeti, "s3_cr_frosty": frosty, "s3_cr_creeper": creeper}
+def thaw_variant(**kw):
+    def fn(coll):
+        global CHAIN_K
+        CHAIN_K = kw.pop("thin", 1.0) if "thin" in kw else 1.0
+        try:
+            return thaw(coll, **kw)
+        finally:
+            CHAIN_K = 1.0
+    return fn
+
+
+# Harish 2026-12-12: The Thaw hides in dark rooms -> lean, dark, creepy versions
+THAW_DARK = {
+    "s3_th_shadow": dict(name="s3_th_shadow", skin_rgb=(0.07, 0.08, 0.11), rough=0.15, thin=0.78, teeth_rgb=(0.80, 0.82, 0.80)),
+    "s3_th_pale_eyes": dict(name="s3_th_pale_eyes", skin_rgb=(0.11, 0.11, 0.13), rough=0.35, thin=0.72, eyes=(0.95, 0.95, 1.0),
+                            grin=True, teeth_rgb=(0.85, 0.83, 0.76)),
+    "s3_th_frostbite": dict(name="s3_th_frostbite", skin_rgb=(0.14, 0.17, 0.22), rough=0.2, thin=0.8, eyes=(0.45, 0.85, 1.0),
+                            mouth_glow=(0.30, 0.65, 1.0), frost=True),
+}
+
+BUILDERS = {**{k: thaw_variant(**dict(v)) for k, v in THAW_DARK.items()}, "s3_cr_thaw": thaw, "s3_cr_yeti": yeti, "s3_cr_frosty": frosty, "s3_cr_creeper": creeper}
 
 
 def main(names):
