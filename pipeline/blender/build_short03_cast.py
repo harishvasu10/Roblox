@@ -98,6 +98,9 @@ LOOKS2 = {
                               shoes=((0.95, 0.95, 0.93), (0.75, 0.1, 0.1)), mesh_hair=st)
        for k, st in enumerate(["ref_shaggy", "spiky_up", "side_sweep", "middle_part", "messy_fluffy", "mullet",
                                "emo_fringe", "short_crop", "wolf_cut", "faux_hawk"], 1)},
+    # FINAL Jake (Harish 2026-12-12): Jake C colours + Curly Puffs UGC hair (was s3_uhair_09)
+    "s3_jake": P(shirt=(0.69, 0.18, 0.20), pants=(0.30, 0.31, 0.34), hair=(0.93, 0.78, 0.40), print="s3_knit_red",
+                 shoes=((0.95, 0.95, 0.93), (0.75, 0.1, 0.1)), ugc_hair="curly_puffs"),
     # Round 4 (Harish: "study our competitors' hairstyles"): smooth sculpted UGC hair (blender/s3_ugchair.py)
     **{f"s3_uhair_{k:02d}": P(shirt=(0.69, 0.18, 0.20), pants=(0.30, 0.31, 0.34), hair=(0.93, 0.78, 0.40), print="s3_knit_red",
                               shoes=((0.95, 0.95, 0.93), (0.75, 0.1, 0.1)), ugc_hair=st)
@@ -290,10 +293,10 @@ def accessories(name, spec, root, coll):
         m = bc.mat(f"{name}_glasses", spec["glasses"], 0.3)
         y = -0.61 * S - 0.012
         for side in (-1, 1):
-            ring = [Vector((side * 0.072 + 0.045 * math.cos(a), y, 0.252 + 0.04 * math.sin(a))) for a in
+            ring = [Vector((side * 0.064 + 0.058 * math.cos(a), y, 0.244 + 0.058 * math.sin(a))) for a in   # fits the big round eyes
                     [math.radians(d) for d in range(0, 361, 30)]]
             bc.lock(f"Lens{side}", ring, 0.007, 0.007, m, head, coll)
-        bc.lock("Bridge", [Vector((-0.027, y, 0.255)), Vector((0, y - 0.004, 0.262)), Vector((0.027, y, 0.255))], 0.006, 0.006, m, head, coll)
+        bc.lock("Bridge", [Vector((-0.012, y, 0.262)), Vector((0, y - 0.004, 0.268)), Vector((0.012, y, 0.262))], 0.006, 0.006, m, head, coll)
     if spec.get("mittens"):
         m = bc.mat(f"{name}_mittens", spec["mittens"], 1.0)
         for side in ("Left", "Right"):

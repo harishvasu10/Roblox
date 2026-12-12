@@ -14,7 +14,13 @@ export const W = 1080, H = 1920, FPS = 30;
 export const FACE = { neutral: 0, happy: 1, scared: 2, shocked: 3, asleep: 4, creepy: 5, relieved: 6, crying: 7,
   // second atlas (assets/faces2.png, call useFaceAtlas2() once before loading characters)
   grin: 8, stare: 9, giggle: 10, determined: 11, lost: 12, shivering: 13, scream: 14, hollow: 15 };
-let FACES2 = null;
+let FACES2 = null, FACES1 = null;
+// Competitor-style big round eyes (tools/make_faces_googly.py). Call once before loading characters.
+export async function useGooglyFaces() {
+  const load = async (f) => { const t = await new THREE.TextureLoader().loadAsync(new URL('../../assets/' + f, import.meta.url).href);
+    t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; return t; };
+  FACES1 = await load('faces_googly.png'); FACES2 = await load('faces2_googly.png');
+}
 export async function useFaceAtlas2() {
   FACES2 = await new THREE.TextureLoader().loadAsync(new URL('../../assets/faces2.png', import.meta.url).href);
   FACES2.colorSpace = THREE.SRGBColorSpace; FACES2.flipY = false;
@@ -123,7 +129,7 @@ export class Character {
     this.faceMeshes = [];
     this.root.traverse(o => { if (o.isMesh && o.material && o.material.map && /^Face/.test(o.name)) this.faceMeshes.push(o); });
     this.faceMeshes.forEach(o => {               // give each character its own copy of the face texture
-      const m = o.material.clone(); m.map = m.map.clone();
+      const m = o.material.clone(); m.map = FACES1 ? FACES1.clone() : m.map.clone();
       m.map.repeat.set(0.25, 0.5); m.transparent = true; m.alphaTest = 0.4;
       o.material = m; o.userData.maps = [m.map];
       if (FACES2) { const m2 = FACES2.clone(); m2.repeat.set(0.25, 0.5); o.userData.maps.push(m2); }
