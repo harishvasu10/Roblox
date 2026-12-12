@@ -265,7 +265,7 @@ export async function buildMiaRoom(scene) {
   if (R.door) R.door.visible = false;
   { const dm = std(0x7a4e2c, 0.65), dk = std(0x4a2c18, 0.7), brass = std(0xc9a24a, 0.3, { metalness: 0.8 });
     const hinge = new THREE.Group(); hinge.position.set(2.43, 0, 1.2); hinge.rotation.y = 0.6; g.add(hinge);
-    box(hinge, [0.045, 2.04, 0.88], [-0.03, 1.02, -0.44], dm);
+    box(hinge, [0.045, 1.99, 0.85], [-0.03, 1.0, -0.455], dm);   // v9: gaps off the jamb + lintel (joint flicker, shot 44)
     for (const [y, h] of [[1.5, 0.7], [0.55, 0.7]]) box(hinge, [0.06, h, 0.6], [-0.03, y, -0.44], dk);
     const kb = new THREE.Mesh(new THREE.SphereGeometry(0.035, 10, 8), brass); kb.position.set(-0.08, 1.0, -0.8); hinge.add(kb);
     const cup = new THREE.Group(); cup.position.set(-0.55, 0, 2.18); g.add(cup);
@@ -325,7 +325,7 @@ export async function buildMiaRoom(scene) {
   for (const [x, z, r, h] of [[-0.4, -1.9, 1.0, 0.35], [0.6, -1.6, 0.8, 0.25], [-1.85, -0.9, 0.7, 0.3], [0.2, -0.6, 1.1, 0.18], [1.4, 0.4, 0.9, 0.2]]) mound(drift, x, z, r, h, sm);
   const snowOnBed = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), sm);
   snowOnBed.material = sm.clone(); snowOnBed.material.polygonOffset = true; snowOnBed.material.polygonOffsetFactor = -2; snowOnBed.material.polygonOffsetUnits = -2;
-  snowOnBed.scale.set(0.65, 0.12, 0.8); snowOnBed.position.set(-1.85, 0.895, -0.9);   // lifted off the quilt: no flicker (v4 note 81) drift.add(snowOnBed);
+  snowOnBed.scale.set(0.5, 0.07, 0.7); snowOnBed.position.set(-1.85, 0.9, -0.95);   // not added: the quilt itself turns to snow (snowQuilt, v9 note 81)
   return { ...R, heater, drops, prints, drift, melt, meltOff };
 }
 
