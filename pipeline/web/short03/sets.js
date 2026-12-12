@@ -103,6 +103,22 @@ export async function buildSnowStreet(scene) {
     }
     // path from gate to porch (cleared)
     box(hg, [1.2, 0.02, 3.2], [w * 0.22, 0.012, d / 2 + 1.9], std(0x9aa3ad, 0.9), { cast: false });
+    // Christmas dressing: scalloped bulb lights along the front eave, a wreath on the door, a mailbox, snowy bushes
+    { const n = Math.round(w / 0.28), cols = [0xff3b30, 0x34c759, 0xffcc00, 0x0a84ff, 0xff9f0a];
+      const im = new THREE.InstancedMesh(new THREE.SphereGeometry(0.06, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffffff }), n);
+      const mtx = new THREE.Matrix4(), col = new THREE.Color();
+      for (let k = 0; k < n; k++) { const u = k / (n - 1), xx = -w / 2 - 0.3 + u * (w + 0.6), sag = 0.12 * Math.abs(Math.sin(u * Math.PI * Math.round(w / 1.2)));
+        mtx.makeTranslation(xx, h - 0.05 - sag, d / 2 + 0.32); im.setMatrixAt(k, mtx); im.setColorAt(k, col.setHex(cols[k % cols.length]).multiplyScalar(1.6)); }
+      hg.add(im);
+      const cord = new THREE.Mesh(new THREE.BoxGeometry(w + 0.6, 0.015, 0.015), std(0x1d3324, 0.9)); cord.position.set(0, h - 0.04, d / 2 + 0.32); hg.add(cord); }
+    { const wr = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.07, 10, 24), std(0x1f5a2e, 0.9)); wr.position.set(w * 0.22, 1.75, d / 2 + 0.1); hg.add(wr);
+      const bow = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.1, 0.05), std(0xc0262b, 0.6)); bow.position.set(w * 0.22, 1.55, d / 2 + 0.14); hg.add(bow);
+      for (let k = 0; k < 8; k++) { const bb = new THREE.Mesh(new THREE.SphereGeometry(0.025, 8, 6), std(0xd81b20, 0.4)); const a2 = k / 8 * Math.PI * 2; bb.position.set(w * 0.22 + Math.cos(a2) * 0.22, 1.75 + Math.sin(a2) * 0.22, d / 2 + 0.17); hg.add(bb); } }
+    { const mx = w * 0.22 + 1.15, mz = d / 2 + 3.85; box(hg, [0.08, 1.05, 0.08], [mx, 0.52, mz], std(0x4a3426, 0.8));
+      box(hg, [0.28, 0.22, 0.45], [mx, 1.12, mz], std([0x2f5d9e, 0xb23a3a, 0x3f8a4f][Math.floor(rnd() * 3)], 0.5, { metalness: 0.3 }));
+      box(hg, [0.3, 0.05, 0.47], [mx, 1.25, mz], snowM); }
+    for (const sx of [-w / 2 + 0.6, w / 2 - 0.6]) { const bsh = new THREE.Mesh(new THREE.SphereGeometry(0.55, 14, 10), std(0x234a2e, 0.9)); bsh.scale.set(1, 0.7, 0.8); bsh.position.set(sx, 0.32, d / 2 + 0.55); bsh.castShadow = true; hg.add(bsh);
+      const cap = new THREE.Mesh(new THREE.SphereGeometry(0.5, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2.4), snowM); cap.scale.set(1, 0.55, 0.8); cap.position.set(sx, 0.48, d / 2 + 0.55); hg.add(cap); }
     return { group: hg, door, porchLight: pl, porchL, panes: ps, w, h, d, x, z };
   }
   for (let i = -5; i <= 5; i++) {
@@ -110,6 +126,18 @@ export async function buildSnowStreet(scene) {
     house(i * 12, -12, { w: 6.4 + rnd() * 1.5, h: 4.3 + rnd() * 1.0 });
   }
   homes.ours = house(OURS[0], OURS[1], { w: 7.5, h: 4.8, color: 0x9bb5c9 });
+  // parked cars with snow on top (kept clear of our yard and Mrs. Holt's)
+  for (const [cx, cc] of [[-31, 0xb23a3a], [-44, 0x2f5d9e], [-19.5, 0xd8cfa8], [27, 0x3f6f4f], [40.5, 0x8a8f98]]) {
+    const car = new THREE.Group(); car.position.set(cx, 0, -2.5); g.add(car); const cm = std(cc, 0.35, { metalness: 0.4 });
+    box(car, [4.1, 0.75, 1.75], [0, 0.6, 0], cm); box(car, [2.3, 0.62, 1.6], [-0.2, 1.28, 0], cm);
+    box(car, [2.2, 0.5, 1.62], [-0.2, 1.3, 0], std(0x1b2430, 0.1, { metalness: 0.6 }));
+    box(car, [2.35, 0.14, 1.66], [-0.2, 1.66, 0], snowM); box(car, [1.0, 0.08, 1.7], [1.45, 1.0, 0], snowM);
+    for (const [wx, wz] of [[-1.3, 0.85], [1.3, 0.85], [-1.3, -0.85], [1.3, -0.85]]) { const wh = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.25, 18), std(0x15161a, 0.8)); wh.rotation.x = Math.PI / 2; wh.position.set(wx, 0.36, wz); car.add(wh); }
+    for (const sz of [-0.6, 0.6]) { const hl = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.14, 0.3), new THREE.MeshStandardMaterial({ color: 0xfff4d8, emissive: 0xffe8b0, emissiveIntensity: 0.4 })); hl.position.set(2.06, 0.72, sz); car.add(hl); }
+  }
+  // sleds leaning on fences
+  for (const sx of [-25.5, -37.5, 14.5, 33.5]) { const sl = new THREE.Group(); sl.position.set(sx, 0, -5.15); sl.rotation.x = -0.35; g.add(sl);
+    box(sl, [0.5, 0.05, 1.2], [0, 0.6, 0], std(0xc0262b, 0.5)); box(sl, [0.04, 0.06, 1.25], [-0.22, 0.56, 0], std(0x333, 0.4, { metalness: 0.6 })); box(sl, [0.04, 0.06, 1.25], [0.22, 0.56, 0], std(0x333, 0.4, { metalness: 0.6 })); }
   homes.holt = house(HOLT[0], HOLT[1], { w: 7, h: 4.6, color: 0x7d9a7d });
 
   // woods across the road (dark pines, snow-capped) + a few behind the houses
@@ -168,6 +196,56 @@ export async function buildMiaRoom(scene) {
   const R = await buildBedroom(scene);
   R.SM.visible = false; R.standMirror.visible = false; R.sheetOnFloor.visible = false;
   const g = R.group;
+  // ---- cozy wooden-house interior (Harish: "change the room interior to something like a wooden house") ----
+  const P = R.parts;
+  const logs = await pbr('old_planks_02', { repeat: [2.2, 6], color: 0xe0b48a });
+  [logs.map, logs.normalMap, logs.roughnessMap].forEach(t => { if (t) { t.center.set(0.5, 0.5); t.rotation = Math.PI / 2; } });
+  P.WallBack.material = logs; P.WallLeft.material = logs; P.WallRight.material = logs;
+  P.Floor.material = await pbr('dark_planks', { repeat: [3, 3], color: 0xd9a97a });
+  if (P.Baseboard) P.Baseboard.material = std(0x5a3a22, 0.7);
+  const beamM = std(0x6b4326, 0.75), darkW = std(0x4a2c18, 0.8), pine2 = std(0xb07a4a, 0.7);
+  // ceiling boards + exposed beams + corner posts
+  const ceil = new THREE.Mesh(new THREE.PlaneGeometry(5, 5), await pbr('dark_planks', { repeat: [2, 2], color: 0xc89466 }));
+  ceil.rotation.x = Math.PI / 2; ceil.position.set(0, 3.0, 0); g.add(ceil);
+  for (const z of [-1.6, -0.2, 1.2]) box(g, [5, 0.2, 0.18], [0, 2.9, z], beamM);
+  box(g, [0.18, 0.2, 5], [0, 2.78, 0], beamM);
+  for (const [x, z] of [[-2.42, -2.42], [2.42, -2.42]]) box(g, [0.18, 3, 0.18], [x, 1.5, z], beamM);
+  box(g, [5, 0.12, 0.08], [0, 0.95, -2.44], darkW);                      // chair rail along the back wall
+  // window trim + sill with a candle
+  box(g, [1.6, 0.08, 0.22], [-0.3, 1.0, -2.36], pine2); box(g, [1.7, 0.1, 0.1], [-0.3, 2.55, -2.44], pine2);
+  const candleM = new THREE.MeshStandardMaterial({ color: 0xfff2d8, emissive: 0xffb050, emissiveIntensity: 0.6 });
+  const cnd = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.14, 12), candleM); cnd.position.set(0.2, 1.11, -2.34); g.add(cnd);
+  // bookshelf on the right wall with books
+  const shelf = new THREE.Group(); shelf.position.set(2.3, 0, -0.6); shelf.rotation.y = -Math.PI / 2; g.add(shelf);
+  box(shelf, [1.1, 1.7, 0.32], [0, 0.85, 0], darkW);
+  const bookCols = [0xb23a3a, 0x2f5d9e, 0xe0b040, 0x3f8a4f, 0x8a4fa0, 0xd8743a];
+  for (let r = 0; r < 4; r++) { box(shelf, [1.0, 0.03, 0.3], [0, 0.2 + r * 0.4, 0.02], pine2); let x = -0.45;
+    while (x < 0.42) { const w = 0.04 + ((x * 97 + r) % 0.05 + 0.05) * 0.6, h = 0.22 + ((x * 31 + r * 7) % 0.1);
+      box(shelf, [w, h, 0.22], [x + w / 2, 0.215 + r * 0.4 + h / 2, 0.04], std(bookCols[Math.abs(Math.round(x * 40 + r)) % 6], 0.7)); x += w + 0.008; } }
+  // little Christmas tree with lights in the front-right corner
+  const tree = new THREE.Group(); tree.position.set(-1.95, 0, 1.75); g.add(tree);
+  box(tree, [0.36, 0.3, 0.36], [0, 0.15, 0], std(0xb23a3a, 0.6));
+  const needle = std(0x245a34, 0.9);
+  for (let i = 0; i < 4; i++) { const c = new THREE.Mesh(new THREE.ConeGeometry(0.62 - i * 0.12, 0.55, 18), needle); c.position.y = 0.55 + i * 0.32; c.castShadow = true; tree.add(c); }
+  const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.09), new THREE.MeshStandardMaterial({ color: 0xffd860, emissive: 0xffc030, emissiveIntensity: 1.2 })); star.position.y = 1.78; tree.add(star);
+  const bulbCols = [0xff4040, 0x40c0ff, 0xffd040, 0x60ff80];
+  for (let i = 0; i < 26; i++) { const a = i * 2.39, y = 0.45 + (i / 26) * 1.2, r = 0.5 - (i / 26) * 0.38;
+    const b = new THREE.Mesh(new THREE.SphereGeometry(0.03, 8, 6), new THREE.MeshStandardMaterial({ color: bulbCols[i % 4], emissive: bulbCols[i % 4], emissiveIntensity: 1.4 }));
+    b.position.set(Math.sin(a) * r, y, Math.cos(a) * r); tree.add(b); }
+  const treeGlow = new THREE.PointLight(0xffc890, 1.6, 3.5, 1.8); treeGlow.position.set(-1.7, 1.0, 1.5); g.add(treeGlow);
+  // presents under the tree
+  [[-1.45, 2.05, 0x2f5d9e], [-2.15, 1.15, 0xe0b040], [-1.4, 1.4, 0x3f8a4f]].forEach(([x, z, c]) => box(g, [0.26, 0.2, 0.26], [x, 0.1, z], std(c, 0.6)));
+  // stockings + framed drawings on the left wall, round braided rug
+  [[-2.44, 1.75, -0.6, 0xc0262b], [-2.44, 1.75, -0.1, 0x3f8a4f]].forEach(([x, y, z, c]) => { box(g, [0.04, 0.32, 0.14], [x + 0.03, y, z], std(c, 0.9)); box(g, [0.04, 0.08, 0.16], [x + 0.03, y + 0.17, z], std(0xf3f0ea, 0.9)); });
+  const frameTex = (col) => new THREE.MeshStandardMaterial({ color: col, roughness: 0.8 });
+  [[-2.46, 1.9, 0.9, 0x9ed0f0], [-2.46, 1.55, 1.4, 0xf0c0d8]].forEach(([x, y, z, c]) => { box(g, [0.04, 0.42, 0.34], [x, y, z], darkW); box(g, [0.02, 0.34, 0.26], [x + 0.025, y, z], frameTex(c)); });
+  const rug = new THREE.Mesh(new THREE.CircleGeometry(0.95, 40), std(0x9c4a3a, 1)); rug.rotation.x = -Math.PI / 2; rug.position.set(0.35, 0.012, 0.35); rug.receiveShadow = true; g.add(rug);
+  const rug2 = new THREE.Mesh(new THREE.RingGeometry(0.55, 0.7, 40), std(0xe0b070, 1)); rug2.rotation.x = -Math.PI / 2; rug2.position.set(0.35, 0.014, 0.35); g.add(rug2);
+  if (P.Rug) P.Rug.visible = false;
+  // any remaining painted (lilac) wall from the Short #1 room becomes log wall too
+  g.traverse(o => { if (o.isMesh && o.material && o.material.map && o.material.color && /beige_wall/.test(o.material.map.image?.src || '')) o.material = logs; });
+  // toy blocks + a wooden rocking horse-ish stool
+  [[0.9, -0.5, 0xe04a4a], [1.05, -0.4, 0x4a8ae0], [0.97, -0.45, 0xf0c040]].forEach(([x, z, c], i) => box(g, [0.12, 0.12, 0.12], [x, 0.06 + (i === 2 ? 0.12 : 0), z], std(c, 0.6)));
   // heater under the window with a dial
   const heater = new THREE.Group(); heater.position.set(0.75, 0, -2.3); g.add(heater);
   box(heater, [0.9, 0.55, 0.16], [0, 0.4, 0], std(0xe8e4dc, 0.5, { metalness: 0.2 }));
