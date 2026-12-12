@@ -131,8 +131,7 @@ def creak(d=1.2, f0=95, f1=70, g=1.0):
 def snow_twist(d=1.0, g=1.0):
     """a snowman turning on the spot: grinding snow squeak."""
     t = t_axis(d); x = crunch(d, 2500) * 0.6
-    sq = bp(noise(d), 900, 1600) * (0.5 + 0.5 * np.sin(2 * np.pi * 9 * t)) * 0.35
-    return fade((x + sq) * np.sin(np.pi * t / d) ** 0.6, 0.03, 0.1) * g
+    return fade((x) * np.sin(np.pi * t / d) ** 0.6, 0.03, 0.1) * g
 
 
 def click(g=1.0):
@@ -270,25 +269,25 @@ put(pad([49, 73.4, 110, 146.8], B(84, 1.0) - B(77) + 0.5), B(77), 0.4, 0, BED)
 # ---------------------------------------------------------------- spot effects, beat by beat
 # hook: swoop down out of the sky onto the turned snowman
 put(whoosh(1.3, up=False, lo=120), B(1, s=0.15), 0.8); put(boom(2.4, 55, 24), B(1, s=1.35), 0.45)
-put(snow_twist(0.9), B(2, 0.12), 0.8); put(sting(2.4, 196), B(2, 0.3), 0.5)
+put(snow_twist(0.9), B(2, 0.12), 0.8)
 put(click(), B(3, 0.55), 0.7, -0.3); put(boom(2.0, 48, 22), B(3, 0.56), 0.3)
 put(whoosh(0.35), B(4, s=0.7), 0.7); put(smash(), B(4, s=1.0), 0.8)
 put(plop(), B(5, s=0.05), 0.6, 0.2); put(plop(), B(5, s=0.3), 0.45, -0.2)
 for k in range(6): put(crunch(0.3, 2600, 0.6), B(6, s=0.15 + k * 0.38), 0.5)
 put(gust(2.4), B(7), 0.8)
-put(snow_twist(1.4), B(8, 0.15), 0.7); put(sting(2.0, 233), B(8, 0.3), 0.35)
+put(snow_twist(1.4), B(8, 0.15), 0.7)
 put(whoosh(0.3), B(8, s=2.68), 0.6); put(smash(), B(8, s=2.95), 0.75)
 put(gust(2.6), B(9), 0.55); put(boom(2.0, 45, 22), B(9, s=0.2), 0.25)
 put(riser(0.6, 300, 2000), B(10, s=-0.55), 0.35); put(whoosh(0.5, up=False), B(10), 0.5)
 put(whoosh(0.3), B(11, s=0.45), 0.6); put(smash(), B(11, s=0.7), 0.7)
-put(sting(2.8, 174.6), B(12, s=0.25), 0.45); put(gust(2.0), B(12, s=0.3), 0.5)
+put(gust(2.0), B(12, s=0.3), 0.5)
 put(whoosh(0.4), B(13, s=-0.2), 0.4)                                # cut into the room
 for k in range(4): put(crunch(0.35, 2600, 0.6), B(14, s=0.1 + k * 0.7), 0.45)
 for k in range(8): put(pat(), B(15, s=0.2 + k * 0.5), 0.45, 0.15)
 put(chime(1046), B(16), 0.6); put(chime(1568, 0.5), B(16, s=0.12), 0.5)
 put(pat(), B(17, s=0.3), 0.5); put(pat(), B(17, s=0.9), 0.4)
 steps(B(18), B(18, 1.0), 0.4, 0.4, pan=0.3); put(plop(0.6), B(18, s=1.0), 0.4, 0.3)
-put(creak(0.9, 140, 110), B(19), 0.55, 0.3); put(sting(2.6, 207.7), B(19, s=0.15), 0.5)
+pass   # shot 22: no SFX (Harish v8 note)
 put(boom(2.2, 60, 26), B(20, s=0.12), 0.45)
 steps(B(21), B(21, 1.0), 0.3, 0.5); put(scrape(BL(21) * 0.9, 0.15), B(21), 1)
 steps(B(22), B(22, 0.5), 0.17, 0.45, pan=-0.3)
@@ -300,14 +299,12 @@ put(whoosh(0.4), B(27, s=-0.2), 0.4)
 for k in range(9): put(click(0.6), B(27, 0.1 + k * 0.08), 0.5, 0.4)
 put(lp(noise(BL(27) + BL(28)), 140) * 0.3 * np.linspace(0.2, 1, int(SR * (BL(27) + BL(28)))), B(27), 1)   # heater hum rising
 drips(B(28, 0.2), B(28, 1.0), 0.5, 0.35)
-put(whoosh(0.4), B(29, s=-0.2), 0.4); put(sting(2.6, 220), B(29, s=0.05), 0.5)
+put(whoosh(0.4), B(29, s=-0.2), 0.4)
 put(riser(1.2, 90, 600), B(30), 0.35)
-steps(B(31), B(31, 0.7), 0.42, 0.45, pan=0.4); put(fire(BL(31) + BL(32) + 0.3), B(31), 0.35, 0.3)
-put(whoosh(0.5, lo=150), B(32, s=0.1), 0.5); put(fire(1.0, 1.5), B(32, s=0.1), 0.5, 0.2)
+steps(B(31), B(31, 0.7), 0.42, 0.45, pan=0.4)   # shots 36-37: no fire bursts (v8 note)
 put(fire(BL(33) * 0.45), B(33), 0.4, 0.2); put(sizzle(1.4), B(33, 0.45), 0.6)
 put(sizzle(1.2, 0.8), B(34), 0.5); put(lp(noise(0.5), 300) * np.exp(-t_axis(0.5) / 0.1), B(34, s=0.05), 0.4)
-put(whoosh(0.4), B(35, s=-0.2), 0.4); drips(B(35, 0.1), B(37), 0.28, 0.45)
-put(creak(BL(35), 260, 200, 0.6), B(35), 0.4)                       # ice letting go of the glass
+# shot 40: no melting noise (v8 note)
 for k in range(5): put(crunch(0.18, 1200, 0.5), B(37, s=0.2 + k * 0.42), 0.35, 0.3)   # wet squelch prints
 put(drip(0.7, 900), B(38, s=0.3), 0.6); put(boom(1.8, 45, 22), B(38, s=0.2), 0.2)
 for k in range(5): put(tick(), B(39, s=k * 0.25), 0.6, -0.2)
@@ -316,10 +313,10 @@ put(whoosh(0.4), B(40, s=-0.2), 0.35); put(gust(BL(40)), B(40), 0.5); put(creak(
 steps(B(41, 0.05), B(41, 1.0), 0.33, 0.35, soft=True)
 put(heartbeat(), B(42), 0.6); put(heartbeat(), B(42, s=0.75), 0.6)
 put(whoosh(0.4), B(43, s=-0.2), 0.35); put(heartbeat(), B(43), 0.55); put(heartbeat(), B(43, s=0.7), 0.55)
-put(sting(3.0, 155.6), B(44, s=0.05), 0.55); put(boom(2.8, 50, 22), B(44, s=0.05), 0.4); put(bones(1.2, 5, 0.6), B(44, 0.5), 0.5)
+put(boom(2.8, 50, 22), B(44, s=0.05), 0.4); put(bones(1.2, 5, 0.6), B(44, 0.5), 0.5)
 put(bones(0.9, 8), B(45, s=0.05), 0.7)
 put(sizzle(BL(46) + 0.3, 0.6), B(46), 0.55); put(bones(0.3, 3), B(46, s=0.15), 0.6)
-put(boom(3.0, 58, 22), B(47, s=0.02), 0.6); put(sting(2.6, 146.8), B(47, s=0.02), 0.45)
+put(boom(3.0, 58, 22), B(47, s=0.02), 0.6)
 put(gust(BL(48)), B(48), 0.5)
 for i in range(10): put(snow_twist(0.9, 0.45), B(49, 0.05 + abs(i - 4) * 0.08), 0.5, (i - 4) / 6)
 put(whoosh(0.5, up=False), B(50), 0.35); put(riser(BL(50), 80, 400), B(50), 0.25)
@@ -327,17 +324,17 @@ put(heartbeat(0.8), B(51), 0.5); put(heartbeat(0.8), B(51, s=0.8), 0.5)
 put(whoosh(0.3), B(52, s=0.35), 0.5); put(smash(), B(52, s=0.6), 0.7)
 for k in range(8): put(plop(0.5) if k % 3 else click(0.4), B(53, s=0.15 + k * 0.08), 0.5, rng.uniform(-0.3, 0.3))
 put(scrape(BL(54) * 0.85, 0.7), B(54), 0.7, 0.3); steps(B(54), B(54, 0.85), 0.45, 0.35, pan=0.3)
-put(sting(2.2, 185), B(55), 0.45)
+
 put(boom(2.2, 66, 26), B(56, s=0.05), 0.4)
 put(whoosh(0.35), B(57, s=0.12), 0.6); put(smash(1.1), B(57, s=0.35), 0.8)
 put(plop(1.2), B(58, s=0.25), 0.7); put(boom(1.6, 60, 30), B(58, s=0.25), 0.25)
 for k in range(6): put(click(0.5), B(59, s=0.1 + k * 0.13), 0.4, -0.1)
 put(bones(BL(60) * 0.9, 14, 0.8), B(60, s=0.05), 0.55); put(riser(BL(60), 60, 300), B(60), 0.35)
-put(sting(2.4, 164.8), B(61, s=0.05), 0.5)
+
 put(clatter(), B(62, 0.6), 0.6)
 for k in range(5): put(pat(), B(63, s=0.15 + k * 0.4), 0.5)
 put(pat(0.8), B(64, 0.56), 0.55); put(click(0.3), B(64, 0.58), 0.5)
-put(snow_twist(1.5, 0.8), B(65, 0.08), 0.6); put(sting(2.2, 207.7), B(65, 0.55), 0.45)
+put(snow_twist(1.5, 0.8), B(65, 0.08), 0.6)
 put(glass(1.8), B(66, s=0.12), 0.75); put(boom(2.0, 62, 26), B(66, s=0.12), 0.4); put(gust(1.4), B(66, s=0.12), 0.5)
 put(whoosh(0.8, lo=150), B(67, s=0.1), 0.7); put(smash(0.8), B(67, 0.7), 0.5)
 put(kettle(BL(68) + 0.15), B(68), 0.5); put(sizzle(BL(68), 0.8), B(68), 0.4)
@@ -353,7 +350,7 @@ put(crunch(0.3, 1500, 1.2), B(77, s=0.25), 0.6); put(crunch(0.3, 1500, 1.0), B(7
 put(gust(BL(78) + BL(79)), B(78), 0.35)
 put(whoosh(0.6, up=False), B(80), 0.3)
 steps(B(82), B(82, 1.0), 0.42, 0.4)
-put(snow_twist(0.7, 0.9), B(83, s=0.12), 0.6); put(sting(2.4, 155.6), B(83, s=0.2), 0.55); put(boom(3.0, 58, 22), B(83, s=0.2), 0.5)
+put(snow_twist(0.7, 0.9), B(83, s=0.12), 0.6); put(boom(3.0, 58, 22), B(83, s=0.2), 0.3)
 put(whoosh(0.25), B(84, s=-0.05), 0.5)
 
 
@@ -378,6 +375,10 @@ for name, bus, target in (('sfx', SFX, -27.5), ('bed', BED, -36.0)):
     a_ = np.abs(bus); bus[:] = np.sign(bus) * np.where(a_ > 0.35, 0.35 + 0.4 * np.tanh((a_ - 0.35) / 0.4), a_)   # soft peak limiter
     wav_write(f'{OUT}/{name}.wav', bus); print(name, 'gain', round(20 * np.log10(g), 1), 'dB peak', round(float(np.max(np.abs(bus))), 3))
 subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', VOICE, '-i', f'{OUT}/sfx.wav', '-i', f'{OUT}/bed.wav', '-filter_complex',
-                '[0:a]aresample=48000,loudnorm=I=-16:TP=-2,aformat=channel_layouts=stereo[v];[v][1:a][2:a]amix=inputs=3:normalize=0,'
-                f'atrim=0:{DUR:.3f},loudnorm=I=-14:TP=-1.5,aresample=48000', f'{OUT}/mix.wav'], check=True)
+                '[0:a]loudnorm=I=-16:TP=-2,aresample=48000,aformat=sample_rates=48000:channel_layouts=stereo,apad=pad_dur=1[v];[v][1:a][2:a]amix=inputs=3:normalize=0,'
+                f'atrim=0:{DUR:.3f}', f'{OUT}/premix.wav'], check=True)
+# static gain to -14 LUFS (a dynamic loudnorm here ducked the last line under the final boom)
+g = -14.0 - lufs(f'{OUT}/premix.wav')
+subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', f'{OUT}/premix.wav', '-af',
+                f'volume={g:.2f}dB,alimiter=limit=0.84:attack=2:release=60:level=false,aresample=48000', f'{OUT}/mix.wav'], check=True)
 print('mix ->', f'{OUT}/mix.wav', round(lufs(f'{OUT}/mix.wav'), 1), 'LUFS')
