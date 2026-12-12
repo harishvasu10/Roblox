@@ -261,6 +261,45 @@ export async function buildMiaRoom(scene) {
   const drops = new THREE.Group(); drops.position.set(-0.3, 1.68, -2.33); g.add(drops); drops.visible = false;
   const dropM = new THREE.MeshStandardMaterial({ color: 0xbfd6ff, roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.8 });
   for (let i = 0; i < 26; i++) { const d = new THREE.Mesh(new THREE.CapsuleGeometry(0.008, 0.06 + rnd() * 0.12, 4, 8), dropM); d.position.set(-0.6 + rnd() * 1.2, -0.6 + rnd() * 1.2, 0.01); drops.add(d); }
+  // realistic melt (Harish note 40): a frost sheet on the glass that thaws from the middle out, drops that bead,
+  // grow and run down leaving wet streaks, and a puddle spreading on the sill.
+  const frostCv = document.createElement('canvas'); frostCv.width = 256; frostCv.height = 320;
+  { const c = frostCv.getContext('2d'); c.fillStyle = 'rgba(235,244,255,0.75)'; c.fillRect(0, 0, 256, 320);
+    c.strokeStyle = 'rgba(255,255,255,0.9)'; c.lineWidth = 1.2;
+    for (let i = 0; i < 140; i++) { let x = rnd() * 256, y = rnd() * 320, a = rnd() * 6.28; c.beginPath(); c.moveTo(x, y);
+      for (let j = 0; j < 6; j++) { x += Math.cos(a) * 9; y += Math.sin(a) * 9; a += (rnd() - 0.5) * 1.2; c.lineTo(x, y); } c.stroke(); } }
+  const frostTex = new THREE.CanvasTexture(frostCv); frostTex.colorSpace = THREE.SRGBColorSpace;
+  const frostMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { map: { value: frostTex }, k: { value: 0 } },
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
+    fragmentShader: `uniform sampler2D map; uniform float k; varying vec2 vUv;
+      float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233))) * 43758.5453); }
+      float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x), mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x), f.y); }
+      void main(){ vec4 c = texture2D(map, vUv); float d = length((vUv - vec2(0.5, 0.45)) * vec2(1., 0.8));
+        float edge = d + 0.18 * n(vUv * 9.) + 0.08 * n(vUv * 31.); float melt = k * 0.95;
+        float a = smoothstep(melt - 0.05, melt + 0.05, edge); float rim = smoothstep(0.09, 0., abs(edge - melt)) * step(0.01, k);
+        gl_FragColor = vec4(mix(c.rgb, vec3(0.75,0.85,1.), rim), c.a * a + rim * 0.35); }` });
+  const frost = new THREE.Mesh(new THREE.PlaneGeometry(1.22, 1.45), frostMat); frost.position.set(-0.3, 1.68, -2.335); frost.renderOrder = 2; g.add(frost); frost.visible = false;
+  const runM = new THREE.MeshStandardMaterial({ color: 0xd8e8ff, roughness: 0.02, metalness: 0.2, transparent: true, opacity: 0.55, depthWrite: false });
+  const runs = new THREE.Group(); runs.position.set(-0.3, 1.68, -2.325); g.add(runs); runs.visible = false;
+  const RUN = [];
+  for (let i = 0; i < 34; i++) {
+    const bead = new THREE.Mesh(new THREE.SphereGeometry(0.011 + rnd() * 0.008, 10, 8), dropM); bead.scale.z = 0.5;
+    const trail = new THREE.Mesh(new THREE.PlaneGeometry(0.012, 1), runM);
+    runs.add(bead, trail); RUN.push({ bead, trail, x: -0.56 + rnd() * 1.12, y0: -0.2 + rnd() * 0.85, t0: rnd() * 0.7, sp: 0.25 + rnd() * 0.6, wob: rnd() * 6 });
+  }
+  const puddle = new THREE.Mesh(new THREE.CircleGeometry(0.5, 24), runM); puddle.rotation.x = -Math.PI / 2; puddle.scale.set(1.4, 0.25, 1); puddle.position.set(-0.3, 1.056, -2.3); g.add(puddle); puddle.visible = false;
+  const melt = (k, t) => {           // k: 0..1 melt progress; t: seconds (for running drops)
+    frost.visible = runs.visible = puddle.visible = true; frostMat.uniforms.k.value = k;
+    for (const r of RUN) {
+      const a = Math.max(0, k - r.t0 * 0.5) * 2.2;            // when this drop starts running
+      const y = r.y0 - a * r.sp * (0.6 + 0.4 * Math.abs(Math.sin(t * 3 + r.wob))), yy = Math.max(-0.7, y);
+      const x = r.x + 0.01 * Math.sin(yy * 25 + r.wob);
+      r.bead.visible = r.trail.visible = k > r.t0 * 0.5; r.bead.position.set(x, yy, 0.004); r.bead.scale.y = 1 + Math.min(1, a) * 0.8;
+      const L = Math.max(0.001, r.y0 - yy); r.trail.scale.y = L; r.trail.position.set(x, yy + L / 2, 0.002);
+    }
+    puddle.scale.set(1.4 * (0.2 + 0.8 * k), 0.25 * (0.3 + 0.7 * k), 1);
+  };
+  const meltOff = () => { frost.visible = runs.visible = puddle.visible = false; };
   // long thin wet footprints from the window to the door
   const prints = new THREE.Group(); g.add(prints); prints.visible = false;
   const pm = new THREE.MeshStandardMaterial({ color: 0x1a1410, roughness: 0.15, transparent: true, opacity: 0.55, depthWrite: false });
@@ -275,7 +314,7 @@ export async function buildMiaRoom(scene) {
   for (const [x, z, r, h] of [[-0.4, -1.9, 1.0, 0.35], [0.6, -1.6, 0.8, 0.25], [-1.85, -0.9, 0.7, 0.3], [0.2, -0.6, 1.1, 0.18], [1.4, 0.4, 0.9, 0.2]]) mound(drift, x, z, r, h, sm);
   const snowOnBed = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), sm);
   snowOnBed.scale.set(0.65, 0.12, 0.8); snowOnBed.position.set(-1.85, 0.86, -0.9); drift.add(snowOnBed);
-  return { ...R, heater, drops, prints, drift };
+  return { ...R, heater, drops, prints, drift, melt, meltOff };
 }
 
 // ---------------------------------------------------------------- props

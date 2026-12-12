@@ -71,16 +71,59 @@ const redBtn = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.016, 14
 const ball = new THREE.Mesh(new THREE.SphereGeometry(0.4, 24, 16), new THREE.MeshStandardMaterial({ color: 0xf3f6fb, roughness: 0.85 })); ball.castShadow = true; scene.add(ball);
 
 // ---------- the snowman army in the deep-woods clearing (ending) ----------
+// Harish: every snowman different (hats, beanies, earmuffs, glasses, pipes, bows...); only Mom wears the RED scarf.
 const army = new THREE.Group(); scene.add(army); army.visible = false;
 let momSnow = null;
+const ACC = (() => {
+  const M = (c, r = 0.7, e = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, ...e });
+  const cols = [0x2b6cb0, 0x2f855a, 0x6b46c1, 0xd69e2e, 0x319795, 0x553c9a, 0x975a16, 0x1a365d, 0xb83280, 0x4a5568, 0xdd6b20, 0x22543d, 0xe2e8f0, 0x744210];
+  const mesh = (g, m, p = [0, 0, 0], r = [0, 0, 0]) => { const o = new THREE.Mesh(g, m); o.position.set(...p); o.rotation.set(...r); o.castShadow = true; return o; };
+  // each maker builds an accessory around a head of radius R centred at the origin; +z = the snowman's face
+  return {
+    topHat: (c, R) => { const g = new THREE.Group(); g.add(mesh(new THREE.CylinderGeometry(R * 1.05, R * 1.05, 0.03, 20), M(0x161616), [0, R * 0.8, 0]), mesh(new THREE.CylinderGeometry(R * 0.68, R * 0.68, R * 0.95, 20), M(0x161616), [0, R * 1.28, 0]), mesh(new THREE.CylinderGeometry(R * 0.69, R * 0.69, R * 0.16, 20), M(c), [0, R * 0.9, 0])); g.rotation.z = 0.12; return g; },
+    beanie: (c, R) => { const g = new THREE.Group(); g.add(mesh(new THREE.SphereGeometry(R * 1.02, 18, 10, 0, PI * 2, 0, PI * 0.42), M(c, 0.9), [0, R * 0.12, 0]), mesh(new THREE.TorusGeometry(R * 0.86, R * 0.12, 8, 20), M(0xf0f0f0, 0.9), [0, R * 0.5, 0], [PI / 2, 0, 0]), mesh(new THREE.SphereGeometry(R * 0.24, 10, 8), M(0xffffff, 0.95), [0, R * 1.18, 0])); return g; },
+    bucket: (c, R) => { const g = new THREE.Group(); g.add(mesh(new THREE.CylinderGeometry(R * 0.62, R * 0.8, R * 0.8, 18, 1, true), M(c, 0.4, { metalness: 0.5, side: THREE.DoubleSide }), [0, R * 1.08, 0])); g.rotation.z = -0.25; g.rotation.x = -0.15; return g; },
+    bowler: (c, R) => { const g = new THREE.Group(); g.add(mesh(new THREE.SphereGeometry(R * 0.72, 18, 10, 0, PI * 2, 0, PI / 2), M(0x3b2a1e), [0, R * 0.82, 0]), mesh(new THREE.CylinderGeometry(R * 0.98, R * 0.98, 0.025, 20), M(0x3b2a1e), [0, R * 0.84, 0])); return g; },
+    earmuffs: (c, R) => { const g = new THREE.Group(); g.add(mesh(new THREE.TorusGeometry(R * 1.02, R * 0.06, 6, 20, PI), M(0x333333), [0, 0, 0]), mesh(new THREE.SphereGeometry(R * 0.3, 12, 8), M(c, 0.95), [R * 1.0, 0, 0]), mesh(new THREE.SphereGeometry(R * 0.3, 12, 8), M(c, 0.95), [-R * 1.0, 0, 0])); return g; },
+    cap: (c, R) => { const g = new THREE.Group(); g.add(mesh(new THREE.SphereGeometry(R * 0.95, 18, 10, 0, PI * 2, 0, PI * 0.45), M(c), [0, R * 0.18, 0]), mesh(new THREE.CylinderGeometry(R * 0.55, R * 0.55, 0.02, 16, 1, false, -PI / 2, PI), M(c), [0, R * 0.42, R * 0.45])); return g; },
+    crown: (c, R) => { const g = new THREE.Group(); for (let i = 0; i < 6; i++) { const a = i / 6 * PI * 2; g.add(mesh(new THREE.ConeGeometry(R * 0.16, R * 0.4, 4), M(0xe8c040, 0.3, { metalness: 0.7 }), [Math.sin(a) * R * 0.55, R * 1.0, Math.cos(a) * R * 0.55])); } g.add(mesh(new THREE.CylinderGeometry(R * 0.6, R * 0.6, R * 0.18, 18, 1, true), M(0xe8c040, 0.3, { metalness: 0.7, side: THREE.DoubleSide }), [0, R * 0.82, 0])); return g; },
+    glasses: (c, R) => { const g = new THREE.Group(), m = M(c === 0xe2e8f0 ? 0x222222 : c, 0.4); for (const s of [-1, 1]) g.add(mesh(new THREE.TorusGeometry(R * 0.2, R * 0.035, 6, 16), m, [s * R * 0.3, R * 0.2, R * 0.97])); g.add(mesh(new THREE.BoxGeometry(R * 0.2, R * 0.04, R * 0.04), m, [0, R * 0.22, R * 0.98])); return g; },
+    pipe: (c, R) => { const g = new THREE.Group(); g.add(mesh(new THREE.CylinderGeometry(R * 0.04, R * 0.04, R * 0.6, 6), M(0x4a2c18), [R * 0.3, -R * 0.42, R * 1.05], [0, 0, PI / 2.4]), mesh(new THREE.CylinderGeometry(R * 0.12, R * 0.09, R * 0.22, 10), M(0x4a2c18), [R * 0.58, -R * 0.3, R * 1.0])); return g; },
+    scarf: (c, R) => { const g = new THREE.Group(); g.add(mesh(new THREE.TorusGeometry(R * 0.95, R * 0.2, 8, 22), M(c, 0.95), [0, -R * 0.95, 0], [PI / 2, 0, 0]), mesh(new THREE.BoxGeometry(R * 0.3, R * 0.9, R * 0.1), M(c, 0.95), [R * 0.45, -R * 1.4, R * 0.85], [0.2, 0, 0.15])); return g; },
+    bowtie: (c, R) => { const g = new THREE.Group(); for (const s of [-1, 1]) g.add(mesh(new THREE.ConeGeometry(R * 0.2, R * 0.35, 4), M(c), [s * R * 0.17, -R * 1.02, R * 0.92], [0, 0, s * PI / 2])); return g; },
+    flower: (c, R) => { const g = new THREE.Group(); for (let i = 0; i < 5; i++) { const a = i / 5 * PI * 2; g.add(mesh(new THREE.SphereGeometry(R * 0.1, 8, 6), M(c, 0.6), [R * 0.6 + Math.cos(a) * R * 0.12, R * 0.75 + Math.sin(a) * R * 0.12, R * 0.55])); } g.add(mesh(new THREE.SphereGeometry(R * 0.08, 8, 6), M(0xf6e05e), [R * 0.6, R * 0.75, R * 0.6])); return g; },
+    cols,
+  };
+})();
 { const vs = [await loadGLB('s3_buttons_1.glb'), await loadGLB('s3_buttons_2.glb'), await loadGLB('s3_buttons_3.glb')];
+  // head ball centre + radius in the snowman's own space (same rig for all three variants)
+  const hb = new THREE.Box3(); vs[0].scene.updateMatrixWorld(true); vs[0].scene.traverse(o => { if (o.name === 'HeadBall') hb.setFromObject(o); });
+  const HC = hb.getCenter(new THREE.Vector3()), HR = (hb.max.x - hb.min.x) / 2;
+  const HATS = ['topHat', 'beanie', 'bucket', 'bowler', 'cap', 'crown', 'earmuffs', null];
+  const EXTRA = ['glasses', 'pipe', 'scarf', 'bowtie', 'flower', 'scarf', null];
   let n = 0;
-  for (let r = 0; r < 9; r++) for (let c = -6; c <= 6; c++) {
-    const x = c * 2.2 + (r % 2 ? 1.1 : 0), z = 44 + r * 2.2; if (Math.abs(x) > 14) continue;
-    const m = vs[(n++ * 7 + r) % 3].scene.clone(true); m.position.set(x, 0, z + SZ); m.rotation.y = PI + (Math.sin(n * 3.7) * 0.06);
+  for (let r = 0; r < 12; r++) for (let c = -8; c <= 8; c++) {
+    const x = c * 2.2 + (r % 2 ? 1.1 : 0), z = 44 + r * 2.2;
+    if (Math.hypot(x, z - 54) > 16.5 && !(r < 2 && Math.abs(x) < 15)) continue;
+    const i = n++, m = vs[(i * 7 + r) % 3].scene.clone(true); m.position.set(x, 0, z + SZ); m.rotation.y = PI + (Math.sin(i * 3.7) * 0.06);
     const isMom = r === 0 && c === -2;
-    m.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; if (/^Scarf/.test(o.name)) o.visible = isMom; });
+    m.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; if (/^(Scarf|Beanie|Pompom|Hat)/.test(o.name)) o.visible = isMom && /^Scarf/.test(o.name); });
     if (isMom) momSnow = m;
+    else {   // a different look for every snowman: hat x extra x colour
+      const hat = HATS[(i * 5 + r * 3) % HATS.length], ex = EXTRA[(i * 3 + Math.floor(i / 7)) % EXTRA.length];
+      const ca = ACC.cols[(i * 11 + 3) % ACC.cols.length], cb = ACC.cols[(i * 7 + r * 5 + 1) % ACC.cols.length];
+      for (const [kind, col] of [[hat, ca], [ex, cb]]) if (kind) { const a = ACC[kind](col, HR); a.position.copy(HC); a.rotation.y += Math.sin(i * 1.3) * 0.15; m.add(a); }
+    }
+    army.add(m);
+  }
+  // more of them scattered between the trees along the way in, all facing the city
+  for (let j = 0; j < 34; j++) {
+    const sd = j % 2 ? 1 : -1, x = sd * (2.6 + ((j * 37) % 50) / 10), z = 28 + ((j * 53) % 150) / 10;
+    if (Math.abs(x) > 7.6) continue;
+    const i = n++, m = vs[(i * 7) % 3].scene.clone(true); m.position.set(x, 0, z + SZ); m.rotation.y = PI + Math.sin(i * 2.3) * 0.12;
+    m.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; if (/^(Scarf|Beanie|Pompom|Hat)/.test(o.name)) o.visible = false; });
+    const hat = HATS[(i * 5 + j) % HATS.length], ex = EXTRA[(i * 3 + j) % EXTRA.length];
+    for (const [kind, col] of [[hat, ACC.cols[(i * 11) % ACC.cols.length]], [ex, ACC.cols[(i * 7 + 2) % ACC.cols.length]]]) if (kind) { const a = ACC[kind](col, HR); a.position.copy(HC); m.add(a); }
     army.add(m);
   } }
 const MOM = [-4.4, 44];
@@ -94,7 +137,7 @@ PROPS.push(steam);
 const post = cinematicComposer(renderer, scene, camera, scale, { dof: false, bloom: 0.16, bloomRadius: 0.08, bloomThreshold: 0.95, grade: { grain: 0.02 } });
 
 // ---------- helpers ----------
-let T = 0, S = 0, U = 0, BS = 0, BU = 0, PART = 0, SHOTNO = 0, NIGHT = false, INROOM = false;
+let T = 0, S = 0, U = 0, BS = 0, BU = 0, PART = 0, SHOTNO = 0, NIGHT = false, INROOM = false, FIXED = false;
 const bouncyWalk = (t) => { const w = CLIPS.walk(t, { speed: 2.2 }); w.LeftArm[0] *= 1.8; w.RightArm[0] *= 1.8; w.LeftLeg[0] *= 1.2; w.RightLeg[0] *= 1.2; w.bob *= 1.6; return w; };
 const POSE = {
   idle: () => CLIPS.idle(T + 0.3), walk: () => bouncyWalk(T), run: () => CLIPS.run(T, { speed: 3.2 }), scared: () => CLIPS.scared(T),
@@ -135,7 +178,7 @@ const PULL = { 8: 2.0, 23: 1.8, 24: 1.6, 25: 1.6, 31: 1.6, 51: 1.7, 57: 1.5, 75:
 // camera move kinds: in (slow push ~10%), punch (fast 18% push in 0.25 s), out, orbit, truck, tilt (tilt-up), crane, shake
 function move(from, to, mv, room) {
   let f = from.map((v, i) => to[i] + (v - to[i]) * PULLK), t = to.slice();
-  if (PART === 1) {                         // second angle of a long beat: swing round the subject and step in
+  if (PART === 1 && !FIXED) {              // second angle of a long beat: swing round the subject and step in
     const k = room ? 0.92 : 0.82, dx = f[0] - t[0], dz = f[2] - t[2];
     const rot = (a) => [t[0] + (dx * Math.cos(a) - dz * Math.sin(a)) * k, t[1] + (f[1] - t[1]) * k, t[2] + (dx * Math.sin(a) + dz * Math.cos(a)) * k];
     const A = rot(room ? 0.3 : 0.5), B = rot(room ? -0.3 : -0.5);
@@ -151,6 +194,7 @@ function move(from, to, mv, room) {
   else if (mv === 'tilt') { t[1] -= (1 - e) * (room ? 0.9 : 1.2); }
   else if (mv === 'crane') { f[1] += (1 - e) * 1.0; push(0.05 * e); }
   else if (mv === 'shake') push(0.08 * e);
+  // 'none': the shot moves its own camera
   const hh = mv === 'shake' ? 0.03 : NIGHT ? 0.008 : 0.004;            // handheld feel
   f[0] += noise(T * 0.7, 1) * hh; f[1] += noise(T * 0.7, 2) * hh;
   return [f, t];
@@ -197,10 +241,11 @@ function reset() {
   RM.quilt.visible = true; RM.quilt.shape(0);
   ST.homes.ours.door.rotation.y = 0; ST.homes.ours.door.position.x = 7.5 * 0.22; ST.homes.holt.door.position.x = 7 * 0.22;
   thaw.root.scale.setScalar(1); thawLight.intensity = 0; RM.clock.set('2:58');
+  RM.meltOff(); RM.parts.WindowGlass.visible = true; winFX.visible = false; if (MIA_PANE) MIA_PANE.pane.visible = true; BULBS.forEach(b => b.material.color.setScalar(1)); buttons.root.rotation.set(0, 0, 0); buttons.root.position.y = 0;
 }
 const miaAsleep = (face = 'asleep') => { const KM = 0.78, A = 0.35 * KM, th = -PI / 2; atRoom(mia, -1.85, -1.23 + A * Math.sin(th), 0, { Torso: [th, 0, 0], Head: [0, 0.35, 0], LeftLeg: [-PI / 2 - th, 0, 0], RightLeg: [-PI / 2 - th, 0, 0], LeftArm: [-0.2, 0, 0.12], RightArm: [-0.2, 0, -0.12] }, face, 0.76 - (1.05 * KM - A * Math.cos(th))); RM.quilt.shape(0); };
 const thawLit = (x, y, z) => { thawLight.position.set(x, y, z); thawLight.intensity = 3; };
-const thawFolded = () => { thawLit(0.9, 2.2, 0.9); atRoom(thaw, 1.95, 1.95, Math.atan2(-1, -1), { Torso: [0.95, 0, 0], Head: [-0.6, 0.3, 0], LeftArm: [-2.4, 0, 0.5], RightArm: [-2.6, 0, -0.4], LeftLeg: [-0.5, 0, 0.2], RightLeg: [0.3, 0, -0.2] }, 'neutral', 0.05); thaw.root.scale.setScalar(0.66); };
+const thawFolded = () => { thawLit(0.9, 2.2, 0.9); atRoom(thaw, 1.5, 1.55, Math.atan2(-1, -1), { Torso: [0.95, 0, 0], Head: [-0.6, 0.3, 0], LeftArm: [-2.4, 0, 0.5], RightArm: [-2.6, 0, -0.4], LeftLeg: [-0.5, 0, 0.2], RightLeg: [0.3, 0, -0.2] }, 'neutral', 0.05); thaw.root.scale.setScalar(0.66); };
 const thawUnfold = () => { thawLit(0.6, 2.2, 0.6); atRoom(thaw, 0.2, -0.2, [-1.85, -1.4], { Torso: [0.7, 0, 0], Head: [0.2, 0, 0], LeftArm: [-1.5, 0, 0.1], RightArm: [-1.3, 0, -0.1], LeftLeg: [0.1, 0, 0], RightLeg: [-0.1, 0, 0] }, 'neutral', 0); thaw.root.scale.setScalar(0.66); };
 
 const thawAt = (k) => {   // 0 = folded in the ceiling corner, 1 = unfolded over the bed
@@ -208,10 +253,69 @@ const thawAt = (k) => {   // 0 = folded in the ceiling corner, 1 = unfolded over
   const B = { Torso: [0.7, 0, 0], Head: [0.2, 0, 0], LeftArm: [-1.5, 0, 0.1], RightArm: [-1.3, 0, -0.1], LeftLeg: [0.1, 0, 0], RightLeg: [-0.1, 0, 0] };
   const hA = Math.atan2(-1, -1), hB = Math.atan2(-1.85 - 0.2, -1.4 + 0.2);
   thawLit(lerp(0.9, 0.6, k), 2.2, lerp(0.9, 0.6, k));
-  atRoom(thaw, lerp(1.95, 0.2, k), lerp(1.95, -0.2, k), lerp(hA, hB, k), blendPoses(A, B, k), 'neutral', lerp(0.05, 0, k)); thaw.root.scale.setScalar(0.66);
+  atRoom(thaw, lerp(1.5, 0.2, k), lerp(1.55, -0.2, k), lerp(hA, hB, k), blendPoses(A, B, k), 'neutral', lerp(0.05, 0, k)); thaw.root.scale.setScalar(0.66);
 };
 const panesNear = (x, r = 4) => ST.panes.filter(p => Math.abs(p.x - x) < r);
 const dial = RM.heater.children.find(o => o.geometry && o.geometry.type === 'CircleGeometry');
+
+
+// ---------- v3 note fixes: extra props + effects ----------
+const redBtns = [0, 1, 2, 3, 4].map(() => { const b = redBtn.clone(); scene.add(b); PROPS.push(b); return b; });
+const headBallOf = (sn) => { const hb = sn.root.getObjectByName('HeadBall'); return new THREE.Box3().setFromObject(hb || sn.head).getCenter(new THREE.Vector3()); };
+const MIA_PANE = ST.panes.find(p => Math.abs(p.x - MIA_WIN[0]) < 0.3 && p.y < 2);
+// Mia's window blowing open (note 76): the pane becomes a dark warm opening, two casement leaves swing out, glass shards + snow burst
+const winFX = new THREE.Group(); scene.add(winFX); winFX.position.copy(L(MIA_WIN[0], MIA_WIN[1], -8.92));
+{ const cv = document.createElement('canvas'); cv.width = 64; cv.height = 80; const c = cv.getContext('2d'); const gr = c.createRadialGradient(32, 46, 2, 32, 46, 52);
+  gr.addColorStop(0, '#6a4a3a'); gr.addColorStop(0.5, '#2a1c1c'); gr.addColorStop(1, '#0c0a10'); c.fillStyle = gr; c.fillRect(0, 0, 64, 80);
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+  winFX.hole = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 1.15), new THREE.MeshBasicMaterial({ map: tex })); winFX.add(winFX.hole);
+  const fm = new THREE.MeshStandardMaterial({ color: 0xe8e2d6, roughness: 0.6 }), gm = new THREE.MeshStandardMaterial({ color: 0x9fb4d8, roughness: 0.05, metalness: 0.3, transparent: true, opacity: 0.45 });
+  winFX.leaves = [-1, 1].map(sd => { const hinge = new THREE.Group(); hinge.position.set(sd * 0.475, 0, 0.03); winFX.add(hinge);
+    const leaf = new THREE.Group(); leaf.position.x = -sd * 0.2375; hinge.add(leaf);
+    for (const [w, h, x, y] of [[0.475, 0.05, 0, 0.55], [0.475, 0.05, 0, -0.55], [0.05, 1.15, -0.21, 0], [0.05, 1.15, 0.21, 0], [0.475, 0.035, 0, 0]]) { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.04), fm); b.position.set(x, y, 0); b.castShadow = true; leaf.add(b); }
+    const gl = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 1.08), gm); leaf.add(gl); leaf.glass = gl; hinge.sd = sd; return hinge; });
+  winFX.shards = []; const sm2 = new THREE.MeshStandardMaterial({ color: 0xcfe0ff, roughness: 0.05, metalness: 0.4, transparent: true, opacity: 0.8, side: THREE.DoubleSide });
+  for (let i = 0; i < 26; i++) { const g = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0.05 + Math.random() * 0.06, 0), new THREE.Vector3(-0.04, -0.03, 0), new THREE.Vector3(0.05, -0.04, 0)]); g.computeVertexNormals();
+    const m = new THREE.Mesh(g, sm2); m.v = [(Math.random() - 0.5) * 2.4, 0.6 + Math.random() * 1.8, 1.2 + Math.random() * 2.2]; m.p0 = [(Math.random() - 0.5) * 0.8, (Math.random() - 0.5) * 1.0, 0.05]; m.spin = Math.random() * 12; winFX.add(m); winFX.shards.push(m); }
+  winFX.glow = new THREE.PointLight(0xffb070, 0, 4, 1.6); winFX.glow.position.set(0, 0, 0.6); winFX.add(winFX.glow);
+  winFX.visible = false; }
+function winBurst(k, t) {          // k: 0 shut .. 1 blown open; t: seconds since the burst
+  winFX.visible = true; if (MIA_PANE) MIA_PANE.pane.visible = k <= 0;
+  winFX.hole.visible = k > 0;
+  const a = k <= 0 ? 0 : 1.75 * k + 0.12 * Math.sin(t * 9) * Math.exp(-t * 2.5);   // slam open + rattle
+  winFX.leaves.forEach(h => { h.rotation.y = h.sd * a; h.children[0].glass.visible = k < 0.3; });
+  const ts = k > 0 ? t : 0;
+  winFX.shards.forEach(m => { m.visible = k > 0 && ts < 1.6; m.position.set(m.p0[0] + m.v[0] * ts, m.p0[1] + m.v[1] * ts - 4.9 * ts * ts, m.p0[2] + m.v[2] * ts); if (m.position.y < -MIA_WIN[1] + 0.02) m.position.y = -MIA_WIN[1] + 0.02; m.rotation.set(m.spin * ts, m.spin * 0.7 * ts, 0); });
+  winFX.glow.intensity = k > 0 ? 3 * Math.exp(-t * 1.5) + 0.8 : 0;
+}
+// kettle scream (note 78): high-pressure steam jets out of the creature's mouth + body
+const kettle = new THREE.Group(); scene.add(kettle); PROPS.push(kettle);
+{ const km = new THREE.MeshBasicMaterial({ color: 0xeef3fb, transparent: true, opacity: 0.35, depthWrite: false });
+  for (let i = 0; i < 46; i++) { const m = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 8), km.clone()); m.ph = Math.random(); m.dir = new THREE.Vector3((Math.random() - 0.5) * 1.6, (Math.random() - 0.7) * 0.6, 0.6 + Math.random()).normalize(); kettle.add(m); } }
+function kettleAt(pos, t, power = 1) {
+  kettle.visible = true; scene.attach(kettle); kettle.position.copy(pos); kettle.rotation.set(0, 0, 0); kettle.scale.setScalar(1);
+  kettle.children.forEach(m => { const u = (t * 2.2 + m.ph) % 1; m.position.copy(m.dir).multiplyScalar(u * 1.3 * power); m.scale.setScalar(0.04 + u * 0.2); m.material.opacity = 0.7 * (1 - u) * power; });
+}
+// every light on the street dies, a wave running out from our house (note 79)
+const BULBS = []; ST.group.traverse(o => { if (o.isInstancedMesh && o.material.isMeshBasicMaterial) { o.material = o.material.clone(); BULBS.push(o); } });
+function lightsWave(front) {     // front 0..1: the darkness has reached |x| < front * 64
+  const off = (x) => Math.abs(x) / 64 < front, pop = (x) => { const d = front - Math.abs(x) / 64; return d > 0 && d < 0.03; };
+  ST.lamps.forEach((l, i) => { const x = (i - 5) * 12 + 6; l.headM.emissiveIntensity = off(x) ? (pop(x) ? 9 : 0) : 3; if (l.light) l.light.intensity = off(x) ? 0 : 40; });
+  ST.panes.forEach(p => { p.mat.emissiveIntensity = off(p.x) ? (pop(p.x) ? 3 : 0.02) : 1.2; });
+  BULBS.forEach(b => { const x = b.parent.position.x; b.material.color.setScalar(off(x) ? (pop(x) ? 3 : 0.04) : 1); b.visible = true; });
+}
+function holtTorch(reach, sx, sz) {   // Holt pushes the torch into the snowman; the flame tip lands on the snow (returns the contact point, world)
+  const ux = 0.79, uz = 0.61, D = lerp(2.0, 1.45, reach);           // Holt stands off the snowman's right side, steps in as she pushes
+  at(holt, sx + ux * D, sz + uz * D, [sx, sz], mix('idle', { ...POSE.torch(), Torso: [0.15, 0, 0], RightArm: [-1.45, 0, -0.05] }, Math.min(1, reach * 1.5)), 'determined');
+  scene.updateMatrixWorld(true);
+  const hand = holt.p.RightArm.localToWorld(new THREE.Vector3(0, -0.72, 0));
+  const tgt = L(sx + ux * 0.42, hand.y - 0.05, sz + uz * 0.42);
+  const dir = tgt.clone().sub(hand); const len = dir.length(); dir.normalize();
+  torch.group.visible = true; scene.attach(torch.group); torch.group.scale.setScalar(1); torch.group.position.copy(hand).addScaledVector(dir, -0.15);
+  torch.group.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+  const tip = hand.clone().addScaledVector(dir, 0.75);           // where the flame is now
+  return reach >= 1 ? tgt : tip;
+}
 
 // ---------- the 80 beats ----------
 const SHOTS = [
@@ -224,7 +328,7 @@ const SHOTS = [
   () => { mood('street', 'dusk'); prop(chunks, -25.0, 0, -6.9); const k = easeOut(BU); prop(coals[0], lerp(-24.9, -24.3, k), 0.045, lerp(-6.8, -6.2, k), k * 6); camS([-23.6, 1.0, -5.75], [-24.5, 0.1, -6.6], 44, 'in'); },
   () => { mood('street', 'day'); const k = BU; at(nb[2], lerp(-23.9, -23.1, k), -6.8, PI / 2, { ...POSE.roll(), bob: -0.06 + 0.02 * Math.sin(T * 9) }, 'happy'); prop(ball, lerp(-23.2, -22.4, k), 0.4, -6.8); ball.rotation.z = -k * 3;
           at(nb[1], -11.6, -6.6, -PI / 2, 'roll', 'happy'); camS([-20.5, 1.2, -5.8], [-23, 0.6, -6.8], 44, 'truck'); },
-  () => { mood('street', 'day'); camS([-30, 16, 6], [0, 0, -7], 44, 'truck'); },
+  () => { mood('street', 'day'); sm(buttons, -1.2, -7, 0); camS([-30, 16, 6], [0, 0, -7], 44, 'truck'); },
   () => { mood('street', 'dusk'); const s = street[6]; sm(s, s.x, -7, PI); s.haunted(true); camS([s.x + 1.7, 1.3, -5.9], [s.x, 1.0, -7.2], 42, PART ? 'in' : 'punch'); },
   () => { mood('street', 'day'); prop(boot, -22.5, 0.32, -6.4, 0.4); camS([-21.5, 1.0, -5.8], [-22.5, 0.3, -6.5], 44, 'in'); },
   // 10-18 our snowman
@@ -232,11 +336,12 @@ const SHOTS = [
   () => { mood('street', 'flash'); const hit = snap(0.7); if (hit < 0.5) sm(buttons, -1.2, -7, PI); else prop(chunks, -1.2, 0, -7); at(young, -1.2, -6.0, [-1.2, -7], mix('swingUp', 'swingDown', hit), 'determined'); shovelIn(young); camS([1.6, 1.4, -4.4], [-1.0, 1.2, -6.6], 46, hit > 0 ? 'punch' : 'in'); },
   () => { mood('street', 'flash'); prop(scarf, 1.0, 0.26, -6.6, 0.3); camS([2.4, 1.3, -4.6], [1.0, 0.3, -6.8], 40, 'in'); },
   () => { mood('room', 'day'); atRoom(dad, -0.3, -1.8, PI, mix('idle', 'reach', k01(0.1, 0.5)), 'determined'); camR([1.9, 1.6, 0.6], [-0.3, 1.1, -1.9], 50, 'in'); },
-  () => { mood('street', 'day'); const k = BU; at(mia, lerp(-1.9, -1.0, k), -6.8, PI / 2, { ...POSE.roll(), bob: -0.06 + 0.02 * Math.sin(T * 9) }, 'happy'); prop(ball, lerp(-1.25, -0.35, k), 0.4, -6.8); ball.rotation.z = -k * 3;
-          at(jake, 1.9, -8.3, [-1.0, -6.8], 'idle', 'neutral', 0.23); camS([2.5, 1.5, -5.8], [-0.3, 0.8, -7.4], 44, 'truck'); },
+  () => { mood('street', 'day'); const k = BU, mx = lerp(-1.9, -1.0, k); at(mia, mx, -6.8, PI / 2, { ...POSE.roll(), bob: -0.06 + 0.02 * Math.sin(T * 9) }, 'happy'); prop(ball, mx + 0.65, 0.4, -6.8); ball.rotation.z = -k * 3;
+          if (PART) { FIXED = true; at(jake, 1.9, -8.3, [mx, -6.8], 'idle', 'neutral', 0.23); camS([mx + 0.45, 1.75, -3.2], [mx + 0.3, 0.6, -6.8], 50, 'in'); }
+          else { at(jake, 1.9, -8.3, [-1.0, -6.8], 'idle', 'neutral', 0.23); camS([2.5, 1.5, -5.8], [-0.3, 0.8, -7.4], 44, 'truck'); } },
   () => { mood('street', 'day'); sm(buttons, -1.2, -7, 0); at(mia, -0.75, -6.4, [-1.2, -7], mix('idle', 'touch', 0.5 + 0.5 * Math.sin(BS * 5)), 'happy'); camS([0.3, 1.5, -4.0], [-1.0, 1.1, -6.8], 44, 'in'); },
   () => { mood('street', 'day'); sm(buttons, -1.2, -7, 0); at(mia, -0.3, -6.7, 0.3, { ...POSE.idle(), bob: 0.06 * Math.abs(Math.sin(BS * 7)) }, 'happy'); camS([-0.6, 1.1, -3.2], [-0.8, 0.9, -7], 40, 'in'); },
-  () => { mood('street', 'day'); sm(buttons, -1.2, -7, 0); const p = POSE.hug(); p.Torso = [0.1, 0, 0.08 * Math.sin(BS * 3)]; at(mia, -1.2, -6.55, PI, p, 'giggle'); camS([0.8, 1.4, -3.6], [-1.0, 1.0, -6.9], 42, 'in'); },
+  () => { mood('street', 'day'); sm(buttons, -1.2, -7, 0); const p = POSE.hug(); p.Torso = [0.1, 0, 0.08 * Math.sin(BS * 3)]; at(mia, -1.2, -6.55, PI, p, 'giggle'); FIXED = true; camS([-0.8, 1.55, -3.5], [-1.2, 0.95, -6.8], 46, 'in'); },
   () => { mood('street', 'day'); sm(buttons, -1.2, -7, 0); at(mia, -1.2, -6.55, PI, 'hug', 'giggle'); const x = lerp(3.4, 1.0, BU); at(dad, x, -7.9, -PI / 2, mix('walk', 'carry', 0.6), 'neutral'); prop(logs, x - 0.25, 0.85, -7.65);
           camS([-1.6, 1.5, -3.2], [0.8, 1.0, -7.4], 46, 'truck'); },
   // 19-26 morning 1: the gate
@@ -254,36 +359,49 @@ const SHOTS = [
   () => { mood('room', 'night'); RM.hemi.intensity = 2.0; RM.lamp.intensity = 4; if (dial) dial.rotation.z = -1.6 * k01(0.1, 0.8); camR([0.2, 1.2, -0.6], [0.75, 0.45, -2.25], 44, 'in'); },
   () => { mood('room', 'night'); miaAsleep(); RM.drops.visible = true; camR([-0.4, 2.0, -0.3], [-1.85, 0.9, -1.9], 50, 'in'); },
   () => { mood('street', 'day'); sm(buttons, GATE_X, -7.6, -1.92); camS([-0.6, 1.5, -6.2], [GATE_X, 1.1, -7.6], 44, PART ? 'in' : 'punch'); },
-  () => { mood('street', 'day'); sm(buttons, GATE_X, -7.6, -1.92); camS([3.0, 0.7, -6.3], [-1.9, 1.8, -8.9], 40, 'tilt'); },
-  () => { mood('street', 'day'); sm(buttons, GATE_X, -7.6, -1.92); walkTo(holt, [3.0, -5.6], [2.4, -6.4], k01(0, 0.7), 'determined'); inHand(holt, torch.group, { rot: [PI, 0, 0] }); holt.applyPose({ ...holt.p && (k01(0, 0.7) < 1 ? POSE.walk() : POSE.idle()), RightArm: [-1.25, 0, -0.05] });
-          at(nb[0], 3.5, -5.9, [GATE_X, -7.6], 'idle', 'scared'); at(nb[1], 0.3, -6.1, [GATE_X, -7.6], 'idle', 'scared'); at(nb[3], 3.3, -6.8, [GATE_X, -7.6], 'idle', 'stare'); camS([4.6, 1.7, -4.4], [1.8, 1.0, -7.2], 46, 'in'); },
+  () => { mood('street', 'day'); FIXED = true; sm(buttons, GATE_X, -7.6, -1.92); const k = k01(0.12, 0.85); if (MIA_PANE) MIA_PANE.mat.emissiveIntensity = 0.9;
+          camS([lerp(2.7, 0.7, k), 1.3, -6.05], [lerp(GATE_X - 0.2, MIA_WIN[0] + 0.3, k), lerp(1.0, 1.45, k), lerp(-7.6, -8.9, k)], 46, 'in'); },
+  () => { mood('street', 'day'); FIXED = true; sm(buttons, GATE_X, -7.6, -1.92); const k = k01(0, 0.7), hp = P2([4.8, -6.5], [2.5, -6.95], k);
+          at(holt, hp[0], hp[1], k < 1 ? Math.atan2(-2.3, -0.45) : [GATE_X, -7.6], { ...(k < 1 ? POSE.walk() : POSE.idle()), RightArm: [-1.25, 0, -0.05] }, 'determined'); inHand(holt, torch.group, { rot: [PI, 0, 0] });
+          at(nb[1], -0.3, -6.1, [GATE_X, -7.6], 'idle', 'scared'); camS([2.0, 1.5, -2.5], [2.0, 1.05, -7.3], 50, 'in'); },
   () => { mood('street', 'day'); sm(buttons, GATE_X, -7.6, -1.92); at(holt, 2.4, -6.4, [GATE_X, -7.6], 'torch', 'determined'); inHand(holt, torch.group, { rot: [PI, 0, 0] }); camS([3.6, 1.5, -8.7], [2.4, 1.3, -6.4], 46, 'in'); },
-  () => { mood('street', 'day'); sm(buttons, GATE_X, -7.6, -1.92); const k = k01(0, 0.45); at(holt, lerp(2.4, 2.25, k), lerp(-6.4, -6.85, k), [GATE_X, -7.6], 'torch', k < 1 ? 'determined' : 'shocked'); inHand(holt, torch.group, { rot: [PI, 0, 0] });
-          if (k >= 1) { torch.flame.forEach(f => f.visible = false); prop(steam, 1.75, 1.0 + 0.3 * k01(0.45, 1), -7.3, 0, 0.5); } camS([4.4, 1.5, -4.4], [2.0, 1.1, -7.2], 46, 'in'); },
-  () => { mood('street', 'day'); sm(buttons, GATE_X, -7.6, -1.92); const b = 0.4 * k01(0, 0.5); at(nb[0], 3.6 + b * 0.5, -5.8 + b, [GATE_X, -7.6], 'scared', 'scared'); at(nb[1], 0.3 - b * 0.5, -6.0 + b, [GATE_X, -7.6], 'scared', 'scared'); at(nb[3], 3.4 + b * 0.5, -6.7 + b, [GATE_X, -7.6], 'scared', 'shocked'); at(holt, 2.5, -6.2, [GATE_X, -7.6], 'idle', 'stare'); camS([1.2, 1.5, -8.7], [2.4, 1.2, -5.6], 48, 'in'); },
-  () => { mood('room', 'day'); RM.drops.visible = true; RM.drops.position.y = 1.68 - 0.15 * BU; camR([-0.3, 1.5, -0.2], [-0.3, 1.6, -2.36], 44, 'in'); },
-  () => { mood('room', 'day'); RM.drops.visible = true; atRoom(jake, -0.25, -1.75, PI - 0.7, mix('idle', 'touch', k01(0, 0.5)), 'shocked'); camR([1.5, 1.5, 0.5], [-0.25, 1.2, -2.0], 50, 'in'); },
+  () => { mood('street', 'day'); FIXED = true; sm(buttons, GATE_X, -7.6, -1.92); const r = k01(0, 0.45), c = holtTorch(r, GATE_X, -7.6), cz = c.z - SZ;
+          if (BU > 0.45) prop(steam, c.x, c.y - 0.05 + 0.25 * k01(0.45, 1), cz + 0.05, 0, 0.25 + 0.25 * k01(0.45, 1));
+          let px = -(cz + 7.6), pz = c.x - GATE_X; if (pz < 0) { px = -px; pz = -pz; } const n = Math.hypot(px, pz) || 1;
+          camS([0.6, 1.35, -4.8], [2.35, 1.05, -7.05], 50, 'in'); },
+  () => { mood('street', 'day'); sm(buttons, GATE_X, -7.6, -1.92); const b = 0.4 * k01(0, 0.5); at(nb[0], 3.6 + b * 0.5, -5.8 + b, [GATE_X, -7.6], 'scared', 'scared'); at(nb[1], 0.3 - b * 0.5, -6.0 + b, [GATE_X, -7.6], 'scared', 'scared'); at(holt, 2.5, -6.4, [GATE_X, -7.6], { ...POSE.idle(), RightArm: [-1.0, 0, -0.05] }, 'shocked'); inHand(holt, torch.group, { rot: [PI, 0, 0] }); torch.flame.forEach(f => f.visible = false); prop(steam, GATE_X + 0.4, 1.15 + 0.4 * BU, -7.2, 0, 0.45); camS([1.2, 1.5, -3.9], [2.2, 1.15, -6.8], 48, 'in'); },
+  () => { mood('room', 'day'); FIXED = true; RM.melt(ease(k01(0, 1)), T); camR([-0.3, 1.5, 0.35], [-0.3, 1.62, -2.36], 46, 'in'); },
+  () => { mood('room', 'day'); RM.melt(1, T + 2); atRoom(jake, -0.25, -1.75, PI - 0.7, mix('idle', 'touch', k01(0, 0.5)), 'shocked'); camR([1.5, 1.5, 0.5], [-0.25, 1.2, -2.0], 50, 'in'); },
   () => { mood('room', 'day'); RM.prints.visible = true; camR([1.6, 1.7, 0.9], [0.6, 0, -0.8], 50, 'truck'); },
   () => { mood('room', 'day'); RM.prints.visible = true; camR([-0.6, 0.6, -1.8], [2.4, 0.9, 0.8], 40, 'in'); },
   // 39-53 night 3: the truth
   () => { mood('room', 'night'); RM.clock.set(BU < 0.3 ? '2:59' : '3:00'); camR([-0.55, 0.85, -1.55], [-0.8, 0.66, -2.09], 36, 'punch'); },
-  () => { mood('street', 'night'); sm(buttons, MIA_WIN[0], -8.0, PI); buttons.haunted(true); camS([-0.2, 1.4, -5.8], [-2.1, 1.45, -8.6], 38, 'in'); },
+  () => { if (PART) { FIXED = true; mood('street', 'night'); sm(buttons, MIA_WIN[0], lerp(-8.5, -8.6, k01(0, 0.6)), PI); buttons.haunted(true); camS([-0.7, 1.55, -7.7], [-2.05, 1.5, -8.75], 40, 'in'); }
+          else { mood('street', 'night'); sm(buttons, MIA_WIN[0], -8.0, PI); buttons.haunted(true); camS([-0.2, 1.4, -5.8], [-2.1, 1.45, -8.6], 38, 'in'); } },
   () => { mood('street', 'night'); walkTo(jake, [1.0, -6.2], [-0.2, -7.0], BU, 'scared', 'tiptoe'); camS([-1.6, 1.5, -6.0], [0.6, 1.0, -6.7], 50, 'truck'); },
   () => { mood('street', 'night'); sm(buttons, MIA_WIN[0], -8.0, PI); buttons.haunted(true); at(jake, -1.3, -7.2, [-2.1, -9], 'idle', 'scared'); camS([-1.5, 1.8, -6.2], [-2.1, 1.45, -9], 40, 'in'); },
   () => { mood('room', 'night'); miaAsleep(); camR([-0.7, 2.1, -0.9], [-1.85, 0.85, -2.0], 52, 'in'); },
-  () => { mood('room', 'night'); miaAsleep(); thawFolded(); thaw.p.LeftArm.rotation.x += 0.05 * Math.sin(T * 2); camR([-0.8, 1.2, -1.6], [1.8, 2.1, 1.8], 48, PART ? 'in' : 'tilt'); },
-  () => { mood('street', 'night'); const k = snap(0.1, 0.08); at(jake, -1.3, -7.2 + 0.2 * k, [0.8, -4.6], mix('idle', 'recoil', k), k > 0.5 ? 'scream' : 'scared'); camS([0.8, 1.5, -4.6], [-1.4, 1.2, -7.4], 44, 'punch'); },
-  () => { mood('room', 'night'); thawFolded(); thawLight.intensity = 7; thaw.p.Head.rotation.y = 0.6 * snap(0.15, 0.2); camR([-0.3, 1.7, -0.9], [1.6, 2.0, 1.5], 46, 'punch'); },
+  () => { mood('room', 'night'); FIXED = true; miaAsleep(); thawFolded(); thaw.p.LeftArm.rotation.x += 0.05 * Math.sin(T * 2);
+          if (PART) camR([0.2, 1.5, -1.5], [1.45, 1.85, 1.5], 58, 'in'); else camR([-0.8, 1.2, -1.6], [1.5, 1.9, 1.5], 50, 'tilt'); },
+  () => { mood('room', 'night'); FIXED = true; miaAsleep(); thawFolded(); const k = ease(BU); thaw.p.LeftArm.rotation.x += 0.4 * k; thaw.p.RightArm.rotation.x += 0.3 * k; thawLight.intensity = 5;
+          camR([-2.3, 2.5, -2.3], [-0.55, 1.0, 0.25], 74, 'punch'); },
+  () => { mood('room', 'night'); thawFolded(); thawLight.intensity = 7; thaw.p.Head.rotation.y = 0.6 * snap(0.15, 0.2); thaw.root.updateMatrixWorld(true); const hp = thaw.p.Head.getWorldPosition(new THREE.Vector3()); prop(steam, hp.x, hp.y + 0.15 + 0.3 * BU, hp.z, 0, 0.7, true); camR([-0.3, 1.7, -0.9], [1.5, 1.95, 1.4], 46, 'punch'); },
   () => { mood('street', 'night'); sm(buttons, MIA_WIN[0], -8.45, PI); camS([6, 4.5, 6], [-1, 1.2, -9], 40, 'in'); },
   () => { mood('street', 'night'); camS([0, 1.2, 1.5], [-14, 1.0, -7], 46, 'truck'); },
-  () => { mood('street', 'night'); street.forEach((s, i) => { const k = k01(0.05 + (9 - i) * 0.04, 0.45 + (9 - i) * 0.04); sm(s, s.x, -7, PI * 0.85 * k); s.haunted(k > 0.6); }); camS([-8, 2.4, 0.5], [-16, 1.0, -7], 46, 'orbit'); },
+  () => { mood('street', 'night'); FIXED = true; street.forEach((s, i) => { const k = k01(0.05 + Math.abs(i - 4) * 0.08, 0.5 + Math.abs(i - 4) * 0.08); sm(s, s.x, -7, PI * 0.85 * k); s.haunted(k > 0.6); }); camS([-11.5, 1.35, -3.4], [-13.2, 1.05, -7], 46, 'in'); },
   () => { mood('street', 'dusk'); camS([-8, 2.0, -0.6], [-8, 2.0, -4.6], 42, 'in'); },
   () => { mood('street', 'night'); at(jake, -1.4, -6.5, 0, 'idle', 'shocked'); camS([-1.2, 1.5, -4.2], [-1.4, 1.4, -6.5], 40, 'in'); },
   () => { mood('street', 'dusk'); const s = street[3], hit = snap(0.6); if (hit < 0.5) sm(s, s.x, -7, PI); else { s.root.visible = false; prop(chunks, s.x, 0, -7); }
           at(nb[3], s.x + 1, -7.3, [s.x, -7], mix('swingUp', 'swingDown', hit), 'determined'); shovelIn(nb[3]); camS([s.x + 3.4, 1.8, -3.2], [s.x + 0.3, 0.8, -7.1], 44, 'in'); },
-  () => { mood('street', 'night'); prop(coals[0], -1.0, 0.045, -6.7); prop(coals[1], -0.8, 0.045, -6.6); camS([-0.2, 1.0, -5.6], [-0.9, 0.05, -6.7], 40, 'in'); },
+  () => { mood('street', 'night'); FIXED = true; prop(chunks, -1.5, 0, -7.7, 0, 0.5); const k = k01(0, 0.5);
+          const P = [[coals[0], -0.85, -6.85, 0.045], [coals[1], -0.55, -7.15, 0.045], [carrot, -1.1, -6.6, 0.06], ...redBtns.map((b, i) => [b, -1.55 + i * 0.27, -6.8 - (i % 2) * 0.32, 0.012])];
+          P.forEach(([o, x, z, y], i) => { const kk = easeOut(clamp01(k * 1.4 - i * 0.06)); prop(o, lerp(-1.45, x, kk), y + 0.7 * Math.sin(kk * PI) * (1 - kk), lerp(-7.5, z, kk), i * 1.7 + kk * 4); });
+          camS([-0.35, 1.0, -5.3], [-1.05, 0.05, -6.95], 46, 'in'); },
   // 54-62 the fight
-  () => { mood('street', 'night'); at(jake, -1.6, -7.4, [-0.6, -5.9], 'idle', 'scared'); walkTo(dad, [-0.6, -4.7], [-0.6, -5.9], k01(0, 0.7), 'determined'); shovelIn(dad); camS([-1.1, 1.6, -3.4], [-1.1, 1.0, -6.7], 50, 'in'); },
+  () => { mood('street', 'night'); FIXED = true; const k = k01(0, 0.85); at(jake, -1.5, -7.55, PI, { ...POSE.idle(), Head: [0, PI * 0.75 * k01(0.45, 0.7), 0] }, k01(0.45, 0.7) > 0.5 ? 'shocked' : 'scared');
+          const dz = lerp(-4.2, -5.8, k); at(dad, -0.5, dz, PI, k < 1 ? { ...bouncyWalk(T * 0.6), RightArm: [0.2, 0, -0.1] } : { ...POSE.idle(), RightArm: [0.2, 0, -0.1] }, 'determined');
+          inHand(dad, shovel, { off: [0, -0.1, 0], rot: [-1.15, 0, 0] }); if (k < 1) { const sp = 0.04 + 0.02 * Math.sin(T * 40); prop(chunks, -0.42, 0, dz + 1.05, T * 3, sp * 3); }
+          camS([1.4, 0.85, -2.4], [-1.0, 0.95, -7.0], 50, 'in'); },
   () => { mood('street', 'night'); at(dad, -0.6, -5.7, [-1.4, -7.6], 'holdShovel', 'determined'); shovelIn(dad); camS([-1.5, 1.5, -7.6], [-0.6, 1.3, -5.7], 52, 'in'); },
   () => { mood('street', 'night'); sm(buttons, MIA_WIN[0], -8.0, PI); const pk = k01(0.3, 0.6); at(jake, -1.0, -7.0, [-0.4, -5.9], mix('idle', { ...POSE.point(), RightArm: [-2.3, 0, 0.6] }, pk), 'scared'); at(dad, -0.4, -5.9, [-1.0, -7.0], 'holdShovel', 'determined'); shovelIn(dad); camS([1.6, 1.5, -5.9], [-1.0, 1.3, -7.3], 44, 'in'); },
   () => { mood('street', 'night'); sm(buttons, MIA_WIN[0], -8.0, PI); const hit = snap(0.35, 0.08); buttons.head.visible = hit < 0.5; at(dad, -1.6, -6.9, [-2.1, -8.0], mix('swingUp', 'swingDown', hit), 'determined'); shovelIn(dad); camS([-4.0, 1.2, -6.4], [-1.9, 1.0, -7.7], 42, 'punch'); },
@@ -293,23 +411,38 @@ const SHOTS = [
   () => { mood('street', 'night'); at(dad, -1.2, -6.8, PI, mix('idle', 'lookUp', k01(0, 0.4)), 'shocked'); camS([-2.6, 1.2, -8.6], [-1.2, 1.5, -6.8], 60, 'in'); },
   () => { mood('street', 'night'); const k = easeOut(k01(0, 0.5)); prop(shovel, -1.0, lerp(0.9, 0.05, k), -7.0, 0.6); shovel.rotation.x = PI / 2.2 * k; camS([-0.4, 0.6, -6.0], [-1.0, 0.1, -7.0], 38, 'in'); },
   // 63-69 rebuild + rescue
-  () => { mood('street', 'night'); sm(buttons, MIA_WIN[0], -8.0, PI); const w = Math.sin(BS * 9); at(dad, -3.1, -8.0, PI / 2, { ...POSE.carry(), LeftArm: [-0.9 + 0.3 * w, 0, -0.25], RightArm: [-0.9 - 0.3 * w, 0, 0.25] }, 'determined'); at(jake, -1.1, -8.0, -PI / 2, { ...POSE.touch(), RightArm: [-1.55 + 0.3 * w, 0, 0.1] }, 'determined'); camS([-2.1, 1.7, -4.6], [-2.1, 1.1, -8.0], 50, 'in'); },
-  () => { mood('street', 'night'); sm(buttons, MIA_WIN[0], -8.0, PI); camS([-0.2, 1.5, -8.7], [-2.1, 1.2, -8.0], 52, 'in'); },
-  () => { mood('street', 'night'); const k = snap(0.1, 0.25); sm(buttons, MIA_WIN[0], -8.0, lerp(0, PI, k)); buttons.haunted(k > 0.5); camS([-0.6, 1.1, -6.3], [-2.1, 1.5, -8.6], 38, 'punch'); },
-  () => { mood('street', 'night'); sm(buttons, MIA_WIN[0], -8.0, PI); buttons.haunted(true); prop(chunks, -2.1, 1.3, -8.85, 0, lerp(0.3, 0.8, easeOut(BU))); camS([-0.2, 1.8, -5.6], [-2.1, 1.5, -9], 42, 'shake'); },
-  () => { mood('street', 'night'); const k = ease(BU); sm(buttons, MIA_WIN[0], lerp(-8.0, -8.7, k), PI); buttons.root.position.y = 0.7 * Math.sin(k * PI * 0.6); buttons.root.rotation.x = -0.5 * k; buttons.haunted(true); camS([0.2, 1.0, -5.8], [-2.1, 1.4, -8.8], 42, 'shake'); },
-  () => { mood('room', 'night'); thawAt(1); thaw.applyPose(POSE.recoil()); thaw.root.position.x += 0.05 * Math.sin(T * 30); prop(chunks, -0.2, 1.2, -1.0, BS * 3, 1.2, true); buttons.root.visible = true; buttons.root.position.set(0.0, 0, -0.9); buttons.root.rotation.set(0, PI, 0); buttons.haunted(true); camR([-1.4, 1.6, 1.9], [0.0, 1.3, -0.7], 52, 'shake'); },
-  () => { mood('street', 'night'); ST.setLamps(BU < 0.5 ? 1 : 0); ST.panes.forEach((p, i) => { const off = BU > 0.15 + (i % 7) * 0.1; p.mat.emissiveIntensity = off ? 0.03 : 1.2; }); camS([6, 6, 10], [-4, 1.5, -9], 44, 'in'); },
+  () => { mood('street', 'night'); sm(buttons, MIA_WIN[0], -8.0, 0); const w = Math.sin(BS * 9); at(dad, -3.1, -8.0, PI / 2, { ...POSE.carry(), LeftArm: [-0.9 + 0.3 * w, 0, -0.25], RightArm: [-0.9 - 0.3 * w, 0, 0.25] }, 'determined'); at(jake, -1.1, -8.0, -PI / 2, { ...POSE.touch(), RightArm: [-1.55 + 0.3 * w, 0, 0.1] }, 'determined'); camS([-2.1, 1.7, -4.6], [-2.1, 1.1, -8.0], 50, 'in'); },
+  () => { mood('street', 'night'); FIXED = true; sm(buttons, MIA_WIN[0], -8.0, 0); const k = k01(0.05, 0.6);
+          at(jake, -1.3, -7.55, [-2.05, -7.75], mix({ ...POSE.idle(), LeftArm: [-1.1, 0, -0.1] }, { ...POSE.idle(), Torso: [0.12, 0, 0], LeftArm: [-1.42, 0, -0.35] }, k), 'determined');
+          scene.updateMatrixWorld(true); const hp = jake.p.LeftArm.localToWorld(new THREE.Vector3(0, -0.72, 0)), hc = headBallOf(buttons), mouth = hc.clone().add(new THREE.Vector3(0, -0.09, 0.26));
+          const kb = k01(0.45, 0.8); redBtn.visible = true; scene.attach(redBtn); redBtn.position.copy(hp.clone().lerp(mouth, kb)); redBtn.rotation.set(PI / 2, 0, 0);
+          camS([-2.2, 1.75, -5.7], [-1.9, 1.3, -7.7], 42, 'in'); },
+  () => { mood('street', 'night'); FIXED = true; const k = k01(0.08, 0.8); sm(buttons, MIA_WIN[0], -8.0, 0, PI * k); buttons.haunted(k > 0.55); const e = ease(U);
+          camS([lerp(-3.9, -0.3, e), 1.45, -5.4], [-2.1, 1.45, -8.5], 40, 'none'); },
+  () => { mood('street', 'night'); FIXED = true; sm(buttons, MIA_WIN[0], -8.0, PI); buttons.haunted(true); const t0 = 0.12; winBurst(snap(t0, 0.16), Math.max(0, BS - t0));
+          prop(chunks, MIA_WIN[0], MIA_WIN[1] - 0.6, -8.6, 0, BS > t0 ? lerp(0.2, 0.7, easeOut(k01(0.1, 0.8))) : 0.001); camS([-0.9, 1.35, -5.2], [-2.1, 1.4, -8.6], 42, 'shake'); },
+  () => { mood('street', 'night'); FIXED = true; winBurst(1, 1.1 + BS); const k1 = ease(k01(0, 0.3)), k2 = ease(k01(0.3, 0.9));
+          sm(buttons, MIA_WIN[0], lerp(lerp(-8.0, -7.4, k1), -10.4, k2), PI); buttons.haunted(true); buttons.root.scale.setScalar(0.8);
+          buttons.root.position.y = lerp(lerp(0, 1.0, k1), 1.3, k2); buttons.root.rotation.x = lerp(lerp(0, -1.35, k1), -1.52, k2);
+          camS([1.6, 1.7, -5.2], [-2.0, 1.2, -8.5], 46, 'shake'); },
+  () => { mood('room', 'night'); FIXED = true; miaAsleep(); thawAt(1); thaw.applyPose({ ...POSE.recoil(), Head: [-0.75, 0.15 * Math.sin(T * 20), 0] }); thaw.root.position.x += 0.04 * Math.sin(T * 40);
+          buttons.root.visible = true; buttons.root.position.set(0.0, 0, -0.9); buttons.root.rotation.set(0, PI, 0); buttons.haunted(true);
+          thaw.root.updateMatrixWorld(true); const hp = thaw.p.Head.getWorldPosition(new THREE.Vector3()); kettleAt(hp.add(new THREE.Vector3(0, -0.05, 0)), BS, clamp01(BS / 0.25)); if (q.get('dbg')) console.log('kettle', JSON.stringify(hp));
+          thawLight.intensity = 6 + 3 * Math.sin(T * 25); camR([-0.5, 1.3, 2.3], [0.3, 2.05, -0.1], 70, 'shake'); },
+  () => { mood('street', 'night'); FIXED = true; lightsWave(lerp(-0.02, 1.05, k01(0.08, 0.9))); camS([16, 3.6, -1.0], [-30, 1.6, -9.5], 40, 'in'); },
   // 70-84 the snowman army (new ending, Harish picked A)
-  () => { mood('room', 'morning'); RM.drift.visible = true; miaAsleep('asleep'); camR([0.9, 1.7, 0.9], [-1.4, 0.7, -1.0], 48, 'in'); },
+  () => { mood('room', 'morning'); RM.drift.visible = true; miaAsleep('asleep'); if (PART) { FIXED = true; camR([-0.9, 2.5, 0.2], [-1.85, 0.75, -1.3], 48, 'in'); } else camR([0.9, 1.7, 0.9], [-1.4, 0.7, -1.0], 48, 'in'); },
   () => { mood('street', 'morning'); prop(trk, -1.5, 0, 6, PI); camS([-1.5, 1.5, 2], [-1.5, 0.3, 14], 44, 'in'); },
   () => { mood('street', 'morning'); prop(trk, -1.5, 0, 6, PI); camS([-0.4, 0.7, 4.2], [-1.5, 0, 7.8], 40, 'truck'); },
   () => { mood('street', 'dusk'); const z = lerp(28.5, 31.5, BU); at(dad, -0.5, z, 0, 'walk', 'determined'); at(jake, 0.5, z - 0.3, 0, 'walk', 'scared'); camS([0.3, 1.6, z + 4.6], [0, 1.1, z], 46, 'in'); },
-  () => { mood('street', 'dusk'); army.visible = true; const k = snap(0.6, 0.12); at(dad, -0.5, 37, 0, mix('walk', 'idle', k), 'shocked'); at(jake, 0.5, 36.8, 0, mix('walk', 'scared', k * 0.6), 'shocked'); camS([1.4, 1.6, 32.2], [0, 1.3, 44], 50, 'in'); },
-  () => { mood('street', 'dusk'); army.visible = true; at(dad, -0.5, 37, 0, 'idle', 'shocked'); at(jake, 0.5, 36.8, 0, 'scared', 'shocked'); if (PART) camS([12, 3.2, 40], [0, 1.0, 52], 46, 'orbit'); else camS([0, 9, 33], [0, 0.8, 52], 50, 'crane'); },
+  () => { mood('street', 'dusk'); FIXED = true; army.visible = true; const k = k01(0, 0.85); at(dad, -0.5, lerp(31.5, 36.2, k), 0, k < 1 ? 'walk' : 'idle', 'shocked'); at(jake, 0.5, lerp(31.2, 36.0, k), 0, k < 1 ? 'walk' : 'scared', 'shocked');
+          camS([3.2, 10.5, lerp(28.2, 31.2, ease(BU))], [0, 0.4, lerp(35.5, 38.8, ease(BU))], 52, 'none'); },
+  () => { mood('street', 'dusk'); FIXED = true; army.visible = true; at(dad, -0.5, 37, 0, 'idle', 'shocked'); at(jake, 0.5, 36.8, 0, 'scared', 'shocked'); const e = ease(U);
+          if (PART) camS([lerp(0.3, 0.1, e), lerp(1.15, 1.3, e), lerp(49.4, 48.2, e)], [0, 1.6, 12], 52, 'none');
+          else camS([lerp(-7.5, 7.5, e), 1.45, 40.7], [lerp(-7.5, 7.5, e) + 1.2, 1.2, 46], 46, 'none'); },
   () => { mood('street', 'dusk'); army.visible = true; camS([-3.4, 1.6, 40.4], [-4.4, 1.25, 44], 40, 'punch'); },
   () => { mood('street', 'dusk'); army.visible = true; const k = snap(0.2, 0.25); at(dad, -4.2, 42.3, 0, mix('idle', { ...POSE.sit(), Torso: [0.25, 0, 0], LeftArm: [-0.3, 0, 0.1], RightArm: [-0.3, 0, -0.1] }, k), 'crying'); at(jake, -6.2, 41.0, [-4.2, 42.3], 'idle', 'scared'); camS([-0.9, 1.4, 40.6], [-3.8, 0.9, 43.0], 46, 'in'); },
-  () => { mood('street', 'dusk'); army.visible = true; at(dad, -4.2, 42.3, 0, { ...POSE.sit(), Torso: [0.25, 0, 0], LeftArm: [-1.2, 0, -0.2], RightArm: [-1.2, 0, 0.2], Head: [-0.2, 0, 0] }, 'crying'); camS([-6.0, 1.3, 40.4], [-4.2, 0.9, 42.6], 44, 'in'); },
+  () => { mood('street', 'dusk'); FIXED = true; army.visible = true; at(dad, -4.2, 42.3, 0, { ...POSE.sit(), Torso: [0.25, 0, 0], LeftArm: [-1.2, 0, -0.2], RightArm: [-1.2, 0, 0.2], Head: [-0.2, 0, 0] }, 'crying'); camS([-4.05, 1.75, 45.6], [-4.25, 0.85, 42.4], 50, 'in'); },
   () => { mood('street', 'dusk'); army.visible = true; at(dad, -4.2, 42.3, 0, { ...POSE.sit(), Torso: [0.25, 0, 0] }, 'crying'); at(jake, -1.9, 41.4, [-4.2, 42.3], 'idle', 'lost'); camS([13, 4.0, 38], [0, 1.0, 52], 46, 'orbit'); },
   () => { mood('street', 'dusk'); army.visible = true; camS([-13.5, 0.8, 41.6], [0, 1.45, 44.6], 40, 'truck'); },
   () => { mood('street', 'dusk'); army.visible = true; sm(buttons, 0, 41.2, 0); camS([2.6, 1.5, 37.9], [0, 1.2, 42.5], 44, 'in'); },
@@ -346,23 +479,32 @@ function runAt(t, ci) {
   const [bi, part, a, b] = CUTS[ci], [ba, bb] = BEATS[bi];
   T = t; PART = part; SHOTNO = ci; S = t - a; U = clamp01(S / (b - a)); BS = t - ba; BU = clamp01(BS / (bb - ba));
   PULLK = PULL[bi + 1] || 1;
-  reset(); buttons.head && (buttons.head.visible = true); torch.flame.forEach(f => f.visible = true); RM.clock.mesh.visible = true;
+  FIXED = false; reset(); buttons.head && (buttons.head.visible = true); torch.flame.forEach(f => f.visible = true); RM.clock.mesh.visible = true;
   if (dial) dial.rotation.z = 0; RM.drops.position.y = 1.68;
   SHOTS[bi]();
   camera.updateMatrixWorld(true); scene.updateMatrixWorld(true);
 }
-function fixFor(ci) {           // one framing correction per cut, from the subjects over the whole cut
-  const [bi, , a, b] = CUTS[ci];
-  if (NOFIT.has(bi + 1)) return null;
-  let box = null, cam0 = null;
-  for (const tt of [a + 1e-4, (a + b) / 2, b - 2e-3]) { runAt(tt, ci); const bx = subjectBox(); if (bx) box = box ? box.union(bx) : bx.clone(); if (!cam0) cam0 = { p: camera.position.clone(), q: camera.quaternion.clone(), fov: camera.fov }; }
-  if (!box) return null;
-  camera.position.copy(cam0.p); camera.quaternion.copy(cam0.q); camera.fov = cam0.fov; camera.updateMatrixWorld(true);
-  const inv = camera.matrixWorldInverse.clone().copy(camera.matrixWorld).invert();
-  const c = box.getCenter(new THREE.Vector3()).applyMatrix4(inv);
-  c.y -= (box.max.y - box.min.y) * 0.04;                    // a touch of head room
+function aimAt(box) {          // rotation that puts the box centre (a touch below) in the middle of the current camera
+  const inv = camera.matrixWorld.clone().invert();
+  const c = box.getCenter(new THREE.Vector3()).applyMatrix4(inv); c.y -= (box.max.y - box.min.y) * 0.04;
   if (c.z > -0.3) return null;
-  const qAim = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, -1), c.clone().normalize());
+  return new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, -1), c.normalize());
+}
+function fixFor(ci) {           // framing per cut: fit distance from the subjects over the whole cut, aim follows the subject
+  const [bi, , a, b] = CUTS[ci];
+  if (NOFIT.has(bi + 1) || NOFIT.has(`${bi + 1}.${CUTS[ci][1]}`)) return null;
+  let box = null, cam0 = null; const aims = [];
+  const TS = [0, 0.25, 0.5, 0.75, 1].map(f => a + 1e-4 + (b - a - 3e-3) * f);
+  for (const tt of TS) { runAt(tt, ci); if (FIXED) return null; const bx = subjectBox(); if (bx) box = box ? box.union(bx) : bx.clone(); aims.push(bx ? aimAt(bx) : null);
+    if (!cam0 && tt > (a + b) / 2) cam0 = { p: camera.position.clone(), q: camera.quaternion.clone(), fov: camera.fov }; }
+  if (!box || !cam0) return null;
+  for (let i = 0; i < aims.length; i++) if (!aims[i]) aims[i] = aims.find(x => x) || null;
+  if (!aims[0]) return null;
+  camera.position.copy(cam0.p); camera.quaternion.copy(cam0.q); camera.fov = cam0.fov; camera.updateMatrixWorld(true);
+  const inv = camera.matrixWorld.clone().invert();
+  const c = box.getCenter(new THREE.Vector3()).applyMatrix4(inv);
+  if (c.z > -0.3) return null;
+  const qAim = aimAt(box) || aims[2];
   const qi = qAim.clone().invert();
   const tanV = Math.tan(THREE.MathUtils.degToRad(cam0.fov / 2)), tanH = tanV * camera.aspect;
   const dist0 = -c.z;
@@ -380,13 +522,12 @@ function fixFor(ci) {           // one framing correction per cut, from the subj
     const hit = ray.intersectObject(setG, true).find(h => h.object.visible);
     if (hit && hit.distance - 0.35 < need) d = Math.max(0, hit.distance - 0.35);
   }
-  // anything (pole, fence post, tree) between the lens and the subject? step in past it
   const pos = cam0.p.clone().addScaledVector(back, d), toS = box.getCenter(new THREE.Vector3()).sub(pos), sd = toS.length();
   ray.set(pos, toS.normalize()); ray.near = 0; ray.far = sd;
   const blk = ray.intersectObject(setG, true).find(h => h.object.visible && h.distance < sd - 0.9);
   if (blk && sd - blk.distance - 0.3 > 1.1) d -= blk.distance + 0.3;
   if (dist0 + d < dist0 + need - 1e-3) fovK = Math.min(2 * Math.atan(tanV * (dist0 + need) / Math.max(0.8, dist0 + d)) * 180 / PI, 74) / cam0.fov;
-  return { qAim, d, fovK };
+  return { aims, d, fovK };
 }
 const FIX = new Map();
 function update(t) {
@@ -394,7 +535,8 @@ function update(t) {
   if (!FIX.has(ci)) FIX.set(ci, fixFor(ci));
   const fx = FIX.get(ci);
   runAt(t, ci);
-  if (fx) { camera.quaternion.multiply(fx.qAim); camera.translateZ(fx.d); camera.fov *= fx.fovK; camera.updateProjectionMatrix(); camera.updateMatrixWorld(true); }
+  if (fx) { const [, , a, b] = CUTS[ci], f = clamp01((t - a) / (b - a)) * 4, i0 = Math.min(3, Math.floor(f));
+    const qA = fx.aims[i0].clone().slerp(fx.aims[i0 + 1], f - i0); camera.quaternion.multiply(qA); camera.translateZ(fx.d); camera.fov *= fx.fovK; camera.updateProjectionMatrix(); camera.updateMatrixWorld(true); }
   NIGHT = scene.background.getHex() === 0x111a33 || scene.background.getHex() === 0x05060a;
   // key light from camera-left and above, rim from behind the subject
   const bx = subjectBox();
