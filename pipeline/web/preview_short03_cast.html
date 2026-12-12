@@ -16,9 +16,11 @@ import * as THREE from 'three';
 import { W, H, loadCharacter, loadGLB, CLIPS } from './lib/roblox.js';
 import { hdriSky, plasticize, cinematicComposer, mountCinematic } from './lib/look.js';
 
-const LOOKS = ['s3_jake_1', 's3_jake_2', 's3_jake_3', 's3_jake_4', 's3_mia_1', 's3_mia_2', 's3_mia_3', 's3_mia_4',
-  's3_dad_1', 's3_dad_2', 's3_dad_3', 's3_dad_4', 's3_holt_1', 's3_holt_2', 's3_holt_3', 's3_holt_4',
-  's3_buttons_1', 's3_buttons_2', 's3_buttons_3'];
+const LOOKS = (new URLSearchParams(location.search).get('round') === '2')
+  ? ['s3_jake_a', 's3_jake_b', 's3_jake_c', 's3_mia_5', 's3_dad_5', 's3_holt_1', 's3_buttons:normal', 's3_buttons:haunted', 's3_giant', 's3_giant:scale']
+  : ['s3_jake_1', 's3_jake_2', 's3_jake_3', 's3_jake_4', 's3_mia_1', 's3_mia_2', 's3_mia_3', 's3_mia_4',
+     's3_dad_1', 's3_dad_2', 's3_dad_3', 's3_dad_4', 's3_holt_1', 's3_holt_2', 's3_holt_3', 's3_holt_4',
+     's3_buttons_1', 's3_buttons_2', 's3_buttons_3'];
 const q = new URLSearchParams(location.search);
 const scale = parseFloat(q.get('scale') || '1');
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
@@ -35,10 +37,17 @@ const floor = new THREE.Mesh(new THREE.CircleGeometry(5, 64), new THREE.MeshStan
 floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
 
 const actors = [];
-for (const n of LOOKS) {
-  if (n.includes('buttons')) {
+for (const entry of LOOKS) {
+  const [n, mode] = entry.split(':');
+  if (n.includes('buttons') || n.includes('giant')) {
     const g = await loadGLB(n + '.glb'); g.scene.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
-    scene.add(g.scene); actors.push({ root: g.scene, h: 1.75 });
+    g.scene.traverse(o => { if (/^FaceHaunted/.test(o.name)) o.visible = mode === 'haunted'; if (/^FaceNormal/.test(o.name)) o.visible = mode !== 'haunted'; });
+    const root = new THREE.Group(); root.add(g.scene); scene.add(root);
+    let h = n.includes('giant') ? 4.5 : 1.75;
+    if (mode === 'scale') { const kid = await loadCharacter(scene, 's3_jake_a'); plasticize(kid.root); kid.setFace('scared');
+      kid.root.position.set(1.6, 0, 1.2); kid.root.rotation.y = 0.45; scene.remove(kid.root); root.add(kid.root); h = 5.2; }
+    if (mode === 'haunted') g.scene.traverse(o => { if (o.name === 'Head') o.rotation.z = 0.18; });
+    actors.push({ root, h });
   } else {
     const c = await loadCharacter(scene, n); plasticize(c.root); c.setFace('happy');
     c.applyPose(CLIPS.idle(0.3)); actors.push({ root: c.root, h: n.includes('mia') ? 1.45 : 1.9, ch: c });

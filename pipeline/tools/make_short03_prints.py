@@ -159,7 +159,49 @@ def vest_hoodie(hood, vest):
     return im.filter(ImageFilter.SMOOTH)
 
 
+def rib_knit(base):
+    """Chunky ribbed knit sweater: vertical cable ribs, crew neck, rib hem (Jake)."""
+    im, d = new()
+    d.rectangle([0, 0, N, N], fill=shade(base, 1.0))
+    for x in range(0, N, 22):
+        d.rectangle([x, 0, x + 9, N], fill=shade(base, 0.86))
+        d.line([(x + 15, 0), (x + 15, N)], fill=shade(base, 1.12), width=3)
+    d.arc([186, -50, 326, 50], 0, 180, fill=shade(base, 0.75), width=16)
+    d.rectangle([0, 476, N, N], fill=shade(base, 0.82))
+    for x in range(0, N, 9):
+        d.line([(x, 478), (x, N)], fill=shade(base, 0.7), width=3)
+    return im.filter(ImageFilter.SMOOTH)
+
+
+def overalls(shirt=(250, 245, 228), flower=(230, 90, 110), denim=(70, 105, 165)):
+    """Floral blouse with a frilly collar under denim overalls: bib, straps, buttons, pocket (Mia)."""
+    im, d = new()
+    d.rectangle([0, 0, N, N], fill=shirt + (255,))
+    rnd = random.Random(11)
+    for _ in range(70):
+        x, y = rnd.randint(0, N), rnd.randint(0, 260)
+        for k in range(5):
+            a = k * 2 * math.pi / 5
+            d.ellipse([x + 9 * math.cos(a) - 6, y + 9 * math.sin(a) - 6, x + 9 * math.cos(a) + 6, y + 9 * math.sin(a) + 6], fill=flower + (255,))
+        d.ellipse([x - 4, y - 4, x + 4, y + 4], fill=(250, 210, 80, 255))
+    for x0 in (80, 380):
+        d.rectangle([x0, 0, x0 + 52, 230], fill=denim + (255,))
+        d.ellipse([x0 + 12, 196, x0 + 40, 224], fill=(220, 190, 90, 255))
+    d.rectangle([110, 220, 402, N], fill=denim + (255,))
+    d.rounded_rectangle([190, 270, 322, 370], 8, outline=shade(denim, 0.6), width=5)
+    for y in (232, 500):
+        for x in range(116, 400, 14):
+            d.line([(x, y), (x + 7, y)], fill=(230, 200, 120, 255), width=3)
+    d.rectangle([0, 220, 110, N], fill=shade(denim, 0.9))
+    d.rectangle([402, 220, N, N], fill=shade(denim, 0.9))
+    return im.filter(ImageFilter.SMOOTH)
+
+
 PRINTS = {
+    "s3_knit_cream": lambda: rib_knit((236, 226, 200)),
+    "s3_knit_sky": lambda: rib_knit((150, 190, 230)),
+    "s3_knit_red": lambda: rib_knit((175, 45, 50)),
+    "s3_overalls": lambda: overalls(),
     "s3_puffer_red": lambda: puffer((200, 40, 40)),
     "s3_puffer_yellow": lambda: puffer((240, 190, 40)),
     "s3_puffer_pink": lambda: puffer((240, 130, 170)),

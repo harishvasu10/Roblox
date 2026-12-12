@@ -78,7 +78,24 @@ LOOKS = {
                    shoes=((0.1, 0.1, 0.1), (0.1, 0.1, 0.1))),
 }
 
+# Round 2 (Harish 2026-12-12): Jake = spiky hair + ribbed knit sweater from his reference, new colours (3 options);
+# Mia = blonde high pigtails with pink bobbles, floral blouse + denim overalls; Dad = D1 + scarf + round glasses.
+LOOKS2 = {
+    "s3_jake_a": P(shirt=(0.92, 0.89, 0.80), pants=(0.16, 0.20, 0.36), hair=(0.35, 0.20, 0.10), s3_hair="spiky",
+                   print="s3_knit_cream", shoes=((0.95, 0.95, 0.93), (0.2, 0.3, 0.6))),
+    "s3_jake_b": P(shirt=(0.58, 0.74, 0.90), pants=(0.36, 0.26, 0.18), hair=(0.07, 0.06, 0.06), s3_hair="spiky",
+                   print="s3_knit_sky", shoes=((0.95, 0.95, 0.93), (0.55, 0.35, 0.2))),
+    "s3_jake_c": P(shirt=(0.69, 0.18, 0.20), pants=(0.30, 0.31, 0.34), hair=(0.93, 0.78, 0.40), s3_hair="spiky",
+                   print="s3_knit_red", shoes=((0.95, 0.95, 0.93), (0.75, 0.1, 0.1))),
+    "s3_mia_5": P(scale=0.78, skin=(0.96, 0.80, 0.62), shirt=(0.98, 0.96, 0.89), pants=(0.27, 0.41, 0.65),
+                  hair=(0.98, 0.80, 0.30), s3_hair="highpigtails", bobbles=(0.95, 0.35, 0.55), sleeves=False,
+                  print="s3_overalls", shoes=((0.97, 0.96, 0.95), (0.95, 0.45, 0.6))),
+    "s3_dad_5": P(scale=1.08, shirt=(0.69, 0.14, 0.14), pants=(0.22, 0.27, 0.40), hair=(0.22, 0.13, 0.07),
+                  s3_hair="sidepart", print="s3_flannel_red", scarf=(0.55, 0.55, 0.58), glasses=(0.12, 0.12, 0.12), shoes=BOOTS),
+}
+
 SNOWMEN = {
+    "s3_buttons": dict(scarf=(0.80, 0.12, 0.14), hat=None, haunted=True),   # both faces inside: FaceNormal / FaceHaunted
     "s3_buttons_1": dict(scarf=(0.80, 0.12, 0.14), hat=None),            # Mom's red scarf
     "s3_buttons_2": dict(scarf=(0.80, 0.12, 0.14), hat="beanie", hat_color=(0.94, 0.51, 0.67)),   # Mia's pink beanie
     "s3_buttons_3": dict(scarf=(0.20, 0.35, 0.65), hat="tophat"),
@@ -139,6 +156,30 @@ def hair_extra(name, spec, head, coll):
                 bc.lock(f"Twin{side}{i}", [base, out, Vector((base.x * 1.3, base.y + dy, base.z - 0.25)),
                                            Vector((base.x * 1.2, base.y + dy, base.z - 0.38))], 0.045, 0.012, hair, head, coll)
             blob(f"TwinTie{side}", (base.x * 1.08, base.y, base.z), (0.03, 0.03, 0.03), bc.mat(f"{name}_tie", (0.98, 0.85, 0.25), 0.5), head, coll)
+    if style == "spiky":
+        rnd = random.Random(9)
+        for i in range(26):
+            az = rnd.uniform(-150, 150) if i > 6 else 150 + 60 * i / 6
+            el = rnd.uniform(25, 80) if i > 6 else rnd.uniform(35, 55)
+            p0 = surf(az, el, 0.98)
+            n = (p0 - Vector(c)).normalized()
+            fwd = Vector((0, -0.6, 0.15)) if abs(az) > 120 else Vector((0, 0.25, 0.35))
+            tip = p0 + (n * 0.12 + fwd * 0.06) * rnd.uniform(0.9, 1.3)
+            bc.lock(f"Spike{i}", [p0, p0 + n * 0.05, tip], 0.055, 0.006, hair, head, coll)
+    if style == "highpigtails":
+        for i in range(9):                     # thick blunt bangs
+            x = -0.17 + 0.34 * i / 8
+            top = surf(180 + 70 * x / 0.17, 70, 1.0)
+            bc.lock(f"Bang{i}", [top, Vector((x * 1.1, -0.235, 0.40)), Vector((x * 1.08, -0.245, 0.35))], 0.045, 0.03, hair, head, coll)
+        bob = bc.mat(f"{name}_bobble", spec.get("bobbles", (0.95, 0.35, 0.55)), 0.35)
+        for side in (-1, 1):
+            base = surf(side * 95, 55, 1.03)
+            blob(f"Bobble{side}", (base.x, base.y, base.z + 0.02), (0.035, 0.035, 0.035), bob, head, coll, segs=16, rings=8)
+            blob(f"Bobble2{side}", (base.x * 0.92, base.y + 0.03, base.z + 0.04), (0.03, 0.03, 0.03), bob, head, coll, segs=16, rings=8)
+            for k, dy in enumerate((-0.02, 0.0, 0.02)):
+                pts_ = [base, Vector((base.x * 1.25, base.y + dy, base.z + 0.06)), Vector((base.x * 1.55, base.y + dy, base.z - 0.02)),
+                        Vector((base.x * 1.6, base.y + dy * 1.5, base.z - 0.16))]
+                bc.lock(f"Tail{side}{k}", pts_, 0.06, 0.02, hair, head, coll)
     if style == "curly":
         bm = bmesh.new()
         rnd = random.Random(5)
@@ -213,15 +254,45 @@ def build_snowman(name, spec, coll):
     head_e.location = (0, 0, 1.28)
     bc.shell("HeadBall", (0, 0, 0.2), (0.23, 0.22, 0.22), lambda x, y, z: True, snow, head_e, coll, segs=32, rings=16, subsurf=0)
     coal = bc.mat(f"{name}_coal", (0.04, 0.04, 0.045), 0.9)
-    for side in (-1, 1):
-        blob(f"Eye{side}", (side * 0.075, -0.205, 0.27), (0.03, 0.02, 0.03), coal, head_e, coll)
-    carrot = bc.mat(f"{name}_carrot", (0.95, 0.45, 0.10), 0.6)
-    bc.lock("Carrot", [Vector((0, -0.2, 0.2)), Vector((0, -0.3, 0.19)), Vector((0, -0.38, 0.18))], 0.03, 0.004, carrot, head_e, coll)
     red = bc.mat(f"{name}_buttons", (0.85, 0.10, 0.12), 0.35)
+    carrot = bc.mat(f"{name}_carrot", (0.95, 0.45, 0.10), 0.6)
+    normal = head_e
+    if spec.get("haunted"):
+        normal = bpy.data.objects.new("FaceNormal", None)
+        coll.objects.link(normal)
+        normal.parent = head_e
+    for side in (-1, 1):
+        blob(f"Eye{side}", (side * 0.075, -0.205, 0.27), (0.03, 0.02, 0.03), coal, normal, coll)
+    bc.lock("Carrot", [Vector((0, -0.2, 0.2)), Vector((0, -0.3, 0.19)), Vector((0, -0.38, 0.18))], 0.03, 0.004, carrot, normal, coll)
     for i in range(5):                          # smile of red buttons
         a = math.radians(-50 + 25 * i)
         x, z = 0.1 * math.sin(a), 0.12 - 0.035 * math.cos(a) + 0.035
-        blob(f"Smile{i}", (x, -0.205 - 0.006 * (1 - abs(i - 2) / 2), z), (0.018, 0.012, 0.018), red, head_e, coll, segs=12, rings=6)
+        blob(f"Smile{i}", (x, -0.205 - 0.006 * (1 - abs(i - 2) / 2), z), (0.018, 0.012, 0.018), red, normal, coll, segs=12, rings=6)
+    if spec.get("haunted"):
+        # after he turns: sunken black eye pits with tiny red pinpricks, angry twig brows, drooping broken carrot,
+        # a wide crooked grin of jagged coal and stretched red buttons, cracks running through the snow.
+        hf = bpy.data.objects.new("FaceHaunted", None)
+        coll.objects.link(hf)
+        hf.parent = head_e
+        pit = bc.mat(f"{name}_pit", (0.01, 0.01, 0.012), 1.0)
+        pin = bc.mat(f"{name}_pin", (0.75, 0.02, 0.02), 0.3)
+        stick = bc.mat(f"{name}_brow", (0.22, 0.14, 0.08), 0.9)
+        for side in (-1, 1):
+            blob(f"Pit{side}", (side * 0.078, -0.19, 0.265), (0.05, 0.03, 0.058), pit, hf, coll)
+            blob(f"Pin{side}", (side * 0.072, -0.218, 0.258), (0.009, 0.006, 0.009), pin, hf, coll, segs=10, rings=5)
+            bc.lock(f"Brow{side}", [Vector((side * 0.13, -0.2, 0.345)), Vector((side * 0.07, -0.222, 0.33)), Vector((side * 0.015, -0.222, 0.3))],
+                    0.012, 0.006, stick, hf, coll)
+        bc.lock("CarrotBroken", [Vector((0, -0.2, 0.2)), Vector((0.01, -0.27, 0.175)), Vector((0.02, -0.3, 0.12))], 0.03, 0.012, carrot, hf, coll)
+        for i in range(9):
+            a = math.radians(-80 + 20 * i)
+            x, z = 0.15 * math.sin(a), 0.115 - 0.05 * math.cos(a) + 0.04 + (0.008 if i % 2 else -0.008)
+            mat_ = red if i in (2, 6) else coal
+            r = (0.016, 0.012, 0.024) if mat_ is coal else (0.018, 0.012, 0.018)
+            blob(f"Grin{i}", (x, -0.2 + 0.03 * abs(math.sin(a)) ** 2 - 0.006, z), r, mat_, hf, coll, segs=10, rings=6)
+        crack = bc.mat(f"{name}_crack", (0.35, 0.37, 0.42), 1.0)
+        for k, pts_ in enumerate(([(0.12, -0.19, 0.36), (0.1, -0.2, 0.3), (0.135, -0.18, 0.24)],
+                                  [(-0.16, -0.15, 0.33), (-0.13, -0.18, 0.28), (-0.17, -0.14, 0.2), (-0.15, -0.16, 0.14)])):
+            bc.lock(f"Crack{k}", [Vector(p) for p in pts_], 0.005, 0.003, crack, hf, coll)
     for i, z in enumerate((0.86, 1.0, 1.14)):
         blob(f"Coal{i}", (0, -0.31 + 0.02 * (i - 1) ** 2, z - 0.02), (0.03, 0.02, 0.03), coal, body, coll)
     stick = bc.mat(f"{name}_stick", (0.30, 0.20, 0.12), 0.9)
@@ -256,7 +327,7 @@ def main(only):
         bpy.ops.wm.read_factory_settings(use_empty=True)
     coll = bpy.data.collections.new("Cast3")
     bpy.context.scene.collection.children.link(coll)
-    items = [(n, s, build_person) for n, s in LOOKS.items()] + [(n, s, build_snowman) for n, s in SNOWMEN.items()]
+    items = [(n, s, build_person) for n, s in {**LOOKS, **LOOKS2}.items()] + [(n, s, build_snowman) for n, s in SNOWMEN.items()]
     for i, (name, spec, fn) in enumerate(items):
         if only and name not in only:
             continue
