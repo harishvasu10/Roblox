@@ -585,13 +585,38 @@ function fixFor(ci) {           // framing per cut: fit distance from the subjec
   return { aims, d, fovK };
 }
 const FIX = new Map();
-function update(t) {
-  let ci = CUTS.findIndex(c => t >= c[2] && t < c[3]); if (ci < 0) ci = CUTS.length - 1;
+function place(t, ci) {          // world + camera of cut ci at time t (auto-fit applied)
   if (!FIX.has(ci)) FIX.set(ci, fixFor(ci));
   const fx = FIX.get(ci);
   runAt(t, ci);
   if (fx) { const [, , a, b] = CUTS[ci], f = clamp01((t - a) / (b - a)) * 4, i0 = Math.min(3, Math.floor(f));
     const qA = fx.aims[i0].clone().slerp(fx.aims[i0 + 1], f - i0); camera.quaternion.multiply(qA); camera.translateZ(fx.d); camera.fov *= fx.fovK; camera.updateProjectionMatrix(); camera.updateMatrixWorld(true); }
+}
+// v10 (Harish): when two cuts in a row are in the SAME place (outside->outside, room->room), the camera glides from the
+// last angle into the new one instead of a hard cut; inside<->outside (or day<->night) stays a hard cut.
+const ENDC = new Map(), GLIDE = new URLSearchParams(location.search).get('glide') !== '0';
+const where = () => `${RM.group.visible ? 'room' : 'street'}|${scene.background.getHex ? scene.background.getHex() : 0}|${army.visible}`;
+function camEnd(ci) {
+  if (!ENDC.has(ci)) { const [, , , b] = CUTS[ci]; place(b - 2e-3, ci);
+    ENDC.set(ci, { p: camera.position.clone(), q: camera.quaternion.clone(), fov: camera.fov, w: where() }); }
+  return ENDC.get(ci);
+}
+function update(t) {
+  let ci = CUTS.findIndex(c => t >= c[2] && t < c[3]); if (ci < 0) ci = CUTS.length - 1;
+  const [, , a, b] = CUTS[ci], gl = Math.min(0.45, 0.35 * (b - a));
+  const e = GLIDE && ci > 0 && t - a < gl ? camEnd(ci - 1) : null;
+  place(t, ci);
+  if (e && e.w === where() && e.p.distanceTo(camera.position) < 14) {
+    const setG = RM.group.visible ? RM.group : ST.group, d = camera.position.clone().sub(e.p), len = d.length();
+    ray.set(e.p, d.normalize()); ray.near = 0; ray.far = len;
+    const hit = len > 0.05 && ray.intersectObject(setG, true).find(h => h.object.visible);
+    if (!hit) {
+      const k = clamp01((t - a) / gl), s = k * k * (3 - 2 * k);
+      camera.position.lerpVectors(e.p, camera.position.clone(), s);
+      camera.quaternion.copy(e.q.clone().slerp(camera.quaternion.clone(), s));
+      camera.fov = e.fov + (camera.fov - e.fov) * s; camera.updateProjectionMatrix(); camera.updateMatrixWorld(true);
+    }
+  }
   NIGHT = scene.background.getHex() === 0x111a33 || scene.background.getHex() === 0x05060a;
   // key light from camera-left and above, rim from behind the subject
   const bx = subjectBox();
