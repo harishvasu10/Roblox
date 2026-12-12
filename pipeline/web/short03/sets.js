@@ -261,6 +261,17 @@ export async function buildMiaRoom(scene) {
   const drops = new THREE.Group(); drops.position.set(-0.3, 1.68, -2.33); g.add(drops); drops.visible = false;
   const dropM = new THREE.MeshStandardMaterial({ color: 0xbfd6ff, roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.8 });
   for (let i = 0; i < 26; i++) { const d = new THREE.Mesh(new THREE.CapsuleGeometry(0.008, 0.06 + rnd() * 0.12, 4, 8), dropM); d.position.set(-0.6 + rnd() * 1.2, -0.6 + rnd() * 1.2, 0.01); drops.add(d); }
+  // Harish (v3 notes 53/54): a real bedroom door (ajar, panelled) and a wooden cupboard in view of the creature's corner
+  if (R.door) R.door.visible = false;
+  { const dm = std(0x7a4e2c, 0.65), dk = std(0x4a2c18, 0.7), brass = std(0xc9a24a, 0.3, { metalness: 0.8 });
+    const hinge = new THREE.Group(); hinge.position.set(2.43, 0, 1.2); hinge.rotation.y = 0.6; g.add(hinge);
+    box(hinge, [0.045, 2.04, 0.88], [-0.03, 1.02, -0.44], dm);
+    for (const [y, h] of [[1.5, 0.7], [0.55, 0.7]]) box(hinge, [0.06, h, 0.6], [-0.03, y, -0.44], dk);
+    const kb = new THREE.Mesh(new THREE.SphereGeometry(0.035, 10, 8), brass); kb.position.set(-0.08, 1.0, -0.8); hinge.add(kb);
+    const cup = new THREE.Group(); cup.position.set(-0.55, 0, 2.18); g.add(cup);
+    box(cup, [1.0, 2.05, 0.55], [0, 1.025, 0], dm); box(cup, [1.06, 0.08, 0.6], [0, 2.08, 0], dk); box(cup, [1.02, 0.1, 0.57], [0, 0.05, 0], dk);
+    for (const sx of [-0.245, 0.245]) { box(cup, [0.46, 1.8, 0.03], [sx, 1.08, -0.285], std(0x8a5a34, 0.6)); box(cup, [0.34, 1.2, 0.02], [sx, 1.2, -0.302], dk);
+      const k2 = new THREE.Mesh(new THREE.SphereGeometry(0.025, 8, 6), brass); k2.position.set(sx * 0.2, 1.1, -0.31); cup.add(k2); } }
   // realistic melt (Harish note 40): a frost sheet on the glass that thaws from the middle out, drops that bead,
   // grow and run down leaving wet streaks, and a puddle spreading on the sill.
   const frostCv = document.createElement('canvas'); frostCv.width = 256; frostCv.height = 320;
