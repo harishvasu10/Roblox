@@ -82,7 +82,7 @@ def chain(a, b, r0, r1, n):
 
 # ---------------------------------------------------------------------------------------------------------
 def thaw(coll, name="s3_cr_thaw", skin_rgb=(0.62, 0.70, 0.78), rough=0.18, eyes=None, grin=False,
-         mouth_glow=None, frost=False, teeth_rgb=(0.88, 0.95, 1.0)):
+         mouth_glow=None, frost=False, teeth_rgb=(0.88, 0.95, 1.0), hollow=False, defined=False):
     skin = bc.mat(f"{name}_skin", skin_rgb, rough)
     dark = glow(f"{name}_mouth", mouth_glow, 3.0) if mouth_glow else bc.mat(f"{name}_mouth", (0.02, 0.02, 0.03), 0.9)
     ice = bc.mat(f"{name}_ice", teeth_rgb, 0.15)
@@ -91,18 +91,23 @@ def thaw(coll, name="s3_cr_thaw", skin_rgb=(0.62, 0.70, 0.78), rough=0.18, eyes=
         *chain((0, 0.05, 2.4), (0, 0.25, 3.5), 0.26, 0.30, 7),    # thin spine, bending forward at the top
         E((0, 0.2, 3.65), 0.42, (1.5, 0.8, 0.6)),                  # bony shoulders
         *[B((sx * 0.16, -0.08, 2.75 + 0.14 * k), 0.09) for sx in (-1, 1) for k in range(4)],   # ribs
-    ], skin, res=0.04)
+        *(_anatomy() if defined else []),
+    ], skin, res=0.04 if not defined else 0.03)
     r.part("Head", (0, 0.0, 3.85), [
         *chain((0, 0.15, 3.8), (0, -0.25, 3.95), 0.14, 0.16, 5),   # long neck reaching forward
         E((0, -0.42, 4.05), 0.34, (0.75, 1.0, 1.35)),               # long eyeless skull
+        *([("ELLIPSOID", (0, -0.76, 3.93), 0.34, (0.62, 0.75, 0.36), True)] if hollow else []),   # carved open mouth
     ])
-    r.ball("Head", "Mouth", (0, -0.61, 3.93), 0.22, dark, (1.0, 0.3, 0.32))
-    for k in range(11):                                            # thin needle teeth, top and bottom
-        x = -0.15 + 0.03 * k
-        y = -0.66 + abs(x) * 0.4
-        r.tube("Head", f"ToothU{k}", [(x, y, 3.99), (x, y - 0.01, 3.95), (x, y - 0.01, 3.91)], 0.012, 0.002, ice)
-        if True:
-            r.tube("Head", f"ToothL{k}", [(x, y, 3.85), (x, y - 0.01, 3.88), (x, y - 0.01, 3.92)], 0.011, 0.002, ice)
+    if hollow:
+        _hollow_mouth(r, name, ice)
+    else:
+        r.ball("Head", "Mouth", (0, -0.61, 3.93), 0.22, dark, (1.0, 0.3, 0.32))
+        for k in range(11):                                            # thin needle teeth, top and bottom
+            x = -0.15 + 0.03 * k
+            y = -0.66 + abs(x) * 0.4
+            r.tube("Head", f"ToothU{k}", [(x, y, 3.99), (x, y - 0.01, 3.95), (x, y - 0.01, 3.91)], 0.012, 0.002, ice)
+            if True:
+                r.tube("Head", f"ToothL{k}", [(x, y, 3.85), (x, y - 0.01, 3.88), (x, y - 0.01, 3.92)], 0.011, 0.002, ice)
     for sx in (-1, 1):
         r.ball("Head", f"Socket{sx}", (sx * 0.075, -0.62, 4.2), 0.06, bc.mat(f"{name}_socket", (0.01, 0.01, 0.01), 0.9), (1, 0.4, 0.6))
         if eyes:                                                  # tiny glowing pinpoints deep in the sockets
@@ -123,6 +128,12 @@ def thaw(coll, name="s3_cr_thaw", skin_rgb=(0.62, 0.70, 0.78), rough=0.18, eyes=
             *chain((side * 0.65, 0.2, 3.55), (side * 0.75, 0.05, 2.3), 0.15, 0.12, 8),
             *chain((side * 0.75, 0.05, 2.3), (side * 0.75, -0.25, 1.0), 0.12, 0.09, 8),
             E((side * 0.75, -0.28, 0.85), 0.14, (0.8, 0.6, 1.2)),
+            *([B((side * 0.76, 0.08, 2.32), 0.17),                          # bony elbow
+               E((side * 0.7, 0.15, 3.0), 0.17, (0.8, 0.8, 1.6)),            # stringy upper-arm muscle
+               E((side * 0.76, -0.1, 1.75), 0.14, (0.8, 0.8, 1.7)),          # forearm
+               B((side * 0.75, -0.24, 1.02), 0.12),                          # wrist knob
+               *[B((side * 0.75 + (f - 1.5) * 0.05, -0.31, 0.83), 0.06) for f in range(4)]]   # knuckles
+              if defined else []),
         ])
         for f in range(4):                                         # long icicle fingers
             a = (f - 1.5) * 0.06
@@ -133,6 +144,11 @@ def thaw(coll, name="s3_cr_thaw", skin_rgb=(0.62, 0.70, 0.78), rough=0.18, eyes=
             *chain((side * 0.22, 0.05, 2.15), (side * 0.3, -0.15, 1.15), 0.15, 0.11, 7),     # bent knee
             *chain((side * 0.3, -0.15, 1.15), (side * 0.3, 0.1, 0.12), 0.11, 0.09, 7),
             E((side * 0.3, -0.12, 0.07), 0.12, (0.9, 2.0, 0.6)),
+            *([B((side * 0.3, -0.2, 1.16), 0.18),                           # knee cap
+               E((side * 0.25, -0.05, 1.7), 0.18, (0.85, 0.85, 1.9)),        # thigh
+               E((side * 0.3, 0.06, 0.7), 0.14, (0.8, 0.9, 1.8)),            # calf
+               B((side * 0.31, 0.08, 0.16), 0.1)]                            # ankle
+              if defined else []),
         ])
     for k in range(6):                                              # drips hanging off the shoulders
         sx = -1 if k % 2 else 1
@@ -282,6 +298,52 @@ def creeper(coll):
     return r.finish()
 
 
+def _anatomy():
+    """Readable starved anatomy for the torso: ribcage, rib arcs, sternum, collarbones, shoulder blades,
+    spine bumps, pelvis bones, sunken belly line. All world coordinates (torso is built around them)."""
+    el = [E((0, -0.02, 3.1), 0.36, (0.95, 0.75, 1.05))]                 # ribcage volume
+    for k in range(5):                                                   # rib arcs wrapping the front
+        z = 3.32 - 0.13 * k
+        w = 0.30 - 0.012 * k
+        for j in range(5):
+            a = math.radians(25 + 26 * j)
+            for sx in (-1, 1):
+                el.append(B((sx * w * math.sin(a), -0.05 - w * 0.75 * math.cos(a) + 0.12, z - 0.03 * j), 0.06))
+    el += chain((0, -0.2, 3.45), (0, -0.21, 2.85), 0.07, 0.06, 6)       # sternum
+    for sx in (-1, 1):
+        el += chain((sx * 0.05, -0.12, 3.52), (sx * 0.52, 0.08, 3.64), 0.07, 0.07, 7)   # collarbones
+        el.append(E((sx * 0.25, 0.36, 3.35), 0.2, (1.0, 0.45, 1.3)))    # shoulder blades
+        el.append(B((sx * 0.22, -0.06, 2.38), 0.13))                     # hip bones
+    el += [B((0, 0.34 - 0.01 * k, 2.45 + 0.13 * k), 0.075) for k in range(9)]   # spine bumps
+    return el
+
+
+def _hollow_mouth(r, name, ice):
+    """Open cavity carved in the skull (negative metaball), dark-red throat at the back, two rows of sharp teeth
+    standing on the rim: long canines, shorter teeth between, the lower row staggered between the upper."""
+    throat = bc.mat(f"{name}_throat", (0.16, 0.03, 0.04), 0.8)
+    r.ball("Head", "Throat", (0, -0.50, 3.93), 0.15, throat, (1.0, 0.5, 0.45))
+    r.ball("Head", "Tongue", (0, -0.56, 3.875), 0.08, bc.mat(f"{name}_tongue", (0.35, 0.08, 0.10), 0.6), (1.2, 1.0, 0.35))
+
+    def rim(x, z):                       # just inside the skull surface at the mouth edge
+        y = -0.42 - 0.235 * math.sqrt(max(0.0, 1 - (x / 0.19) ** 2))
+        return y + 0.025
+    for k in range(9):                   # upper row
+        x = -0.128 + 0.032 * k
+        canine = k in (1, 7)
+        ln = 0.085 if canine else 0.05
+        y, z0 = rim(x, 4.01), 4.012 - abs(x) * 0.06
+        r.tube("Head", f"ToothU{k}", [(x, y, z0), (x, y + 0.004, z0 - ln * 0.5), (x * 0.97, y + 0.01, z0 - ln)],
+               0.016 if canine else 0.013, 0.0015, ice)
+    for k in range(8):                   # lower row, between the upper teeth
+        x = -0.112 + 0.032 * k
+        canine = k in (0, 7)
+        ln = 0.07 if canine else 0.042
+        y, z0 = rim(x, 3.85), 3.848 + abs(x) * 0.05
+        r.tube("Head", f"ToothL{k}", [(x, y, z0), (x, y + 0.004, z0 + ln * 0.5), (x * 0.97, y + 0.01, z0 + ln)],
+               0.015 if canine else 0.012, 0.0015, ice)
+
+
 def thaw_variant(**kw):
     def fn(coll):
         global CHAIN_K
@@ -298,6 +360,9 @@ THAW_DARK = {
     "s3_th_shadow": dict(name="s3_th_shadow", skin_rgb=(0.07, 0.08, 0.11), rough=0.15, thin=0.78, teeth_rgb=(0.80, 0.82, 0.80)),
     "s3_th_pale_eyes": dict(name="s3_th_pale_eyes", skin_rgb=(0.11, 0.11, 0.13), rough=0.35, thin=0.72, eyes=(0.95, 0.95, 1.0),
                             grin=True, teeth_rgb=(0.85, 0.83, 0.76)),
+    # FINAL creature (Harish 2026-12-12): Pale Eyes + hollow open mouth with structured teeth
+    "s3_thaw": dict(name="s3_thaw", skin_rgb=(0.15, 0.15, 0.18), rough=0.3, thin=0.95, eyes=(0.95, 0.95, 1.0),
+                    hollow=True, defined=True, teeth_rgb=(0.90, 0.88, 0.80)),
     "s3_th_frostbite": dict(name="s3_th_frostbite", skin_rgb=(0.14, 0.17, 0.22), rough=0.2, thin=0.8, eyes=(0.45, 0.85, 1.0),
                             mouth_glow=(0.30, 0.65, 1.0), frost=True),
 }

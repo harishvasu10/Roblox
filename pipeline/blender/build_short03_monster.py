@@ -27,10 +27,14 @@ def meta(name, pivot, elems, material, parent, coll, res=0.06):
     mb.resolution = res
     mb.render_resolution = res
     mb.threshold = 0.15
-    for typ, co, r, size in elems:
+    for el in elems:
+        typ, co, r, size = el[:4]
         e = mb.elements.new(type=typ)
         e.co = Vector(co) - Vector(pivot)
         e.radius = r
+        if len(el) > 4 and el[4]:          # negative element carves a hollow (e.g. an open mouth)
+            e.use_negative = True
+            e.stiffness = 10.0
         if typ == "ELLIPSOID":
             e.size_x, e.size_y, e.size_z = size
     ob = bpy.data.objects.new(name + "_mb", mb)
