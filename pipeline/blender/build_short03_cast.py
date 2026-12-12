@@ -87,6 +87,8 @@ LOOKS2 = {
                    print="s3_knit_sky", shoes=((0.95, 0.95, 0.93), (0.55, 0.35, 0.2))),
     "s3_jake_c": P(shirt=(0.69, 0.18, 0.20), pants=(0.30, 0.31, 0.34), hair=(0.93, 0.78, 0.40), s3_hair="spiky",
                    print="s3_knit_red", shoes=((0.95, 0.95, 0.93), (0.75, 0.1, 0.1))),
+    "s3_jake_c2": P(shirt=(0.69, 0.18, 0.20), pants=(0.30, 0.31, 0.34), hair=(0.93, 0.78, 0.40), s3_hair="shaggy",
+                    print="s3_knit_red", shoes=((0.95, 0.95, 0.93), (0.75, 0.1, 0.1))),
     "s3_mia_5": P(scale=0.78, skin=(0.96, 0.80, 0.62), shirt=(0.98, 0.96, 0.89), pants=(0.27, 0.41, 0.65),
                   hair=(0.98, 0.80, 0.30), s3_hair="highpigtails", bobbles=(0.95, 0.35, 0.55), sleeves=False,
                   print="s3_overalls", shoes=((0.97, 0.96, 0.95), (0.95, 0.45, 0.6))),
@@ -166,6 +168,26 @@ def hair_extra(name, spec, head, coll):
             fwd = Vector((0, -0.6, 0.15)) if abs(az) > 120 else Vector((0, 0.25, 0.35))
             tip = p0 + (n * 0.12 + fwd * 0.06) * rnd.uniform(0.9, 1.3)
             bc.lock(f"Spike{i}", [p0, p0 + n * 0.05, tip], 0.055, 0.006, hair, head, coll)
+    if style == "shaggy":
+        # Harish's reference: thick choppy locks falling over the forehead and ears, a few cowlicks up top
+        bc.shell("HairVolume", c, R * 1.05, lambda x, y, z: not (y < -0.35 and z < 0.55) and z > 0.0, hair, head, coll)
+        for i in range(8):                                     # bangs, swept a little to one side
+            x = -0.19 + 0.38 * i / 7
+            top = surf(180 + 55 * x / 0.19, 72, 1.04)
+            mid = Vector((x * 1.05 + 0.02, -0.245, 0.40))
+            end = Vector((x * 1.0 + 0.045, -0.25, 0.315 + 0.02 * ((i * 37) % 3)))
+            bc.lock(f"Bang{i}", [top, mid, end], 0.06, 0.018, hair, head, coll)
+        for i in range(18):                                    # sides + back fall over the ears
+            az = -122 + 244 * i / 17
+            p0 = surf(az * 0.5, 70, 1.03)
+            p1 = surf(az, 30, 1.12)
+            p2 = surf(az + (8 if az > 0 else -8), -2, 1.13)
+            tip = Vector((p2.x * 1.02, p2.y * 1.02, p2.z - 0.05 - 0.02 * (i % 3)))
+            bc.lock(f"Shag{i}", [p0, p1, p2, tip], 0.065, 0.02, hair, head, coll)
+        for i, (az, el) in enumerate(((150, 80), (-30, 70), (20, 75), (-160, 78), (60, 60))):   # cowlicks
+            p0 = surf(az, el, 1.02)
+            n = (p0 - Vector(c)).normalized()
+            bc.lock(f"Cowlick{i}", [p0, p0 + n * 0.06 + Vector((0, 0.03, 0.02)), p0 + n * 0.11 + Vector((0, 0.07, -0.01))], 0.05, 0.008, hair, head, coll)
     if style == "highpigtails":
         for i in range(9):                     # thick blunt bangs
             x = -0.17 + 0.34 * i / 8
