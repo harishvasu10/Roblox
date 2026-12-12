@@ -89,6 +89,11 @@ LOOKS2 = {
                    print="s3_knit_red", shoes=((0.95, 0.95, 0.93), (0.75, 0.1, 0.1))),
     "s3_jake_c2": P(shirt=(0.69, 0.18, 0.20), pants=(0.30, 0.31, 0.34), hair=(0.93, 0.78, 0.40), s3_hair="shaggy",
                     print="s3_knit_red", shoes=((0.95, 0.95, 0.93), (0.75, 0.1, 0.1))),
+    **{f"s3_hair_{k:02d}": P(shirt=(0.69, 0.18, 0.20), pants=(0.30, 0.31, 0.34), hair=(0.93, 0.78, 0.40), print="s3_knit_red",
+                             shoes=((0.95, 0.95, 0.93), (0.75, 0.1, 0.1)), **st)
+       for k, st in enumerate([dict(s3_hair="shaggy"), dict(s3_hair="spiky"), dict(s3_hair="sidepart"), dict(s3_hair="buzz"),
+                               dict(s3_hair="curly"), dict(s3_hair="mohawk"), dict(s3_hair="curtains"), dict(s3_hair="swoop"),
+                               dict(s3_hair="quiff"), dict(hair_style="messy")], 1)},
     "s3_mia_5": P(scale=0.78, skin=(0.96, 0.80, 0.62), shirt=(0.98, 0.96, 0.89), pants=(0.27, 0.41, 0.65),
                   hair=(0.98, 0.80, 0.30), s3_hair="highpigtails", bobbles=(0.95, 0.35, 0.55), sleeves=False,
                   print="s3_overalls", shoes=((0.97, 0.96, 0.95), (0.95, 0.45, 0.6))),
@@ -188,6 +193,38 @@ def hair_extra(name, spec, head, coll):
             p0 = surf(az, el, 1.02)
             n = (p0 - Vector(c)).normalized()
             bc.lock(f"Cowlick{i}", [p0, p0 + n * 0.06 + Vector((0, 0.03, 0.02)), p0 + n * 0.11 + Vector((0, 0.07, -0.01))], 0.05, 0.008, hair, head, coll)
+    if style == "mohawk":
+        for i in range(11):
+            az = 165 - 330 * i / 10 if False else 180 - 170 * i / 10
+            p0 = surf(az, 88 - abs(i - 5) * 4, 0.99)
+            n = (p0 - Vector(c)).normalized()
+            bc.lock(f"Hawk{i}", [p0, p0 + n * 0.08, p0 + n * 0.16 + Vector((0, 0.03, 0))], 0.05, 0.01, hair, head, coll)
+    if style == "curtains":                                  # middle part, two curtains framing the face
+        for side in (-1, 1):
+            for i in range(6):
+                az = 180 + side * (8 + 14 * i)
+                top = surf(180 + side * 3, 80, 1.04)
+                mid = surf(az, 45, 1.11)
+                end = surf(az + side * 10, 15, 1.13)
+                bc.lock(f"Curtain{side}{i}", [top, mid, end], 0.06, 0.02, hair, head, coll)
+        for i in range(12):
+            az = -110 + 220 * i / 11
+            bc.lock(f"Back{i}", [surf(az * 0.4, 70, 1.03), surf(az, 25, 1.1), surf(az, 0, 1.1)], 0.06, 0.025, hair, head, coll)
+    if style == "swoop":                                     # long side fringe sweeping across one eye-brow
+        for i in range(9):
+            top = surf(150 + 8 * i, 78, 1.04)
+            mid = Vector((0.12 - 0.035 * i, -0.25, 0.43))
+            end = Vector((-0.06 - 0.03 * i, -0.255, 0.33 + 0.012 * i))
+            bc.lock(f"Swoop{i}", [top, mid, end], 0.06, 0.016, hair, head, coll)
+        for i in range(12):
+            az = -120 + 240 * i / 11
+            bc.lock(f"Back{i}", [surf(az * 0.4, 70, 1.03), surf(az, 25, 1.1), surf(az, -5, 1.08)], 0.06, 0.02, hair, head, coll)
+    if style == "quiff":                                     # pompadour: tall swept-up front, short sides
+        for i in range(9):
+            x = -0.14 + 0.28 * i / 8
+            base = Vector((x, -0.2, 0.42))
+            bc.lock(f"Quiff{i}", [base, Vector((x * 0.9, -0.24, 0.52)), Vector((x * 0.8, -0.18, 0.6)), Vector((x * 0.7, -0.05, 0.6))],
+                    0.065, 0.03, hair, head, coll)
     if style == "highpigtails":
         for i in range(9):                     # thick blunt bangs
             x = -0.17 + 0.34 * i / 8

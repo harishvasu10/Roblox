@@ -16,7 +16,8 @@ import * as THREE from 'three';
 import { W, H, loadCharacter, loadGLB, CLIPS } from './lib/roblox.js';
 import { hdriSky, plasticize, cinematicComposer, mountCinematic } from './lib/look.js';
 
-const LOOKS = (new URLSearchParams(location.search).get('round') === '2')
+const ROUND = new URLSearchParams(location.search).get('round');
+const LOOKS = ROUND === 'hair' ? Array.from({ length: 10 }, (_, i) => 's3_hair_' + String(i + 1).padStart(2, '0')) : (ROUND === '2')
   ? ['s3_jake_a', 's3_jake_b', 's3_jake_c', 's3_mia_5', 's3_dad_5', 's3_holt_1', 's3_buttons:normal', 's3_buttons:haunted', 's3_giant', 's3_giant:scale', 's3_jake_c2']
   : ['s3_jake_1', 's3_jake_2', 's3_jake_3', 's3_jake_4', 's3_mia_1', 's3_mia_2', 's3_mia_3', 's3_mia_4',
      's3_dad_1', 's3_dad_2', 's3_dad_3', 's3_dad_4', 's3_holt_1', 's3_holt_2', 's3_holt_3', 's3_holt_4',
@@ -53,7 +54,7 @@ for (const entry of LOOKS) {
     c.applyPose(CLIPS.idle(0.3)); actors.push({ root: c.root, h: n.includes('mia') ? 1.45 : 1.9, ch: c });
   }
 }
-actors.forEach(a => { a.root.rotation.y = -0.45; a.root.visible = false; });
+actors.forEach(a => { a.root.rotation.y = ROUND === 'hair' ? -0.3 : -0.45; a.root.visible = false; });
 const post = cinematicComposer(renderer, scene, camera, scale, { dof: false, bloom: 0.1, bloomThreshold: 0.95, grade: { grain: 0.0 } });
 
 function update(t) {
