@@ -10,7 +10,7 @@ from PIL import Image, ImageDraw
 import make_faces_googly as g
 import make_faces_talk as tk
 
-g.EY, g.GAP, g.R, g.OUTL = 206, 70, 58, 6
+g.EY, g.GAP, g.R, g.OUTL = 206, 70, 58, 11      # Harish v4: THICK outlines on eyes and mouth
 INK, WHITE = g.INK, g.WHITE
 s = g.s
 
@@ -30,22 +30,22 @@ class SensCell(g.Cell):
             top = y - ry - 16
             if lids == "half":
                 self.d.chord(self.box(cx - rx, y - ry, cx + rx, y + ry), 180, 360, fill=INK)
-                self.d.line([self.p(cx - 30, top + 4), self.p(cx + 30, top + 4)], fill=INK, width=s(6))
+                self.d.line([self.p(cx - 30, top + 4), self.p(cx + 30, top + 4)], fill=INK, width=s(9))
             elif lids == "worried":
-                self.d.line([self.p(cx - sx * 30, top - 12), self.p(cx + sx * 30, top + 6)], fill=INK, width=s(6))
+                self.d.line([self.p(cx - sx * 30, top - 12), self.p(cx + sx * 30, top + 6)], fill=INK, width=s(9))
             elif lids == "angry":
-                self.d.line([self.p(cx - sx * 30, top + 10), self.p(cx + sx * 30, top - 10)], fill=INK, width=s(7))
+                self.d.line([self.p(cx - sx * 30, top + 10), self.p(cx + sx * 30, top - 10)], fill=INK, width=s(10))
             else:                                   # his neutral brows: thin, nearly flat
-                self.d.arc(self.box(cx - 30, top - 6, cx + 30, top + 14), 200, 340, fill=INK, width=s(5))
+                self.d.arc(self.box(cx - 30, top - 6, cx + 30, top + 14), 200, 340, fill=INK, width=s(9))
 
     def mouth_line(self, w=36, y=345, tilt=0):
-        self.d.line([self.p(256 - w * 0.8, y + tilt), self.p(256 + w * 0.8, y - tilt)], fill=INK, width=s(6))
+        self.d.line([self.p(256 - w * 0.8, y + tilt), self.p(256 + w * 0.8, y - tilt)], fill=INK, width=s(9))
 
     def smile(self, w=70, y=300, h=60, width=10):
-        self.d.arc(self.box(256 - w * 0.7, y + 10, 256 + w * 0.7, y + h * 0.8 + 10), 20, 160, fill=INK, width=s(6))
+        self.d.arc(self.box(256 - w * 0.7, y + 10, 256 + w * 0.7, y + h * 0.8 + 10), 20, 160, fill=INK, width=s(9))
 
     def frown(self, w=45, y=340, h=40):
-        self.d.arc(self.box(256 - w * 0.8, y, 256 + w * 0.8, y + h), 200, 340, fill=INK, width=s(6))
+        self.d.arc(self.box(256 - w * 0.8, y, 256 + w * 0.8, y + h), 200, 340, fill=INK, width=s(9))
 
 
 g.Cell = SensCell

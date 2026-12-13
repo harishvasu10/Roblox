@@ -293,7 +293,7 @@ export function placeCrowd(protos, spots, { faceTex, heading = 0, seedC = 9 } = 
     const parts = {}; root.traverse(o => { if (o.name) parts[o.name.replace(/[._:]\d+$/, '')] = o; });
     root.position.set(x, 0, z); root.rotation.y = hd ?? heading + (rr() - 0.5) * 0.5;
     const k = 0.94 + rr() * 0.14; root.scale.setScalar(k);
-    list.push({ root, parts, ph: rr() * 10, sp: 0.8 + rr() * 0.5, face: [0, 1, 7, 0, 3, 1, 7][i % 7], tilt: (rr() - 0.5) * 0.4 });
+    list.push({ root, parts, ph: rr() * 10, sp: 0.8 + rr() * 0.5, face: [0, 2, 1, 7, 0, 2, 1][i % 7], tilt: (rr() < 0.5 ? -1 : 1) * (0.18 + rr() * 0.22) });
   });
   return list;
 }

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Short 04 - zombie look sheet v4</title>
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+<script type="importmap">{ "imports": { "three": "../node_modules/three/build/three.module.js", "three/addons/": "../node_modules/three/examples/jsm/" } }</script>
+</head><body>
+<script type="module">
+// Short #4 v4 zombie look sheet (Harish 2026-12-13 22:49 IST: "I want the zombies exactly like the reference image").
+// Row 1-2: Mom, Mom zombie and the 12 zombies, hunched with tilted heads. Row 3: head close-ups. Matte detail textures.
+import * as THREE from 'three';
+import { loadCharacter, useSensFaces, CLIPS } from './lib/roblox.js';
+import { matteDetail } from './short04/texture.js';
+const q = new URLSearchParams(location.search), scale = parseFloat(q.get('scale') || '1');
+const LIST = [['s4_mom', 'Mom'], ['s4_mom_z', 'Mom zombie'], ['s4_z1', 'flannel + badge'], ['s4_z2', 'soldier'], ['s4_z3', 'office suit'], ['s4_z4', 'headphones'], ['s4_z5', 'chef'],
+  ['s4_z6', 'hard hat + hi-vis'], ['s4_z7', 'granny'], ['s4_z8', 'long coat'], ['s4_z9', 'police'], ['s4_z10', 'trench coat'], ['s4_z11', 'puffer vest'], ['s4_z12', 'army']];
+const FACE = { s4_mom_z: 4, s4_z1: 0, s4_z2: 2, s4_z3: 1, s4_z4: 7, s4_z5: 0, s4_z6: 2, s4_z7: 3, s4_z8: 1, s4_z9: 0, s4_z10: 7, s4_z11: 2, s4_z12: 1 };
+const HEADS = ['s4_mom_z', 's4_z2', 's4_z4', 's4_z5', 's4_z6', 's4_z9', 's4_z11'];
+const COLS = 7, CW = 320, CH = 520, HH = 300, Wd = COLS * CW, Hd = 2 * CH + HH + 90;
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); renderer.setSize(Wd * scale, Hd * scale); renderer.setPixelRatio(1);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.shadowMap.enabled = true; document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x56606a);
+scene.add(new THREE.HemisphereLight(0xc9d6e6, 0x4a4840, 1.0));
+const key = new THREE.DirectionalLight(0xfff4e6, 2.3); key.position.set(-3, 4, 3); scene.add(key);
+const rim = new THREE.DirectionalLight(0xdfe8ff, 1.6); rim.position.set(2, 3, -3); scene.add(rim);
+await useSensFaces();
+const ZT = await new THREE.TextureLoader().loadAsync(new URL('../assets/faces_zombie_ref.png', location.href).href); ZT.colorSpace = THREE.SRGBColorSpace; ZT.flipY = false;
+const zFace = (ch, k) => { ch.faceMeshes.forEach(o => { const t = ZT.clone(); t.repeat.set(0.25, 0.5); o.userData.maps = [t, t]; o.material.map = t; }); ch._face = -1; ch.setFace(k); };
+const chars = {};
+for (const [n] of LIST) { const c = await loadCharacter(scene, n); const z = n in FACE; matteDetail(c.root, { zombie: z, shade: z ? 1 : 0.82 }); c.root.visible = false;
+  if (z) zFace(c, FACE[n]); else c.setFace('neutral'); chars[n] = c; }
+const hunch = (i) => { const s = i % 2 ? 1 : -1, a = 0.2 + (i * 0.37 % 0.25);
+  return i % 3 === 0 ? { Torso: [0.2, 0, 0.03 * s], Head: [-0.12, 0.1 * s, s * (a + 0.12)], LeftArm: [-0.25, 0, 0.12], RightArm: [-1.1, 0, -0.15], LeftLeg: [-0.18, 0, 0.04], RightLeg: [0.16, 0, -0.04] }
+    : { Torso: [0.18, 0.06 * s, 0.05 * s], Head: [-0.1, 0.15 * s, s * (a + 0.1)], LeftArm: [-0.9, 0, 0.12], RightArm: [-0.2, 0, -0.1], LeftLeg: [-0.25, 0, 0.05], RightLeg: [0.22, 0, -0.05] }; };
+const cam = new THREE.PerspectiveCamera(26, CW / CH, 0.05, 50);
+const ov = document.createElement('canvas'); ov.width = Wd * scale; ov.height = Hd * scale; const g = ov.getContext('2d');
+const all = () => Object.values(chars).forEach(c => c.root.visible = false);
+function cell(c, x, y, w, h, close) {
+  all(); c.root.visible = true; c.place(0, 0, 0.45);
+  cam.aspect = w / h; cam.updateProjectionMatrix();
+  const b = new THREE.Box3().setFromObject(c.root), cy = (b.min.y + b.max.y) / 2, hh = b.max.y - b.min.y;
+  if (close) { const hy = b.max.y - 0.42; cam.position.set(0.25, hy + 0.05, 2.2); cam.lookAt(0, hy, 0); }
+  else { const d = (hh * 0.6) / Math.tan(THREE.MathUtils.degToRad(13)); cam.position.set(0, cy + 0.35, d); cam.lookAt(0, cy + 0.02, 0); }
+  const X = x * scale, Y = (Hd - y - h) * scale;
+  renderer.setViewport(X, Y, w * scale, h * scale); renderer.setScissor(X, Y, w * scale, h * scale); renderer.render(scene, cam);
+}
+function draw() {
+  renderer.setScissorTest(true); const labels = [];
+  LIST.forEach(([n, label], i) => { const c = chars[n]; c.applyPose(n === 's4_mom' ? CLIPS.idle(0.3) : hunch(i)); const col = i % COLS, row = Math.floor(i / COLS);
+    cell(c, col * CW, row * CH, CW, CH, false); labels.push([label, col * CW + CW / 2, (row + 1) * CH - 16]); });
+  HEADS.forEach((n, i) => { const c = chars[n]; c.applyPose({ Torso: [0.1, 0, 0], Head: [0.05, 0.1, (i % 2 ? 0.2 : -0.2)] }); cell(c, i * CW, 2 * CH, CW, HH, true); });
+  g.drawImage(renderer.domElement, 0, 0);
+  g.font = `bold ${24 * scale}px sans-serif`; g.textAlign = 'center';
+  labels.forEach(([t, x, y]) => { g.fillStyle = 'rgba(0,0,0,0.55)'; g.fillRect((x - CW / 2 + 10) * scale, (y - 30) * scale, (CW - 20) * scale, 38 * scale); g.fillStyle = '#ffe600'; g.fillText(t, x * scale, y * scale); });
+  g.fillStyle = '#111'; g.fillRect(0, (Hd - 90) * scale, Wd * scale, 90 * scale); g.fillStyle = '#fff'; g.font = `bold ${34 * scale}px sans-serif`;
+  g.fillText('Short #4 v4 zombies after your references: grey-blue skin, droopy outlined eyes, jagged teeth, hats + gear, torn layers', Wd * scale / 2, (Hd - 35) * scale);
+  return ov.toDataURL('image/png');
+}
+window.captureFrame = () => draw(); window.TOTAL_FRAMES = 1; window.READY = true;
+</script></body></html>

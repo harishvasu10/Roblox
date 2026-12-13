@@ -20,6 +20,7 @@ import * as THREE from 'three';
 import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
 import { W, H, loadCharacter, useSensFaces, CLIPS, blendPoses, ease, easeOut, clamp01, lerp, talkFace } from './lib/roblox.js';
 import { plasticize, cinematicComposer, mountCinematic, popCaptions } from './lib/look.js';
+import { matteDetail, grimeProps } from './short04/texture.js';
 import { buildTown, placeCrowd, ringAngle, chalkDrawing, chalkRing, canvasTex, CIRCLE_R as CR0, CIRCLE_SX, TOWN_K as K } from './short04/town.js';
 import { buildCity, massCrowd, insideAny } from './short04/city.js';
 const CIRCLE_R = CR0 * K;
@@ -84,7 +85,7 @@ const aimSun = (x, z, r = 40) => { sun.target.position.set(x, 0, z); sun.positio
 const hemi = new THREE.HemisphereLight(0xb9d3ff, 0x6c6a60, 1.05); scene.add(hemi);   // the blue sky spills into every shadow (pale grey, soft)
 // face lights (Version Six rule): key 45 deg to the side and above the face, rim from behind; they follow the hero of each shot
 const key = new THREE.SpotLight(0xffffff, 0, 9, 0.32, 0.6, 2), rim = new THREE.SpotLight(0xe8f0ff, 0, 9, 0.3, 0.6, 2); scene.add(key, key.target, rim, rim.target);
-function faceLight(c, { k = 26, r = 40 } = {}) { if (!c) { key.intensity = rim.intensity = 0; return; } c.root.updateMatrixWorld(true); const hp = new THREE.Vector3(); (c.p.Head || c.root).getWorldPosition(hp);
+function faceLight(c, { k = 18, r = 28 } = {}) { if (!c) { key.intensity = rim.intensity = 0; return; } c.root.updateMatrixWorld(true); const hp = new THREE.Vector3(); (c.p.Head || c.root).getWorldPosition(hp);
   const toCam = camera.position.clone().sub(hp); toCam.y = 0; toCam.normalize(); const side = toCam.clone().applyAxisAngle(UP, PI / 4);
   key.position.copy(hp).addScaledVector(side, 2.6).add(V(0, 1.6, 0)); key.target.position.copy(hp); key.intensity = k;
   rim.position.copy(hp).addScaledVector(toCam, -2.4).add(V(0, 2.0, 0)).addScaledVector(side, -0.8); rim.target.position.copy(hp); rim.intensity = r;
@@ -98,13 +99,13 @@ const OC = T.circles.find(c => c.ours), lineZ = OC.z + CIRCLE_R;             // 
 const RX = CIRCLE_R * CIRCLE_SX;
 const edgeZ = (x, c = OC) => c.z + CIRCLE_R * Math.sqrt(Math.max(0, 1 - ((x - c.x) / RX) ** 2));   // front edge of a north-side loop at x
 const GAPC = T.circles.find(c => Math.abs(c.x - 8.5 * K) < 0.1 && c.z > 0);   // the neighbour across the street (the gap)
-const load = async (n) => { const c = await loadCharacter(scene, n); plasticize(c.root); return c; };
+const load = async (n) => { const c = await loadCharacter(scene, n); const z = /^s4_(z\d|mom_z)/.test(n); matteDetail(c.root, { zombie: z, shade: z ? 1 : 0.82 }); return c; };
 const jake = await load('s4_jake'), mia = await load('s4_mia'), dad = await load('s4_dad');
 const kid1 = await load('s4_kid1'), kid2 = await load('s4_kid2'), kid3 = await load('s4_kid1'), kid4 = await load('s4_kid2'), kidP = await load('s4_kid2');
-const zp = []; for (let i = 1; i <= 8; i++) zp.push(await load('s4_z' + i));
-const ZT = await new THREE.TextureLoader().loadAsync(new URL('../assets/faces_zombie_sens.png', location.href).href); ZT.colorSpace = THREE.SRGBColorSpace; ZT.flipY = false;
+const zp = []; for (let i = 1; i <= 12; i++) zp.push(await load('s4_z' + i));
+const ZT = await new THREE.TextureLoader().loadAsync(new URL('../assets/faces_zombie_ref.png', location.href).href); ZT.colorSpace = THREE.SRGBColorSpace; ZT.flipY = false;
 function zombieFaces(ch) { ch.faceMeshes.forEach(o => { const t = ZT.clone(); t.repeat.set(0.25, 0.5); o.userData.maps = [t, t]; o.material.map = t; }); ch._face = -1; ch.setFace(0); }
-zp.forEach(zombieFaces); zp.forEach((z, i) => z.setFace([0, 1, 7, 0, 3, 0, 1, 7][i]));
+zp.forEach(zombieFaces); zp.forEach((z, i) => z.setFace([0, 2, 1, 7, 0, 2, 3, 1, 0, 7, 2, 1][i]));
 async function actor(n, face) { const c = await load(n); zombieFaces(c); c.setFace(face); return c; }
 const zWalker = await actor('s4_z3', 0), zFoot = await actor('s4_z1', 0), zGap = await actor('s4_z6', 2);
 const PEOPLE = [jake, mia, dad, kid1, kid2, kid3, kid4, kidP, zWalker, zFoot, zGap];
@@ -119,11 +120,11 @@ function holdStick(c) { const s = sticks.get(c); if (!s) return; s.visible = c.r
 // ---------- poses ----------
 const J = ['Torso', 'Head', 'LeftArm', 'RightArm', 'LeftLeg', 'RightLeg'];
 const shamble = (t, ph = 0, tilt = 0) => { const s = Math.sin((t + ph) * 2.4), b = Math.sin((t + ph) * 1.3);
-  return { Torso: [0.14, 0.08 * s, 0.05 * b + tilt * 0.3], Head: [0.18, 0.15 * b, tilt], LeftArm: [-1.45 + 0.08 * s, 0, 0.12], RightArm: [-1.3 - 0.08 * s, 0, -0.1],
+  return { Torso: [0.2, 0.08 * s, 0.05 * b + tilt * 0.3], Head: [-0.06 + 0.05 * b, 0.15 * b, tilt * 1.5], LeftArm: [-1.45 + 0.08 * s, 0, 0.12], RightArm: [-1.3 - 0.08 * s, 0, -0.1],
     LeftLeg: [-0.3 * s, 0, 0.05], RightLeg: [0.3 * s, 0, -0.05], bob: 0.02 * Math.abs(s) }; };
 const zwalk = (t, ph = 0) => { const p = shamble(t, ph); const s = Math.sin((t + ph) * PI * 1.3); p.LeftLeg = [-0.55 * s, 0, 0.05]; p.RightLeg = [0.55 * s, 0, -0.05]; p.bob = 0.03 * Math.abs(s); return p; };
-const reach = (t, ph = 0) => { const s = Math.sin((t + ph) * 3); return { Torso: [0.25, 0, 0.03 * Math.sin(t + ph)], Head: [0.12, 0.1 * Math.sin((t + ph) * 0.8), 0], LeftArm: [-1.75 + 0.1 * s, 0, 0.2], RightArm: [-1.7 - 0.1 * s, 0, -0.2], bob: 0 }; };
-const wall = (t, ph = 0) => { const k = Math.sin((t + ph) * 9) * 0.03; return { Torso: [0.18, 0, 0], Head: [0.05, 0, 0.12 * Math.sin(ph * 3)], LeftArm: [-1.62 + k, 0, 0.32], RightArm: [-1.62 - k, 0, -0.32], LeftLeg: [-0.25, 0, 0], RightLeg: [0.2, 0, 0], bob: 0 }; };
+const reach = (t, ph = 0) => { const s = Math.sin((t + ph) * 3); const hr = 0.38 * Math.sin(ph * 7.3); return { Torso: [0.22, 0, 0.03 * Math.sin(t + ph)], Head: [-0.1, 0.1 * Math.sin((t + ph) * 0.8), hr + 0.05 * Math.sin((t + ph) * 0.9)], LeftArm: [-1.75 + 0.1 * s, 0, 0.2], RightArm: [-1.7 - 0.1 * s, 0, -0.2], bob: 0 }; };
+const wall = (t, ph = 0) => { const k = Math.sin((t + ph) * 9) * 0.03; return { Torso: [0.2, 0, 0], Head: [-0.08, 0, 0.36 * Math.sin(ph * 3)], LeftArm: [-1.62 + k, 0, 0.32], RightArm: [-1.62 - k, 0, -0.32], LeftLeg: [-0.25, 0, 0], RightLeg: [0.2, 0, 0], bob: 0 }; };
 const drawing = (t, ph = 0) => { const s = Math.sin((t + ph) * 6);
   return { Torso: [0.55, 0, 0], Head: [0.25, 0.1 * Math.sin((t + ph) * 1.1), 0], LeftArm: [-0.55, 0, 0.3], RightArm: [-1.15 + 0.12 * s, 0.25 * Math.sin((t + ph) * 3), -0.15],
     LeftLeg: [-PI / 2, 0, 0.12], RightLeg: [-PI / 2, 0, -0.12], bob: -0.62 }; };
@@ -229,7 +230,8 @@ const mix = (a, b, u) => a.clone().lerp(b, u);
 const UP = V(0, 1, 0);
 const outExpo = (u) => 1 - Math.pow(1 - clamp01(u), 3.6);
 // handheld: a few slow sines, never a jitter (no strobing at 30 fps)
-const hh = (t, a) => V(Math.sin(t * 1.7) * 0.6 + Math.sin(t * 3.1 + 1) * 0.4, Math.sin(t * 2.3 + 2) * 0.5 + Math.sin(t * 4.1) * 0.3, Math.sin(t * 1.3 + 4) * 0.5).multiplyScalar(a);
+const hh = (t, a) => V(0, 0, 0);   // v4: Harish "no shake" -> handheld noise off everywhere
+const hhOld = (t, a) => V(Math.sin(t * 1.7) * 0.6 + Math.sin(t * 3.1 + 1) * 0.4, Math.sin(t * 2.3 + 2) * 0.5 + Math.sin(t * 4.1) * 0.3, Math.sin(t * 1.3 + 4) * 0.5).multiplyScalar(a);
 function camAt(p, l, fov, { roll = 0, up = UP, clear = true } = {}) {
   camera.up.copy(up); camera.position.copy(p); camera.lookAt(l); if (roll) camera.rotateZ(roll);
   camera.fov = fov; camera.updateProjectionMatrix(); if (clear) clearView(p, l);
@@ -288,7 +290,7 @@ const SHOTS = [
       camAt(V(p.x - 0.3, lerp(6.8, 6.1, u), p.z + 0.55), V(p.x - 0.3, 0, p.z + 0.55), 50, { up: V(Math.sin(yaw), 0, Math.cos(yaw)), clear: false }); aimSun(p.x, p.z, 16); } },
   { t0: S(5) - 0.1, name: '"No smudges." LOW TRACKING with Dad as he walks the line, checking it', run(t, u) {
       const dx = lerp(-5.6, -7.2, u), dz = edgeZ(dx) - 0.55;
-      camAt(V(dx - 4.4, 1.35, dz - 0.9).add(hh(t, 0.012)), V(dx + 0.3, 1.0, dz + 0.35), 50); aimSun(dx, dz, 18); } },
+      camAt(V(dx - 3.8, 8.6, dz - 3.4), V(dx + 0.9, 0.5, dz + 0.9), 48); aimSun(dx, dz, 18); } },
   { t0: S(6), name: '"One gap, and they get in." HANDHELD dutch follow behind a zombie, through the neighbour\'s gap, a kid on the porch', run(t, u) {
       const g = GAPC, fz = g.z - CIRCLE_R, k = easeOut(clamp01((t - S(6)) / (SENT[6].t1 - S(6) + 0.1)));
       const z = lerp(fz - 1.8, fz + 1.2, k);
@@ -315,10 +317,19 @@ function update(t) {
   Tnow = t; tick(t);
   if (t >= S(7)) return update2(t);
   const sh0 = SHOTS.find(s => t >= s.t0 && t < s.t1) || SHOTS[SHOTS.length - 1];
-  if (!sh0.plan) { const U = new Set(); for (const uu of SAMPLES) { const ts = sh0.t0 + uu * (sh0.t1 - sh0.t0 - 0.02); Tnow = ts; CLEAR_SINK = U; stage1(ts); } CLEAR_SINK = null; Tnow = t; sh0.plan = U; }
-  CLEAR_SINK = new Set(); stage1(t); CLEAR_SINK = null; for (const c of sh0.plan) c.root.visible = false;
+  if (!sh0.plan) { const U = new Set(); sh0.glide = glide1(sh0); const T1 = SAMPLES.map(uu => sh0.t0 + uu * (sh0.t1 - sh0.t0 - 0.02));
+    if (sh0.glide) for (const f of [0, 0.25, 0.5, 0.75]) T1.push(sh0.t0 + f * sh0.glide.g);
+    for (const ts of T1) { Tnow = ts; CLEAR_SINK = U; stage1(ts); applyGlide(sh0, ts); clearView(camera.position, camera.position.clone().add(camera.getWorldDirection(new THREE.Vector3()).multiplyScalar(8))); } CLEAR_SINK = null; Tnow = t; sh0.plan = U; }
+  CLEAR_SINK = new Set(); stage1(t); CLEAR_SINK = null; applyGlide(sh0, t); for (const c of sh0.plan) c.root.visible = false;
   cullNearGrass();
 }
+// place-1 glides (same street, same daylight): start on the previous shot's last pose, ease into this shot's move
+function glide1(sh) { const i = SHOTS.indexOf(sh), pr = SHOTS[i - 1]; if (!GLIDE || !pr || sh.noglide) return null; const T0 = Tnow;
+  if (pr.glide === undefined) pr.glide = glide1(pr); Tnow = pr.t1 - 0.02; CLEAR_SINK = new Set(); stage1(Tnow); if (pr.glide) applyGlide(pr, Tnow); const from = { p: camera.position.clone(), q: camera.quaternion.clone(), fov: camera.fov };
+  Tnow = sh.t0; stage1(sh.t0); CLEAR_SINK = null; Tnow = T0;
+  const d = camera.position.distanceTo(from.p), ang = camera.quaternion.angleTo(from.q);
+  if (d > 35 || ang > 2.4 || [0.25, 0.5, 0.75].some(f => blocked(camera.position.clone().lerp(from.p, f)))) return null;
+  return { from, g: Math.min(0.5, 0.4 * (sh.t1 - sh.t0)) }; }
 function stage1(t) {
   setMood('day', t); resetPlaces();
   T.grass.forEach(g => g.visible = true);
@@ -699,7 +710,7 @@ add(S(34), 'street', 'night', '"It knelt down, and started drawing." long from t
   cm(V(-1.0, 4.8, lineZ - 4.2), V(-1.1, 4.5, lineZ - 4.0), V(-1.6, 0.5, MOMD_Z - 0.5), V(-1.7, 0.4, MOMD_Z - 0.5), 56, u); }, momZ);
 add(S(35), 'street', 'night', '"Slow." top-to-down move: from high over her shoulder down to her kneeling, the red line growing', (t, u) => {
   clearSpot(-1.4, 2.8); const k = lerp(0.14, 0.28, u); momDraw(t, k); const e = ease(u), hx = schoolTip(k);
-  camAt(mix(V(hx + 0.4, 5.2, MOMD_Z - 0.9), V(hx - 3.6, 2.7, lineZ - 3.9), e), mix(V(hx, 0, MOMD_Z - 0.6), V(hx, 0.5, MOMD_Z - 0.5), e), 54, { up: e < 0.25 ? V(0, 0, -1).lerp(UP, e * 4).normalize() : UP, clear: false }); }, momZ);
+  camAt(mix(V(hx + 0.4, 5.2, MOMD_Z - 0.9), V(hx - 3.6, 2.7, lineZ - 3.9), e), mix(V(hx, 0, MOMD_Z - 0.6), V(hx, 0.5, MOMD_Z - 0.5), e), 54, { up: e < 0.25 ? V(0, 0, 1).lerp(UP, e * 4).normalize() : UP, clear: false }); }, momZ);
 add(S(36), 'street', 'night', '"Careful." from the left side: her face looking down at her drawing', (t, u) => {
   clearSpot(-1.4, 2.8); const k = lerp(0.28, 0.36, u); momDraw(t, k); const hx = schoolTip(k);
   cm(V(0.7, 2.0, lineZ - 3.3), V(0.6, 1.95, lineZ - 3.1), V(hx - 0.2, 0.7, MOMD_Z - 0.2), V(hx - 0.2, 0.7, MOMD_Z - 0.2), 52, u); }, momZ);
@@ -734,7 +745,7 @@ add(S(46), 'street', 'storm', '"The sirens started." low angle up the pole, the 
   sirenOn(t, true); const s = siren.position; cm(V(s.x - 3, 1.2, s.z + 4.5), V(s.x - 2.6, 1.4, s.z + 4.2), V(s.x, 10.0, s.z), V(s.x, 10.3, s.z), 50, u, { clear: false }); });
 add(S(47), 'street', 'storm', '"The first drops hit the street." ground level, rain starts', (t, u) => {
   sirenOn(t, true); RAIN.go(t, camera.position, { R: 10 }); // Harish v3: a standing viewer's eye-level view that rises into a 45-degree drone over the street as the rain starts
-  const e = ease(u); camAt(mix(V(-1.2, 1.6, lineZ - 0.8), V(-5.5, 9.5, lineZ - 5.5), e), mix(V(3.5, 1.1, lineZ + 3.5), V(1.5, 0, lineZ + 3.0), e), 52); });
+  const e = ease(u); camAt(mix(V(-1.2, 1.6, lineZ - 0.8), V(-8.5, 9.0, lineZ + 0.4), e), mix(V(3.5, 1.1, lineZ + 3.5), V(1.5, 0, lineZ + 3.0), e), 52); });
 add(S(48), 'street', 'storm', '"And the lines began to melt." our line close, washing away under the rain', (t, u) => {
   sirenOn(t, true); for (const c of T.circles) c.mesh.material.opacity = lerp(0.85, 0.12, ease(u));
   cm(V(-3.0, 3.4, lineZ - 3.2), V(-2.4, 3.2, lineZ - 2.8), V(0, 0, lineZ + 0.4), V(0.2, 0, lineZ + 0.4), 48, u); });
@@ -891,8 +902,8 @@ add(S(82), 'street', 'dawn', '"And every morning," the family comes out of the d
 // Harish v3: the ending is ONE continuous drone move: behind the family (short) -> up to a 45-degree drone (long, whole drawing) -> wider
 // -> down to straight over the drawing -> close on Mom's figure -> the final pull-up. Catmull-Rom through keyframes, no cuts, no auto-fit.
 const ENDK = (() => { const H = DR.hands.position, T = [Wd(82, 3), Wd(82, 8), S(83), S(84), S(85), Wd(85, 5), UPTO];
-  const P = [V(1.2, 1.8, H.z + 3.2), V(2.2, 7.6, H.z + 5.6), V(1.3, 13.5, H.z + 6.8), V(H.x, 3.1, H.z + 0.05), V(H.x + 0.5, 1.95, H.z + 0.03), V(H.x + 0.4, 3.4, H.z + 1.4), V(4, 22, 22)];
-  const L = [V(1.15, 0.7, IN(1.1, 0.9)), V(1.2, 0, H.z - 1.5), V(1.2, 0, H.z - 1.9), H.clone(), V(H.x + 0.5, 0, H.z), V(H.x + 0.3, 0, H.z), V(10, 0, -4)];
+  const P = [V(1.2, 1.8, H.z + 3.2), V(2.2, 7.6, H.z + 5.6), V(1.3, 13.5, H.z + 6.8), V(H.x, 3.1, H.z + 0.05), V(H.x + 0.5, 1.95, H.z + 0.03), V(H.x + 0.4, 3.4, H.z + 1.4), V(2.5, 21, 21)];
+  const L = [V(1.15, 0.7, IN(1.1, 0.9)), V(1.2, 0, H.z - 1.5), V(1.2, 0, H.z - 1.9), H.clone(), V(H.x + 0.5, 0, H.z), V(H.x + 0.3, 0, H.z), V(1.1, 0.4, IN(1.1, 0.9) - 2.0)];
   return { T, P: new THREE.CatmullRomCurve3(P, false, 'centripetal'), L: new THREE.CatmullRomCurve3(L, false, 'centripetal') }; })();
 function endCam(t) { const T = ENDK.T; let i = 0; while (i < T.length - 2 && t >= T[i + 1]) i++;
   const f = clamp01((t - T[i]) / (T[i + 1] - T[i])), g = (i + (i === T.length - 2 ? ease(f) : f)) / (T.length - 1);
@@ -952,11 +963,28 @@ function collectHides(sh, hideC, hideH) {
       if (!hide) for (const s of S) { _sg2.set(cp, s.head); _sg2.closestPointToPoint(_q, true, _q2); if (_q2.distanceTo(_q) < 0.85 && _q.distanceTo(s.head) > 0.9) { hide = true; break; } }
       if (hide) hideH[j].add(i); } });
 }
+// v4 (Harish: "smooth, seamless connection between the clips which are in the same place"): a shot that follows one in the
+// same place and mood starts on the previous shot's last camera pose and eases into its own move over min(0.5 s, 40 %).
+const GLIDE = q.get('glide') !== '0';
+function endPose(sh) { if (sh.endPose) return sh.endPose; if (!sh.plan) planShot(sh); const T0 = Tnow, ts = sh.t1 - 0.02; Tnow = ts;
+  CLEAR_SINK = new Set(); stage2(ts, sh, clamp01((ts - sh.t0) / (sh.t1 - sh.t0))); CLEAR_SINK = null; applyPull(sh, sh.plan.k); applyGlide(sh, ts); camera.updateMatrixWorld(true);
+  sh.endPose = { p: camera.position.clone(), q: camera.quaternion.clone(), fov: camera.fov }; Tnow = T0; return sh.endPose; }
+function glideFor(sh) { const i = SH2.indexOf(sh), pr = SH2[i - 1];
+  if (!GLIDE || !pr || sh.noglide || pr.place !== sh.place || pr.mood !== sh.mood || sh.place === 'kitchen' || Math.abs(pr.t1 - sh.t0) > 0.05) return null;
+  const from = endPose(pr), g = Math.min(0.5, 0.4 * (sh.t1 - sh.t0));
+  const T0 = Tnow; Tnow = sh.t0; CLEAR_SINK = new Set(); stage2(sh.t0, sh, 0); CLEAR_SINK = null; applyPull(sh, sh.plan ? sh.plan.k : 0); Tnow = T0;
+  const d = camera.position.distanceTo(from.p), ang = camera.quaternion.angleTo(from.q), mid = camera.position.clone().lerp(from.p, 0.5);
+  if (d > 35 || ang > 2.4 || [0.25, 0.5, 0.75].some(f => blocked(camera.position.clone().lerp(from.p, f)))) return null;
+  return { from, g }; }
+function applyGlide(sh, t) { const G = sh.glide; if (!G) return; const w = 1 - ease(clamp01((t - sh.t0) / G.g)); if (w <= 0) return;
+  camera.position.lerp(G.from.p, w); camera.quaternion.slerp(G.from.q, w); camera.fov = lerp(camera.fov, G.from.fov, w); camera.updateProjectionMatrix(); camera.updateMatrixWorld(true); }
 function planShot(sh) {
   const T0 = Tnow; let k = 0;
   for (const uu of SAMPLES) { const ts = sh.t0 + uu * (sh.t1 - sh.t0 - 0.02); Tnow = ts; CLEAR_SINK = new Set(); stage2(ts, sh, uu); CLEAR_SINK = null; k = Math.max(k, measurePull(sh)); }
-  const hideC = new Set(), hideH = [new Set(), new Set()];
-  for (const uu of SAMPLES) { const ts = sh.t0 + uu * (sh.t1 - sh.t0 - 0.02); Tnow = ts; CLEAR_SINK = hideC; stage2(ts, sh, uu); CLEAR_SINK = null; applyPull(sh, k); collectHides(sh, hideC, hideH); }
+  sh.plan = { k, hideC: new Set(), hideH: [new Set(), new Set()] }; sh.glide = glideFor(sh);
+  const hideC = new Set(), hideH = [new Set(), new Set()], T = SAMPLES.map(uu => sh.t0 + uu * (sh.t1 - sh.t0 - 0.02));
+  if (sh.glide) for (const f of [0, 0.2, 0.4, 0.6, 0.8]) T.push(sh.t0 + f * sh.glide.g);
+  for (const ts of T) { Tnow = ts; CLEAR_SINK = hideC; stage2(ts, sh, clamp01((ts - sh.t0) / (sh.t1 - sh.t0))); CLEAR_SINK = null; applyPull(sh, k); applyGlide(sh, ts); collectHides(sh, hideC, hideH); }
   Tnow = T0; sh.plan = { k, hideC, hideH };
 }
 function applyHides(pl) { for (const c of pl.hideC) c.root.visible = false;
@@ -966,10 +994,10 @@ function update2(t) {
   const u = clamp01((t - sh.t0) / (sh.t1 - sh.t0));
   if (!sh.plan) planShot(sh);
   CLEAR_SINK = new Set(); stage2(t, sh, u); CLEAR_SINK = null;
-  applyPull(sh, sh.plan.k); applyHides(sh.plan);
+  applyPull(sh, sh.plan.k); applyGlide(sh, t); applyHides(sh.plan);
   const P = sh.place;
   if ((sh.mood === 'storm' && t >= S(47)) || sh.mood === 'rain') RAIN.go(t, camera.position, { R: P === 'school' ? 20 : 16 });
-  faceLight(sh.hero, sh.mood === 'night' || sh.mood === 'storm' ? { k: 34, r: 30 } : {});
+  faceLight(sh.hero, sh.mood === "night" || sh.mood === "storm" ? { k: 24, r: 22 } : {});
   for (const c of sticks.keys()) if (!(c === momZ && sh.t0 >= Wd(78, 8))) holdStick(c);
   cullNearGrass();
 }
@@ -1004,6 +1032,9 @@ mountCinematic({ duration: UPTO, composer, overlay, update });
 window.SHOTS = SHOTS.map(s => [s.t0, s.t1, s.name]);
 window.GAPDBG = () => { const w = GAPC.mesh.getWorldPosition(new THREE.Vector3()); return { gx: GAPC.x, gz: GAPC.z, R: CIRCLE_R, vis: GAPC.mesh.visible, par: GAPC.mesh.parent && GAPC.mesh.parent.visible, w: w.toArray(), prog: gapRing.prog.value, gw: gapRing.gapW.value, lineZ }; };
 window.DBG = () => ({ plan: (() => { const sh = SH2.find(s => Tnow >= s.t0 && Tnow < s.t1); return sh && sh.plan ? [sh.name.slice(0, 30), sh.plan.k, sh.plan.hideC.size, sh.plan.hideH[0].size, sh.plan.hideH[1].size, sh.nofit] : null; })(), crowd: CROWD.length, horde: farSpots.length, cam: camera.position.toArray().map(v => +v.toFixed(2)) });
+window.GLIDES = () => SH2.map((s, i) => [i, s.name.slice(0, 40), !!s.glide]);
+window.CAMQ = () => [...camera.position.toArray(), ...camera.quaternion.toArray(), camera.fov];
+window.GEO = () => { const h = T.houses.find(h => h.ours); return { ocx: OC.x, ocz: OC.z, R: CIRCLE_R, RX, lineZ, e56: edgeZ(-5.6), e72: edgeZ(-7.2), hx: h.x, hz: h.z, b: BLOCKB.map(b => [b.min.toArray().map(v => +v.toFixed(1)), b.max.toArray().map(v => +v.toFixed(1))]).filter(b => Math.abs(b[0][0]) < 20 && b[0][2] < 5) }; };
 </script>
 </body>
 </html>

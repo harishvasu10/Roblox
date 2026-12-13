@@ -13,11 +13,11 @@ const std = (color, roughness = 0.9, extra = {}) => new THREE.MeshStandardMateri
 // One canvas covers a whole face: FLOORS rows of windows. Variants: concrete, beige, brick-brown, blue glass, white.
 const FLOORS = 24;
 const FACADES = [
-  { wall: '#8d8f8c', win: ['#15191c', '#26313a', '#3a4954', '#0b0d0f'], cols: 7 },
-  { wall: '#a39a88', win: ['#1a1c1d', '#2d3438', '#43505a', '#0b0d0f'], cols: 6 },
+  { wall: '#7c7e7a', win: ['#15191c', '#26313a', '#3a4954', '#0b0d0f'], cols: 7 },
+  { wall: '#8a8374', win: ['#1a1c1d', '#2d3438', '#43505a', '#0b0d0f'], cols: 6 },
   { wall: '#7a5c4c', win: ['#141414', '#2a2e31', '#3c444b', '#0a0a0a'], cols: 8 },
   { wall: '#5f6e7a', win: ['#2f4252', '#41596c', '#22303b', '#0d1114'], cols: 10, glass: true },
-  { wall: '#b4b2aa', win: ['#1b1f22', '#2f383f', '#4b5a66', '#0c0e10'], cols: 6 },
+  { wall: '#94928a', win: ['#1b1f22', '#2f383f', '#4b5a66', '#0c0e10'], cols: 6 },
   { wall: '#6f726f', win: ['#121415', '#262c30', '#384148', '#090a0b'], cols: 9 },
 ];
 function facadeTex(v, s0) {
@@ -37,7 +37,9 @@ function facadeTex(v, s0) {
     }
     for (let i = 0; i < 26; i++) { const x = rr() * W, w = 3 + rr() * 10, y = rr() * H * 0.5; const gr = g.createLinearGradient(0, y, 0, y + 200 + rr() * 300);
       gr.addColorStop(0, 'rgba(20,18,14,0.35)'); gr.addColorStop(1, 'rgba(20,18,14,0)'); g.fillStyle = gr; g.fillRect(x, y, w, 500); }   // rain streaks
-    for (let i = 0; i < 9; i++) { g.fillStyle = 'rgba(0,0,0,0.75)'; const x = rr() * W, y = rr() * H; g.beginPath(); g.ellipse(x, y, 10 + rr() * 26, 8 + rr() * 18, rr() * 3, 0, 6.3); g.fill(); }   // blown-out holes
+    for (let i = 0; i < 70; i++) { g.fillStyle = `rgba(${rr() < 0.5 ? '30,28,24' : '170,165,150'},${0.06 + rr() * 0.12})`; g.beginPath(); g.ellipse(rr() * W, rr() * H, 6 + rr() * 30, 4 + rr() * 22, rr() * 3, 0, 6.3); g.fill(); }   // v4: weathered concrete patches (reference ruins)
+    for (let i = 0; i < 16; i++) { const x = rr() * W, y = rr() * H; g.fillStyle = 'rgba(52,74,36,0.55)'; for (let k = 0; k < 12; k++) { g.beginPath(); g.arc(x + (rr() - 0.5) * 30, y + rr() * 60, 2 + rr() * 6, 0, 6.3); g.fill(); } }   // moss / creepers
+    for (let i = 0; i < 18; i++) { g.fillStyle = 'rgba(0,0,0,0.75)'; const x = rr() * W, y = rr() * H; g.beginPath(); g.ellipse(x, y, 10 + rr() * 26, 8 + rr() * 18, rr() * 3, 0, 6.3); g.fill(); }   // blown-out holes
     const gm = g.createLinearGradient(0, H * 0.72, 0, H); gm.addColorStop(0, 'rgba(48,70,34,0)'); gm.addColorStop(1, 'rgba(48,70,34,0.85)'); g.fillStyle = gm; g.fillRect(0, H * 0.72, W, H * 0.28);   // moss at the base
   });
 }
@@ -64,7 +66,7 @@ function tower(g, x, z, w, d, h, v, mats, { vines = true, rotY = 0 } = {}) {
   for (let k = 0; k < 3 + rnd() * 5; k++) { const b = new THREE.Mesh(new THREE.IcosahedronGeometry(1.2 + rnd() * 2.2, 1), mats.leaf[k % mats.leaf.length]);
     b.position.set((rnd() - 0.5) * w * 0.8, h + 0.6 + rnd() * 1.2, (rnd() - 0.5) * d * 0.8); b.castShadow = true; t.add(b); }
   // hanging vines on the faces that look at the street (local +z and -z)
-  if (vines) for (const sz of [1, -1]) for (let k = 0; k < 2; k++) {
+  if (vines) for (const sz of [1, -1]) for (let k = 0; k < 3; k++) {
     const ox = (rnd() - 0.5) * w * 0.7, top = h * (0.35 + rnd() * 0.6), len = top * (0.6 + rnd() * 0.4);
     const im = ivy(t, new THREE.Vector3(ox, top - len, sz * (d / 2 + 0.05)), new THREE.Vector3(sz, 0, 0), new THREE.Vector3(0, 1, 0), { w: 3 + rnd() * 6, h: len, count: 500, size: 1.1 });
     im.castShadow = false;
@@ -86,7 +88,7 @@ export function buildCity(scene, { circles = [] } = {}) {
       if (rnd() < 0.18) continue;
       const w = 13 + rnd() * 12, d = 12 + rnd() * 10, h = (ri === 0 ? 26 : 34) + rnd() * (30 + ri * 16) + ri * 6;
       const z = side * (rz + rnd() * 10), xx = x + (rnd() - 0.5) * 8;
-      towers.push(tower(g, xx, z, w, d, h, Math.floor(rnd() * FACADES.length), mats, { vines: ri < 2, rotY: (rnd() - 0.5) * 0.12 }));
+      towers.push(tower(g, xx, z, w, d, h, Math.floor(rnd() * FACADES.length), mats, { vines: ri < 3, rotY: (rnd() - 0.5) * 0.12 }));
     }
   });
   // close the far ends of the street so the glide has a skyline to fly toward (leave the road corridor open)
@@ -133,9 +135,9 @@ function clothTex() {
     for (let i = 0; i < 6; i++) { g.fillStyle = 'rgba(70,20,18,0.35)'; g.beginPath(); g.ellipse(rr() * 64, rr() * 64, 3 + rr() * 6, 2 + rr() * 4, rr() * 3, 0, 6.3); g.fill(); }
   });
 }
-const SKIN = [0xc7dbe9, 0xdeecd6, 0xb0c7ba, 0xd6e4f0, 0xf9ffe4, 0xbacbd7];   // brighter than the cast skins: the face canvas is 0.72 grey
-const SHIRT = [0x7a3a32, 0x3d5a78, 0x4f6a3e, 0x8a8a84, 0xc8c2b0, 0x6b4a6a, 0x9a7a3a, 0x2f3a46, 0x5e2c2a, 0x8aa0b0];
-const PANTS = [0x26303d, 0x3b3128, 0x4a4a48, 0x1d1f22, 0x6e6450, 0x2e3a2c];
+const SKIN = [0x8ba6b8, 0x92a898, 0x9aa9b4, 0x86a0a6, 0x9fb0a4, 0x8a9cae];   // v4: grey-blue / grey-green like Harish's references (face canvas is 0.72 grey)
+const SHIRT = [0x6e4a44, 0x45505c, 0x5a5e44, 0x77746c, 0x9c937c, 0xa8a848, 0xb5b0a2, 0x2e3644, 0x4c5638, 0x5e4a3a, 0x6a5a62, 0x5a6670];   // faded, dusty
+const PANTS = [0x2e3640, 0x3b3128, 0x4a4a48, 0x2a2c2e, 0x5e5646, 0x343c30];
 
 export function massCrowd(scene, spots, { seedC = 11 } = {}) {
   let s = seedC; const rr = () => (s = (s * 16807) % 2147483647) / 2147483647;
