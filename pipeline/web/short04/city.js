@@ -75,7 +75,7 @@ function tower(g, x, z, w, d, h, v, mats, { vines = true, rotY = 0 } = {}) {
 export function buildCity(scene, { circles = [] } = {}) {
   const g = new THREE.Group(); g.name = 'city'; scene.add(g);
   // ground beyond the street: overgrown lots, hazy
-  const lot = new THREE.Mesh(new THREE.PlaneGeometry(2400, 2400), std(0x5d6440, 1)); lot.rotation.x = -Math.PI / 2; lot.position.y = -0.03; lot.receiveShadow = true; g.add(lot);
+  const lot = new THREE.Mesh(new THREE.PlaneGeometry(2400, 2400), std(0x5d6440, 1)); lot.rotation.x = -Math.PI / 2; lot.position.y = -0.6; lot.receiveShadow = true; g.add(lot);   // well below the town ground: at -0.03 it z-fought with it (flicker)
   const mats = FACADES.map((F, i) => { const tx = facadeTex(i, i + 3); tx.wrapS = THREE.RepeatWrapping; return new THREE.MeshStandardMaterial({ map: tx, roughness: F.glass ? 0.35 : 0.92, metalness: F.glass ? 0.3 : 0 }); });
   mats.ledge = std(0x8e8b84, 0.95); mats.dark = std(0x55534e, 1);
   mats.leaf = [std(0x3f5f2a, 0.9), std(0x4f6e30, 0.9), std(0x2f4a22, 0.9)];

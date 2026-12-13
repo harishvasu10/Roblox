@@ -34,7 +34,7 @@ renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadow
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.localClippingEnabled = true;
 document.body.appendChild(renderer.domElement);
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(50, W / H, 0.05, 1600);
+const camera = new THREE.PerspectiveCamera(50, W / H, 0.1, 1600);
 await useSensFaces();
 
 // ---------- voice clock ----------
@@ -211,7 +211,7 @@ function poseCrowd(t, wallNear = null) {
 
 // ---------- chalk loops ----------
 const ourRing = OC.mesh.userData.u, gapRing = GAPC.mesh.userData.u;
-gapRing.gapC.value = ringAngle(GAPC.x, GAPC.z, GAPC.x, GAPC.z - CIRCLE_R); gapRing.gapW.value = 0.16;
+gapRing.gapC.value = ringAngle(GAPC.x, GAPC.z, GAPC.x, GAPC.z - CIRCLE_R); const GAPW = Number(q.get("gw") || 0.15); gapRing.gapW.value = GAPW;
 const kidRings = T.circles.filter(c => !c.ours && c !== GAPC && c !== LOST && Math.abs(c.x) < 60).map((c, i) => ({ c, u: c.mesh.userData.u, ph: 0.15 + 0.2 * i % 0.6 }));
 
 // ---------- review captions (final captions are made in Remotion) ----------
@@ -220,7 +220,7 @@ const capWords = WORDS.map((w, i) => { const nx = WORDS[i + 1]; const word = w[2
   return [w[0], word, !nx || nx[0] - w[1] > 0.45 ? w[1] + 0.35 : null, KEY.has(word) ? '#ffe600' : '#ffffff']; });
 const overlay = q.get('nocap') ? null : await popCaptions(capWords, { y: 0.67, size: 96 });
 
-const { composer, tick, grade: GRADE } = cinematicComposer(renderer, scene, camera, scale, { ao: true, dof: false, bloom: 0,
+const { composer, tick, grade: GRADE } = cinematicComposer(renderer, scene, camera, scale, { ao: !q.get('noao'), dof: false, bloom: 0,
   grade: { contrast: 1.06, saturation: 1.16, shadowTint: [0.98, 1.0, 1.03], highTint: [1.01, 1.0, 0.98], vignette: 1.0, grain: 0.015 } });
 
 // ---------- camera kit ----------
@@ -270,8 +270,8 @@ const SHOTS = [
       const bump = t > tStop ? 0.05 * Math.exp(-(t - tStop) * 9) * Math.sin((t - tStop) * 34) : 0;
       zWalker.root.visible = true; zWalker.place(WALKER_X, z + bump, PI);
       pose(zWalker, t < tStop ? zwalk(t * 1.9) : blendPoses(zwalk(t), reach(t), clamp01((t - tStop) / 0.25))); zWalker.setFace(t < tStop ? 0 : 1);
-      const cz = z - lerp(3.7, 4.3, clamp01((t - tStop) / 0.6));                    // the camera keeps easing back after he stops
-      camAt(V(WALKER_X + 0.4, 1.55, cz).add(hh(t, 0.025)), V(WALKER_X, 1.05, z + 0.5), 50); aimSun(WALKER_X, lineZ, 22); } },
+      const cz = z - lerp(4.3, 4.8, clamp01((t - tStop) / 0.6));                    // Harish v3: long shot, the camera keeps easing back after he stops
+      camAt(V(WALKER_X + 0.5, 3.1, cz).add(hh(t, 0.02)), V(WALKER_X, 0.7, z + 0.9), 60); aimSun(WALKER_X, lineZ, 22); } },
   { t0: wt(SENT[2].i0 + 7), name: '"like it\'s a wall." WORM\'S-EYE: palms flat on the invisible wall, the towers above them', run(t, u) {
       const x = 3.0, e = ease(u);
       T.grass.forEach(g => g.visible = false);                                    // camera sits in the yard: no blades in the lens
@@ -292,13 +292,23 @@ const SHOTS = [
   { t0: S(6), name: '"One gap, and they get in." HANDHELD dutch follow behind a zombie, through the neighbour\'s gap, a kid on the porch', run(t, u) {
       const g = GAPC, fz = g.z - CIRCLE_R, k = easeOut(clamp01((t - S(6)) / (SENT[6].t1 - S(6) + 0.1)));
       const z = lerp(fz - 1.8, fz + 1.2, k);
-      zGap.root.visible = true; zGap.place(g.x + 0.05, z, 0.05); pose(zGap, zwalk(t * 2.0, 2)); zGap.setFace(2);
-      camAt(V(g.x + 3.6, 1.7, fz - 3.2 + 0.5 * u).add(hh(t, 0.05)), V(g.x - 1.0, 1.0, fz + 2.0), 52, { roll: 0.1 + 0.03 * Math.sin(t * 2.1) }); aimSun(g.x, fz, 22); } },
+      gapRing.gapW.value = GAPW;  zGap.root.visible = true; zGap.place(g.x + 0.05, z, 0.05); pose(zGap, zwalk(t * 2.0, 2)); zGap.setFace(2);
+      // Harish v3: a new angle that SHOWS the gap: high three-quarter view, the open ends of the line both in frame as he steps through
+      camAt(V(g.x - lerp(6.2, 5.4, u), 1.35, fz + 0.9).add(hh(t, 0.015)), V(g.x + 0.4, 0.35, fz - 0.1), 46, { roll: 0.04 }); aimSun(g.x, fz, 22); } },
 ];
 SHOTS.forEach((s, i) => s.t1 = i + 1 < SHOTS.length ? SHOTS[i + 1].t0 : S(7));
 
 // anti-flicker: who is hidden and how far the camera backs off are decided ONCE per shot (sampled over the whole shot), never per frame
 let CLEAR_SINK = null;
+// grass blades right at the lens swing in and out of frame and read as flicker: no blade within 3 m of the camera
+const GRC = T.grass.map(m => { const M = new THREE.Matrix4(), P = new THREE.Vector3(), xs = new Float32Array(m.count), zs = new Float32Array(m.count), mats = [];
+  m.updateWorldMatrix(true, false); for (let i = 0; i < m.count; i++) { m.getMatrixAt(i, M); P.setFromMatrixPosition(M).applyMatrix4(m.matrixWorld); xs[i] = P.x; zs[i] = P.z; mats.push(M.clone()); } return { m, xs, zs, mats, off: [] }; });
+const _gz = new THREE.Matrix4().makeScale(0, 0, 0);
+function cullNearGrass() { const cx = camera.position.x, cz = camera.position.z, cy = camera.position.y;
+  for (const g of GRC) { for (const i of g.off) g.m.setMatrixAt(i, g.mats[i]); g.off = [];
+    if (cy < 6) {
+      for (let i = 0; i < g.xs.length; i++) { const dx = g.xs[i] - cx, dz = g.zs[i] - cz; if (dx * dx + dz * dz < 9) { g.m.setMatrixAt(i, _gz); g.off.push(i); } } }
+    g.m.instanceMatrix.needsUpdate = true; } }
 const hideX = (c) => { if (CLEAR_SINK) CLEAR_SINK.add(c); else c.root.visible = false; };
 const SAMPLES = [0, 0.12, 0.25, 0.37, 0.5, 0.62, 0.75, 0.87, 1];
 function update(t) {
@@ -307,6 +317,7 @@ function update(t) {
   const sh0 = SHOTS.find(s => t >= s.t0 && t < s.t1) || SHOTS[SHOTS.length - 1];
   if (!sh0.plan) { const U = new Set(); for (const uu of SAMPLES) { const ts = sh0.t0 + uu * (sh0.t1 - sh0.t0 - 0.02); Tnow = ts; CLEAR_SINK = U; stage1(ts); } CLEAR_SINK = null; Tnow = t; sh0.plan = U; }
   CLEAR_SINK = new Set(); stage1(t); CLEAR_SINK = null; for (const c of sh0.plan) c.root.visible = false;
+  cullNearGrass();
 }
 function stage1(t) {
   setMood('day', t); resetPlaces();
@@ -369,13 +380,13 @@ const SKY_RAIN = gradSky([0.62, 0.66, 0.70], [0.50, 0.54, 0.60], [0.36, 0.40, 0.
 const SKY_NIGHT = gradSky([0.13, 0.17, 0.27], [0.07, 0.10, 0.20], [0.03, 0.05, 0.12], { stars: 900 });
 const SKY_STORM = gradSky([0.30, 0.34, 0.40], [0.20, 0.23, 0.29], [0.12, 0.14, 0.19], { clouds: 80, cloudCol: [0.16, 0.18, 0.22], seed: 9 });
 const MOODS = {
-  day: { sun: 3.0, sunC: 0xffffff, hemi: 1.05, hC: 0xb9d3ff, hG: 0x6c6a60, fog: 0xc8d2db, fogD: 0.0052, sky: SKY_DAY, exp: 1.0, env: 0.9, sat: 1.16, con: 1.06, tint: [0.98, 1.0, 1.03], hi: [1.01, 1.0, 0.98] },
-  dawn: { sun: 2.8, sunC: 0xffe8cc, hemi: 1.0, hC: 0xc4d4f0, hG: 0x6c6a60, fog: 0xd8d4cc, fogD: 0.006, sky: SKY_DAY, exp: 1.02, env: 0.9, sat: 1.2, con: 1.06, tint: [0.98, 0.99, 1.03], hi: [1.04, 1.0, 0.95] },
-  rain: { sun: 0.9, sunC: 0xc8d0dc, hemi: 1.15, hC: 0xaab6c4, hG: 0x52565c, fog: 0x8c96a0, fogD: 0.013, sky: SKY_RAIN, exp: 1.05, env: 0.6, sat: 0.85, con: 1.05, tint: [0.97, 1.0, 1.05], hi: [1.0, 1.0, 1.0] },
-  flash: { sun: 1.6, sunC: 0xdfe6f0, hemi: 1.2, hC: 0xc8d2e0, hG: 0x5a5c60, fog: 0xbcc6d0, fogD: 0.02, sky: SKY_RAIN, exp: 1.1, env: 0.7, sat: 0.32, con: 1.0, tint: [0.96, 1.0, 1.06], hi: [1.0, 1.0, 1.02] },
-  warmflash: { sun: 2.4, sunC: 0xffe2b8, hemi: 1.0, hC: 0xd8d0c0, hG: 0x6c6050, fog: 0xd8c8b0, fogD: 0.006, sky: SKY_DAY, exp: 1.05, env: 0.8, sat: 0.55, con: 1.0, tint: [1.02, 1.0, 0.96], hi: [1.06, 1.0, 0.9] },
-  night: { sun: 0.8, sunC: 0x8fa8ff, hemi: 0.62, hC: 0x6078b0, hG: 0x1c1e26, fog: 0x1a2234, fogD: 0.01, sky: SKY_NIGHT, exp: 1.3, env: 0.25, sat: 1.0, con: 1.04, tint: [0.95, 1.0, 1.08], hi: [1.0, 1.0, 1.0] },
-  storm: { sun: 1.0, sunC: 0xa8b8d0, hemi: 1.15, hC: 0x7484a0, hG: 0x26282e, fog: 0x4a5462, fogD: 0.013, sky: SKY_STORM, exp: 1.4, env: 0.35, sat: 0.85, con: 1.05, tint: [0.95, 1.0, 1.07], hi: [1.0, 1.0, 1.0] },
+  day: { sun: 3.0, sunC: 0xffffff, hemi: 1.05, hC: 0xb9d3ff, hG: 0x6c6a60, fog: 0xc8d2db, fogD: 0.0032, sky: SKY_DAY, exp: 1.0, env: 0.9, sat: 1.16, con: 1.06, tint: [0.98, 1.0, 1.03], hi: [1.01, 1.0, 0.98] },
+  dawn: { sun: 2.8, sunC: 0xffe8cc, hemi: 1.0, hC: 0xc4d4f0, hG: 0x6c6a60, fog: 0xd8d4cc, fogD: 0.0034, sky: SKY_DAY, exp: 1.02, env: 0.9, sat: 1.2, con: 1.06, tint: [0.98, 0.99, 1.03], hi: [1.04, 1.0, 0.95] },
+  rain: { sun: 0.9, sunC: 0xc8d0dc, hemi: 1.15, hC: 0xaab6c4, hG: 0x52565c, fog: 0x8c96a0, fogD: 0.0055, sky: SKY_RAIN, exp: 1.05, env: 0.6, sat: 0.85, con: 1.05, tint: [0.97, 1.0, 1.05], hi: [1.0, 1.0, 1.0] },
+  flash: { sun: 1.6, sunC: 0xdfe6f0, hemi: 1.2, hC: 0xc8d2e0, hG: 0x5a5c60, fog: 0xbcc6d0, fogD: 0.009, sky: SKY_RAIN, exp: 1.1, env: 0.7, sat: 0.32, con: 1.0, tint: [0.96, 1.0, 1.06], hi: [1.0, 1.0, 1.02] },
+  warmflash: { sun: 2.4, sunC: 0xffe2b8, hemi: 1.0, hC: 0xd8d0c0, hG: 0x6c6050, fog: 0xd8c8b0, fogD: 0.0035, sky: SKY_DAY, exp: 1.05, env: 0.8, sat: 0.55, con: 1.0, tint: [1.02, 1.0, 0.96], hi: [1.06, 1.0, 0.9] },
+  night: { sun: 0.8, sunC: 0x8fa8ff, hemi: 0.62, hC: 0x6078b0, hG: 0x1c1e26, fog: 0x1a2234, fogD: 0.005, sky: SKY_NIGHT, exp: 1.3, env: 0.25, sat: 1.0, con: 1.04, tint: [0.95, 1.0, 1.08], hi: [1.0, 1.0, 1.0] },
+  storm: { sun: 1.0, sunC: 0xa8b8d0, hemi: 1.15, hC: 0x7484a0, hG: 0x26282e, fog: 0x4a5462, fogD: 0.0055, sky: SKY_STORM, exp: 1.4, env: 0.35, sat: 0.85, con: 1.05, tint: [0.95, 1.0, 1.07], hi: [1.0, 1.0, 1.0] },
 };
 const LIGHTNING = [69.95, 72.4, 82.1, 91.95, 98.2, 107.4, 116.0, 123.6];
 function setMood(name, t) {
@@ -408,12 +419,13 @@ const miaStickMat = sticks.get(mia).material;
 const PEOPLE2 = [...PEOPLE, mom, momZ];
 const put = (c, x, z, hd, p, f, y = 0) => { c.root.visible = true; c.place(x, z, hd, y); if (p) pose(c, p); if (f !== undefined && f !== null) c.setFace(f); return c; };
 SPEAKS.push([wt(135) - 0.05, WORDS[136][0] - 0.05, dad], [wt(138) - 0.05, WORDS[141][1] + 0.05, dad], [wt(372) - 0.05, WORDS[372][1] + 0.12, mia]);
-const carry = (t) => ({ Torso: [0.12, 0, 0], Head: [-0.05, 0.2 * Math.sin(t * 2), 0], LeftArm: [-1.25, 0, 0.42], RightArm: [-1.25, 0, -0.42] });
-const carried = (t) => ({ Torso: [-0.1, 0, 0], Head: [0.1, 0.3 * Math.sin(t * 1.3), 0], LeftArm: [-2.4, 0, 0.5], RightArm: [-2.4, 0, -0.5], LeftLeg: [-1.3, 0, 0.12], RightLeg: [-1.3, 0, -0.12] });
-function dadCarries(x, z, hd, p, t, miaFace = 'scared') {   // Mia rides on Dad's arms, facing his chest
-  put(dad, x, z, hd, p); const f = V(Math.sin(hd), 0, Math.cos(hd));
-  put(mia, x + f.x * 0.42, z + f.z * 0.42, hd + PI, carried(t), miaFace, 0.82 + (p.bob || 0));
+const carry = (t) => ({ Torso: [0.22, 0, 0], Head: [-0.18, 0.2 * Math.sin(t * 2), 0], LeftArm: [0.62, 0, 0.32], RightArm: [0.62, 0, -0.32] });   // piggyback: hands back under her knees
+const carried = (t) => ({ Torso: [0.2, 0, 0], Head: [-0.1, 0.3 * Math.sin(t * 1.3), 0], LeftArm: [-1.6, 0, -0.42], RightArm: [-1.6, 0, 0.42], LeftLeg: [-1.35, 0, 0.42], RightLeg: [-1.35, 0, -0.42] });   // on his back, arms round his neck
+function dadCarries(x, z, hd, p, t, miaFace = 'scared') {   // Harish: Dad carries Mia on his BACK (piggyback) in every clip
+  put(dad, x, z, hd, { ...p, Torso: [0.22, 0, 0], LeftArm: [0.62, 0, 0.32], RightArm: [0.62, 0, -0.32], Head: [-0.18, 0, 0] }); const f = V(Math.sin(hd), 0, Math.cos(hd));
+  put(mia, x - f.x * PIGGY.back, z - f.z * PIGGY.back, hd, carried(t), miaFace, PIGGY.up + (p.bob || 0));
 }
+const PIGGY = { back: Number(q.get('pb') || 0.5), up: Number(q.get('pu') || 0.95) };
 const kneel = (t, ph = 0) => drawing(t * 0.5, ph);
 const scrub = (t) => { const p = drawing(t * 2.2); p.RightArm = [-1.5 + 0.2 * Math.sin(t * 16), 0.35 * Math.sin(t * 8), -0.15]; return p; };
 const slowWalk = (t, ph) => { const p = zwalk(t * 0.6, ph); p.LeftArm = [-0.35, 0, 0.08]; p.RightArm = [-0.3, 0, -0.08]; p.Head = [0.15, 0, 0]; return p; };
@@ -668,28 +680,33 @@ add(Wd(30, 6), 'street', 'night', '"and watched from the window." over his shoul
   
   cm(V(WIN.x + 0.4, WIN.y + 0.9, WIN.z + 1.7), V(WIN.x + 0.45, WIN.y + 0.85, WIN.z + 1.8), V(0.5, 0, lineZ + 1), V(0.5, 0, lineZ + 1.4), 52, u, { clear: false }); });
 const momZFace = (t, base) => { momZ.setFace(base); };
-add(S(31), 'street', 'night', '"At three AM, a zombie walked up to our line." backward track in front of her as she walks up', (t, u) => {
-  clearSpot(-1.4, 1.8); const x = -1.4, z = lerp(OUT(x, 4.5), OUT(x, 0.75), Math.min(1, u * 1.15)); put(momZ, x, z, PI, u < 0.87 ? zwalk(t * 1.4) : slowWalk(0, 0), 4);
-  cm(V(x + 0.3, 1.6, z - 3.4), V(x + 0.3, 1.5, z - 3.0), V(x, 1.2, z), V(x, 1.1, z), 46, u); }, momZ);
-add(S(32), 'street', 'night', '"It didn\'t moan." her calm face; the zombie beside her moans', (t, u) => {
-  clearSpot(-1.4, 1.2); put(momZ, -1.4, OUT(-1.4, 0.75), PI, slowWalk(0, 0), 4);
-  cm(V(-1.6, 1.55, lineZ - 2.6), V(-1.5, 1.6, lineZ - 2.3), V(-1.4, 1.35, OUT(-1.4, 0.75)), V(-1.4, 1.35, OUT(-1.4, 0.75)), 40, u); }, momZ);
-add(S(33), 'street', 'night', '"It didn\'t push." along the line: the others press the wall, her hands stay down', (t, u) => {
-  clearSpot(-1.4, 1.2); put(momZ, -1.4, OUT(-1.4, 0.75), PI, slowWalk(0, 0), 4);
-  cm(V(-3.8, 1.6, lineZ - 1.7), V(-3.5, 1.55, lineZ - 1.6), V(-1.4, 1.0, OUT(-1.4, 0.6)), V(-1.3, 1.0, OUT(-1.3, 0.6)), 46, u); }, momZ);
-add(S(34), 'street', 'night', '"It knelt down, and started drawing." she kneels, the red chalk touches the street', (t, u) => {
-  clearSpot(-1.4, 1.4); const k = clamp01(u * 2.2); put(momZ, -1.4, OUT(-1.4, 0.75), PI, blendPoses(slowWalk(0, 0), kneel(t), k), 5); redStick.visible = true; reveal(DR.school, Math.max(0, u - 0.5) * 0.4, 1.4);
-  cm(V(-0.1, 1.4, lineZ - 1.6), V(-0.2, 1.3, lineZ - 1.4), V(-1.4, 0.6, OUT(-1.4, 0.5)), V(-1.4, 0.45, OUT(-1.4, 0.5)), 46, u); }, momZ);
-add(S(35), 'street', 'night', '"Slow." the red line grows', (t, u) => {
-  clearSpot(-1.4, 1.4); put(momZ, -1.4, OUT(-1.4, 0.75), PI, kneel(t), 5); redStick.visible = true; reveal(DR.school, lerp(0.22, 0.32, u), 1.4);
-  camAt(V(-1.4, lerp(1.9, 1.5, ease(u)), OUT(-1.4, 0.1)), V(-1.4, 0, OUT(-1.4, 0)), 44, { up: V(0, 0, 1), clear: false }); }, momZ);
-add(S(36), 'street', 'night', '"Careful." her face, looking down', (t, u) => {
-  clearSpot(-1.4, 1.4); put(momZ, -1.4, OUT(-1.4, 0.75), PI, kneel(t), 5); redStick.visible = true; reveal(DR.school, 0.34, 1.4);
-  cm(V(-0.7, 1.15, lineZ - 1.6), V(-0.8, 1.1, lineZ - 1.4), V(-1.4, 0.85, OUT(-1.4, 0.75)), V(-1.4, 0.85, OUT(-1.4, 0.75)), 40, u); }, momZ);
-add(S(37), 'street', 'night', '"With a piece of red chalk." the red chalk in her grey hand', (t, u) => {
-  clearSpot(-1.4, 1.4); put(momZ, -1.4, OUT(-1.4, 0.75), PI, kneel(t), 5); redStick.visible = true; reveal(DR.school, lerp(0.36, 0.5, u), 1.4);
-  momZ.root.updateMatrixWorld(true); const hp = redStick.position.clone();
-  cm(hp.clone().add(V(-1.6, 1.5, -1.6)), hp.clone().add(V(-1.4, 1.4, -1.45)), hp.clone().add(V(0, 0.25, 0)), hp.clone().add(V(0, 0.25, 0)), 42, u); }, momZ);
+// Harish v3: long shots, angles alternate right/left and long/close, and Mom visibly DRAWS: she kneels just past the drawing and her
+// chalk hand rides the growing edge of the red line (momDraw keeps her hand on the reveal edge)
+const MOMD_Z = OUT(-1.4, 1.95), schoolTip = (k) => -2.1 + k * 1.4;
+const momDraw = (t, k, f = 5) => { reveal(DR.school, k, 1.4); put(momZ, schoolTip(k) - 0.32, MOMD_Z, PI, kneel(t), f); redStick.visible = true; };
+add(S(31), 'street', 'night', '"At three AM, a zombie walked up to our line." long: she walks up out of the dark, camera on the right', (t, u) => {
+  clearSpot(-1.4, 2.4); const x = -1.4, z = lerp(OUT(x, 6.0), MOMD_Z, Math.min(1, u * 1.15)); put(momZ, x, z, PI, u < 0.87 ? zwalk(t * 1.4) : slowWalk(0, 0), 4);
+  cm(V(x + 1.6, 4.4, lineZ - 4.8), V(x + 1.4, 4.1, lineZ - 4.6), V(x, 1.0, z), V(x, 1.0, z), 50, u); }, momZ);
+add(S(32), 'street', 'night', '"It didn\'t moan." long from the left: her calm face, the zombies beside her moan', (t, u) => {
+  clearSpot(-1.4, 2.4); put(momZ, -1.4, MOMD_Z, PI, slowWalk(0, 0), 4);
+  cm(V(-5.8, 2.9, lineZ - 4.4), V(-5.5, 2.8, lineZ - 4.2), V(-1.4, 1.2, MOMD_Z), V(-1.4, 1.2, MOMD_Z), 50, u); }, momZ);
+add(S(33), 'street', 'night', '"It didn\'t push." wide along the line: the others press the wall, her hands stay down', (t, u) => {
+  clearSpot(-1.4, 2.4); put(momZ, -1.4, MOMD_Z, PI, slowWalk(0, 0), 4);
+  cm(V(0.7, 2.6, lineZ - 3.4), V(0.6, 2.5, lineZ - 3.2), V(-1.4, 0.9, MOMD_Z), V(-1.5, 0.9, MOMD_Z), 50, u); }, momZ);
+add(S(34), 'street', 'night', '"It knelt down, and started drawing." long from the right: she kneels, her chalk starts the red line', (t, u) => {
+  clearSpot(-1.4, 2.8); const k = clamp01(u * 2.2), kd = Math.max(0, (u - 0.45) / 0.55) * 0.14;
+  if (kd <= 0) { put(momZ, schoolTip(0) - 0.32, MOMD_Z, PI, blendPoses(slowWalk(0, 0), kneel(t), k), 5); redStick.visible = true; } else momDraw(t, kd);
+  cm(V(-1.0, 4.8, lineZ - 4.2), V(-1.1, 4.5, lineZ - 4.0), V(-1.6, 0.5, MOMD_Z - 0.5), V(-1.7, 0.4, MOMD_Z - 0.5), 56, u); }, momZ);
+add(S(35), 'street', 'night', '"Slow." top-to-down move: from high over her shoulder down to her kneeling, the red line growing', (t, u) => {
+  clearSpot(-1.4, 2.8); const k = lerp(0.14, 0.28, u); momDraw(t, k); const e = ease(u), hx = schoolTip(k);
+  camAt(mix(V(hx + 0.4, 5.2, MOMD_Z - 0.9), V(hx - 3.6, 2.7, lineZ - 3.9), e), mix(V(hx, 0, MOMD_Z - 0.6), V(hx, 0.5, MOMD_Z - 0.5), e), 54, { up: e < 0.25 ? V(0, 0, -1).lerp(UP, e * 4).normalize() : UP, clear: false }); }, momZ);
+add(S(36), 'street', 'night', '"Careful." from the left side: her face looking down at her drawing', (t, u) => {
+  clearSpot(-1.4, 2.8); const k = lerp(0.28, 0.36, u); momDraw(t, k); const hx = schoolTip(k);
+  cm(V(0.7, 2.0, lineZ - 3.3), V(0.6, 1.95, lineZ - 3.1), V(hx - 0.2, 0.7, MOMD_Z - 0.2), V(hx - 0.2, 0.7, MOMD_Z - 0.2), 52, u); }, momZ);
+add(S(37), 'street', 'night', '"With a piece of red chalk." close: the red chalk in her grey hand, drawing', (t, u) => {
+  clearSpot(-1.4, 2.8); const k = lerp(0.36, 0.5, u); momDraw(t, k);
+  momZ.root.updateMatrixWorld(true); holdStick(momZ); const hp = redStick.position.clone();
+  cm(hp.clone().add(V(1.3, 0.5, -1.9)), hp.clone().add(V(1.15, 0.48, -1.75)), hp.clone().add(V(-0.1, 0.45, 0.25)), hp.clone().add(V(-0.1, 0.45, 0.25)), 46, u); }, momZ);
 add(S(38), 'street', 'night', '"Every night it came back." from the window: she walks up again', (t, u) => {
   clearSpot(-1.4, 1.8); DR.school.visible = true; const x = 3.9, z = lerp(OUT(x, 4), OUT(x, 0.8), u); put(momZ, x, z, PI, zwalk(t * 1.4), 4); clearSpot(3.9, 1.8);
   winGroup.visible = true; camAt(V(WIN.x + 0.8, WIN.y + 0.6, WIN.z + 2.0), V(3.9, 0.8, z), 48, { clear: false }); }, momZ);
@@ -716,7 +733,8 @@ add(Wd(45, 6), 'street', 'storm', '"gone by midnight." Dad at the window, worrie
 add(S(46), 'street', 'storm', '"The sirens started." low angle up the pole, the siren flashing', (t, u) => {
   sirenOn(t, true); const s = siren.position; cm(V(s.x - 3, 1.2, s.z + 4.5), V(s.x - 2.6, 1.4, s.z + 4.2), V(s.x, 10.0, s.z), V(s.x, 10.3, s.z), 50, u, { clear: false }); });
 add(S(47), 'street', 'storm', '"The first drops hit the street." ground level, rain starts', (t, u) => {
-  sirenOn(t, true); RAIN.go(t, camera.position, { R: 10 }); cm(V(-1.0, 0.3, lineZ + 0.9), V(-0.8, 0.35, lineZ + 0.8), V(4, 0.2, lineZ + 1.2), V(4, 0.25, lineZ + 1.1), 48, u); });
+  sirenOn(t, true); RAIN.go(t, camera.position, { R: 10 }); // Harish v3: a standing viewer's eye-level view that rises into a 45-degree drone over the street as the rain starts
+  const e = ease(u); camAt(mix(V(-1.2, 1.6, lineZ - 0.8), V(-5.5, 9.5, lineZ - 5.5), e), mix(V(3.5, 1.1, lineZ + 3.5), V(1.5, 0, lineZ + 3.0), e), 52); });
 add(S(48), 'street', 'storm', '"And the lines began to melt." our line close, washing away under the rain', (t, u) => {
   sirenOn(t, true); for (const c of T.circles) c.mesh.material.opacity = lerp(0.85, 0.12, ease(u));
   cm(V(-3.0, 3.4, lineZ - 3.2), V(-2.4, 3.2, lineZ - 2.8), V(0, 0, lineZ + 0.4), V(0.2, 0, lineZ + 0.4), 48, u); });
@@ -725,9 +743,12 @@ add(S(48), 'street', 'storm', '"And the lines began to melt." our line close, wa
 const melt = () => { for (const c of T.circles) c.mesh.material.opacity = 0.12; };
 add(S(49), 'street', 'storm', '"Dad grabbed Mia." Dad scoops her up in the yard', (t, u) => {
   melt(); sirenOn(t, true); const k = ease(clamp01(u * 1.6));
-  put(dad, -0.6, IN(-0.6, 1.8), 0.3, blendPoses(CLIPS.idle(t), carry(t), k), 'determined');
-  if (k < 0.5) put(mia, -0.2, IN(-0.2, 1.3), PI + 0.3, CLIPS.scared(t), 'scared'); else dadCarries(-0.6, IN(-0.6, 1.8), 0.3, carry(t), t);
-  cm(V(2.4, 2.6, OUT(2.4, 2.4)), V(2.0, 2.4, OUT(2.0, 2.0)), V(-0.5, 1.0, IN(-0.5, 1.6)), V(-0.5, 1.0, IN(-0.5, 1.6)), 48, u, { hh: 0.03 }); }, dad);
+  clearSpot(0.5, 4.5);
+  // Harish v3: no hands on her face: Mia stands at Dad's back and climbs up onto it (piggyback), Dad's hands go under her legs
+  const hd = 0.3, dx = -0.6, dz = IN(-0.6, 1.8), f = V(Math.sin(hd), 0, Math.cos(hd)), up = ease(clamp01((u - 0.12) / 0.5));
+  put(dad, dx, dz, hd, blendPoses(CLIPS.idle(t), carry(t), k), 'determined');
+  put(mia, dx - f.x * lerp(0.75, PIGGY.back, up), dz - f.z * lerp(0.75, PIGGY.back, up), hd, blendPoses(CLIPS.scared(t), carried(t), up), 'scared', PIGGY.up * up);
+  cm(V(3.4, 7.2, OUT(3.4, 4.6)), V(2.9, 6.6, OUT(2.9, 4.0)), V(-0.5, 0.8, IN(-0.5, 1.6)), V(-0.5, 0.8, IN(-0.5, 1.6)), 50, u, { hh: 0.02 }); }, dad);   // Harish v3: 45-degree drone
 add(S(50), 'street', 'storm', '"I grabbed the chalk." Jake snatches the chalk box from the step', (t, u) => {
   melt(); sirenOn(t, true); put(jake, DOOR.x - 0.3, DOOR.z + 1.4, PI, { ...CLIPS.idle(t), Torso: [0.4 * (1 - u), 0, 0], RightArm: [lerp(-1.4, -0.6, ease(u)), 0, -0.1] }, 'determined');
   cm(V(DOOR.x + 2.2, 1.6, DOOR.z + 4.0), V(DOOR.x + 1.9, 1.6, DOOR.z + 3.7), V(DOOR.x - 0.3, 0.8, DOOR.z + 1.4), V(DOOR.x - 0.3, 0.9, DOOR.z + 1.4), 46, u, { hh: 0.03 }); }, jake);
@@ -834,10 +855,12 @@ add(S(76), 'school', 'storm', '"Dad held her back." Dad\'s hands on her shoulder
   cm(V(169.2, 1.7, SAFE_Z + 2.6), V(169.0, 1.7, SAFE_Z + 2.3), V(166.3, 1.0, SAFE_Z + 0.3), V(166.3, 1.0, SAFE_Z + 0.3), 44, u, { clear: false }); }, dad);
 add(S(77), 'school', 'storm', '"The zombie looked at us" over the family: slow push onto her', (t, u) => {
   momAtLine(t > Wd(77, 5) ? 6 : 4); inCircle(t, ['worried', 'worried', 'crying']); mia.root.position.z = SAFE_Z + 0.6;
-  cm(V(163.6, 3.0, SAFE_Z - 3.4), V(164.2, 2.6, SAFE_Z - 2.2), V(MOMX, 1.35, SOUTH + 0.5), V(MOMX, 1.35, SOUTH + 0.5), 42, u, { clear: false }); }, momZ);
+  // Harish v3: picks up where "Dad held her back" ended and arcs round behind the family onto her (one continuous move)
+  { const e = ease(u), a = lerp(0.0, 1.0, e), c0 = V(166.3, 0, SAFE_Z + 0.2), r = lerp(3.2, 3.6, e), ang = lerp(0.95, 2.75, e);
+    camAt(V(c0.x + Math.sin(ang) * r, lerp(1.7, 2.5, e), c0.z + Math.cos(ang) * r), mix(V(166.3, 1.0, SAFE_Z + 0.3), V(MOMX, 1.3, SOUTH + 0.5), ease(clamp01(u * 1.4))), 46, { clear: false }); } }, momZ);
 add(Wd(77, 5), 'school', 'storm', '"for a long time." reverse: the three of them, looking back', (t, u) => {
   momAtLine(6); inCircle(t, ['worried', 'worried', 'crying'], 0); mia.root.position.z = SAFE_Z + 0.6;
-  cm(V(167.7, 2.2, SOUTH + 2.4), V(167.6, 2.15, SOUTH + 2.1), V(165.4, 1.1, SAFE_Z), V(165.4, 1.1, SAFE_Z), 46, u, { clear: true }); }, jake);
+  cm(V(MOMX + 5.2, 1.7, SOUTH - 0.9), V(MOMX + 4.9, 1.65, SOUTH - 0.8), V(165.9, 1.0, SOUTH - 0.8), V(165.9, 1.0, SOUTH - 0.8), 50, u, { clear: false }); }, momZ);   // Harish v3: side angle, she looks at them
 const CHALK0 = V(MOMX - 0.1, 0.05, SOUTH + 0.3), CHALK1 = V(166.4, 0.05, SAFE_Z + 1.25);
 add(S(78), 'school', 'storm', '"Then it set the red chalk on the ground," she kneels and lays it down', (t, u) => {
   inCircle(t, ['stare', 'stare', 'stare']); mia.root.position.z = SAFE_Z + 0.6; const k = clamp01(u * 1.8);
@@ -845,8 +868,9 @@ add(S(78), 'school', 'storm', '"Then it set the red chalk on the ground," she kn
   cm(V(168.9, 1.3, SOUTH - 1.3), V(168.7, 1.2, SOUTH - 1.2), V(MOMX, 0.6, SOUTH + 0.4), V(MOMX, 0.5, SOUTH + 0.4), 46, u, { clear: false }); }, momZ);
 add(Wd(78, 8), 'school', 'storm', '"and slid it across the line to Mia." ground level: the red chalk slides over the line to her', (t, u) => {
   inCircle(t, ['stare', 'stare', 'shocked']); mia.root.position.z = SAFE_Z + 0.6; put(momZ, MOMX, SOUTH + 0.5, PI, kneel(0.2), 6);
-  const k = ease(clamp01((u - 0.1) / 0.6)); redStick.visible = true; redStick.position.copy(mix(CHALK0, CHALK1, k)); redStick.rotation.set(0, 0, PI / 2); sticks.delete(momZ);
-  camAt(V(167.9, lerp(1.7, 1.6, u), SAFE_Z - 0.9), V(166.5, 0.3, SOUTH + 0.2), 48, { clear: false }); }, mia);
+  const k = ease(clamp01((u - 0.1) / 0.6)); redStick.visible = true; redStick.position.copy(mix(CHALK0, CHALK1, k)); redStick.position.y = 0.09; redStick.rotation.set(0, 0, PI / 2); redStick.scale.setScalar(4.2); sticks.delete(momZ);
+  if (k > 0.75) put(mia, 166.4, SAFE_Z + 0.6, 0, blendPoses(CLIPS.idle(t), kneel(t), clamp01((k - 0.75) * 4)), 'shocked');   // Mia bends down to take it
+  camAt(V(lerp(169.5, 169.2, u), 0.85, SOUTH - 0.55), V(166.45, 0.25, SOUTH - 0.55), 50, { clear: false }); }, mia);   // Harish v3: low side view across the slide path: her hand, the red line, Mia's feet
 add(S(79), 'school', 'storm', '"And it walked back out into the rain." from inside: she leaves through the crowd', (t, u) => {
   inCircle(t, ['worried', 'worried', 'crying']); mia.root.position.z = SAFE_Z + 0.6; redStick.visible = true; redStick.position.copy(CHALK1); redStick.rotation.set(0, 0, PI / 2);
   const z = momWalkZ(1 - u * 0.75); put(momZ, MOMX, z, 0, slowWalk(t, 0), 4); RAIN.go(t, V(MOMX, 4, SOUTH + 9), { R: 12 });
@@ -859,26 +883,30 @@ add(S(81), 'street', 'dawn', '"Now Mia draws with red chalk." Mia drawing in red
   miaStickMat.color.setHex(0xd8332e); put(mia, -1.5, IN(-1.5, 2.0), 0.2, drawing(t, 1.7), 'happy'); reveal(DR.fam, 1, 1.5); DR.fam.material.color.setHex(0xffffff);
   cm(V(1.8, 1.6, IN(1.8, 3.4)), V(1.5, 1.5, IN(1.5, 3.2)), V(-1.2, 0.4, IN(-1.2, 1.6)), V(-1.2, 0.35, IN(-1.2, 1.6)), 50, u); }, mia);
 add(S(82), 'street', 'dawn', '"And every morning," the family comes out of the door', (t, u) => {
-  put(dad, DOOR.x - 0.4, lerp(DOOR.z - 0.3, DOOR.z + 1.2, u), -0.15, CLIPS.walk(t), 'happy', lerp(0.48, 0, clamp01(u * 1.5)));
-  put(jake, DOOR.x + 0.7, lerp(DOOR.z - 0.6, DOOR.z + 0.9, u), -0.2, CLIPS.walk(t + 0.3), 'happy', lerp(0.48, 0, clamp01(u * 1.3)));
-  put(mia, DOOR.x - 1.3, lerp(DOOR.z - 0.6, DOOR.z + 0.7, u), -0.1, CLIPS.walk(t + 0.1), 'happy', lerp(0.48, 0, clamp01(u * 1.2)));
+  // Harish v3: no legs through the porch steps: they are already down on the path, walking out from the foot of the steps
+  put(dad, DOOR.x - 0.4, lerp(DOOR.z + 1.5, DOOR.z + 3.0, u), -0.15, CLIPS.walk(t), 'happy');
+  put(jake, DOOR.x + 0.7, lerp(DOOR.z + 1.2, DOOR.z + 2.7, u), -0.2, CLIPS.walk(t + 0.3), 'happy');
+  put(mia, DOOR.x - 1.3, lerp(DOOR.z + 1.2, DOOR.z + 2.5, u), -0.1, CLIPS.walk(t + 0.1), 'happy');
   cm(V(DOOR.x - 1.5, 1.7, DOOR.z + 6.4), V(DOOR.x - 1.3, 1.7, DOOR.z + 6.0), V(DOOR.x, 1.1, DOOR.z), V(DOOR.x, 1.1, DOOR.z + 0.6), 46, u); }, jake);
-add(Wd(82, 3), 'street', 'dawn', '"outside our circle," high: the line, and a red picture past it', (t, u) => {
-  clearSpot(1.3, 2.0); DR.hands.visible = true; fam3(t, [0.0, 1.0, 2.0], IN(1.0, 1.6), 0, ['happy', 'happy', 'happy']);
-  clearSpot(0.5, 3.5); camAt(V(lerp(-2.0, -1.4, u), 8.6, lineZ + 6.2), V(1.1, 0, lineZ - 0.4), 44, { clear: false }); }, jake);
-add(Wd(82, 8), 'street', 'dawn', '"there\'s one new picture waiting for us." they look down at it', (t, u) => {
-  clearSpot(1.3, 2.0); DR.hands.visible = true; for (const c of [dad, jake, mia]) {} fam3(t, [0.2, 1.1, 2.0], IN(1.1, 0.9), 0, ['relieved', 'happy', 'happy']);
-  [dad, jake, mia].forEach(c => c.p.Head.rotation.x = 0.45);
-  cm(V(1.4, 0.7, OUT(1.4, 3.2)), V(1.4, 0.75, OUT(1.4, 2.9)), V(1.1, 0.9, IN(1.1, 0.9)), V(1.1, 0.9, IN(1.1, 0.9)), 52, u); }, jake);
-add(S(83), 'street', 'dawn', '"Always the same one." top-down on the red picture, slow turn', (t, u) => insert(DR.hands, u, 0.15));
-add(S(84), 'street', 'dawn', '"Our family, holding hands." closer, across the joined hands', (t, u) => {
-  DR.hands.visible = true; clearSpot(1.3, 2.0); const p = DR.hands.position, x = p.x + lerp(-0.45, 0.05, ease(u)); camAt(V(x, 2.1, p.z), V(x, 0, p.z), 46, { up: V(0, 0, -1), clear: false }); });
-add(S(85), 'street', 'dawn', '"And Mom always draws herself" on Mom outside the drawn circle', (t, u) => {
-  DR.hands.visible = true; clearSpot(1.3, 2.0); const p = DR.hands.position, x = p.x + 0.5; camAt(V(x, lerp(1.7, 1.85, u), p.z), V(x, 0, p.z), 46, { up: V(0, 0, -1), clear: false }); });
-add(Wd(85, 5), 'street', 'dawn', '"just outside the line." pull up: family inside, the picture outside, a yellow cardigan far down the street', (t, u) => {
-  clearSpot(1.3, 4.5); DR.hands.visible = true; fam3(t, [0.2, 1.1, 2.0], IN(1.1, 0.9), 0, ['happy', 'happy', 'happy']);
-  put(momZ, 34, 3.5, -PI / 2 - 0.3, slowWalk(t, 0), 4);
-  const e = ease(u); camAt(V(lerp(1.2, 4, e), lerp(3.0, 22, e), lerp(OUT(1.2, 2.4), 22, e)), mix(V(1.2, 0, OUT(1.2)), V(10, 0, -4), e), 50, { clear: false }); }, jake);
+// Harish v3: the ending is ONE continuous drone move: behind the family (short) -> up to a 45-degree drone (long, whole drawing) -> wider
+// -> down to straight over the drawing -> close on Mom's figure -> the final pull-up. Catmull-Rom through keyframes, no cuts, no auto-fit.
+const ENDK = (() => { const H = DR.hands.position, T = [Wd(82, 3), Wd(82, 8), S(83), S(84), S(85), Wd(85, 5), UPTO];
+  const P = [V(1.2, 1.8, H.z + 3.2), V(2.2, 7.6, H.z + 5.6), V(1.3, 13.5, H.z + 6.8), V(H.x, 3.1, H.z + 0.05), V(H.x + 0.5, 1.95, H.z + 0.03), V(H.x + 0.4, 3.4, H.z + 1.4), V(4, 22, 22)];
+  const L = [V(1.15, 0.7, IN(1.1, 0.9)), V(1.2, 0, H.z - 1.5), V(1.2, 0, H.z - 1.9), H.clone(), V(H.x + 0.5, 0, H.z), V(H.x + 0.3, 0, H.z), V(10, 0, -4)];
+  return { T, P: new THREE.CatmullRomCurve3(P, false, 'centripetal'), L: new THREE.CatmullRomCurve3(L, false, 'centripetal') }; })();
+function endCam(t) { const T = ENDK.T; let i = 0; while (i < T.length - 2 && t >= T[i + 1]) i++;
+  const f = clamp01((t - T[i]) / (T[i + 1] - T[i])), g = (i + (i === T.length - 2 ? ease(f) : f)) / (T.length - 1);
+  const p = ENDK.P.getPoint(g), l = ENDK.L.getPoint(g), d = l.clone().sub(p).normalize(), w = clamp01((Math.abs(d.y) - 0.85) / 0.13);
+  camAt(p, l, 48, { up: UP.clone().multiplyScalar(1 - w).add(V(0, 0, -1).multiplyScalar(w)).normalize(), clear: false }); }
+function endScene(t) { clearSpot(1.3, 5.5); for (const c of CROWD) if (c.kind === 'road' && Math.abs(c.root.position.x - 1.5) < 6 && c.root.position.z < lineZ + 9) hideX(c); DR.hands.visible = true; fam3(t, [0.2, 1.1, 2.0], IN(1.1, 0.9), 0, ['happy', 'happy', 'happy']);
+  [dad, jake, mia].forEach(c => c.p.Head.rotation.x = 0.4); put(momZ, 34, 3.5, -PI / 2 - 0.3, slowWalk(t, 0), 4); endCam(t); }
+add(Wd(82, 3), 'street', 'dawn', '"outside our circle," behind the family, the red picture past the line (start of the one-take drone move)', (t, u) => endScene(t), jake);
+add(Wd(82, 8), 'street', 'dawn', '"there\'s one new picture waiting for us." rising to a 45-degree drone: family + the whole picture', (t, u) => endScene(t), jake);
+add(S(83), 'street', 'dawn', '"Always the same one." wider drone, then gliding down over the picture', (t, u) => endScene(t), jake);
+add(S(84), 'street', 'dawn', '"Our family, holding hands." straight over the picture, the joined hands', (t, u) => endScene(t), jake);
+add(S(85), 'street', 'dawn', '"And Mom always draws herself" close on Mom outside the drawn circle', (t, u) => endScene(t), jake);
+add(Wd(85, 5), 'street', 'dawn', '"just outside the line." the pull-up: family inside, the picture outside, a yellow cardigan far down the street', (t, u) => endScene(t), jake);
+for (let k = SH2.length - 6; k < SH2.length; k++) SH2[k].nofit = true;
 SH2.forEach((s, i) => s.t1 = i + 1 < SH2.length ? SH2[i + 1].t0 : UPTO);
 SCHOOL.forEach(c => c.home = [c.root.position.x, c.root.position.z]);
 
@@ -899,24 +927,28 @@ const _cu = new THREE.Vector3();
 function fitsAll(S) { camera.updateMatrixWorld(true); _cu.set(0, 1, 0).applyQuaternion(camera.quaternion);
   for (const s of S) { const a = s.top.clone().project(camera), b = s.waist.clone().project(camera);
     const h0 = s.head.clone().project(camera), h1 = s.head.clone().addScaledVector(_cu, 0.3).project(camera), hd = 2 * Math.hypot(h1.x - h0.x, h1.y - h0.y);
-    if (a.z > 1 || a.y > 0.86 || b.y < -0.93 || Math.abs(a.x) > 0.9 || a.y - b.y > 0.95 || hd > 0.3) return false; } return true; }
+    if (a.z > 1 || a.y > 0.86 || b.y < -0.93 || Math.abs(a.x) > 0.9 || a.y - b.y > 0.72 || hd > 0.19) return false; } return true; }
 const inRoof = (p) => p.x > 152.5 && p.x < 179.5 && p.z > -25.5 && p.z < -2.5;
 function measurePull(sh) { if (sh.nofit || sh.place === 'kitchen') return 0; const S = subjectPts(); if (!S.length) return 0;
   camera.getWorldDirection(_f); const under = sh.place === 'school' && camera.position.y < 4.45; let k = 0;
-  for (; k < 40 && !fitsAll(S); k++) { camera.position.addScaledVector(_f, -0.2); if (blocked(camera.position)) { camera.position.addScaledVector(_f, 0.2); break; } if (camera.position.y < 0.25) camera.position.y = 0.25; if (under && inRoof(camera.position)) camera.position.y = Math.min(camera.position.y, 4.2); }
+  for (; k < 60 && !fitsAll(S); k++) { if (!pullStep(sh, under)) break; }
   return k; }
+// one pull-back step: back off along the lens axis; in the crowded school yard widen the lens instead, so the camera never backs into the horde
+function pullStep(sh, under) {
+  if (sh.place === 'school') { if (camera.fov >= 78) return false; camera.fov += 1.1; camera.position.addScaledVector(_f, -0.05); camera.updateProjectionMatrix(); return true; }
+  camera.position.addScaledVector(_f, -0.2); if (blocked(camera.position)) { camera.position.addScaledVector(_f, 0.2); return false; } if (camera.position.y < 0.25) camera.position.y = 0.25; if (under && inRoof(camera.position)) camera.position.y = Math.min(camera.position.y, 4.2); return true; }
 function applyPull(sh, k) { if (!k || sh.nofit || sh.place === 'kitchen') return; camera.getWorldDirection(_f); const under = sh.place === 'school' && camera.position.y < 4.45;
-  for (let i = 0; i < k; i++) { camera.position.addScaledVector(_f, -0.2); if (blocked(camera.position)) { camera.position.addScaledVector(_f, 0.2); break; } if (camera.position.y < 0.25) camera.position.y = 0.25; if (under && inRoof(camera.position)) camera.position.y = Math.min(camera.position.y, 4.2); }
+  for (let i = 0; i < k; i++) if (!pullStep(sh, under)) break;
   camera.updateMatrixWorld(true); }
 function collectHides(sh, hideC, hideH) {
   if (sh.place === 'kitchen') return; camera.updateMatrixWorld(true);
   const S = sh.nofit ? [] : subjectPts(), cp = camera.position, NEAR = sh.keepNear ? 1.6 : 2.6;
   for (const c of CROWD) { if (!c.root.visible) continue; _q.copy(c.root.position); _q.y = Math.min(1.0, Math.max(0.3, cp.y));
-    if (cp.distanceTo(_q) < NEAR) { hideC.add(c); continue; }
+    if (cp.distanceTo(_q) < NEAR || (cp.y < 5 && Math.hypot(_q.x - cp.x, _q.z - cp.z) < NEAR)) { hideC.add(c); continue; }
     for (const s of S) { _sg2.set(cp, s.head); _sg2.closestPointToPoint(_q, true, _q2); if (_q2.distanceTo(_q) < 0.85 && _q.distanceTo(s.head) > 0.9) { hideC.add(c); break; } } }
   [HORDE, HORDE2].forEach((H, j) => { if (!H.meshes[0].visible) return; const I = H.info;
     for (let i = 0; i < I.length; i++) { const p = I[i]; const dx = p.x - cp.x, dz = p.z - cp.z; if (dx * dx + dz * dz > 400) continue;
-      _q.set(p.x, Math.min(1.0, Math.max(0.3, cp.y)), p.z); let hide = cp.distanceTo(_q) < NEAR;
+      _q.set(p.x, Math.min(1.0, Math.max(0.3, cp.y)), p.z); let hide = cp.distanceTo(_q) < NEAR || (cp.y < 5 && dx * dx + dz * dz < NEAR * NEAR);
       if (!hide) for (const s of S) { _sg2.set(cp, s.head); _sg2.closestPointToPoint(_q, true, _q2); if (_q2.distanceTo(_q) < 0.85 && _q.distanceTo(s.head) > 0.9) { hide = true; break; } }
       if (hide) hideH[j].add(i); } });
 }
@@ -939,6 +971,7 @@ function update2(t) {
   if ((sh.mood === 'storm' && t >= S(47)) || sh.mood === 'rain') RAIN.go(t, camera.position, { R: P === 'school' ? 20 : 16 });
   faceLight(sh.hero, sh.mood === 'night' || sh.mood === 'storm' ? { k: 34, r: 30 } : {});
   for (const c of sticks.keys()) if (!(c === momZ && sh.t0 >= Wd(78, 8))) holdStick(c);
+  cullNearGrass();
 }
 function stage2(t, sh, u) {
   T.grass.forEach(g => g.visible = true); resetPlaces();
@@ -953,10 +986,15 @@ function stage2(t, sh, u) {
     if (c.kind === 'line') p = reach(t * c.sp, c.ph); else if (c.kind === 'school') p = wall(t * c.sp, c.ph); else if (c.kind === 'alley') p = reach(t * c.sp * 1.6, c.ph); else p = shamble(t * c.sp, c.ph, c.tilt);
     for (const j of J) c.parts[j].rotation.set(...(p[j] || [0, 0, 0])); }
   HORDE.update(t); HORDE2.update(t);
+  // Harish v3: Mom never walks through bodies: a clear lane opens in the school crowd along her path (from "one walked through the crowd")
+  if (P === 'school' && t >= S(71) && t < S(80)) { const zl = SC.z + SR - 0.4;
+    for (const c of SCHOOL) if (c.root.visible && Math.abs(c.root.position.x - MOMX) < 0.95 && c.root.position.z > zl) c.root.visible = false;
+    const I = HORDE2.info; let any = false; for (let i = 0; i < I.length; i++) if (Math.abs(I[i].x - MOMX) < 0.95 && I[i].z > zl && I[i].z < zl + 14) { for (const m of HORDE2.meshes) m.setMatrixAt(i, _zero); any = true; }
+    if (any) for (const m of HORDE2.meshes) m.instanceMatrix.needsUpdate = true; }
   ourRing.prog.value = 1; ourRing.start.value = 0; ourRing.gapW.value = 0; gapRing.gapW.value = 0;
   if (sh.mood === 'storm' && t >= S(47)) RAIN.go(t, camera.position);
   if (sh.mood === 'rain') RAIN.go(t, camera.position);
-  sticks.set(momZ, redStick);
+  sticks.set(momZ, redStick); redStick.scale.setScalar(1.6);   // a chalk stick big enough to read at long-shot distance
   sh.run(t, u);
 }
 window.SHOTS2 = SH2.map(s => [s.t0, s.t1, s.name]);
@@ -964,7 +1002,8 @@ window.SHOTS2 = SH2.map(s => [s.t0, s.t1, s.name]);
 // stills check: ?shot=N&u=0.5 freezes one moment
 mountCinematic({ duration: UPTO, composer, overlay, update });
 window.SHOTS = SHOTS.map(s => [s.t0, s.t1, s.name]);
-window.DBG = () => ({ crowd: CROWD.length, horde: farSpots.length, cam: camera.position.toArray().map(v => +v.toFixed(2)) });
+window.GAPDBG = () => { const w = GAPC.mesh.getWorldPosition(new THREE.Vector3()); return { gx: GAPC.x, gz: GAPC.z, R: CIRCLE_R, vis: GAPC.mesh.visible, par: GAPC.mesh.parent && GAPC.mesh.parent.visible, w: w.toArray(), prog: gapRing.prog.value, gw: gapRing.gapW.value, lineZ }; };
+window.DBG = () => ({ plan: (() => { const sh = SH2.find(s => Tnow >= s.t0 && Tnow < s.t1); return sh && sh.plan ? [sh.name.slice(0, 30), sh.plan.k, sh.plan.hideC.size, sh.plan.hideH[0].size, sh.plan.hideH[1].size, sh.nofit] : null; })(), crowd: CROWD.length, horde: farSpots.length, cam: camera.position.toArray().map(v => +v.toFixed(2)) });
 </script>
 </body>
 </html>
