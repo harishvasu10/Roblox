@@ -86,6 +86,29 @@ export function chalkDrawing(kind, { color = '#d8332e', size = 1.4, seed: s0 = 3
     if (kind === 'arrow') { g.lineWidth = 40; L([[150, 512], [850, 512]]); L([[650, 330], [870, 512], [650, 694]]); }
     if (kind === 'family') { person(250, 0); person(430, 0); person(590, 0, true); person(760, 0, true);
       L([[310, 600], [370, 600]]); L([[490, 600], [540, 610]]); L([[640, 610], [700, 610]]); }
+    if (kind === 'sun') { O(512, 512, 170); for (let k = 0; k < 12; k++) { const a = k / 12 * 6.28; L([[512 + Math.cos(a) * 230, 512 + Math.sin(a) * 230], [512 + Math.cos(a) * 340, 512 + Math.sin(a) * 340]]); }
+      g.beginPath(); g.arc(460, 480, 16, 0, 6.28); g.arc(564, 480, 16, 0, 6.28); g.fill(); g.beginPath(); g.arc(512, 540, 70, 0.3, Math.PI - 0.3); g.stroke(); }
+    if (kind === 'cat') { O(512, 430, 150); L([[400, 330], [380, 190], [470, 290]]); L([[624, 330], [644, 190], [554, 290]]);
+      g.beginPath(); g.arc(460, 420, 14, 0, 6.28); g.arc(564, 420, 14, 0, 6.28); g.fill(); L([[512, 460], [490, 490]]); L([[512, 460], [534, 490]]);
+      for (const sy of [-1, 1]) { L([[440, 470], [300, 470 + sy * 30]]); L([[584, 470], [724, 470 + sy * 30]]); }
+      g.beginPath(); g.ellipse(512, 760, 150, 180, 0, 0, 6.28); g.stroke(); L([[650, 820], [820, 700], [860, 560]]); }
+    // Mia's family: Dad (tall, round glasses), Me (spiky hair), Her (pigtails), Mom (long hair + a flower)
+    if (kind === 'mfamily' || kind === 'hands') {
+      const fig = (x, k, extra) => { const hy = 700 - 330 * k, r = 46 * k; O(x, hy, r); L([[x, hy + r], [x, 860 - 110 * (1 - k)]]);
+        L([[x, 860 - 110 * (1 - k)], [x - 50 * k, 965]]); L([[x, 860 - 110 * (1 - k)], [x + 50 * k, 965]]);
+        if (kind === 'hands') { L([[x - 95 * k, hy + 150 * k], [x, hy + 110 * k], [x + 95 * k, hy + 150 * k]]); } else { L([[x - 70 * k, hy + 140 * k], [x + 70 * k, hy + 140 * k]]); }
+        extra(x, hy, r); };
+      const glasses = (x, y, r) => { g.lineWidth = 12; O(x - r * 0.4, y, r * 0.3); O(x + r * 0.4, y, r * 0.3); g.lineWidth = 26; };
+      const spikes = (x, y, r) => { for (let k = -2; k <= 2; k++) L([[x + k * r * 0.35, y - r * 0.9], [x + k * r * 0.45, y - r * 1.5]]); };
+      const pig = (x, y, r) => { O(x - r * 1.3, y - r * 0.4, r * 0.4); O(x + r * 1.3, y - r * 0.4, r * 0.4); };
+      const momF = (x, y, r) => { L([[x - r, y - r * 0.3], [x - r * 1.3, y + r * 1.6]]); L([[x + r, y - r * 0.3], [x + r * 1.3, y + r * 1.6]]);
+        for (let k = 0; k < 5; k++) { const a = k / 5 * 6.28; O(x + r * 1.1 + Math.cos(a) * r * 0.32, y - r * 0.9 + Math.sin(a) * r * 0.32, r * 0.2); } };
+      if (kind === 'mfamily') { fig(190, 1, glasses); fig(400, 0.72, spikes); fig(580, 0.6, pig); fig(800, 1, momF); }
+      else {   // holding hands inside a drawn circle, Mom just outside it
+        g.beginPath(); g.ellipse(400, 640, 330, 380, 0, 0, 6.28); g.stroke();
+        fig(210, 0.9, glasses); fig(400, 0.66, spikes); fig(570, 0.56, pig); fig(860, 0.9, momF);
+        g.lineWidth = 14; L([[770, 600], [745, 610]]); g.lineWidth = 26; }
+    }
     g.globalAlpha = 1; g.globalCompositeOperation = 'destination-out';
     let s = s0 * 104729; const rr = () => (s = (s * 16807) % 2147483647) / 2147483647;
     for (let i = 0; i < 9000; i++) { g.fillStyle = `rgba(0,0,0,${0.3 + rr() * 0.6})`; g.fillRect(rr() * N, rr() * N, 2 + rr() * 3, 2 + rr() * 3); }
