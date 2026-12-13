@@ -10,14 +10,18 @@
 </head>
 <body>
 <script type="module">
-// Short #4 "The Red Chalk" (SensBlox style). PLACE 1 = the street in the morning, 0:00-0:14 (sentences 1-7).
+// Short #4 "The Red Chalk". PLACE 1 v2 = the street at sunrise, 0:00-0:14 (sentences 1-7), re-shot in SensBlox's camera style:
+//   rocket pull-back from the hero to a drone wide, ground-level line shot, top-down on the ring of zombies, backward tracking
+//   in front of a walking zombie, worm's-eye up past the zombies to the towers, crane-down glide over the horde, orbit around
+//   the kids, top-down insert, low tracking with Dad, handheld dutch follow through the gap.
 // Every shot is timed to the voice (web/short04_words_raw.json = [start, end, script word] for all 453 words of Take A).
-// ?upto=SECONDS limits the render (place-by-place approval). ?nocap=1 hides the review captions.
+// ?upto=SECONDS limits the render. ?nocap=1 hides the review captions. ?shot=N&u=0..1 is used by the stills check.
 import * as THREE from 'three';
 import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
-import { W, H, loadCharacter, useGooglyFaces, CLIPS, blendPoses, ease, easeOut, clamp01, lerp } from './lib/roblox.js';
+import { W, H, loadCharacter, useGooglyFaces, CLIPS, blendPoses, ease, easeOut, clamp01, lerp, talkFace } from './lib/roblox.js';
 import { plasticize, cinematicComposer, mountCinematic, popCaptions } from './lib/look.js';
-import { buildTown, placeCrowd, chalkDrawing, ringAngle, CIRCLE_R as CR0, CIRCLE_SX, TOWN_K as K } from './short04/town.js';
+import { buildTown, placeCrowd, ringAngle, CIRCLE_R as CR0, CIRCLE_SX, TOWN_K as K } from './short04/town.js';
+import { buildCity, massCrowd, insideAny } from './short04/city.js';
 const CIRCLE_R = CR0 * K;
 
 const PI = Math.PI;
@@ -30,7 +34,7 @@ renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadow
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 document.body.appendChild(renderer.domElement);
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(50, W / H, 0.05, 900);
+const camera = new THREE.PerspectiveCamera(50, W / H, 0.05, 1600);
 await useGooglyFaces();
 
 // ---------- voice clock ----------
@@ -38,37 +42,75 @@ const WORDS = await (await fetch(new URL('short04_words_raw.json', location.href
 const SENT = []; { let cur = null; WORDS.forEach((w, i) => { if (!cur) { cur = { t0: w[0], i0: i }; } if (/[.?!]"?$/.test(w[2])) { cur.t1 = w[1]; cur.i1 = i; SENT.push(cur); cur = null; } }); }
 const wt = (i) => WORDS[i][0];                    // start time of script word i
 const S = (k) => SENT[k].t0;                      // start time of sentence k
+// faces (Version Six rule): mouths follow the loudness of the voice, ONLY for the character saying those words
+// (narration is Jake's voice-over, so nobody moves their mouth on it); faces change on the important words.
+const LOUD = await (await fetch(new URL('short04_loud.json', location.href))).json();
+const SPEAKS = [];                                // [t0, t1, character] spoken on camera; place 1 has none (Dad's "Raiders" line is the first)
+const wordAt = (t) => { let i = 0; while (i + 1 < WORDS.length && WORDS[i + 1][0] <= t) i++; return i; };
+function face(c, base, t, keys = []) {            // keys: [[wordIndex, face], ...] -> the face switches on that word
+  let f = base; const wi = wordAt(t); for (const [k, kf] of keys) if (wi >= k && t >= WORDS[k][0]) f = kf;
+  const sp = SPEAKS.find(x => x[2] === c && t >= x[0] && t < x[1]);
+  c.setFace(sp ? talkFace(f, LOUD[Math.min(LOUD.length - 1, Math.round(t * 30))] || 0) : f); }
 
-// ---------- sky (morning for place 1) ----------
+// ---------- golden sunrise: low sun from the east end of the street (+x), warm haze ----------
+const SUN_DIR = new THREE.Vector3(34, 26, 22).normalize();   // mid-morning, Roblox-style white sun
 const pmrem = new THREE.PMREMGenerator(renderer);
 const hdr = await new RGBELoader().loadAsync(new URL('../assets/hdri/spruit_sunrise_1k.hdr', location.href).href); hdr.mapping = THREE.EquirectangularReflectionMapping;
-scene.background = hdr; scene.environment = pmrem.fromEquirectangular(hdr).texture; scene.environmentIntensity = 0.85;
-scene.backgroundRotation.y = scene.environmentRotation.y = 0.6;
-scene.fog = new THREE.FogExp2(0xc6bfb2, 0.016); renderer.toneMappingExposure = 1.0;
-const sun = new THREE.DirectionalLight(0xffe6c8, 2.6); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096);
-Object.assign(sun.shadow.camera, { left: -38, right: 38, top: 38, bottom: -38, near: 1, far: 200 }); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03;
+scene.background = hdr; scene.environment = pmrem.fromEquirectangular(hdr).texture; scene.environmentIntensity = 0.9;
+{ // turn the sky so its sun sits where SUN_DIR points (sun in the HDRI at u = 0.599)
+  const uSun = 0.5986, aWant = Math.atan2(SUN_DIR.z, SUN_DIR.x), aHdr = (uSun - 0.5) * 2 * PI;
+  scene.backgroundRotation.y = scene.environmentRotation.y = parseFloat(q.get('rot') ?? String(aHdr - aWant)); }
+{ const sw = 1024, shh = 512, cv = document.createElement('canvas'); cv.width = sw; cv.height = shh; const g = cv.getContext('2d'), im = g.createImageData(sw, shh);
+  const aS = Math.atan2(SUN_DIR.z, SUN_DIR.x), hor = [0.84, 0.88, 0.92], mid = [0.58, 0.72, 0.88], top = [0.26, 0.47, 0.78];
+  let cs = 3; const cr = () => (cs = (cs * 16807) % 2147483647) / 2147483647; const clouds = []; for (let i = 0; i < 70; i++) clouds.push([cr() * 2 * PI, 0.06 + cr() * 0.45, 0.08 + cr() * 0.25, 0.015 + cr() * 0.03, 0.25 + cr() * 0.4]);
+  for (let r = 0; r < shh; r++) { const el = (0.5 - r / shh) * PI; for (let c = 0; c < sw; c++) { const az = (c / sw - 0.5) * 2 * PI;
+    const e = Math.max(0, el), k1 = Math.min(1, e / 0.25), k2 = Math.min(1, Math.max(0, (e - 0.25) / 0.9));
+    let col = [0, 1, 2].map(i => hor[i] + (mid[i] - hor[i]) * k1 + (top[i] - mid[i]) * k2);
+    const d = Math.acos(Math.max(-1, Math.min(1, Math.cos(el) * Math.cos(el * 0 + 0.14) * Math.cos(az - aS) + Math.sin(el) * Math.sin(0.14))));
+    const glow = Math.exp(-d * d / 0.08) * 0.55 + Math.exp(-d * d / 0.0009) * 1.2;
+    col = [col[0] + glow * 0.9, col[1] + glow * 0.85, col[2] + glow * 0.7];
+    for (const [ca, ce, cw, chh, cd] of clouds) { let da = Math.abs(az - ca); da = Math.min(da, 2 * PI - da); const f = (da / cw) ** 2 + ((el - ce) / chh) ** 2;
+      if (f < 1) { const a = (1 - f) * cd, lit = 0.35 + 0.65 * Math.max(0, Math.cos(az - aS)); col = col.map((v, i) => v * (1 - a) + a * [1.0, 0.86, 0.72][i] * (0.75 + 0.35 * lit)); } }
+    if (el < 0) col = hor;
+    const o = (r * sw + c) * 4; im.data[o] = Math.min(255, col[0] * 255); im.data[o + 1] = Math.min(255, col[1] * 255); im.data[o + 2] = Math.min(255, col[2] * 255); im.data[o + 3] = 255; } }
+  g.putImageData(im, 0, 0); const sky = new THREE.CanvasTexture(cv); sky.colorSpace = THREE.SRGBColorSpace; sky.mapping = THREE.EquirectangularReflectionMapping;
+  scene.background = sky; scene.backgroundRotation.y = 0; scene.backgroundIntensity = 1; }
+scene.fog = new THREE.FogExp2(0xc8d2db, 0.0052); renderer.toneMappingExposure = 1.0;
+const sun = new THREE.DirectionalLight(0xffffff, 3.0); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096);
+Object.assign(sun.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, near: 1, far: 260 }); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03;
 scene.add(sun, sun.target);
-const aimSun = (x, z) => { sun.target.position.set(x, 0, z); sun.position.set(x - 25, 18, z + 28); sun.target.updateMatrixWorld(); };
+const aimSun = (x, z, r = 40) => { sun.target.position.set(x, 0, z); sun.position.copy(sun.target.position).addScaledVector(SUN_DIR, 120); sun.target.updateMatrixWorld();
+  Object.assign(sun.shadow.camera, { left: -r, right: r, top: r, bottom: -r }); sun.shadow.camera.updateProjectionMatrix(); };
+scene.add(new THREE.HemisphereLight(0xb9d3ff, 0x6c6a60, 1.05));   // the blue sky spills into every shadow (pale grey, soft)
+// face lights (Version Six rule): key 45 deg to the side and above the face, rim from behind; they follow the hero of each shot
+const key = new THREE.SpotLight(0xffffff, 0, 9, 0.32, 0.6, 2), rim = new THREE.SpotLight(0xe8f0ff, 0, 9, 0.3, 0.6, 2); scene.add(key, key.target, rim, rim.target);
+function faceLight(c, { k = 26, r = 40 } = {}) { if (!c) { key.intensity = rim.intensity = 0; return; } c.root.updateMatrixWorld(true); const hp = new THREE.Vector3(); (c.p.Head || c.root).getWorldPosition(hp);
+  const toCam = camera.position.clone().sub(hp); toCam.y = 0; toCam.normalize(); const side = toCam.clone().applyAxisAngle(UP, PI / 4);
+  key.position.copy(hp).addScaledVector(side, 2.6).add(V(0, 1.6, 0)); key.target.position.copy(hp); key.intensity = k;
+  rim.position.copy(hp).addScaledVector(toCam, -2.4).add(V(0, 2.0, 0)).addScaledVector(side, -0.8); rim.target.position.copy(hp); rim.intensity = r;
+  key.target.updateMatrixWorld(); rim.target.updateMatrixWorld(); }
 
 // ---------- world + cast ----------
 const T = await buildTown(scene);
-const OC = T.circles.find(c => c.ours), lineZ = OC.z + CIRCLE_R;           // our loop's front edge (on the sidewalk)
+T.towers.visible = false;                                                    // the old skyline boxes are replaced by the city
+const city = buildCity(scene, { circles: T.circles });
+const OC = T.circles.find(c => c.ours), lineZ = OC.z + CIRCLE_R;             // our loop's front edge (on the sidewalk)
+const RX = CIRCLE_R * CIRCLE_SX;
+const edgeZ = (x, c = OC) => c.z + CIRCLE_R * Math.sqrt(Math.max(0, 1 - ((x - c.x) / RX) ** 2));   // front edge of a north-side loop at x
 const GAPC = T.circles.find(c => Math.abs(c.x - 8.5 * K) < 0.1 && c.z > 0);   // the neighbour across the street (the gap)
 const load = async (n) => { const c = await loadCharacter(scene, n); plasticize(c.root); return c; };
 const jake = await load('s3_jake'), mia = await load('s3_mia_5'), dad = await load('s3_dad_5');
-const kid1 = await load('s4_kid1'), kid2 = await load('s4_kid2');
+const kid1 = await load('s4_kid1'), kid2 = await load('s4_kid2'), kid3 = await load('s4_kid1'), kid4 = await load('s4_kid2'), kidP = await load('s4_kid2');
 const zp = []; for (let i = 1; i <= 8; i++) zp.push(await load('s4_z' + i));
 const ZT = await new THREE.TextureLoader().loadAsync(new URL('../assets/faces_zombie.png', location.href).href); ZT.colorSpace = THREE.SRGBColorSpace; ZT.flipY = false;
 function zombieFaces(ch) { ch.faceMeshes.forEach(o => { const t = ZT.clone(); t.repeat.set(0.25, 0.5); o.userData.maps = [t, t]; o.material.map = t; }); ch._face = -1; ch.setFace(0); }
 zp.forEach(zombieFaces); zp.forEach((z, i) => z.setFace([0, 1, 7, 0, 3, 0, 1, 7][i]));
-// "actors" = extra copies of zombie rigs that act on their own (the crowd shares materials with the protos)
 async function actor(n, face) { const c = await load(n); zombieFaces(c); c.setFace(face); return c; }
 const zWalker = await actor('s4_z3', 0), zFoot = await actor('s4_z1', 0), zGap = await actor('s4_z6', 2);
-const PEOPLE = [jake, mia, dad, kid1, kid2, zWalker, zFoot, zGap];
+const PEOPLE = [jake, mia, dad, kid1, kid2, kid3, kid4, kidP, zWalker, zFoot, zGap];
 
-// chalk stick props (white) for the kids
 const chalkStick = () => { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.09, 8), new THREE.MeshStandardMaterial({ color: 0xf4f2ea, roughness: 0.95 })); scene.add(m); return m; };
-const sticks = new Map([[jake, chalkStick()], [kid1, chalkStick()], [kid2, chalkStick()], [mia, chalkStick()]]);
+const sticks = new Map([jake, kid1, kid2, kid3, kid4, mia].map(c => [c, chalkStick()]));
 const hand = (c) => (c.p.RightHand || c.p.RightArm);
 function holdStick(c) { const s = sticks.get(c); if (!s) return; s.visible = c.root.visible; if (!s.visible) return;
   c.root.updateMatrixWorld(true); const h = hand(c); h.getWorldPosition(s.position); const qq = new THREE.Quaternion(); h.getWorldQuaternion(qq); s.quaternion.copy(qq);
@@ -81,31 +123,70 @@ const shamble = (t, ph = 0, tilt = 0) => { const s = Math.sin((t + ph) * 2.4), b
     LeftLeg: [-0.3 * s, 0, 0.05], RightLeg: [0.3 * s, 0, -0.05], bob: 0.02 * Math.abs(s) }; };
 const zwalk = (t, ph = 0) => { const p = shamble(t, ph); const s = Math.sin((t + ph) * PI * 1.3); p.LeftLeg = [-0.55 * s, 0, 0.05]; p.RightLeg = [0.55 * s, 0, -0.05]; p.bob = 0.03 * Math.abs(s); return p; };
 const reach = (t, ph = 0) => { const s = Math.sin((t + ph) * 3); return { Torso: [0.25, 0, 0.03 * Math.sin(t + ph)], Head: [0.12, 0.1 * Math.sin((t + ph) * 0.8), 0], LeftArm: [-1.75 + 0.1 * s, 0, 0.2], RightArm: [-1.7 - 0.1 * s, 0, -0.2], bob: 0 }; };
-const wall = (t) => { const k = Math.sin(t * 9) * 0.03; return { Torso: [0.18, 0, 0], Head: [0.05, 0, 0.12], LeftArm: [-1.62 + k, 0, 0.32], RightArm: [-1.62 - k, 0, -0.32], LeftLeg: [-0.25, 0, 0], RightLeg: [0.2, 0, 0], bob: 0 }; };
-const drawing = (t, ph = 0) => { const s = Math.sin((t + ph) * 6);   // sitting on the ground, leaning in, the chalk hand scrubbing the line
+const wall = (t, ph = 0) => { const k = Math.sin((t + ph) * 9) * 0.03; return { Torso: [0.18, 0, 0], Head: [0.05, 0, 0.12 * Math.sin(ph * 3)], LeftArm: [-1.62 + k, 0, 0.32], RightArm: [-1.62 - k, 0, -0.32], LeftLeg: [-0.25, 0, 0], RightLeg: [0.2, 0, 0], bob: 0 }; };
+const drawing = (t, ph = 0) => { const s = Math.sin((t + ph) * 6);
   return { Torso: [0.55, 0, 0], Head: [0.25, 0.1 * Math.sin((t + ph) * 1.1), 0], LeftArm: [-0.55, 0, 0.3], RightArm: [-1.15 + 0.12 * s, 0.25 * Math.sin((t + ph) * 3), -0.15],
     LeftLeg: [-PI / 2, 0, 0.12], RightLeg: [-PI / 2, 0, -0.12], bob: -0.62 }; };
 const pose = (c, p) => c.applyPose(p);
 
-// ---------- crowd ----------
+// ---------- the horde ----------
+// Rigged clones where the camera gets close (a ring around our loop, the front arcs of the four nearest loops, the road by our
+// house); thousands of instanced zombies everywhere else, so every drone shot is a sea of them.
 let s0 = 17; const rr = () => (s0 = (s0 * 16807) % 2147483647) / 2147483647;
-const lineSpots = [];   // stopped along the front of our loop and the neighbours' loops
-for (const c of T.circles) { if (Math.abs(c.x) > 60) continue; const fz = c.z + (c.z < 0 ? CIRCLE_R : -CIRCLE_R), dir = c.z < 0 ? 1 : -1;
-  for (let k = 0; k < (c.ours ? 26 : 7); k++) { const x = c.ours ? c.x - 7 + rr() * 14 : c.x - 9 + rr() * 18; if (c.ours && Math.abs(x - 0.1) < 1.1) continue; if (c === GAPC && Math.abs(x - c.x) < 1.6) continue;
-    lineSpots.push([x, fz + dir * (0.45 + rr() * 0.7), dir > 0 ? PI + (rr() - 0.5) * 0.4 : (rr() - 0.5) * 0.4]); } }
-const roadSpots = []; for (let i = 0; i < 300; i++) { const x = -90 + rr() * 180; if (Math.abs(x) < 1.8) continue; roadSpots.push([x, -4.0 + rr() * 8.0, (rr() - 0.5) * 6]); }
-const farSpots = []; for (let i = 0; i < 360; i++) farSpots.push([50 + Math.pow(rr(), 0.8) * 50, -5 + rr() * 10, -PI / 2 + (rr() - 0.5) * 0.8]);
-const CROWD = [...placeCrowd(zp, lineSpots, { seedC: 3 }).map(c => (c.kind = 'line', c)), ...placeCrowd(zp, roadSpots, { seedC: 5 }).map(c => (c.kind = 'road', c)),
-  ...placeCrowd(zp, farSpots, { seedC: 7 }).map(c => (c.kind = 'far', c))];
+const WALKER_X = -3.9, FOOT_X = -2.0, FRONT_GAP = 0.7, GAP_X = GAPC.x;
+function ringSpots(c, { front = false, density = 1, skip = () => false } = {}) {
+  const out = [], per = 2 * PI * Math.sqrt((RX * RX + CIRCLE_R * CIRCLE_R) / 2);
+  for (const row of [0, 1]) { const n = Math.round(per / (row ? 1.15 : 0.82) * density);
+    for (let k = 0; k < n; k++) { if (row && rr() < 0.45) continue; const a = (k + rr() * 0.5) / n * 2 * PI, off = row ? 1.35 + rr() * 0.6 : 0.42 + rr() * 0.45;
+      const x = c.x + (RX + off) * Math.cos(a), z = c.z + (CIRCLE_R + off) * Math.sin(a);
+      const isFront = Math.sign(z - c.z) === Math.sign(-c.z);           // the arc facing the road
+      if (front && !isFront) continue; if (skip(x, z, isFront, row)) continue;
+      out.push([x, z, Math.atan2(c.x - x, c.z - z) + (rr() - 0.5) * 0.35]); } }
+  return out;
+}
+const ringOurs = ringSpots(OC, { skip: (x, z, f, row) => f && (Math.abs(x - 0.1) < FRONT_GAP || Math.abs(x - WALKER_X) < 0.75 || Math.abs(x - FOOT_X) < 0.7) && !(row && Math.abs(x - 0.1) > 0.35 && Math.abs(x - 0.1) < 1.6) });
+const LOST = T.circles.find(c => Math.abs(c.x - 17 * K) < 0.1 && c.z < 0);             // north side, one house east of ours
+LOST.mesh.userData.u.gapC.value = ringAngle(LOST.x, LOST.z, LOST.x - 3, LOST.z + CIRCLE_R); LOST.mesh.userData.u.gapW.value = 0.55;   // washed open at the front
+{ const h = T.houses.find(hh => Math.abs(hh.x - LOST.x) < 0.1 && hh.z < 0), dm = new THREE.MeshStandardMaterial({ color: 0x050505, roughness: 1 });
+  const hole = new THREE.Mesh(new THREE.BoxGeometry(1.1, 2.2, 0.04), dm); hole.position.set(h.w * 0.2, 1.4, 3.5 + 0.09); h.group.add(hole);
+  const door = new THREE.Mesh(new THREE.BoxGeometry(1.1, 2.2, 0.1), new THREE.MeshStandardMaterial({ color: 0x3a2c22, roughness: 0.6 })); door.geometry.translate(0.55, 0, 0);
+  door.position.set(h.w * 0.2 - 0.55, 1.4, 3.5 + 0.1); door.rotation.y = -1.9; h.group.add(door); }
+const near4 = T.circles.filter(c => !c.ours && c !== LOST && Math.abs(c.x) < 27);
+const ringNear = near4.flatMap(c => ringSpots(c, { front: true, skip: (x) => c === GAPC && Math.abs(x - GAP_X) < 1.7 }));
+const roadSpots = []; { let tries = 0; while (roadSpots.length < 230 && tries++ < 20000) { const x = -27 + rr() * 54, z = -4.6 + rr() * 9.2;
+  if (roadSpots.some(p => (p[0] - x) ** 2 + (p[1] - z) ** 2 < 0.6)) continue; roadSpots.push([x, z, rr() * 2 * PI]); } }
+const CROWD = [...placeCrowd(zp, ringOurs, { seedC: 3 }).map(c => (c.kind = 'line', c)), ...placeCrowd(zp, ringNear, { seedC: 4 }).map(c => (c.kind = 'line', c)),
+  ...placeCrowd(zp, roadSpots, { seedC: 5 }).map(c => (c.kind = 'road', c))];
 CROWD.forEach(c => scene.add(c.root));
 zp.forEach(z => z.root.visible = false);
-function poseCrowd(t) { for (const c of CROWD) { const p = c.kind === 'line' ? reach(t * c.sp, c.ph) : shamble(t * c.sp, c.ph, c.tilt);
-  for (const j of J) c.parts[j].rotation.set(...(p[j] || [0, 0, 0])); } }
+// instanced: everywhere outside the loops, out to the tower rows; plus the rings around every other loop
+const farSpots = [];
+for (let x = -240; x <= 240; x += 1.35) for (let z = -26; z <= 26; z += 1.35) {
+  const px = x + (rr() - 0.5) * 0.9, pz = z + (rr() - 0.5) * 0.9, road = Math.abs(pz) < 8.3;
+  if (rr() > (road ? 0.62 : 0.4)) continue;
+  if (Math.abs(px) < 28 && Math.abs(pz) < 5.4) continue;                      // rigged road crowd
+  if (insideAny(T.circles, px, pz, 2.1)) continue;                            // inside a loop, or where the rigged rings stand
+  farSpots.push([px, pz, rr() * 2 * PI]);
+}
+{ const h = T.houses.find(hh => Math.abs(hh.x - LOST.x) < 0.1 && hh.z < 0), hw = h.w * K / 2 + 0.6;
+  for (let i = 0; i < 260; i++) { const a = rr() * 2 * PI, rad = Math.sqrt(rr()); const x = LOST.x + RX * 0.95 * rad * Math.cos(a), z = LOST.z + CIRCLE_R * 0.95 * rad * Math.sin(a);
+    if (Math.abs(x - h.x) < hw && z < h.z + 3.5 * K + 0.5) continue; farSpots.push([x, z, rr() * 2 * PI]); }
+  for (let i = 0; i < 40; i++) farSpots.push([LOST.x - 3 + (rr() - 0.5) * 3, LOST.z + CIRCLE_R + 0.5 + rr() * 3, PI + (rr() - 0.5)]); }   // still pouring in through the gap
+for (const c of T.circles) { if (c.ours || c === LOST) continue; const f = near4.includes(c);
+  for (const p of ringSpots(c, { skip: (x, z, isF) => (f && isF) || (c === GAPC && Math.abs(x - GAP_X) < 1.7) })) farSpots.push(p); }
+const HORDE = massCrowd(scene, farSpots);
+function poseCrowd(t, wallNear = null) {
+  for (const c of CROWD) { let p;
+    if (c.kind === 'line') p = wallNear && Math.abs(c.root.position.x - wallNear.x) < wallNear.r && Math.abs(c.root.position.z - lineZ) < 2.5 ? wall(t * c.sp, c.ph) : reach(t * c.sp, c.ph);
+    else p = shamble(t * c.sp, c.ph, c.tilt);
+    for (const j of J) c.parts[j].rotation.set(...(p[j] || [0, 0, 0])); }
+  HORDE.update(t);
+}
 
-// ---------- chalk loops: drawing progress per morning ----------
+// ---------- chalk loops ----------
 const ourRing = OC.mesh.userData.u, gapRing = GAPC.mesh.userData.u;
-gapRing.gapC.value = ringAngle(GAPC.x, GAPC.z, GAPC.x, GAPC.z - CIRCLE_R); gapRing.gapW.value = 0.16;    // a hole right at the front
-const kidRings = T.circles.filter(c => !c.ours && c !== GAPC && Math.abs(c.x) < 45).map((c, i) => ({ c, u: c.mesh.userData.u, ph: 0.15 + 0.2 * i % 0.6 }));
+gapRing.gapC.value = ringAngle(GAPC.x, GAPC.z, GAPC.x, GAPC.z - CIRCLE_R); gapRing.gapW.value = 0.16;
+const kidRings = T.circles.filter(c => !c.ours && c !== GAPC && c !== LOST && Math.abs(c.x) < 60).map((c, i) => ({ c, u: c.mesh.userData.u, ph: 0.15 + 0.2 * i % 0.6 }));
 
 // ---------- review captions (final captions are made in Remotion) ----------
 const KEY = new Set(['ZOMBIES', 'CHALK', 'LINE', 'WALL', 'CIRCLE', 'GAP', 'GAPS', 'SMUDGES', 'EDGE']);
@@ -113,85 +194,123 @@ const capWords = WORDS.map((w, i) => { const nx = WORDS[i + 1]; const word = w[2
   return [w[0], word, !nx || nx[0] - w[1] > 0.45 ? w[1] + 0.35 : null, KEY.has(word) ? '#ffe600' : '#ffffff']; });
 const overlay = q.get('nocap') ? null : await popCaptions(capWords, { y: 0.67, size: 96 });
 
-const { composer, tick } = cinematicComposer(renderer, scene, camera, scale, { ao: true, dof: false, bloom: 0, grade: { contrast: 1.06, saturation: 1.02, vignette: 1.0, grain: 0.02 } });
+const { composer, tick } = cinematicComposer(renderer, scene, camera, scale, { ao: true, dof: false, bloom: 0,
+  grade: { contrast: 1.06, saturation: 1.16, shadowTint: [0.98, 1.0, 1.03], highTint: [1.01, 1.0, 0.98], vignette: 1.0, grain: 0.015 } });
+
+// ---------- camera kit ----------
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const mix = (a, b, u) => a.clone().lerp(b, u);
+const UP = V(0, 1, 0);
+const outExpo = (u) => 1 - Math.pow(1 - clamp01(u), 3.6);
+// handheld: a few slow sines, never a jitter (no strobing at 30 fps)
+const hh = (t, a) => V(Math.sin(t * 1.7) * 0.6 + Math.sin(t * 3.1 + 1) * 0.4, Math.sin(t * 2.3 + 2) * 0.5 + Math.sin(t * 4.1) * 0.3, Math.sin(t * 1.3 + 4) * 0.5).multiplyScalar(a);
+function camAt(p, l, fov, { roll = 0, up = UP, clear = true } = {}) {
+  camera.up.copy(up); camera.position.copy(p); camera.lookAt(l); if (roll) camera.rotateZ(roll);
+  camera.fov = fov; camera.updateProjectionMatrix(); if (clear) clearView(p, l);
+}
+const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _seg = new THREE.Line3();
+function clearView(p, l) {   // film-set rule: move the extras who block the lens
+  _b.copy(l).sub(p).setLength(Math.min(p.distanceTo(l) + 0.6, 40)).add(p); _seg.set(p, _b);
+  for (const c of CROWD) { _a.copy(c.root.position); _a.y = Math.min(0.9, p.y); _seg.closestPointToPoint(_a, true, _c);
+    if (_c.distanceTo(_a) < 0.7 + 0.03 * p.distanceTo(_c) || p.distanceTo(_a) < 2.2) c.root.visible = false; }
+}
+
+// Jake draws our loop's last stretch (S3 -> "No gaps."), his chalk is the drawn end
+const JX0 = -2.6, JX1 = -0.2;
+const jakeX = (t) => lerp(JX0, JX1, ease(clamp01((t - S(3)) / (S(4) + 0.5 - S(3)))));
+const jakeHand = (t) => ({ x: jakeX(t) + 0.05, z: edgeZ(jakeX(t)) - 0.05 });
+const porchOf = (c) => { const h = T.houses.find(hh => Math.abs(hh.x - c.x) < 0.1 && Math.sign(hh.z) === Math.sign(c.z)); return { x: h.x - h.side * h.w * 0.2 * K, z: h.z - h.side * (HOUSE_D2 + 1.0 * K) }; };
+const HOUSE_D2 = 3.5 * K;
 
 // ---------- shots ----------
-const V = (x, y, z) => new THREE.Vector3(x, y, z);
-const camAt = (p, l, fov, clear = true) => { camera.position.copy(p); camera.lookAt(l); camera.fov = fov; camera.updateProjectionMatrix(); if (clear) clearView(p, l); };
-// keep the crowd out of the lens: hide extras standing near the camera -> subject line (film-set rule: move what blocks the shot)
-const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _seg = new THREE.Line3();
-function clearView(p, l) {
-  _b.copy(l).sub(p).setLength(Math.min(p.distanceTo(l) + 0.6, 40)).add(p); _seg.set(p, _b);
-  for (const c of CROWD) { _a.copy(c.root.position); _a.y = 0.9; _seg.closestPointToPoint(_a, true, _c);
-    if (_c.distanceTo(_a) < 0.75 + 0.04 * p.distanceTo(_c) || p.distanceTo(_a) < 2.6) c.root.visible = false; } }
-const mix = (a, b, u) => a.clone().lerp(b, u);
+let Tnow = 0;
 const SHOTS = [
-  { t0: 0, name: 'hook: Jake inside the line, zombies stop at it (pull back + up)', run(t, u) {
+  { t0: 0, name: '"In this world, zombies can\'t cross a" ROCKET pull-back: over the zombies\' shoulders to Jake, then up to a drone wide of the street', run(t, u) {
+      const T0 = 0.42, r = clamp01((t - T0) / (2.2 - T0)), hold = clamp01(t / T0) * 0.35;
+      const e = outExpo(r), ey = 1 - Math.pow(1 - r, 2.6);
+      const p = V(lerp(0.35, 6, e), lerp(1.75, 58, ey), lerp(lineZ + 2.7 + hold, 44, e));
+      const l = mix(V(0.1, 1.4, lineZ - 1.1), V(0, 0, -13), outExpo(r * 1.25));
+      camAt(p, l, lerp(42, 52, e), { clear: false }); aimSun(0, -6, lerp(18, 60, e)); } },
+  { t0: wt(7), name: '"chalk line." ground level along our line, a zombie\'s foot comes down right at it', run(t, u) {
+      const fz = edgeZ(FOOT_X) + 0.42, k = easeOut(clamp01(u / 0.75));
+      zFoot.root.visible = true; zFoot.place(FOOT_X, lerp(fz + 1.0, fz, k), PI); pose(zFoot, k < 1 ? zwalk(t * 2.0, 1) : reach(t, 1)); zFoot.setFace(1);
+      const x = lerp(-0.45, -0.75, u); camAt(V(x, 0.3, edgeZ(x) - 0.32).add(hh(t, 0.01)), V(-6.5, 0.55, edgeZ(-6.5) + 0.35), 50); aimSun(-2, lineZ, 20); } },
+  { t0: S(1), name: '"Nobody knows why." TOP-DOWN: a perfect ring of zombies around our loop, slow turn + descent', run(t, u) {
+      const e = ease(u), yaw = lerp(0.16, 0.0, e);
+      camAt(V(0, lerp(66, 57, e), -9), V(0, 0, -9), 50, { up: V(Math.sin(yaw), 0, -Math.cos(yaw)), clear: false }); aimSun(0, -9, 40); } },
+  { t0: S(2), name: '"They just stop, right at the edge," BACKWARD tracking in front of a walking zombie; he stops dead at the line', run(t, u) {
+      const fz = edgeZ(WALKER_X) + 0.42, tStop = wt(SENT[2].i0 + 6) - 0.05;     // stops on "edge"
+      const k = clamp01((t - S(2)) / (tStop - S(2))), z = lerp(fz + 2.7, fz, 1 - Math.pow(1 - k, 1.4));
+      const bump = t > tStop ? 0.05 * Math.exp(-(t - tStop) * 9) * Math.sin((t - tStop) * 34) : 0;
+      zWalker.root.visible = true; zWalker.place(WALKER_X, z + bump, PI);
+      pose(zWalker, t < tStop ? zwalk(t * 1.9) : blendPoses(zwalk(t), reach(t), clamp01((t - tStop) / 0.25))); zWalker.setFace(t < tStop ? 0 : 1);
+      const cz = z - lerp(3.7, 4.3, clamp01((t - tStop) / 0.6));                    // the camera keeps easing back after he stops
+      camAt(V(WALKER_X + 0.4, 1.55, cz).add(hh(t, 0.025)), V(WALKER_X, 1.05, z + 0.5), 50); aimSun(WALKER_X, lineZ, 22); } },
+  { t0: wt(SENT[2].i0 + 7), name: '"like it\'s a wall." WORM\'S-EYE: palms flat on the invisible wall, the towers above them', run(t, u) {
+      const x = 3.0, e = ease(u);
+      T.grass.forEach(g => g.visible = false);                                    // camera sits in the yard: no blades in the lens
+      camAt(V(x - 0.3, 0.1, edgeZ(x) - lerp(3.6, 3.2, e)), V(x + 0.2, lerp(2.3, 2.9, e), edgeZ(x) + 3.0), 62, { clear: false }); aimSun(x, lineZ, 24); } },
+  { t0: S(3), name: '"So every morning, every kid on our street" CRANE-DOWN + GLIDE over the horde toward the sunrise; kids redraw their loops', run(t, u) {
       const e = ease(u);
-      camAt(mix(V(0.12, 1.45, lineZ + 2.7), V(0.6, 7.5, lineZ + 12), e), mix(V(0.1, 0.72, lineZ - 1.0), V(0.1, 0.4, lineZ - 1.2), e), lerp(46, 52, e), false);
-      aimSun(0, lineZ); } },
-  { t0: S(1), name: "worm's-eye at the chalk: a zombie's feet stop on the line, tilt up", run(t, u) {
-      const x = -3.2; zFoot.root.visible = true; zFoot.place(x, lineZ + 0.42, PI); pose(zFoot, reach(t, 1)); zFoot.setFace(1);
-      camAt(V(x - 2.0, 0.13, lineZ + 0.05), V(x, lerp(0.15, 0.95, ease(u)), lineZ + 0.3), 52); aimSun(x, lineZ); } },
-  { t0: S(2), name: 'the invisible wall: a zombie walks up, stops dead at the edge, palms flat', run(t, u) {
-      const x = 3.6, tStop = wt(SENT[2].i0 + 5) - 0.1;    // stops on "edge"
-      const tl = t - S(2), stopL = tStop - S(2);
-      const z = tl < stopL ? lerp(lineZ + 3.6, lineZ + 0.42, easeOut(tl / stopL)) : lineZ + 0.42 + 0.06 * Math.exp(-(tl - stopL) * 8) * Math.sin((tl - stopL) * 30);
-      zWalker.root.visible = true; zWalker.place(x, z, PI);
-      const wallT = wt(SENT[2].i1) - 0.25;                  // palms flat on "wall"
-      pose(zWalker, t < tStop ? zwalk(t) : t < wallT ? blendPoses(reach(t), wall(t), clamp01((t - tStop) / 0.3)) : wall(t)); zWalker.setFace(t < wallT ? 0 : 2);
-      camAt(V(x + 5.2 - 0.6 * u, 0.9, lineZ - 0.2), V(x - 0.3, 0.7, lineZ + 0.8), 40); aimSun(x, lineZ); } },
-  { t0: S(3), name: 'drone over the street: every kid draws a loop around their house', run(t, u) {
-      camAt(mix(V(-46, 24, 18), V(-17, 17, 15), ease(u)), mix(V(-20, 0, -3), V(2, 0, -4), ease(u)), 50); aimSun(-12, 0); } },
-  { t0: wt(SENT[3].i0 + 6), name: 'Jake + Mia drawing our loop, low tracking', run(t, u) {
-      { const jx = jakeX(t); camAt(V(jx - 0.9, 0.85, lineZ + 3.4), V(jx - 0.5, 0.4, lineZ - 0.8), 48); } aimSun(-1.5, lineZ); } },
-  { t0: S(4), name: '"No gaps." top-down: the chalk closes the last gap', run(t, u) {
-      const p = jakeHand(); camAt(V(p.x + 0.35, 1.75, p.z + 0.95), V(p.x - 0.3, 0.0, p.z - 0.25), 46); aimSun(p.x, p.z); } },
-  { t0: S(5), name: '"No smudges." low glide along the finished line, Dad checking it', run(t, u) {
-      camAt(V(lerp(0.2, -0.4, u), 0.4, lineZ + 1.1), V(lerp(4.4, 3.2, u), 0.35, lineZ - 0.45), 46); aimSun(3, lineZ); } },
-  { t0: S(6), name: '"One gap, and they get in." a zombie steps through the neighbour\'s gap', run(t, u) {
-      const g = GAPC, fz = g.z - CIRCLE_R, k = easeOut(clamp01((t - S(6)) / (SENT[6].t1 - S(6) - 0.2)));
-      zGap.root.visible = true; zGap.place(g.x + 0.05, lerp(fz - 2.2, fz + 0.5, k), 0); pose(zGap, k < 1 ? zwalk(t * 1.2, 2) : reach(t, 2)); zGap.setFace(2);
-      camAt(V(g.x + 1.3, 1.35, fz + 3.3), V(g.x, 0.6, fz - 0.5), 50); aimSun(g.x, fz); } },
+      camAt(V(lerp(-82, -44, e), lerp(24, 8.5, e), lerp(2, -0.5, e)), V(lerp(-20, 4, e), lerp(-2, 1.5, e), -1.5), 52, { clear: false }); aimSun(-40, 0, 45); } },
+  { t0: wt(SENT[3].i0 + 7), name: '"draws a circle around their house." ORBIT inside our loop: Jake + Mia drawing, the zombies inches away', run(t, u) {
+      const jx = jakeX(t), c = V(jx - 0.3, 0.45, edgeZ(jx) - 0.8), a = lerp(-0.85, 0.25, ease(u)), R = 3.4;
+      camAt(V(c.x + Math.sin(a) * R, 2.0, c.z - Math.cos(a) * R).add(hh(t, 0.015)), V(c.x, 0.55, c.z + 0.5), 52); aimSun(-2, lineZ, 22); } },
+  { t0: S(4) - 0.28, name: '"No gaps." TOP-DOWN on Jake: his chalk closes the last gap', run(t, u) {
+      const p = jakeHand(t), yaw = lerp(-0.18, 0.05, u);
+      camAt(V(p.x - 0.3, lerp(6.8, 6.1, u), p.z + 0.55), V(p.x - 0.3, 0, p.z + 0.55), 50, { up: V(Math.sin(yaw), 0, Math.cos(yaw)), clear: false }); aimSun(p.x, p.z, 16); } },
+  { t0: S(5) - 0.1, name: '"No smudges." LOW TRACKING with Dad as he walks the line, checking it', run(t, u) {
+      const dx = lerp(-5.6, -7.2, u), dz = edgeZ(dx) - 0.55;
+      camAt(V(dx - 4.4, 1.35, dz - 0.9).add(hh(t, 0.012)), V(dx + 0.3, 1.0, dz + 0.35), 50); aimSun(dx, dz, 18); } },
+  { t0: S(6), name: '"One gap, and they get in." HANDHELD dutch follow behind a zombie, through the neighbour\'s gap, a kid on the porch', run(t, u) {
+      const g = GAPC, fz = g.z - CIRCLE_R, k = easeOut(clamp01((t - S(6)) / (SENT[6].t1 - S(6) + 0.1)));
+      const z = lerp(fz - 1.8, fz + 1.2, k);
+      zGap.root.visible = true; zGap.place(g.x + 0.05, z, 0.05); pose(zGap, zwalk(t * 2.0, 2)); zGap.setFace(2);
+      camAt(V(g.x + 3.6, 1.7, fz - 3.2 + 0.5 * u).add(hh(t, 0.05)), V(g.x - 1.0, 1.0, fz + 2.0), 52, { roll: 0.1 + 0.03 * Math.sin(t * 2.1) }); aimSun(g.x, fz, 22); } },
 ];
 SHOTS.forEach((s, i) => s.t1 = i + 1 < SHOTS.length ? SHOTS[i + 1].t0 : UPTO);
 
-// Jake's hand point on the ground while he draws (also the drawn end of our loop)
-const JX0 = -2.6, JX1 = -0.2;
-const jakeX = (t) => lerp(JX0, JX1, ease(clamp01((t - S(3)) / (S(4) + 0.5 - S(3)))));
-function jakeHand() { const x = jakeX(Tnow); return { x: x + 0.05, z: lineZ - 0.05 }; }
-let Tnow = 0;
-
 function update(t) {
   Tnow = t; tick(t);
+  T.grass.forEach(g => g.visible = true);
   PEOPLE.forEach(c => c.root.visible = false);
-  CROWD.forEach(c => c.root.visible = true); poseCrowd(t);
-  // --- the morning drawing: kids sit at their loops; our loop is drawn by Jake (end follows his hand) ---
+  CROWD.forEach(c => c.root.visible = true);
+  const sh = SHOTS.find(s => t >= s.t0 && t < s.t1) || SHOTS[SHOTS.length - 1];
+  const u = clamp01((t - sh.t0) / (sh.t1 - sh.t0)), shotI = SHOTS.indexOf(sh);
+  poseCrowd(t, shotI === 4 ? { x: 3.0, r: 4.5 } : shotI === 3 ? { x: WALKER_X, r: 1.2 } : null);
+  // --- our loop: complete except the stretch Jake hasn't redrawn yet; it closes on "No gaps." ---
   const tDraw0 = S(3), tClose = S(4) + 0.5;
-  // our loop: complete except a gap between Jake's chalk and the closing point; the gap shrinks to nothing on "No gaps."
   ourRing.prog.value = 1; ourRing.start.value = 0;
-  if (t < tClose) { const aH = ringAngle(OC.x, OC.z, jakeX(t), lineZ), aE = ringAngle(OC.x, OC.z, JX1, lineZ);
+  if (t > tDraw0 && t < tClose) { const aH = ringAngle(OC.x, OC.z, jakeX(t), edgeZ(jakeX(t))), aE = ringAngle(OC.x, OC.z, JX1, edgeZ(JX1));
     ourRing.gapC.value = (aH + aE) / 2; ourRing.gapW.value = Math.abs(aE - aH) / 2; } else ourRing.gapW.value = 0;
   for (const k of kidRings) k.u.prog.value = t >= tDraw0 && t < S(4) ? clamp01(k.ph + (t - tDraw0) / 3.2) : 1;
-  // --- shot ---
-  const sh = SHOTS.find(s => t >= s.t0 && t < s.t1) || SHOTS[SHOTS.length - 1];
-  const u = clamp01((t - sh.t0) / (sh.t1 - sh.t0));
-  // Jake: hook stance by the line (shots 0-2), then drawing (3-5), then standing proud (6)
-  const shotI = SHOTS.indexOf(sh);
-  if (shotI <= 2) { jake.root.visible = true; jake.place(0.1, lineZ - 1.1, 0.12); pose(jake, { ...CLIPS.idle(t), RightArm: [-0.55, 0, -0.1] }); jake.setFace('determined'); }
-  if (shotI >= 3 && shotI <= 6) { jake.root.visible = true; jake.place(jakeX(t), lineZ - 0.75, 0); pose(jake, drawing(t)); jake.setFace(shotI === 5 ? 'determined' : 'neutral');
-    mia.root.visible = true; mia.place(-3.9, lineZ - 1.6, 0.6); pose(mia, drawing(t, 1.7)); mia.setFace('happy');
-    kid1.root.visible = true; kid1.place(-8.5 * K + 1.5, -lineZ + 0.75, PI); pose(kid1, drawing(t, 0.6)); kid1.setFace('neutral');
-    kid2.root.visible = true; kid2.place(-17 * K + 2.2, lineZ - 0.75, 0); pose(kid2, drawing(t, 2.3)); kid2.setFace('happy'); }
-  if (shotI === 6) { dad.root.visible = true; const dx = lerp(5.0, 2.7, u); dad.place(dx, lineZ - 0.55, -PI / 2); pose(dad, CLIPS.walk(t, { speed: 1.4 })); dad.setFace('stare'); }
-  if (shotI === 7) { jake.root.visible = false; }
+  // --- the family ---
+  if (shotI <= 2) { jake.root.visible = true; jake.place(0.1, lineZ - 1.1, 0.1); pose(jake, { ...CLIPS.idle(t), RightArm: [-0.55, 0, -0.1] }); face(jake, 'neutral', t, [[4, 'determined'], [9, 'worried']]);
+    mia.root.visible = true; mia.place(-1.6, lineZ - 2.6, 0.35); pose(mia, CLIPS.idle(t + 1)); face(mia, 'neutral', t, [[3, 'worried']]);
+    dad.root.visible = true; dad.place(2.9, -9.3, -0.2); pose(dad, CLIPS.idle(t + 2)); dad.setFace('stare'); }
+  if (shotI === 3 || shotI === 4) { jake.root.visible = true; jake.place(0.1, lineZ - 1.1, 0.1); pose(jake, CLIPS.idle(t)); face(jake, 'worried', t); }
+  if (shotI >= 5 && shotI <= 8) {
+    jake.root.visible = true; jake.place(jakeX(t), edgeZ(jakeX(t)) - 0.75, 0); pose(jake, drawing(t)); face(jake, 'neutral', t, [[SENT[4].i0, 'determined']]);
+    mia.root.visible = true; mia.place(-4.4, edgeZ(-4.4) - 0.8, 0.15); pose(mia, drawing(t, 1.7)); mia.setFace('happy');
+    // other kids at their own loops along the street (north side faces +z, south side faces -z)
+    const kz = (c, s) => c.z + s * (CIRCLE_R - 0.75);
+    const cN1 = T.circles.find(c => Math.abs(c.x + 17 * K) < 0.1 && c.z < 0), cS1 = T.circles.find(c => Math.abs(c.x + 8.5 * K) < 0.1 && c.z > 0);
+    const cS2 = T.circles.find(c => Math.abs(c.x + 25.5 * K) < 0.1 && c.z > 0), cN2 = T.circles.find(c => Math.abs(c.x + 34 * K) < 0.1 && c.z < 0);
+    kid1.root.visible = true; kid1.place(cN1.x + 2.0, kz(cN1, 1), 0); pose(kid1, drawing(t, 0.6)); kid1.setFace('neutral');
+    kid2.root.visible = true; kid2.place(cS1.x - 1.5, kz(cS1, -1), PI); pose(kid2, drawing(t, 2.3)); kid2.setFace('happy');
+    kid3.root.visible = true; kid3.place(cS2.x + 1.0, kz(cS2, -1), PI); pose(kid3, drawing(t, 1.1)); kid3.setFace('neutral');
+    kid4.root.visible = true; kid4.place(cN2.x - 2.4, kz(cN2, 1), 0); pose(kid4, drawing(t, 3.1)); kid4.setFace('happy'); }
+  if (shotI === 8) { dad.root.visible = true; const dx = lerp(-5.6, -7.2, u); dad.place(dx, edgeZ(dx) - 0.55, -PI / 2); pose(dad, { ...CLIPS.walk(t, { speed: 2.0 }), Head: [0.35, 0.25, 0] }); face(dad, 'stare', t, [[SENT[5].i0 + 1, 'angry']]); }
+  if (shotI === 9) { const p = porchOf(GAPC); kidP.root.visible = true; kidP.place(p.x, p.z, PI, 0.48); pose(kidP, CLIPS.scared(t)); face(kidP, 'scared', t, [[SENT[6].i0 + 3, 'scream']]); }
   sh.run(t, u);
-  for (const c of [jake, kid1, kid2, mia]) holdStick(c);
+  faceLight([jake, zFoot, null, zWalker, null, null, jake, null, dad, kidP][shotI], shotI === 9 ? { k: 30, r: 30 } : {});
+  for (const c of sticks.keys()) holdStick(c);
 }
 
+// stills check: ?shot=N&u=0.5 freezes one moment
 mountCinematic({ duration: UPTO, composer, overlay, update });
-window.DBG = () => ({ jakeH: +new THREE.Box3().setFromObject(jake.root).getSize(new THREE.Vector3()).y.toFixed(2), miaH: +new THREE.Box3().setFromObject(mia.root).getSize(new THREE.Vector3()).y.toFixed(2), zH: +new THREE.Box3().setFromObject(zWalker.root).getSize(new THREE.Vector3()).y.toFixed(2), cam: camera.position.toArray().map(v => +v.toFixed(2)), walker: zWalker.root.position.toArray().map(v => +v.toFixed(2)), wv: zWalker.root.visible, scale: zWalker.root.scale.x });
 window.SHOTS = SHOTS.map(s => [s.t0, s.t1, s.name]);
+window.DBG = () => ({ crowd: CROWD.length, horde: farSpots.length, cam: camera.position.toArray().map(v => +v.toFixed(2)) });
 </script>
 </body>
 </html>

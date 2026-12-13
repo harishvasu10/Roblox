@@ -174,6 +174,7 @@ export async function buildTown(scene, { crowdFiles = [] } = {}) {
   function house(x, side, { ours = false } = {}) {
     const w = 8 + rnd() * 1.5, d = HOUSE_D, h = 5.2 + rnd() * 0.8;
     const z = side * 11, hg = new THREE.Group(); hg.position.set(x, 0, z); hg.rotation.y = side > 0 ? Math.PI : 0; g.add(hg);
+    const shutterM = std([0x2f4a3a, 0x2a3446, 0x5a2a28, 0x1f2224, 0x4a5a6a][Math.floor(rnd() * 5)], 0.7);
     const wm = walls[ours ? 0 : Math.floor(rnd() * 3)].clone(); wm.color = new THREE.Color(ours ? 0xd9c8a8 : tints[Math.floor(rnd() * tints.length)]);
     box(hg, [w, h, d], [0, h / 2, 0], wm);
     // pitched roof (ridge along x)
@@ -197,7 +198,12 @@ export async function buildTown(scene, { crowdFiles = [] } = {}) {
       const pane = std(ours ? 0x2b2116 : 0x0f1418, 0.15, { metalness: 0.5, emissive: ours ? 0xffa850 : 0x000000, emissiveIntensity: ours ? 0.08 : 0 });
       box(hg, [1.2, 1.3, 0.06], [wx, wy, d / 2 + 0.05], pane);
       if (boarded) for (let b = 0; b < 3; b++) box(hg, [1.55, 0.22, 0.05], [wx, wy - 0.45 + b * 0.45, d / 2 + 0.12], boards, { rotZ: (rnd() - 0.5) * 0.35 });
+      for (const sx of [-1, 1]) box(hg, [0.42, 1.5, 0.06], [wx + sx * 0.93, wy, d / 2 + 0.04], shutterM, { rotY: !ours && rnd() < 0.15 ? sx * 0.5 : 0 });   // shutters (a few hang loose)
     }
+    // mailbox inside the loop by the walk, flag up on the empty houses
+    box(hg, [0.12, 1.05, 0.12], [dx + 2.3, 0.52, d / 2 + 2.45], std(0x5a4a3a, 0.9));
+    box(hg, [0.32, 0.3, 0.55], [dx + 2.3, 1.15, d / 2 + 2.45], std(ours ? 0x2d4a6e : [0x2a2a2a, 0x6b2420, 0x2f4a32][Math.floor(rnd() * 3)], 0.5, { metalness: 0.4 }));
+    if (!ours) box(hg, [0.03, 0.22, 0.08], [dx + 2.48, 1.3, d / 2 + 2.6], std(0xc8322a, 0.5));
     if (!ours) for (let k = 0; k < 2; k++) ivy(hg, new THREE.Vector3((rnd() - 0.5) * w * 0.8, 0, d / 2 + 0.01), new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0), { w: 3 + rnd() * 2.5, h: 3 + rnd() * 3, count: 1100 });
     else ivy(hg, new THREE.Vector3(-w / 2 + 0.6, 0, d / 2 + 0.01), new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0), { w: 1.4, h: 2.6, count: 400 });
     ivy(hg, new THREE.Vector3(w / 2 + 0.01, 0, 0), new THREE.Vector3(0, 0, -1), new THREE.Vector3(0, 1, 0), { w: 5, h: 4 + rnd() * 2, count: 1200 });
@@ -222,6 +228,12 @@ export async function buildTown(scene, { crowdFiles = [] } = {}) {
     for (let t = 0; t <= 20; t++) { const u = t / 20; pts.push(new THREE.Vector3().lerpVectors(a, b, u).add(new THREE.Vector3(0, -Math.sin(u * Math.PI) * 0.9, 0))); }
     g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), wireM));
   }
+  // fire hydrants at the curb (outside the loops, among the horde)
+  for (const [x, sz] of [[-30, 1], [31, -1], [-62, -1], [60, 1], [14, 1], [-15, -1]]) { const hy = new THREE.Group(); hy.position.set(x, 0, sz * 3.78); g.add(hy);
+    const red = std(0xb8261e, 0.45, { metalness: 0.2 });
+    const b1 = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.19, 0.62, 12), red); b1.position.y = 0.31; b1.castShadow = true; hy.add(b1);
+    const b2 = new THREE.Mesh(new THREE.SphereGeometry(0.17, 12, 8, 0, 6.29, 0, 1.6), red); b2.position.y = 0.62; hy.add(b2);
+    const b3 = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.46, 8), red); b3.rotation.z = Math.PI / 2; b3.position.y = 0.44; hy.add(b3); }
   const trashM = std(0x2f3a30, 0.6);
   for (let i = 0; i < 14; i++) { let x = -60 + rnd() * 120; const s = rnd() > 0.5 ? 1 : -1; if (Math.abs(x) < 9) x += 18; const b = box(g, [0.6, 0.9, 0.6], [x, 0.45, s * 4.8], trashM); if (rnd() < 0.4) { b.rotation.z = Math.PI / 2; b.position.y = 0.3; } }
   for (let i = 0; i < 40; i++) { const x = -60 + rnd() * 120, z = (rnd() - 0.5) * 9; box(g, [0.3 + rnd() * 0.4, 0.02, 0.2 + rnd() * 0.3], [x, 0.05, z], std([0xd8d0b8, 0x8a7a5a, 0x6a5a40][i % 3], 1), { rotY: rnd() * 6, cast: false }); }   // paper litter

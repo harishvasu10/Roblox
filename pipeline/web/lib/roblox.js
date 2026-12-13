@@ -13,13 +13,19 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 export const W = 1080, H = 1920, FPS = 30;
 export const FACE = { neutral: 0, happy: 1, scared: 2, shocked: 3, asleep: 4, creepy: 5, relieved: 6, crying: 7,
   // second atlas (assets/faces2.png, call useFaceAtlas2() once before loading characters)
-  grin: 8, stare: 9, giggle: 10, determined: 11, lost: 12, shivering: 13, scream: 14, hollow: 15 };
-let FACES2 = null, FACES1 = null;
+  grin: 8, stare: 9, giggle: 10, determined: 11, lost: 12, shivering: 13, scream: 14, hollow: 15,
+  // third atlas (faces3_googly.png, tools/make_faces_talk.py): talking mouths + key-word expressions
+  talk_half: 16, talk_open: 17, worried: 18, worried_talk: 19, angry: 20, angry_talk: 21, hypnotized: 22, determined_talk: 23 };
+// Mouth follows the voice: base expression + loudness 0..1 -> face name (only for the character saying the words)
+const TALK = { neutral: ['neutral', 'talk_half', 'talk_open'], worried: ['worried', 'worried_talk', 'worried_talk'], scared: ['worried', 'worried_talk', 'worried_talk'],
+  angry: ['angry', 'angry_talk', 'angry_talk'], determined: ['determined', 'determined_talk', 'determined_talk'], happy: ['happy', 'talk_half', 'relieved'] };
+export function talkFace(base, level) { const t = TALK[base] || TALK.neutral; return level < 0.12 ? t[0] : level < 0.45 ? t[1] : t[2]; }
+let FACES2 = null, FACES1 = null, FACES3 = null;
 // Competitor-style big round eyes (tools/make_faces_googly.py). Call once before loading characters.
 export async function useGooglyFaces() {
   const load = async (f) => { const t = await new THREE.TextureLoader().loadAsync(new URL('../../assets/' + f, import.meta.url).href);
     t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; return t; };
-  FACES1 = await load('faces_googly.png'); FACES2 = await load('faces2_googly.png');
+  FACES1 = await load('faces_googly.png'); FACES2 = await load('faces2_googly.png'); FACES3 = await load('faces3_googly.png');
 }
 export async function useFaceAtlas2() {
   FACES2 = await new THREE.TextureLoader().loadAsync(new URL('../../assets/faces2.png', import.meta.url).href);
@@ -133,6 +139,7 @@ export class Character {
       m.map.repeat.set(0.25, 0.5); m.transparent = true; m.alphaTest = 0.4;
       o.material = m; o.userData.maps = [m.map];
       if (FACES2) { const m2 = FACES2.clone(); m2.repeat.set(0.25, 0.5); o.userData.maps.push(m2); }
+      if (FACES3) { const m3 = FACES3.clone(); m3.repeat.set(0.25, 0.5); o.userData.maps.push(m3); }
     });
     this.setFace('neutral');
   }
@@ -142,7 +149,7 @@ export class Character {
     if (c === this._face && glow === this._glow) return;
     this._face = c; this._glow = glow;
     for (const o of this.faceMeshes) {
-      const atlas = c >= 8 && o.userData.maps[1] ? 1 : 0, cc = c % 8;
+      const want = Math.floor(c / 8), atlas = o.userData.maps[want] ? want : 0, cc = c % 8;
       if (o.material.map !== o.userData.maps[atlas]) o.material.map = o.userData.maps[atlas];
       o.material.map.offset.set((cc % 4) * 0.25, Math.floor(cc / 4) * 0.5);
       o.material.map.needsUpdate = true;
