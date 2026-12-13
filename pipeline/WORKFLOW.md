@@ -1,12 +1,83 @@
-# Shorts workflow (approved by Harish, 2026-12-11)
+# Shorts workflow
 
-This is how every Short on the channel is made. **Short #2, "The Ice Cream Truck Only Comes At Midnight"**,
-final version v15, is the reference: match its look, sound, pacing and checks.
-Harish: "I like this output... we are going to follow the same steps for our upcoming shots."
+**Current reference: Short #4 "The Red Chalk" (v4.1, 2026-12-14), SensBlox-style camera.**
+Harish: "This last video is better than our first video. In the camera movements and all."
+Section A below is the Short #4 way of working and wins wherever it differs from the older Short #2 notes.
+Sections 0-12 (the Short #2 v15 workflow, approved 2026-12-11) still hold for script, voice, captions, export and delivery.
 
 The final Short #2 file is **`short02_FINAL_youtube_v15.mp4`**. It is kept in the project files
 (`short02/final_youtube/`) and in Harish's PC Downloads folder. It is not in git because the repo is public
 and the file is over GitHub's 100 MB limit. Section 11 has everything needed to rebuild it from this repo.
+
+---
+
+## A. Short #4 workflow (new reference, 2026-12-14)
+
+### A1. Story and reference
+- Major competitor now: **SensBlox** (copy his *style*: actions, camera, framing, look; never his stories).
+  Gneef/Volze stay benchmarks. Study notes: `refs/in_this_town_guide_lessons.md`, `refs/version_six_lessons.md`.
+- Script shape: "In this world, [rule]" + proof shot, "nobody knows why", family heart (lost parent), narrator's
+  skill set up early and paid off, a dangerous walk, a WARM cycle ending that echoes the rule. ~450 words, ~2:20.
+- Text: `voice/short04_script.txt`. Voice: same ElevenLabs Adam chain as section 2, one continuous rubberband pass.
+
+### A2. Look
+- Cast: Blender scripts `blender/build_short04_cast.py`, layered 3D clothes `blender/s4_layers.py`,
+  zombie gear `blender/s4_zgear.py` (12 zombies + Mom zombie, every one different: hats, vests, rips, moss).
+- Faces: SensBlox-style atlases (`tools/make_faces_sens.py`, `useSensFaces()` in `web/lib/roblox.js`),
+  zombie faces `tools/make_faces_zombie_ref.py` -> `assets/faces_zombie_ref.png`.
+- Texture pass `web/short04/texture.js` (`matteDetail`): matte, textured cloth/skin; main cast shaded to 0.82
+  (Harish: the cast was "too bright"). Zombie cloth faded and dusty.
+- World: `web/short04/town.js` (street, chalk loops, houses scaled TOWN_K 1.5 so doors are ~1.4x a character),
+  `web/short04/city.js` (ruined towers, vines, instanced horde `massCrowd` of ~6k with `push(pts, R)` so it steps
+  aside for runners). Painted sky canvas; the HDRI only lights (its photo horizon showed trees).
+- Light: white sun + blue sky (no golden haze), per-shot face key at 45 deg + rim (`faceLight`).
+
+### A3. Film page: `web/short04.html` (three.js, rendered headless)
+- Everything runs on the **voice clock** (`web/short04_words_raw.json`): `S(k)` = sentence start, `Wd(k, i)` / `wt(i)` = word start.
+- Place 1 = `SHOTS` (hook, A0-A9); the rest = `SH2` built with `add(t0, place, mood, note, run, hero)`.
+  Moods: day / dawn / rain / flash / warmflash / night / storm. One place per set (street, kitchen, school).
+- **Camera grammar (SensBlox):** long shots most of the time (character ~2 m, camera 6-8 m away), alternate
+  angles (left/right, close/long), extreme angles for world beats: rocket pull-back, ground level along the line,
+  top-down, backward tracking, worm's-eye, crane glide, orbit, drone, one-take Catmull-Rom ending (`ENDK`).
+  No fog in long shots. No handheld shake at all (`hh()` returns zero).
+- **Same-place glides:** consecutive shots in the same place ease from the last pose into the next
+  (`endPose` / `glideFor` / `applyGlide`, `glide1` for place 1). Skipped for > 35 m, > 2.4 rad, a house in the way,
+  or a place/mood change (those are hard cuts). `?glide=0` turns them off.
+- **Safety framer** (`planShot` samples each shot once; `fitsAll` tests the frame, `applyPull` applies the pull): pulls the camera back or
+  widens the lens until every visible character fits (head <= ~9.5 % of frame height, waist-up in frame), hides crowd
+  members within 2.6 m of the lens or between lens and a character, keeps the lens under roofs.
+  Planned once per shot, so nothing pops mid-shot. `sh.nofit` / `sh.keepNear` opt out.
+- **Ground clamp** (`groundAll`, `groundCrowd`, `floorY` raycast): after every shot pose, any character or zombie whose
+  lowest visible point is below the floor is lifted onto it, so kneeling bodies, feet and shoes never sink.
+  Kneel pose = legs folded behind with the torso pitched (legs are children of Torso).
+- Decals (chalk drawings, arrows, red ring) sit on `surfaceY + 0.012`; paper litter is hidden under drawings.
+- Crowds: flocks plus a few loners, never one carpet (`spaced()` keeps 1.25 m between all crowd spots);
+  zombies wander/shuffle (`wander`), not only wave their hands. Runners take an S path and the horde parts.
+- Faces switch on key words (`face()`); mouths move only for on-camera speakers (`talkFace`).
+
+### A4. Checks before Harish sees anything
+- Stills by frame number: `render/review/stills_by_frame.sh name "k1,k2"` (labelled F = k+1, like his notes).
+- 1 frame/s contact sheets: `render/review/contact_sheet.sh outdir "t0 t1 step"`.
+- Probes (`render/probe.mjs --script`): `render/checks/short04_cam.js` (camera pose per frame: jumps, jitter),
+  `render/checks/short04_sink.js` (anything below the floor). Flicker scan = frame diffs per shot (median x3 spikes).
+
+### A5. Review rounds (average quality, frame numbers burned in)
+- Full render at scale 0.4: `render/review/render_review.sh web/short04.html 139.62 /tmp/r4` (~45 min, 4 workers).
+  Keep the turn alive while it runs (background renders die when the turn ends).
+- Encode with the burned frame counter: `render/review/encode_review.sh /tmp/r4/out/frames /tmp/aud4/mix.wav 4189 out.mp4`.
+- Harish replies with frame numbers ("F2570"): still k = N-1, t = (N-1)/30. Fix, re-check those stills, re-render.
+- Keep only the newest review video in project files (storage is 10 GB); delete older ones once a new one is out.
+- 4K, captions and music only for the final.
+
+### A6. Sound: all made in code (`tools/make_short04_audio.py`)
+- `python3 tools/make_short04_audio.py <voice.wav> <out_dir>` -> `sfx.wav`, `bed.wav`, `mix.wav` (-14 LUFS).
+- Beds per place/mood: day air + distant horde, rain shower, night crickets, kitchen room tone, storm rain
+  (muffled under the school roof), dawn birds.
+- Spot effects for everything on screen: chalk strokes, footsteps (dry/wet), zombie moans and shuffles, palms on the
+  invisible wall, brush scrub, radio static, thunder, siren, the leap and landing, the horde stopping dead,
+  the chalk slide, door, soft bells on the warm ending. Cue times from the shot table and word times (`W(word, after)`).
+- Levels: SFX bus -27.5 LUFS, bed -36, voice loudnorm -16, static gain to -14 (never dynamic loudnorm on the
+  final mix), resample after loudnorm. Subtle, never over the voice, no screechy stings, no squeaks.
 
 ---
 
