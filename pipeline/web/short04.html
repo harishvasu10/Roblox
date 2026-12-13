@@ -394,7 +394,7 @@ const RAIN = (() => {
   mesh.roofs = [];
   mesh.go = (t, c, { R = 16, top = 18 } = {}) => { mesh.visible = true;
     for (let i = 0; i < N; i++) { const [dx, ph, dz] = d[i]; const x = c.x + dx * R, z = c.z + dz * R, y = Math.max(0, c.y - 4) + top - ((ph * top + t * 17) % top);
-      const under = mesh.roofs.some(b => x > b[0] && x < b[1] && z > b[2] && z < b[3] && y < b[4]);
+      const under = mesh.roofs.some(b => x > b[0] && x < b[1] && z > b[2] && z < b[3] && y < b[4]) || camera.position.distanceToSquared(p.set(x, y, z)) < 6.25;   // no drop streaks across the lens
       m4.compose(p.set(x, y, z), qq, under ? zero : one); mesh.setMatrixAt(i, m4); }
     mesh.instanceMatrix.needsUpdate = true; };
   return mesh;
@@ -778,7 +778,7 @@ add(Wd(58, 3), 'school', 'storm', '"where the rain couldn\'t reach," wide side: 
   cm(V(176.5, 2.6, -4.0), V(176.0, 2.6, -4.6), V(163, 1.2, -9), V(163, 1.2, -9.5), 54, u, { clear: true }); }, dad);
 add(Wd(58, 9), 'school', 'storm', '"there was a giant circle." crane up to straight down on the red circle', (t, u) => {
   schoolFam(t, 163, SOUTH + 1.4, PI, 'carry'); const e = ease(u);
-  camAt(V(SC.x, lerp(4.2, 4.3, e), lerp(SOUTH + 5, SC.z + 0.01, e)), V(SC.x, 0, SC.z), lerp(60, 112, e), { up: V(0, 0, -1), clear: false }); }, dad);
+  camAt(V(SC.x + lerp(2.75, 0, e), lerp(4.2, 4.3, e), lerp(SOUTH + 5, SC.z + 0.01, e)), V(SC.x, 0, SC.z), lerp(60, 112, e), { up: V(0, 0, -1), clear: false }); }, dad);
 add(S(59), 'school', 'storm', '"Red chalk." ground level along the red line', (t, u) => {
   cm(V(SC.x - 0.6, 0.3, SOUTH - 0.3), V(SC.x - 0.9, 0.3, SOUTH - 0.3), V(SC.x - 5, 0.4, SC.z + 3.2), V(SC.x - 5, 0.4, SC.z + 3.0), 50, u, { clear: false }); });
 add(S(60), 'school', 'storm', '"Perfect." slow low orbit of the line', (t, u) => {
