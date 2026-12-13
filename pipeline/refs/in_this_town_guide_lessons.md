@@ -21,3 +21,23 @@ Our own summary, not a copy.
     (close >= 30 %, medium close 18-30, medium 10-18, full 5-10, wide < 5), FOV, camera height. -> render/composition probe.
 12. Quality report on the finished video: first cut/strong motion by 1.5 s, median shot length 1.4-2.6 s, camera moving share,
     saturation 0.45-0.75, brightness 0.27-0.55, flash/black-frame scan, -14 to -16 LUFS, music 8-12 dB under voice.
+
+## From the author's video "How to Make ACTUALLY Viral Roblox Shorts" (youtu.be/U62htHO08QI, laSenu, 14:45)
+Same author as the repo. His seven versions, in short:
+- The story decides: same channel, same look, one story got 140k likes, the next 5.5k (25x less).
+- v1 (29 s, no names, a quarter silent, plastic empty rooms) felt dead. "Max it all out" (more people, faces, props) made it WORSE: more is not better.
+- The fix was PLACES, not shots: one street seen from 7 angles, its people doing their thing and turning when something happens.
+- Hook: his first faces appeared at 3.6 s behind a tree in an aerial shot (the flop pattern). Fixed: a face from frame 1.
+- Characters: one thing you recognise from across the street (role + one strong colour). Spamming the shocked face felt traumatised.
+- One continuous camera move beat five cuts for the same 7 seconds.
+- Default "interview" framing: one person in frame 66 % of the time -> lifeless. Player camera: 2+ people 0 -> 44 %, close-ups 70 -> 7 %.
+- Stills before render caught ~20 mistakes (camera in tree crowns, night too dark for faces, a black ball mirroring the sky).
+- Hits' story recipe: (1) a rule nobody heard of said as normal, (2) a whole story with names, numbers and dialogue,
+  (3) small details early that come back, (4) an ending that flips the start, (5) a reason to comment.
+- Give feedback in plain words ("too close", "feels dead", "way too much"); that is how his videos improved.
+
+## Short #4 check against the recipe
+Rule line 1 yes; names/numbers/dialogue yes (Mia, Dad, 3 AM, "Raiders", "Mommy?"); planted details yes (Mom in every drawing,
+lunch-bag heart, red chalk); ending flips the start yes (Mom draws herself outside the line). Missing: a comment hook ->
+pinned comment / description question, e.g. "What would you draw outside your line?" (no voice change needed).
+Also adopt: talk mouths only on the two spoken lines, shock face at most twice, Mom's yellow cardigan + flower clip kept in her zombie form.
