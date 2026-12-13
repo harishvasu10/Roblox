@@ -156,14 +156,24 @@ export function massCrowd(scene, spots, { seedC = 11 } = {}) {
   const o = new THREE.Object3D();
   function update(t) {
     for (let i = 0; i < N; i++) { const p = info[i], w = (t + p.ph) * p.sp;
-      o.position.set(p.x, 0.02 * Math.abs(Math.sin(w * 2.4)), p.z);
+      o.position.set(p.x, 0.5 * U * p.k * Math.sin(0.24 + p.lean + 0.05) + 0.02 * Math.abs(Math.sin(w * 2.4)), p.z);   // v4.1: lift so the tilted feet never dip into the road
       o.rotation.set(p.lean + 0.04 * Math.sin(w * 1.3), p.hd + 0.12 * Math.sin(w * 0.6), p.tilt + 0.06 * Math.sin(w * 2.4), 'YXZ');
       o.scale.setScalar(p.k); o.updateMatrix();
       head.setMatrixAt(i, o.matrix); torso.setMatrixAt(i, o.matrix); arms.setMatrixAt(i, o.matrix); legs.setMatrixAt(i, o.matrix); }
     for (const m of [head, torso, arms, legs]) m.instanceMatrix.needsUpdate = true;
   }
-  update(0);
-  return { update, meshes: [head, torso, arms, legs], info };
+  // v4.1 (Harish F2570: "their body is passing through the zombies"): zombies near a runner step aside to keep R metres clear
+  let lastT = 0; const _u = update; function update2(t) { lastT = t; _u(t); }
+  function push(pts, R = 1.25) { let any = false;
+    for (let i = 0; i < N; i++) { const p = info[i]; let px = p.x, pz = p.z, moved = false;
+      for (const q of pts) { const dx = px - q.x, dz = pz - q.z, d = Math.hypot(dx, dz); if (d < R) { const k = (R - d) / (d || 1e-3); px += dx * k; pz += dz * k; moved = true; } }
+      if (!moved) continue; any = true; const w = (lastT + p.ph) * p.sp;
+      o.position.set(px, 0.5 * U * p.k * Math.sin(0.24 + p.lean + 0.05) + 0.02 * Math.abs(Math.sin(w * 2.4)), pz);
+      o.rotation.set(p.lean + 0.04 * Math.sin(w * 1.3), p.hd + 0.12 * Math.sin(w * 0.6), p.tilt + 0.06 * Math.sin(w * 2.4), 'YXZ'); o.scale.setScalar(p.k); o.updateMatrix();
+      head.setMatrixAt(i, o.matrix); torso.setMatrixAt(i, o.matrix); arms.setMatrixAt(i, o.matrix); legs.setMatrixAt(i, o.matrix); }
+    if (any) for (const m of [head, torso, arms, legs]) m.instanceMatrix.needsUpdate = true; }
+  update2(0);
+  return { update: update2, push, meshes: [head, torso, arms, legs], info };
 }
 
 // is (x, z) inside any chalk loop (world units)? circles from buildTown: { x, z, r } with the x half-axis stretched by sx
