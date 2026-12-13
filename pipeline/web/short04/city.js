@@ -111,13 +111,18 @@ function partGeos() {
   const legs = mergeGeometries([leg(-1, 0.22), leg(1, -0.22)]);
   return { head, torso, arms, legs };
 }
-function faceTex() {
+function faceTex() {   // SensBlox zombie face: tall white oval eyes, thin outline, grey lid, tiny pupils, open mouth + teeth
   return canvasTex(128, 128, (g) => {
-    g.fillStyle = '#ffffff'; g.fillRect(0, 0, 128, 128);
-    g.fillStyle = '#1b1d1f'; g.beginPath(); g.ellipse(40, 56, 13, 11, 0, 0, 6.3); g.ellipse(88, 56, 13, 11, 0, 0, 6.3); g.fill();
-    g.fillStyle = '#7d878c'; g.fillRect(26, 44, 28, 8); g.fillRect(74, 44, 28, 8);    // heavy lids
-    g.fillStyle = '#d9dcd0'; g.fillRect(40, 58, 4, 4); g.fillRect(86, 58, 4, 4);       // tiny pupils
-    g.fillStyle = '#2a1416'; g.fillRect(44, 88, 42, 12); g.fillStyle = '#d8d2b8'; for (let i = 0; i < 5; i++) g.fillRect(46 + i * 8, 88, 5, 5);
+    g.fillStyle = '#b8bec2'; g.fillRect(0, 0, 128, 128);   // skin grey: the instance colour tints it, eyes stay brighter
+    for (const x of [44, 84]) {
+      g.save(); g.beginPath(); g.ellipse(x, 54, 11, 15, 0, 0, 6.3); g.clip();
+      g.fillStyle = '#ffffff'; g.fillRect(x - 12, 38, 24, 32); g.fillStyle = '#8c969c'; g.fillRect(x - 12, 38, 24, 9); g.restore();
+      g.strokeStyle = '#141414'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(x - 10, 47); g.lineTo(x + 10, 47); g.stroke();
+      g.strokeStyle = '#141414'; g.lineWidth = 2.2; g.beginPath(); g.ellipse(x, 54, 11, 15, 0, 0, 6.3); g.stroke();
+      g.fillStyle = '#141414'; g.beginPath(); g.arc(x + 1, 58, 2.4, 0, 6.3); g.fill();
+    }
+    g.fillStyle = '#2a1416'; g.beginPath(); g.moveTo(48, 86); g.lineTo(80, 86); g.quadraticCurveTo(80, 104, 64, 104); g.quadraticCurveTo(48, 104, 48, 86); g.fill();
+    g.fillStyle = '#ece6cc'; for (let i = 0; i < 5; i++) g.fillRect(50 + i * 6, 86, 4, 5);
   });
 }
 function clothTex() {
@@ -128,7 +133,7 @@ function clothTex() {
     for (let i = 0; i < 6; i++) { g.fillStyle = 'rgba(70,20,18,0.35)'; g.beginPath(); g.ellipse(rr() * 64, rr() * 64, 3 + rr() * 6, 2 + rr() * 4, rr() * 3, 0, 6.3); g.fill(); }
   });
 }
-const SKIN = [0x8f9ea8, 0xa0aa9a, 0x7f8f86, 0x9aa4ad, 0xb3b8a4, 0x86929b];
+const SKIN = [0xc7dbe9, 0xdeecd6, 0xb0c7ba, 0xd6e4f0, 0xf9ffe4, 0xbacbd7];   // brighter than the cast skins: the face canvas is 0.72 grey
 const SHIRT = [0x7a3a32, 0x3d5a78, 0x4f6a3e, 0x8a8a84, 0xc8c2b0, 0x6b4a6a, 0x9a7a3a, 0x2f3a46, 0x5e2c2a, 0x8aa0b0];
 const PANTS = [0x26303d, 0x3b3128, 0x4a4a48, 0x1d1f22, 0x6e6450, 0x2e3a2c];
 

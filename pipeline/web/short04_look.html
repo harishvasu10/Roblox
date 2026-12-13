@@ -55,12 +55,12 @@ function aimSun(target) { sun.target.position.copy(target); sun.position.copy(ta
 // ---------- world + cast ----------
 const T = await buildTown(scene);
 const load = async (n) => { const c = await loadCharacter(scene, n); plasticize(c.root); return c; };
-const jake = await load('s3_jake'), mia = await load('s3_mia_5'), dad = await load('s3_dad_5'), mom = await load('s4_mom'), momZ = await load('s4_mom_z');
+const jake = await load('s4_jake'), mia = await load('s4_mia'), dad = await load('s4_dad'), mom = await load('s4_mom'), momZ = await load('s4_mom_z');
 const zp = []; for (let i = 1; i <= 8; i++) zp.push(await load('s4_z' + i));
 const kid1 = await load('s4_kid1'), kid2 = await load('s4_kid2');
 
 // zombie face atlas (tools/make_faces_zombie.py): 0 droopy 1 droopy_left 2 snarl 3 blank 4 mom_soft 5 mom_down 6 mom_tear 7 droopy_right
-const ZT = await new THREE.TextureLoader().loadAsync(new URL('../assets/faces_zombie.png', location.href).href);
+const ZT = await new THREE.TextureLoader().loadAsync(new URL('../assets/faces_zombie_sens.png', location.href).href);
 ZT.colorSpace = THREE.SRGBColorSpace; ZT.flipY = false;
 function zombieFaces(ch) { ch.faceMeshes.forEach(o => { const t = ZT.clone(); t.repeat.set(0.25, 0.5); o.userData.maps = [t, t]; o.material.map = t; }); ch._face = -1; ch.setFace(0); }
 [momZ, ...zp].forEach(zombieFaces);

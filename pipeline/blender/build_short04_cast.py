@@ -17,6 +17,7 @@ import bpy
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_characters as bc       # noqa: E402
 import build_short03_cast as c3     # noqa: E402
+import s4_layers                    # noqa: E402
 
 P, BOOTS, S = c3.P, c3.BOOTS, bc.S
 Z1, Z2, Z3 = (0.56, 0.62, 0.66), (0.52, 0.60, 0.56), (0.62, 0.64, 0.66)   # zombie skins: blue-grey, grey-green, ash
@@ -29,15 +30,21 @@ LOOKS = {
     "s4_mom_z": P(scale=1.03, skin=Z1, shirt=(0.74, 0.60, 0.28), pants=(0.22, 0.26, 0.34), hair=(0.30, 0.22, 0.16),
                   hair_style="long", print="s4_cardigan_mom_z", flower=(0.72, 0.18, 0.22), shoes=OLD_SHOES),
     # the crowd: 8 bodies x hair x clothes; the page tints and mixes them so no two neighbours look the same
-    "s4_z1": P(skin=Z1, shirt=(0.42, 0.25, 0.22), pants=DULL[2], hair=(0.20, 0.17, 0.15), s3_hair="shaggy", print="s4_rag_flannel", shoes=OLD_SHOES),
+    "s4_z1": P(skin=Z1, shirt=(0.42, 0.25, 0.22), pants=DULL[2], hair=(0.20, 0.17, 0.15), s3_hair="shaggy", print="s4_rag_flannel", shoes=OLD_SHOES,
+               coat=(0.36, 0.33, 0.27), coat_seed=1),
     "s4_z2": P(skin=Z2, shirt=(0.30, 0.38, 0.50), pants=DULL[0], hair=(0.12, 0.11, 0.10), s3_hair="buzz", print="s4_rag_tee_blue", shoes=OLD_SHOES),
     "s4_z3": P(scale=1.08, skin=Z3, shirt=(0.78, 0.78, 0.80), pants=(0.18, 0.18, 0.22), hair=(0.35, 0.33, 0.30), s3_hair="sidepart",
-               print="s4_rag_office", sleeves=True, shoes=((0.10, 0.10, 0.10), (0.10, 0.10, 0.10))),
+               print="s4_rag_office", sleeves=True, shoes=((0.10, 0.10, 0.10), (0.10, 0.10, 0.10)), coat=(0.24, 0.25, 0.28), coat_seed=2),
     "s4_z4": P(skin=Z1, shirt=(0.36, 0.37, 0.40), pants=DULL[1], hair=(0.25, 0.20, 0.16), hood=True, print="s4_rag_hoodie", shoes=OLD_SHOES),
     "s4_z5": P(scale=0.96, skin=Z2, shirt=(0.62, 0.62, 0.64), pants=DULL[3], hair=(0.55, 0.45, 0.30), s3_hair="ponytail", print="s4_rag_apron", shoes=OLD_SHOES),
     "s4_z6": P(skin=Z3, shirt=(0.30, 0.42, 0.30), pants=DULL[2], hair=(0.10, 0.09, 0.09), s3_hair="mohawk", print="s4_rag_tee_green", shoes=OLD_SHOES),
     "s4_z7": P(scale=1.04, skin=Z1, shirt=(0.48, 0.42, 0.33), pants=DULL[0], hair=(0.70, 0.70, 0.72), s3_hair="bun", print="s4_rag_knit", shoes=OLD_SHOES),
-    "s4_z8": P(scale=1.1, skin=Z2, shirt=(0.30, 0.24, 0.20), pants=DULL[1], hair=(0.18, 0.14, 0.12), s3_hair="curly", print="s4_rag_coat", shoes=OLD_SHOES),
+    "s4_z8": P(scale=1.1, skin=Z2, shirt=(0.30, 0.24, 0.20), pants=DULL[1], hair=(0.18, 0.14, 0.12), s3_hair="curly", print="s4_rag_coat", shoes=OLD_SHOES,
+               coat=(0.40, 0.30, 0.22), coat_seed=3),
+    # SensBlox-style 3D layered clothes (s4_layers.py) on the recurring cast; identities kept (red knit, flannel+scarf+glasses, overalls)
+    "s4_jake": dict(c3.LOOKS2["s3_jake"], vest=(0.16, 0.22, 0.36)),
+    "s4_dad": dict(c3.LOOKS2["s3_dad_5"], jacket=(0.62, 0.50, 0.32)),
+    "s4_mia": dict(c3.LOOKS2["s3_mia_5"], bib=(0.27, 0.41, 0.65)),
     # kids of the street (alive)
     "s4_kid1": P(scale=0.82, shirt=(0.20, 0.55, 0.85), pants=(0.25, 0.25, 0.30), hair=(0.08, 0.06, 0.05), s3_hair="spiky", shoes=((0.95, 0.95, 0.93), (0.2, 0.3, 0.6))),
     "s4_kid2": P(scale=0.8, shirt=(0.95, 0.55, 0.20), pants=(0.30, 0.35, 0.55), hair=(0.55, 0.30, 0.12), s3_hair="twintails", shoes=((0.95, 0.95, 0.93), (0.9, 0.4, 0.2))),
@@ -59,6 +66,7 @@ def build(name, spec, coll):
     root = c3.build_person(name, spec, coll)
     if spec.get("flower"):
         flower_clip(name, spec, c3.child(root, "Head"), coll)
+    s4_layers.add_layers(name, spec, root, coll)
     return root
 
 
