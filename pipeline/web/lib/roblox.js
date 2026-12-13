@@ -27,6 +27,12 @@ export async function useGooglyFaces() {
     t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; return t; };
   FACES1 = await load('faces_googly.png'); FACES2 = await load('faces2_googly.png'); FACES3 = await load('faces3_googly.png');
 }
+// SensBlox-style faces (tools/make_faces_sens.py): thin oval eyes, brows, small mouths. Same names as the googly set.
+export async function useSensFaces() {
+  const load = async (f) => { const t = await new THREE.TextureLoader().loadAsync(new URL('../../assets/' + f, import.meta.url).href);
+    t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; return t; };
+  FACES1 = await load('faces_sens.png'); FACES2 = await load('faces2_sens.png'); FACES3 = await load('faces3_sens.png');
+}
 export async function useFaceAtlas2() {
   FACES2 = await new THREE.TextureLoader().loadAsync(new URL('../../assets/faces2.png', import.meta.url).href);
   FACES2.colorSpace = THREE.SRGBColorSpace; FACES2.flipY = false;

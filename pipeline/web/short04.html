@@ -18,7 +18,7 @@
 // ?upto=SECONDS limits the render. ?nocap=1 hides the review captions. ?shot=N&u=0..1 is used by the stills check.
 import * as THREE from 'three';
 import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
-import { W, H, loadCharacter, useGooglyFaces, CLIPS, blendPoses, ease, easeOut, clamp01, lerp, talkFace } from './lib/roblox.js';
+import { W, H, loadCharacter, useSensFaces, CLIPS, blendPoses, ease, easeOut, clamp01, lerp, talkFace } from './lib/roblox.js';
 import { plasticize, cinematicComposer, mountCinematic, popCaptions } from './lib/look.js';
 import { buildTown, placeCrowd, ringAngle, CIRCLE_R as CR0, CIRCLE_SX, TOWN_K as K } from './short04/town.js';
 import { buildCity, massCrowd, insideAny } from './short04/city.js';
@@ -35,7 +35,7 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 document.body.appendChild(renderer.domElement);
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(50, W / H, 0.05, 1600);
-await useGooglyFaces();
+await useSensFaces();
 
 // ---------- voice clock ----------
 const WORDS = await (await fetch(new URL('short04_words_raw.json', location.href))).json();   // [start, end, word]

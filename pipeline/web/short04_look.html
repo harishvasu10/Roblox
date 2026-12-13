@@ -15,7 +15,7 @@
 // frame 3 3 AM: zombie Mom drawing at our line | 4 the run: family in the horde street (SensBlox "hero in horde")
 import * as THREE from 'three';
 import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
-import { W, H, loadCharacter, useGooglyFaces, CLIPS, blendPoses } from './lib/roblox.js';
+import { W, H, loadCharacter, useSensFaces, CLIPS, blendPoses } from './lib/roblox.js';
 import { plasticize, cinematicComposer, mountCinematic } from './lib/look.js';
 import { buildTown, placeCrowd, chalkDrawing, OURS, CIRCLE_R } from './short04/town.js';
 import { rain } from './lib/fx.js';
@@ -30,7 +30,7 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure
 document.body.appendChild(renderer.domElement);
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(50, W / H, 0.05, 900);
-await useGooglyFaces();
+await useSensFaces();
 
 // ---------- skies (one per mood) ----------
 const pmrem = new THREE.PMREMGenerator(renderer);
