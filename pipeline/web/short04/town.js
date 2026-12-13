@@ -8,6 +8,7 @@ export const OURS = [0, -11];            // our house centre (x, z)
 export const HOUSE_D = 7;
 export const CIRCLE_R = 6.0;             // chalk loop half-depth (z); it is stretched 1.25x along x to wrap the whole house
 export const CIRCLE_SX = 1.25;
+export const TOWN_K = 1.5;               // the whole town is built at 1/1.5 and scaled up: Roblox-true proportions (doors ~1.4x a character)
 let seed = 41; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const std = (color, roughness = 0.85, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness, ...extra });
 function box(g, size, pos, mat, { rotY = 0, rotX = 0, rotZ = 0, cast = true, receive = true } = {}) {
@@ -47,8 +48,23 @@ export function chalkRing(r, { color = '#f4f2ea', width = 0.16, wobble = 0.12, s
   const m = new THREE.Mesh(new THREE.PlaneGeometry((r + 0.6) * 2, (r + 0.6) * 2),
     new THREE.MeshStandardMaterial({ map: tex, transparent: true, alphaTest: 0.08, roughness: 1, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
   m.rotation.x = -Math.PI / 2; m.receiveShadow = true; m.renderOrder = 2;
+  // animatable: prog 0..1 drawn fraction starting at `start` (radians, ring-local: +x right, -z up), plus one gap
+  const u = { prog: { value: 1 }, start: { value: 0 }, gapC: { value: 0 }, gapW: { value: 0 } };
+  m.material.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, u);
+    sh.fragmentShader = 'uniform float prog, start, gapC, gapW;\n' + sh.fragmentShader.replace('#include <map_fragment>',
+      `float aa = atan(vMapUv.y - 0.5, vMapUv.x - 0.5);
+       float fr = mod(aa - start + 12.56637, 6.28318) / 6.28318;
+       if (fr > prog + 0.0005) discard;
+       float ga = mod(aa - gapC + 9.42478, 6.28318) - 3.14159;
+       if (abs(ga) < gapW) discard;
+       #include <map_fragment>`);
+  };
+  m.userData.u = u;
   return m;
 }
+// ring-local angle of a world point (x, z) on a ring centred at (cx, cz) stretched sx along x
+export const ringAngle = (cx, cz, x, z, sx = 1.25) => Math.atan2(-(z - cz), (x - cx) / sx);
 
 // A chalk drawing on the ground (Mom's red pictures). kind: house | heart | school | roof | arrow | family
 export function chalkDrawing(kind, { color = '#d8332e', size = 1.4, seed: s0 = 3 } = {}) {
@@ -131,9 +147,9 @@ function towerTex(seedT, lit = 0) {
 
 // ---------- the street ----------
 export async function buildTown(scene, { crowdFiles = [] } = {}) {
-  const g = new THREE.Group(); g.name = 'town'; scene.add(g);
+  const g = new THREE.Group(); g.name = 'town'; g.scale.setScalar(TOWN_K); scene.add(g);
   const asphalt = await pbr('asphalt_02', { repeat: [40, 2] });
-  const concrete = await pbr('concrete_floor_worn_001', { repeat: [60, 1] });
+  const concrete = await pbr('concrete_floor_worn_001', { repeat: [60, 1], color: 0x8a8884 });
   const grass = await pbr('leafy_grass', { repeat: [40, 14], color: 0x9aa070 });
   const roofM = await pbr('grey_roof_01', { repeat: [3, 2] });
   const brick = await pbr('red_brick_03', { repeat: [3, 2] });
@@ -149,8 +165,8 @@ export async function buildTown(scene, { crowdFiles = [] } = {}) {
   for (let x = -130; x < 130; x += 4) box(g, [2, 0.005, 0.12], [x, 0.045, 0], std(0xb8ae84, 0.9), { cast: false });
   const GR = [];
   GR.push(grassField(g, { count: 9000, area: [-60, 60, -3.4, 3.4], height: [0.08, 0.22], colors: [0x56662c, 0x6b7a35, 0x7b7340], seed: 3 }).mesh);     // weeds in the road cracks
-  GR.push(grassField(g, { count: 26000, area: [-60, 60, -16, -5.6], height: [0.25, 0.7], colors: [0x5f7a2e, 0x7d8a3a, 0x8a7a3c, 0x4e6a2a], seed: 5 }).mesh);   // overgrown yards
-  GR.push(grassField(g, { count: 26000, area: [-60, 60, 5.6, 16], height: [0.25, 0.7], colors: [0x5f7a2e, 0x7d8a3a, 0x8a7a3c, 0x4e6a2a], seed: 6 }).mesh);
+  GR.push(grassField(g, { count: 26000, area: [-60, 60, -16, -5.6], height: [0.15, 0.42], colors: [0x5f7a2e, 0x7d8a3a, 0x8a7a3c, 0x4e6a2a], seed: 5 }).mesh);   // overgrown yards
+  GR.push(grassField(g, { count: 26000, area: [-60, 60, 5.6, 16], height: [0.15, 0.42], colors: [0x5f7a2e, 0x7d8a3a, 0x8a7a3c, 0x4e6a2a], seed: 6 }).mesh);
 
   const walls = [planks, plaster, brick];
   const tints = [0x9fb2c4, 0xd9c8a8, 0xb8c4a8, 0xc9a08e, 0xe3dcc8, 0xa8a4be];
@@ -182,14 +198,14 @@ export async function buildTown(scene, { crowdFiles = [] } = {}) {
       box(hg, [1.2, 1.3, 0.06], [wx, wy, d / 2 + 0.05], pane);
       if (boarded) for (let b = 0; b < 3; b++) box(hg, [1.55, 0.22, 0.05], [wx, wy - 0.45 + b * 0.45, d / 2 + 0.12], boards, { rotZ: (rnd() - 0.5) * 0.35 });
     }
-    if (!ours) for (let k = 0; k < 2; k++) ivy(hg, new THREE.Vector3((rnd() - 0.5) * w * 0.8, 0, d / 2 + 0.01), new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0), { w: 2.5 + rnd() * 2, h: 2.5 + rnd() * 3, count: 700 });
+    if (!ours) for (let k = 0; k < 2; k++) ivy(hg, new THREE.Vector3((rnd() - 0.5) * w * 0.8, 0, d / 2 + 0.01), new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0), { w: 3 + rnd() * 2.5, h: 3 + rnd() * 3, count: 1100 });
     else ivy(hg, new THREE.Vector3(-w / 2 + 0.6, 0, d / 2 + 0.01), new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0), { w: 1.4, h: 2.6, count: 400 });
-    ivy(hg, new THREE.Vector3(w / 2 + 0.01, 0, 0), new THREE.Vector3(0, 0, -1), new THREE.Vector3(0, 1, 0), { w: 4, h: 3.5 + rnd() * 2, count: 800 });
+    ivy(hg, new THREE.Vector3(w / 2 + 0.01, 0, 0), new THREE.Vector3(0, 0, -1), new THREE.Vector3(0, 1, 0), { w: 5, h: 4 + rnd() * 2, count: 1200 });
     // the chalk circle around the house, crossing the yard to the sidewalk edge
     const cz = z + (side > 0 ? -0.8 : 0.8);
     const ring = chalkRing(CIRCLE_R, { seed: Math.floor(x * 3 + side * 100 + 500) }); ring.position.set(x, 0.062, cz); ring.scale.x = CIRCLE_SX; g.add(ring);
-    circles.push({ x, z: cz, r: CIRCLE_R, mesh: ring, ours });
-    houses.push({ x, z, w, h, side, group: hg, ours });
+    circles.push({ x: x * TOWN_K, z: cz * TOWN_K, r: CIRCLE_R * TOWN_K, mesh: ring, ours });
+    houses.push({ x: x * TOWN_K, z: z * TOWN_K, w, h, side, group: hg, ours });
     return hg;
   }
   for (let i = -4; i <= 4; i++) { house(i * 17, -1, { ours: i === 0 }); house(i * 17 + 8.5, 1); }
@@ -212,8 +228,8 @@ export async function buildTown(scene, { crowdFiles = [] } = {}) {
 
   // ruined skyline: tall towers far behind the houses (both sides), vine-covered, some broken tops
   const towers = new THREE.Group(); g.add(towers);
-  for (let i = 0; i < 26; i++) {
-    const side = i % 2 ? 1 : -1, x = -150 + (i / 26) * 300 + (rnd() - 0.5) * 12, z = side * (70 + rnd() * 50), h = 40 + rnd() * 70, w = 14 + rnd() * 14;
+  for (let i = 0; i < 44; i++) {
+    const side = i % 2 ? 1 : -1, near = i % 4 < 2, x = -160 + (i / 44) * 320 + (rnd() - 0.5) * 12, z = side * (near ? 34 + rnd() * 14 : 70 + rnd() * 50), h = near ? 28 + rnd() * 40 : 45 + rnd() * 75, w = 12 + rnd() * 14;
     const tm = new THREE.MeshStandardMaterial({ map: towerTex(i + 1), roughness: 0.9, color: 0xc8ccd0 });
     tm.map.repeat.set(w / 14, h / 50); tm.map.wrapS = tm.map.wrapT = THREE.RepeatWrapping;
     const t = box(towers, [w, h, w], [x, h / 2, z], tm, { rotY: (rnd() - 0.5) * 0.3 });
