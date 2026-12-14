@@ -122,7 +122,9 @@ const sticks = new Map([jake, kid1, kid2, kid3, kid4, mia].map(c => [c, chalkSti
 const hand = (c) => (c.p.RightHand || c.p.RightArm);
 function holdStick(c) { const s = sticks.get(c); if (!s) return; s.visible = c.root.visible; if (!s.visible) return;
   c.root.updateMatrixWorld(true); const h = hand(c); h.getWorldPosition(s.position); const qq = new THREE.Quaternion(); h.getWorldQuaternion(qq); s.quaternion.copy(qq);
-  s.translateY(-0.12 * c.root.scale.y); }
+  if (c.p.RightHand) s.translateY(-0.12 * c.root.scale.y);
+  else { const g = h.geometry; if (!g.boundingBox) g.computeBoundingBox(); s.translateY(g.boundingBox.min.y * h.getWorldScale(_hs).y * 0.92); } }   // v4.2: no hand bone (Mia): the chalk sits at the END of the arm, not at the shoulder
+const _hs = new THREE.Vector3();
 
 // ---------- poses ----------
 const J = ['Torso', 'Head', 'LeftArm', 'RightArm', 'LeftLeg', 'RightLeg'];
@@ -136,6 +138,7 @@ const drawing = (t, ph = 0) => { const s = Math.sin((t + ph) * 6);
   return { Torso: [0.7, 0, 0], Head: [0.1, 0.1 * Math.sin((t + ph) * 1.1), 0], LeftArm: [-0.75, 0, 0.3], RightArm: [-0.95 + 0.12 * s, 0.25 * Math.sin((t + ph) * 3), -0.15],
     LeftLeg: [0.82, 0, 0.1], RightLeg: [0.82, 0, -0.1], bob: -0.62 }; };   // v4.1: a real kneel (shins behind, on the floor); groundAll() keeps it on the ground
 const pose = (c, p) => c.applyPose(p);
+const miaPose = (t, k = 1) => ({ ...drawing(t * k, 1.7), Torso: [1.0, 0, 0] });   // v4.2 (Harish F602): leaning in far enough that her chalk touches the ground
 
 // ---------- the horde ----------
 // Rigged clones where the camera gets close (a ring around our loop, the front arcs of the four nearest loops, the road by our
@@ -393,7 +396,7 @@ function stage1(t) {
   if (shotI === 3 || shotI === 4) { jake.root.visible = true; jake.place(0.1, lineZ - 1.1, 0.1); pose(jake, CLIPS.idle(t)); face(jake, 'worried', t); }
   if (shotI >= 5 && shotI <= 8) {
     jake.root.visible = true; jake.place(jakeX(t), edgeZ(jakeX(t)) - 0.75, 0); pose(jake, drawing(t)); face(jake, 'neutral', t, [[SENT[4].i0, 'determined']]);
-    mia.root.visible = true; mia.place(-4.4, edgeZ(-4.4) - 0.8, 0.15); pose(mia, drawing(t, 1.7)); mia.setFace('happy');
+    mia.root.visible = true; mia.place(-4.4, edgeZ(-4.4) - 0.32, 0.15); pose(mia, miaPose(t)); mia.setFace('happy');
     // other kids at their own loops along the street (north side faces +z, south side faces -z)
     const kz = (c, s) => c.z + s * (CIRCLE_R - 0.75);
     const cN1 = T.circles.find(c => Math.abs(c.x + 17 * K) < 0.1 && c.z < 0), cS1 = T.circles.find(c => Math.abs(c.x + 8.5 * K) < 0.1 && c.z > 0);
@@ -698,7 +701,8 @@ add(Wd(7, 7), 'street', 'rain', '"rain washes the lines away": the line dissolve
   cm(V(-2.6, 2.8, lineZ - 2.0), V(-2.4, 2.6, lineZ - 1.8), V(-4.2, 0, edgeZ(-4.2) + 0.3), V(-4.0, 0, edgeZ(-4.0) + 0.3), 48, u); });
 
 // P3 MIA'S DRAWINGS (S8-S18), sunny
-const miaAt = (t, f = 'happy') => put(mia, -1.5, IN(-1.5, 2.0), 0.2, drawing(t, 1.7), f);
+const miaAt = (t, f = 'happy', x = -1.5) => put(mia, x, IN(x, 1.56), 0.2, miaPose(t), f);   // v4.2: right at the drawings, chalk on the ground
+const revealX = (m, k, size) => m.position.x - size / 2 + k * size;
 add(S(8), 'street', 'day', '"My little sister Mia draws pictures": crane down over the zombies to Mia drawing', (t, u) => {
   miaAt(t); DR.sun.visible = DR.cat.visible = true;
   cm(V(-1.2, 7.5, lineZ + 6.5), V(-1.6, 2.6, lineZ + 3.0), V(-1.5, 0, IN(-1.5)), V(-1.6, 0.4, IN(-1.5, 1.6)), 48, u); }, mia);
@@ -706,13 +710,13 @@ add(Wd(8, 6), 'street', 'day', '"inside our circle": top-down, Mia + drawings in
   miaAt(t); DR.sun.visible = DR.cat.visible = DR.fam.visible = true;
   camAt(V(-1.2, lerp(9.5, 8.6, u), lineZ - 0.6), V(-1.2, 0, lineZ - 0.6), 50, { up: V(0, 0, -1), clear: false }); }, mia);
 add(S(9), 'street', 'day', '"Suns." top-down insert, the sun is coloured in', (t, u) => {
-  miaAt(t); reveal(DR.sun, lerp(0.55, 1, u), 1.05); DR.cat.visible = true;
+  miaAt(t, 'happy', revealX(DR.sun, lerp(0.55, 1, u), 1.05) + 0.15); reveal(DR.sun, lerp(0.55, 1, u), 1.05); DR.cat.visible = true;
   camAt(V(DR.sun.position.x, lerp(2.7, 2.2, ease(u)), DR.sun.position.z + 0.05), V(DR.sun.position.x, 0, DR.sun.position.z), 50, { up: V(0, 0, -1), clear: false }); });
 add(S(10), 'street', 'day', '"Cats."', (t, u) => {
-  miaAt(t, 'giggle'); DR.sun.visible = true; reveal(DR.cat, lerp(0.6, 1, u), 1.05);
+  miaAt(t, 'giggle', revealX(DR.cat, lerp(0.6, 1, u), 1.05) + 0.15); DR.sun.visible = true; reveal(DR.cat, lerp(0.6, 1, u), 1.05);
   camAt(V(DR.cat.position.x - 0.2, lerp(2.7, 2.2, ease(u)), DR.cat.position.z + 0.1), V(DR.cat.position.x, 0, DR.cat.position.z), 50, { up: V(0, 0, -1), clear: false }); });
 add(S(11), 'street', 'day', '"Our family." low angle, Mia proud next to her family drawing', (t, u) => {
-  put(mia, -1.5, IN(-1.5, 2.0), 0.2, drawing(t * 0.3, 1.7), 'happy'); DR.sun.visible = DR.cat.visible = DR.fam.visible = true;
+  put(mia, -1.5, IN(-1.5, 1.56), 0.2, miaPose(t, 0.3), 'happy'); DR.sun.visible = DR.cat.visible = DR.fam.visible = true;
   cm(V(1.9, 1.5, IN(1.9, 3.7)), V(1.6, 1.4, IN(1.6, 3.5)), V(-1.0, 0.45, IN(-1, 1.6)), V(-1.1, 0.45, IN(-1.1, 1.6)), 50, u); }, mia);
 add(S(12), 'street', 'day', '"Dad. Me. Her. And Mom." top-down pan along the four figures, ending on Mom (flower)', (t, u) => {
   miaAt(t); DR.sun.visible = DR.cat.visible = DR.fam.visible = true;
@@ -985,7 +989,7 @@ add(S(79), 'school', 'storm', '"And it walked back out into the rain." from insi
 add(S(80), 'street', 'dawn', '"We made it through the storm." sunrise drone down the washed street', (t, u) => {
   cm(V(-50, 26, 30), V(-38, 20, 24), V(20, 0, -6), V(24, 0, -8), 54, u, { clear: false }); });
 add(S(81), 'street', 'dawn', '"Now Mia draws with red chalk." Mia drawing in red inside our circle', (t, u) => {
-  miaStickMat.color.setHex(0xd8332e); put(mia, -1.5, IN(-1.5, 2.0), 0.2, drawing(t, 1.7), 'happy'); reveal(DR.fam, 1, 1.5); DR.fam.material.color.setHex(0xffffff);
+  miaStickMat.color.setHex(0xd8332e); put(mia, -1.5, IN(-1.5, 1.56), 0.2, miaPose(t), 'happy'); reveal(DR.fam, 1, 1.5); DR.fam.material.color.setHex(0xffffff);
   cm(V(-0.4, 2.6, lineZ + 3.6), V(-0.5, 2.45, lineZ + 3.2), V(-1.2, 0.45, IN(-1.2, 1.7)), V(-1.2, 0.45, IN(-1.2, 1.7)), 50, u); }, mia);   // v4.2 (Harish F3863 ground flicker): from the street side, higher: her face, the drawing, the house behind; no grazing look over the lawn
 add(S(82), 'street', 'dawn', '"And every morning," the family comes out of the door', (t, u) => {
   // Harish v3: no legs through the porch steps: they are already down on the path, walking out from the foot of the steps

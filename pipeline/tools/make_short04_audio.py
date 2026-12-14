@@ -300,6 +300,82 @@ def brush(d, g=1.0):
     return fade(y + lp(noise(d), 500) * 0.15, 0.03, 0.1) * 0.7 * g
 
 
+# ---------------------------------------------------------------- v4.2 zombie voices: Harish's five picks, remade on ElevenLabs
+# (assets/sfx/zombie: 3 short moan, 5 growl, 6 growling = single zombies; 7 horde (far) + 8 group rasp = crowds).
+# Harish 2026-12-14: background level only, never loud; a group = three sounds mixed. Level = ZLEVEL env 1..4 (dB under the voice); Harish picked 4 (16 dB under) on 2026-12-14.
+import os
+ZDIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'sfx', 'zombie')
+ZB = np.zeros((2, N))
+LEVEL_DB = {1: 32.0, 2: 26.0, 3: 21.0, 4: 16.0}[int(os.environ.get('ZLEVEL', '4'))]
+
+
+def zload(path):
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', path, '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout
+    x = np.frombuffer(raw, np.float32).astype(np.float64); return x / (np.max(np.abs(x)) + 1e-9)
+
+
+Z = {k: [zload(os.path.join(ZDIR, f'{k}_{v}.mp3')) for v in 'ab'] for k in ('z3_moan', 'z5_growl', 'z6_growling', 'z7_horde', 'z8_rasp')}
+SINGLE = ('z3_moan', 'z5_growl', 'z6_growling')
+
+
+def zone(kind, at, g=1.0, pan=0.0, far=0.0):
+    """one zombie voice; far ones darker."""
+    x = Z[kind][int(rng.integers(2))]
+    if far: x = lp(x, 4200 - 2800 * far) * (1 - 0.45 * far)
+    put(fade(x.copy(), 0.02, 0.25), at, g, pan, ZB)
+
+
+def zgroup(at, g=1.0, far=0.0, spread=0.7):
+    """a group = the three single sounds mixed (moan + growl + growling), a little apart in time and space."""
+    for k, (kind, dt, pn) in enumerate((('z3_moan', 0.0, -spread), ('z5_growl', 0.22, spread), ('z6_growling', 0.45, 0.0))):
+        zone(kind, at + dt + rng.uniform(0, 0.08), g * rng.uniform(0.8, 1.0), pn * rng.uniform(0.6, 1.0), far)
+
+
+def zhorde(t0, t1, g=1.0, far=0.5, a=0.8, r=0.8):
+    """a crowd bed: the horde (7) and the group rasp (8) looped together, crossfaded so it never repeats audibly."""
+    d = t1 - t0; L = int(SR * d); out = np.zeros((2, L))
+    for kind, pan, gg in (('z7_horde', -0.45, 1.0), ('z8_rasp', 0.45, 0.8)):
+        y = np.zeros(L); i = 0; v = int(rng.integers(2)); off = int(rng.integers(0, SR * 8))
+        while i < L:
+            src = Z[kind][v][off:]; off = 0; v = 1 - v; n = min(len(src), L - i)
+            seg = src[:n].copy(); xf = min(int(SR * 1.5), n // 3); seg[:xf] *= np.linspace(0, 1, xf); seg[n - xf:] *= np.linspace(1, 0, xf)
+            y[i:i + n] += seg; i += n - xf
+        y = lp(y, 5000 - 3000 * far) * gg
+        out[0] += y * np.cos((pan + 1) * np.pi / 4) * 1.41; out[1] += y * np.sin((pan + 1) * np.pi / 4) * 1.41
+    tt = np.arange(L) / SR; env = np.minimum(1, np.minimum(tt / a, (d - tt) / r))
+    i0 = int(t0 * SR); n = min(L, N - i0); ZB[:, i0:i0 + n] += out[:, :n] * env[:n] * g
+
+
+def zscatter(t0, t1, every=3.5, g=0.7, far=0.4, pan=0.8):
+    """single moans/growls/growling here and there over a crowd (never the same one twice in a row)."""
+    at = t0 + rng.uniform(0.2, every); last = None
+    while at < t1 - 0.5:
+        kind = rng.choice([k for k in SINGLE if k != last]); last = kind
+        zone(kind, at, g * rng.uniform(0.55, 1.0), rng.uniform(-pan, pan), far * rng.uniform(0.6, 1.0))
+        at += every * rng.uniform(0.6, 1.4)
+
+
+# ---------------------------------------------------------------- v4.2 chalk that follows the hand (Harish F602: "exactly when she draws we should hear it")
+# web/short04_chalk_track.json: per frame, every chalk tip near the ground and on screen (probe of web/short04.html sticks).
+def chalk_track(path, g=1.0):
+    tr = {int(k): v for k, v in json.load(open(path)).items()}
+    F = int(DUR * 30) + 2; amp = np.zeros(F); prev = {}
+    for f in range(F):
+        best = 0.0; cur = {}
+        for nm, x, y, z, h, onscr, dist in tr.get(f, []):
+            cur[nm] = (x, z)
+            if not onscr or nm not in prev: continue
+            sp = np.hypot(x - prev[nm][0], z - prev[nm][1]) * 30
+            contact = np.clip((0.15 - h) / 0.07, 0, 1)
+            best = max(best, contact * np.clip(sp / 0.25, 0, 1) / (1 + dist / 6))
+        prev = cur; amp[f] = best
+    env = np.interp(np.arange(N) / SR, np.arange(F) / 30, amp); env = lp(env, 25)
+    grit = (rng.random(N) > 0.93) * rng.uniform(-1, 1, N)
+    tex = bp(noise(DUR)[:N] * 0.45 + fftconvolve(grit, np.exp(-np.arange(30) / 6))[:N], 2200, 7500)
+    y = tex * np.clip(env, 0, 1) * 0.9 * g
+    SFX[0] += y; SFX[1] += y
+
+
 def rain(d, heavy=1.0, under_roof=False, seed=7):
     """rain: hiss + fine patter + random larger drops; under a roof the hiss is darker and drips fall nearby."""
     r = np.random.default_rng(seed); t = t_axis(d); n = len(t)
@@ -416,20 +492,20 @@ DAY, RAIN_IN, FLASH = (0.0, 14.10), (14.10, 18.52), (25.94, 28.56)
 NIGHT = (49.92, 67.94); RADIO = (67.94, 69.86); STORM = (69.86, 93.78); ROOF = (93.78, 125.24); DAWN = (125.24, DUR)
 
 bed(air(14.6), 0.0, 14.6, 1.0, 0.05, 0.8)
-crowd(0.0, 14.1, 1.3, 0.55, bus=BED)                                    # the horde moaning round our loop
+zhorde(0.0, 14.1, 1.0, 0.35, 0.05, 0.6); zscatter(0.8, 14.0, 2.6, 0.7, 0.3)   # the horde round our loop (Harish's 7+8, singles 3/5/6)
 bed(rain(5.2, 0.5, seed=3), 13.9, 19.0, 0.9, 0.5, 1.6)                  # the shower that washes the lines
 bed(air(31.6), 18.3, 49.9, 1.0, 0.8, 0.6)
-crowd(18.5, 49.0, 0.55, 0.45, bus=BED)
+zhorde(18.5, 25.9, 0.7, 0.55); zscatter(18.8, 25.6, 4.0, 0.55, 0.5); zhorde(28.6, 47.8, 0.7, 0.55, 0.5, 0.4); zscatter(29.0, 47.5, 4.2, 0.55, 0.5)   # none in the flashbacks (F819 / the lunch bag)
 bed(lp(air(2.8), 300), FLASH[0], FLASH[1], 0.8, 0.3, 0.3)               # flashback: duller, emptier
 bed(lp(brown(2.2), 220) * 0.6, 47.8, 50.0, 1.0, 0.2, 0.3)               # kitchen room tone (lunch bag)
 bed(air(18.4) * 0.6 + crickets(18.4), NIGHT[0], NIGHT[1] + 0.3, 1.0, 0.4, 0.4)
-crowd(NIGHT[0], NIGHT[1], 0.4, 0.35, dist=1300, bus=BED)
+zhorde(NIGHT[0], NIGHT[1], 0.6, 0.7, 0.6, 0.3)
 bed(lp(brown(2.2), 220) * 0.6 + lp(rain(2.2, 0.6, seed=5), 900) * 0.5, RADIO[0], RADIO[1], 1.0, 0.1, 0.2)
 bed(rain(24.4, 1.0, seed=8) * np.minimum(1, np.maximum(0, (t_axis(24.4) - 5.6) / 3.0)) + air(24.4) * 0.8, STORM[0], STORM[1] + 0.5, 1.0, 0.3, 0.4)
-crowd(73.0, 93.5, 1.4, 0.55, bus=BED)
+zhorde(73.0, 93.5, 0.9, 0.45); zscatter(73.5, 93.0, 2.8, 0.6, 0.4)
 bed(rain(31.9, 1.0, True, seed=9), ROOF[0], ROOF[1] + 0.4, 1.7, 0.15, 0.4)
-crowd(ROOF[0], 104.9, 0.9, 0.5, dist=1400, bus=BED)
-crowd(105.6, ROOF[1], 2.0, 0.6, dist=1500, bus=BED)                    # hundreds of them at the circle
+zhorde(ROOF[0], 105.0, 0.6, 0.7)
+zhorde(105.6, ROOF[1], 1.0, 0.35, 0.3, 0.4); zscatter(108.5, ROOF[1] - 0.5, 2.2, 0.6, 0.35)   # hundreds of them at the circle
 bed(air(14.6) * 0.8, DAWN[0], DUR, 1.0, 0.8, 0.05)
 for k in range(26): put(chirp(), rng.uniform(DAWN[0] + 0.5, DUR - 0.6), rng.uniform(0.25, 0.55), rng.uniform(-0.7, 0.7), BED)
 drips(DAWN[0], DAWN[0] + 6, 0.6, 0.25)
@@ -439,13 +515,14 @@ drips(DAWN[0], DAWN[0] + 6, 0.6, 0.25)
 put(sub_hit(), 0.0, 0.55)
 put(whoosh(2.0, True, 180), 0.05, 0.55)                                    # rocket pull-back
 put(step(1.0, soft=True), 2.55, 0.9, 0.1); put(shuffle(0.4), 2.45, 0.5)    # a zombie foot lands at the line
+zone('z5_growl', 2.6, 1.0, 0.1)
 put(whoosh(0.9, False), 2.94, 0.35)                                        # top-down ring
 for k in range(5): put(shuffle(rng.uniform(0.4, 0.6)), 3.95 + k * 0.42, 0.55, -0.2)   # backward track: he shuffles
 put(thud(0.6, 70), W('right', 4.0) + 0.15, 0.6)                             # he stops dead
 for k in range(4): put(pat(0.8), 5.85 + k * 0.23 + rng.uniform(0, 0.05), 0.6, rng.uniform(-0.4, 0.4))   # palms on the wall
+zgroup(5.8, 1.0)
 put(whoosh(1.4, True, 200), 6.84, 0.5)                                     # crane glide
-put(chalk(1.8), 8.7, 0.5, -0.25); put(chalk(1.6, 3.6), 8.9, 0.4, 0.3)      # Jake + Mia drawing
-put(chalk(0.9, 4.5), 10.6, 0.6)                                            # Jake closes the gap
+chalk_track(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'web', 'short04_chalk_track.json'), 0.9)   # every drawing hand, frame-synced
 walk(11.6, 12.55, 0.42, 0.45)                                              # Dad checks the line
 walk(12.6, 14.0, 0.5, 0.35, soft=True, pan=0.2); put(shuffle(0.6), 12.8, 0.4)
 
@@ -453,33 +530,26 @@ walk(12.6, 14.0, 0.5, 0.35, soft=True, pan=0.2); put(shuffle(0.6), 12.8, 0.4)
 put(whoosh(1.0, True, 200), 14.1, 0.4)
 for k in range(3): walk(15.1 + k * 0.15, 16.6, 0.2, 0.3, pan=-0.6 + 0.6 * k)    # kids sprint for their porches
 put(lp(door(1.0), 1800), 16.3, 0.35, -0.5); put(lp(door(1.0), 1500), 16.8, 0.3, 0.5)
-put(chalk(1.5, 3.0), 18.8, 0.45); put(chalk(1.3, 3.4), 20.3, 0.4)
-put(chalk(0.35, 5), 21.85, 0.45); put(chalk(0.45, 5), 22.2, 0.45); put(chalk(0.6, 4), 22.8, 0.4)
 put(whoosh(0.8, True), 23.64, 0.25)
 walk(26.0, 27.6, 0.48, 0.3, soft=True); put(lp(creak(0.7, 140, 110), 2500), 26.1, 0.4)     # Mom out through the gate
-put(chalk(1.6, 3.2), 28.7, 0.45)
 
 # P3 the red drawings (B12-B24)
 walk(31.05, 31.9, 0.4, 0.4)
 put(whoosh(0.7, True), 31.9, 0.25)
 put(rustle(0.5), 36.7, 0.45); put(chalk(0.3, 6), 37.2, 0.3)                # Jake kneels, rubs the red dust
-put(chalk(1.0, 3.0), 38.8, 0.25, -0.5); put(chalk(1.0, 3.3), 39.1, 0.25, 0.5)  # other kids drawing
 put(rustle(0.5), 40.65, 0.4); put(brush(1.45), 40.8, 0.6)                  # Dad scrubs
 put(rustle(0.4), 42.1, 0.35); walk(43.1, 44.1, 0.45, 0.4)                  # stands, walks back
 put(whoosh(1.4, True, 180), 44.14, 0.4)                                    # crane down from the roof
-put(crinkle(0.7), 48.0, 0.5); put(crinkle(0.4), 49.2, 0.35)                # the lunch bag
+put(lp(rustle(0.5), 2500), 48.1, 0.25)                                    # the lunch bag: one soft paper rustle (Harish F1464: no crackle)
 
 # P4 3 AM (B25-B38)
 put(lp(creak(0.8, 110, 90), 2000), 50.0, 0.25)                             # Jake at the window
 put(heartbeat(), 52.66, 0.5); put(heartbeat(), 53.5, 0.42); put(heartbeat(), 54.36, 0.34)
 walk(52.9, 55.6, 0.62, 0.32, soft=True)                                    # she walks up, calm
-put(groan(1.4, 85, 1, 11), 55.75, 0.45, -0.5); put(groan(1.2, 105, 1, 12), 56.0, 0.4, 0.5)   # the others moan
+zgroup(55.75, 0.9, 0.2)                                                    # the others moan
 for k in range(5): put(pat(0.7), 56.7 + k * 0.12, 0.5, rng.uniform(-0.6, 0.6))  # they push the wall
-put(rustle(0.6), 57.4, 0.45); put(chalk(2.6, 2.4), 58.0, 0.6)              # kneels, starts drawing
-put(chalk(0.35, 3), 60.2, 0.55); put(chalk(0.45, 3), 60.55, 0.55); put(chalk(1.4, 2.6), 61.05, 0.65)
+put(rustle(0.6), 57.4, 0.45)                                               # kneels (her chalk: chalk_track)
 walk(62.6, 63.9, 0.62, 0.3, soft=True)
-put(chalk(1.6, 2.6), 64.1, 0.45)
-put(chalk(0.6, 3), 65.9, 0.5); put(chalk(0.5, 3), 66.6, 0.5); put(chalk(0.6, 3.5), 67.2, 0.5)
 
 # P5 the storm (B39-B57)
 put(radio(1.95), 67.94, 0.55)
@@ -491,14 +561,14 @@ put(scrape(1.6, 0.4), 77.4, 0.3)                                           # lin
 put(rustle(0.5), 79.1, 0.6); walk(79.15, 79.9, 0.3, 0.4, wet=True)         # Dad grabs Mia
 put(clatter(0.35), 80.3, 0.5); put(rustle(0.3), 80.2, 0.4)                 # Jake grabs the chalk box
 for k in range(9): put(shuffle(rng.uniform(0.35, 0.5)), 81.5 + rng.uniform(0, 1.2), 0.45, rng.uniform(-0.6, 0.6))   # corner group turns
-put(groan(2.0, 80, 1, 21), 81.9, 0.4, -0.3); put(groan(1.8, 98, 1, 22), 82.2, 0.36, 0.3)
-put(sub_hit(), 83.38, 0.45); put(groan(1.6, 75, 1, 23), 83.42, 0.45, 0.0); put(groan(1.5, 110, 1, 24), 83.46, 0.38, 0.4)   # all at once
+zgroup(81.9, 0.85, 0.3)
+put(sub_hit(), 83.38, 0.45); zgroup(83.4, 1.0, 0.0, 0.8)                  # all at once
 walk(84.1, 93.6, 0.27, 0.26, wet=True, jit=0.01)                            # the run: Jake
 walk(84.2, 93.6, 0.31, 0.2, wet=True, pan=0.15)                            # Dad (carrying Mia)
 put(whoosh(0.5, True), 85.2, 0.35); put(whoosh(0.5, True), 86.7, 0.4)       # past arrows, past cars
 for k in range(5): put(glass(1.6, 1.0)[:int(SR * 0.4)] * 0.08, 87.8 + k * 0.28, 1.0, 0.4)   # glass underfoot by the stores
 for k, (at, pn) in enumerate(((89.1, -0.7), (89.5, 0.6), (89.9, -0.4), (90.3, 0.7), (90.9, -0.6), (91.3, 0.5))):
-    put(groan(rng.uniform(1.2, 1.7), rng.uniform(75, 120), 1, 30 + k), at, 0.5, pn)   # arms from every alley
+    zone(SINGLE[k % 3], at, 0.8, pn, 0.2)                                   # arms from every alley
 put(whoosh(1.0, False, 150), 90.94, 0.35)                                  # drone straight down
 put(thunder(5.0, 1.0, True), 92.05, 0.85)                                  # lightning over the school
 
@@ -510,7 +580,8 @@ walk(100.4, 101.6, 0.5, 0.25)
 for k, at in enumerate((105.0, 105.12, 105.2)): put(whoosh(0.35, True), at, 0.3)   # the leap
 put(thud(0.8, 60), 105.62, 0.75); put(thud(0.6, 70), 105.72, 0.6); put(step(1.0), 105.7, 0.5)   # they land inside
 for k in range(60): put(step(rng.uniform(0.6, 1.0)), 106.0 + rng.uniform(0, 0.78), 0.35, rng.uniform(-0.8, 0.8))   # horde rushes in
-crowd(106.0, 106.8, 6.0, 0.45, dist=2200)
+zgroup(106.0, 1.0, 0.0, 0.8); zgroup(106.35, 0.8, 0.3, 0.5)              # the rush
+zgroup(107.0, 1.0, 0.0, 0.6)                                               # face to face: growling at the line (F3197)
 put(thud(1.0, 55), 106.8, 0.6)                                             # ...and stops dead at the line
 put(whoosh(1.2, False, 150), 107.28, 0.3)                                  # drone pull-up
 for k in range(6): put(shuffle(0.5), 108.2 + k * 0.13, 0.35, rng.uniform(-0.7, 0.7))   # feet at the line
@@ -525,8 +596,7 @@ walk(123.4, 125.1, 0.75, 0.32, soft=True, wet=True)                        # she
 
 # P7 the morning (B82-B90)
 put(whoosh(1.4, True, 160), 125.24, 0.35)                                  # sunrise drone
-put(chalk(1.8, 3.0), 126.8, 0.6)                                           # Mia draws with red chalk
-put(door(0.9), 128.8, 0.5); walk(129.3, 130.6, 0.4, 0.4)                   # out of the door, onto the porch
+put(thud(0.35, 140), 128.8, 0.25); walk(129.3, 130.6, 0.4, 0.4)            # out of the door (no creak: Harish F3869 heard it as a zombie)
 put(whoosh(2.2, True, 150), 131.4, 0.3)                                    # rising into the drone
 put(whoosh(1.4, False, 150), 133.1, 0.25)                                  # gliding down over the picture
 put(chime(784, 0.5), 134.6, 0.35); put(chime(988, 0.5), 136.4, 0.3); put(chime(1175, 0.5), 138.05, 0.3)   # warm ending: soft bells
@@ -544,14 +614,14 @@ def lufs(p):
 import os
 os.makedirs(OUT, exist_ok=True)
 tail = np.minimum(1, (DUR - t_axis(DUR)) / 0.04)
-for name, bus, target in (('sfx', SFX, -27.5), ('bed', BED, -36.0)):
+for name, bus, target in (('sfx', SFX, -27.5), ('bed', BED, -36.0), ('zomb', ZB, -16.0 - LEVEL_DB)):
     bus *= tail; bus /= np.max(np.abs(bus)) + 1e-9; bus *= 0.5
     wav_write(f'{OUT}/{name}_raw.wav', bus)
     g = 10 ** ((target - lufs(f'{OUT}/{name}_raw.wav')) / 20); bus *= g
     a_ = np.abs(bus); bus[:] = np.sign(bus) * np.where(a_ > 0.35, 0.35 + 0.4 * np.tanh((a_ - 0.35) / 0.4), a_)   # soft peak limiter
     wav_write(f'{OUT}/{name}.wav', bus); print(name, 'gain', round(20 * np.log10(g), 1), 'dB peak', round(float(np.max(np.abs(bus))), 3))
-subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', VOICE, '-i', f'{OUT}/sfx.wav', '-i', f'{OUT}/bed.wav', '-filter_complex',
-                '[0:a]loudnorm=I=-16:TP=-2,aresample=48000,aformat=sample_rates=48000:channel_layouts=stereo,apad=pad_dur=1[v];[v][1:a][2:a]amix=inputs=3:normalize=0,'
+subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', VOICE, '-i', f'{OUT}/sfx.wav', '-i', f'{OUT}/bed.wav', '-i', f'{OUT}/zomb.wav', '-filter_complex',
+                '[0:a]loudnorm=I=-16:TP=-2,aresample=48000,aformat=sample_rates=48000:channel_layouts=stereo,apad=pad_dur=1[v];[v][1:a][2:a][3:a]amix=inputs=4:normalize=0,'
                 f'atrim=0:{DUR:.3f}', f'{OUT}/premix.wav'], check=True)
 # static gain to -14 LUFS (a dynamic loudnorm here ducked the last line under the final boom)
 g = -14.0 - lufs(f'{OUT}/premix.wav')
