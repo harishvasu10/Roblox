@@ -514,15 +514,15 @@ drips(DAWN[0], DAWN[0] + 6, 0.6, 0.25)
 # P1 the rule (A0-A9)
 put(sub_hit(), 0.0, 0.55)
 put(whoosh(2.0, True, 180), 0.05, 0.55)                                    # rocket pull-back
-put(step(1.0, soft=True), 2.55, 0.9, 0.1); put(shuffle(0.4), 2.45, 0.5)    # a zombie foot lands at the line
+# v4.3 (Harish: zombies make only zombie voices, no other noise): put(step(1.0, soft=True), 2.55, 0.9, 0.1); put(shuffle(0.4), 2.45, 0.5)    # a zombie foot lands at the line
 zone('z5_growl', 2.6, 1.0, 0.1)
 put(whoosh(0.9, False), 2.94, 0.35)                                        # top-down ring
-for k in range(5): put(shuffle(rng.uniform(0.4, 0.6)), 3.95 + k * 0.42, 0.55, -0.2)   # backward track: he shuffles
-put(thud(0.6, 70), W('right', 4.0) + 0.15, 0.6)                             # he stops dead
-for k in range(4): put(pat(0.8), 5.85 + k * 0.23 + rng.uniform(0, 0.05), 0.6, rng.uniform(-0.4, 0.4))   # palms on the wall
+# v4.3 (Harish: zombies make only zombie voices, no other noise): for k in range(5): put(shuffle(rng.uniform(0.4, 0.6)), 3.95 + k * 0.42, 0.55, -0.2)   # backward track: he shuffles
+# v4.3 (Harish: zombies make only zombie voices, no other noise): put(thud(0.6, 70), W('right', 4.0) + 0.15, 0.6)                             # he stops dead
+# v4.3 (Harish: zombies make only zombie voices, no other noise): for k in range(4): put(pat(0.8), 5.85 + k * 0.23 + rng.uniform(0, 0.05), 0.6, rng.uniform(-0.4, 0.4))   # palms on the wall
 zgroup(5.8, 1.0)
 put(whoosh(1.4, True, 200), 6.84, 0.5)                                     # crane glide
-chalk_track(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'web', 'short04_chalk_track.json'), 0.9)   # every drawing hand, frame-synced
+chalk_track(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'web', 'short04_chalk_track.json'), 0.6)   # v4.3: chalk a little quieter   # every drawing hand, frame-synced
 walk(11.6, 12.55, 0.42, 0.45)                                              # Dad checks the line
 walk(12.6, 14.0, 0.5, 0.35, soft=True, pan=0.2); put(shuffle(0.6), 12.8, 0.4)
 
@@ -545,11 +545,11 @@ put(lp(rustle(0.5), 2500), 48.1, 0.25)                                    # the 
 # P4 3 AM (B25-B38)
 put(lp(creak(0.8, 110, 90), 2000), 50.0, 0.25)                             # Jake at the window
 put(heartbeat(), 52.66, 0.5); put(heartbeat(), 53.5, 0.42); put(heartbeat(), 54.36, 0.34)
-walk(52.9, 55.6, 0.62, 0.32, soft=True)                                    # she walks up, calm
+# v4.3 (Harish: zombies make only zombie voices, no other noise): walk(52.9, 55.6, 0.62, 0.32, soft=True)                                    # she walks up, calm
 zgroup(55.75, 0.9, 0.2)                                                    # the others moan
-for k in range(5): put(pat(0.7), 56.7 + k * 0.12, 0.5, rng.uniform(-0.6, 0.6))  # they push the wall
+# v4.3 (Harish: zombies make only zombie voices, no other noise): for k in range(5): put(pat(0.7), 56.7 + k * 0.12, 0.5, rng.uniform(-0.6, 0.6))  # they push the wall
 put(rustle(0.6), 57.4, 0.45)                                               # kneels (her chalk: chalk_track)
-walk(62.6, 63.9, 0.62, 0.3, soft=True)
+# v4.3 (Harish: zombies make only zombie voices, no other noise): walk(62.6, 63.9, 0.62, 0.3, soft=True)
 
 # P5 the storm (B39-B57)
 put(radio(1.95), 67.94, 0.55)
@@ -560,7 +560,7 @@ for k in range(22): put(drip(0.8, rng.uniform(700, 1300)), 75.8 + k * 0.07 + rng
 put(scrape(1.6, 0.4), 77.4, 0.3)                                           # lines melt (a soft wash)
 put(rustle(0.5), 79.1, 0.6); walk(79.15, 79.9, 0.3, 0.4, wet=True)         # Dad grabs Mia
 put(clatter(0.35), 80.3, 0.5); put(rustle(0.3), 80.2, 0.4)                 # Jake grabs the chalk box
-for k in range(9): put(shuffle(rng.uniform(0.35, 0.5)), 81.5 + rng.uniform(0, 1.2), 0.45, rng.uniform(-0.6, 0.6))   # corner group turns
+# v4.3 (Harish: zombies make only zombie voices, no other noise): for k in range(9): put(shuffle(rng.uniform(0.35, 0.5)), 81.5 + rng.uniform(0, 1.2), 0.45, rng.uniform(-0.6, 0.6))   # corner group turns
 zgroup(81.9, 0.85, 0.3)
 put(sub_hit(), 83.38, 0.45); zgroup(83.4, 1.0, 0.0, 0.8)                  # all at once
 walk(84.1, 93.6, 0.27, 0.26, wet=True, jit=0.01)                            # the run: Jake
@@ -579,20 +579,20 @@ put(riser(3.6, 90, 380), 98.1, 0.12)                                       # a s
 walk(100.4, 101.6, 0.5, 0.25)
 for k, at in enumerate((105.0, 105.12, 105.2)): put(whoosh(0.35, True), at, 0.3)   # the leap
 put(thud(0.8, 60), 105.62, 0.75); put(thud(0.6, 70), 105.72, 0.6); put(step(1.0), 105.7, 0.5)   # they land inside
-for k in range(60): put(step(rng.uniform(0.6, 1.0)), 106.0 + rng.uniform(0, 0.78), 0.35, rng.uniform(-0.8, 0.8))   # horde rushes in
+# v4.3 (Harish: zombies make only zombie voices, no other noise): for k in range(60): put(step(rng.uniform(0.6, 1.0)), 106.0 + rng.uniform(0, 0.78), 0.35, rng.uniform(-0.8, 0.8))   # horde rushes in
 zgroup(106.0, 1.0, 0.0, 0.8); zgroup(106.35, 0.8, 0.3, 0.5)              # the rush
 zgroup(107.0, 1.0, 0.0, 0.6)                                               # face to face: growling at the line (F3197)
-put(thud(1.0, 55), 106.8, 0.6)                                             # ...and stops dead at the line
+# v4.3 (Harish: zombies make only zombie voices, no other noise): put(thud(1.0, 55), 106.8, 0.6)                                             # ...and stops dead at the line
 put(whoosh(1.2, False, 150), 107.28, 0.3)                                  # drone pull-up
-for k in range(6): put(shuffle(0.5), 108.2 + k * 0.13, 0.35, rng.uniform(-0.7, 0.7))   # feet at the line
-for k in range(9): put(shuffle(rng.uniform(0.4, 0.6)), 109.1 + k * 0.32, 0.3, rng.uniform(-0.5, 0.5))   # the crowd parts
-walk(109.3, 114.3, 0.75, 0.42, soft=True)                                  # her slow steps
+# v4.3 (Harish: zombies make only zombie voices, no other noise): for k in range(6): put(shuffle(0.5), 108.2 + k * 0.13, 0.35, rng.uniform(-0.7, 0.7))   # feet at the line
+# v4.3 (Harish: zombies make only zombie voices, no other noise): for k in range(9): put(shuffle(rng.uniform(0.4, 0.6)), 109.1 + k * 0.32, 0.3, rng.uniform(-0.5, 0.5))   # the crowd parts
+# v4.3 (Harish: zombies make only zombie voices, no other noise): walk(109.3, 114.3, 0.75, 0.42, soft=True)                                  # her slow steps
 put(heartbeat(), 114.62, 0.45); put(heartbeat(), 115.45, 0.38); put(heartbeat(), 116.3, 0.3)
 put(rustle(0.4), 115.75, 0.45)                                             # Dad's hands on her shoulders
 put(rustle(0.6), 119.2, 0.45); put(click(0.4), 120.15, 1.0)                # she kneels, lays the chalk down
 put(scrape(1.37, 0.55), 120.86, 1.0); put(tick(0.8), 122.2, 1.0)           # it slides over the line to Mia
 put(rustle(0.4), 122.3, 0.3)
-walk(123.4, 125.1, 0.75, 0.32, soft=True, wet=True)                        # she walks back into the rain
+# v4.3 (Harish: zombies make only zombie voices, no other noise): walk(123.4, 125.1, 0.75, 0.32, soft=True, wet=True)                        # she walks back into the rain
 
 # P7 the morning (B82-B90)
 put(whoosh(1.4, True, 160), 125.24, 0.35)                                  # sunrise drone

@@ -222,6 +222,16 @@ function wander(c, t, p) { if (!c.base) return p; const w = (t * 0.55 + c.ph) * 
     c.root.rotation.y = c.h00 + turn;
     const a = Math.min(1, Math.abs(v) * 1.3), g = Math.sin(c.A * ROAD_W * t * 4.2 + c.ph);
     return { ...p, LeftLeg: [-0.42 * g * a, 0, 0.05], RightLeg: [0.42 * g * a, 0, -0.05], bob: 0.025 * Math.abs(g) * a }; }
+  if (c.kind === 'corner') {
+    const t1 = S(51) + 0.45 * (S(52) - S(51));
+    if (t < t1) { const th = 0.42 * t + c.gph, d = c.A * Math.sin(th), v = Math.cos(th);
+      c.root.position.x = c.base[0] + c.dir[0] * d; c.root.position.z = c.base[1] + c.dir[1] * d;
+      c.root.rotation.y = c.h00 + PI * smooth01((0.3 - v) / 0.6);
+      const a = Math.min(1, Math.abs(v) * 1.4), g = Math.sin(t * 3.4 + c.ph);
+      return { ...p, LeftLeg: [-0.42 * g * a, 0, 0.05], RightLeg: [0.42 * g * a, 0, -0.05], bob: 0.025 * Math.abs(g) * a }; }
+    const th = 0.42 * t1 + c.gph, d = c.A * Math.sin(th), w = Math.min(2.2, 0.5 * (t - t1)), g = Math.sin(t * 3.4 + c.ph);
+    c.root.position.x = c.base[0] + c.dir[0] * d - w; c.root.position.z = c.base[1] + c.dir[1] * d;
+    return { ...p, LeftLeg: [-0.45 * g, 0, 0.05], RightLeg: [0.45 * g, 0, -0.05], bob: 0.03 * Math.abs(g) }; }
   return p; }
 // instanced: everywhere outside the loops, out to the tower rows; plus the rings around every other loop
 const farSpots = [];
@@ -334,14 +344,14 @@ const SHOTS = [
       const dx = lerp(-5.6, -7.2, u), dz = edgeZ(dx) - 0.55;
       camAt(V(dx - 3.8, 8.6, dz - 3.4), V(dx + 0.9, 0.5, dz + 0.9), 48); aimSun(dx, dz, 18); } },
   { t0: S(6), name: '"One gap, and they get in." HANDHELD dutch follow behind a zombie, through the neighbour\'s gap, a kid on the porch', run(t, u) {
-      const g = GAPC, fz = g.z - CIRCLE_R, k = easeOut(clamp01((t - S(6)) / (SENT[6].t1 - S(6) + 0.1)));
-      const pc = porchOf(GAPC), z = lerp(fz - 1.8, fz + 1.6, k), zx = lerp(g.x + 0.05, pc.x, smooth01((z - fz) / (pc.z - fz)) * 0.5);
-      gapRing.gapW.value = GAPW;  zGap.root.visible = true; zGap.place(zx, z, 0.05 + (pc.x - g.x) * 0.06); pose(zGap, zwalk(t * 2.0, 2)); zGap.setFace(2);
-      // Harish v3: a new angle that SHOWS the gap: high three-quarter view, the open ends of the line both in frame as he steps through.
-      // v4.2 (Harish F411): he walks clean out of frame on the right, then the camera swings right onto the house he is heading for (the kid on its porch)
-      const sw = smooth01((u - 0.55) / 0.45);
-      camAt(V(g.x - lerp(lerp(6.2, 5.6, u), 9.2, sw), lerp(1.35, 5.4, sw), fz + lerp(0.9, -4.2, sw)), mix(V(g.x + 0.4, 0.35, fz - 0.1), V(pc.x - 0.6, 1.0, pc.z - 0.4), sw), lerp(46, 54, sw), { roll: 0.04 * (1 - sw) }); aimSun(g.x, fz, 22);
-      if (sw > 0) for (const c of CROWD) if (Math.hypot(c.root.position.x - camera.position.x, c.root.position.z - camera.position.z) < 4.2) hideX(c); } },
+      const g = GAPC, fz = g.z - CIRCLE_R, pc = porchOf(GAPC);
+      // v4.3 (Harish F411, again): wide and still first, every zombie at the line in view; he steps through the gap and walks clean OUT of frame
+      // on the right; THEN the camera pans right, smoothly, and finds him again heading up the path to the house with the kid on the porch.
+      const z = lerp(fz - 0.6, fz + 2.9, u), zx = lerp(g.x + 0.05, pc.x, smooth01((z - fz) / (pc.z - fz)) * 0.6);
+      gapRing.gapW.value = GAPW; zGap.root.visible = true; zGap.place(zx, z, 0.05 + (pc.x - g.x) * 0.06); pose(zGap, zwalk(t * 2.0, 2)); zGap.setFace(2);
+      const sw = smooth01((u - 0.47) / 0.53);
+      camAt(mix(V(g.x - 7.4, 2.3, fz - 1.6), V(g.x - 9.2, 5.4, fz - 4.2), sw), mix(V(g.x, 0.9, fz - 1.6), V(pc.x - 0.6, 1.0, pc.z - 0.4), sw), lerp(50, 54, sw), { roll: 0 }); aimSun(g.x, fz, 22);
+      for (const c of CROWD) { const q = c.root.position; if (Math.hypot(q.x - (g.x - 7.4), q.z - (fz - 1.6)) < 5.2 || Math.hypot(q.x - (g.x - 9.2), q.z - (fz - 4.2)) < 4.2) hideX(c); } } },   // fixed zones: no zombie cut at the frame edge, no popping
 ];
 SHOTS.forEach((s, i) => s.t1 = i + 1 < SHOTS.length ? SHOTS[i + 1].t0 : S(7));
 
@@ -512,6 +522,10 @@ function reveal(m, k, size) { const x0 = m.position.x - size / 2; m.visible = k 
 const clearSpot = (x, r = 1.7) => { for (const c of CROWD) if ((c.kind === 'line' || c.kind === 'road') && Math.abs(c.root.position.x - x) < r && c.root.position.z > lineZ - 0.5 && c.root.position.z < lineZ + 4.5) hideX(c); };
 // Jake's bedroom window (upstairs, front): the actor stands just in front of the dark pane, behind a new glass + deep frame
 const OH = T.ours, WIN = V(OH.x + OH.w * 0.05 * K, (OH.h - 1.3) * K, OH.z + (3.5 + 0.02) * K);
+// v4.3 porch lamp of our house: a small warm bulb under the porch roof, lit only in the window shot
+const PORCH = new THREE.Group(); scene.add(PORCH); PORCH.visible = false;
+{ const px = OH.x + OH.w * 0.2 * K, pz = OH.z + (3.5 + 1.0) * K; const L = new THREE.PointLight(0xffc887, 10, 9, 1.8); L.position.set(px, 2.62 * K, pz); PORCH.add(L);
+  const b = new THREE.Mesh(new THREE.SphereGeometry(0.09, 12, 8), new THREE.MeshBasicMaterial({ color: 0xffe2b0 })); b.position.copy(L.position); PORCH.add(b); }
 const winGroup = new THREE.Group(); scene.add(winGroup); winGroup.position.copy(WIN); winGroup.visible = false;
 { const fm = new THREE.MeshStandardMaterial({ color: 0xe6e1d4, roughness: 0.6 });
   const b = (w, h, d, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), fm); m.position.set(x, y, z); m.castShadow = true; winGroup.add(m); };
@@ -652,6 +666,9 @@ const ARROWS = []; for (const [x, z, r] of [[9, 3.0, 0], [24, -1.5, 0], [40, 2.0
 // ---------- crowds of places 5-8: the corner group, the alleys, the school ----------
 const cornerSp = []; { let s = 4; const r = () => (s = (s * 16807) % 2147483647) / 2147483647; for (let i = 0; i < 12; i++) cornerSp.push([20 + r() * 6, -1 + r() * 4.5, PI / 2 + (r() - 0.5) * 0.6]); }
 const CORNER = placeCrowd(zp, spaced(cornerSp), { seedC: 8 }); CORNER.forEach(c => { c.kind = 'corner'; c.h0 = c.root.rotation.y; scene.add(c.root); CROWD.push(c); });
+// v4.3 (Harish: "no treadmill, moving here and there, every clip"): the corner group walks to and fro along its heading (one shared phase, so
+// nobody walks into a neighbour); once it has turned to us (S51) it starts walking our way.
+CORNER.forEach(c => { c.base = [c.root.position.x, c.root.position.z]; c.h00 = c.h0; c.dir = [Math.sin(c.h0), Math.cos(c.h0)]; c.A = 0.55; c.gph = 0.5; });
 const alleySp = []; for (const side of [-1, 1]) for (let i = 0; i < 3; i++) { const ax = 129 + i * 8.4 + 4.2; for (let k = 0; k < 3; k++) alleySp.push([ax + (k - 1) * 0.55, side * (7.6 + k * 1.1), side > 0 ? PI : 0]); }
 const ALLEY = placeCrowd(zp, spaced(alleySp), { seedC: 6 }); ALLEY.forEach(c => { c.kind = 'alley'; scene.add(c.root); CROWD.push(c); });
 const schoolSp = []; { let s = 12; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
@@ -703,21 +720,24 @@ add(Wd(7, 7), 'street', 'rain', '"rain washes the lines away": the line dissolve
 // P3 MIA'S DRAWINGS (S8-S18), sunny
 const miaAt = (t, f = 'happy', x = -1.5) => put(mia, x, IN(x, 1.56), 0.2, miaPose(t), f);   // v4.2: right at the drawings, chalk on the ground
 const revealX = (m, k, size) => m.position.x - size / 2 + k * size;
+// v4.3 (Harish F602): she is DRAWING something under her chalk: the family picture grows from her hand while she draws it
+const famK = (t) => t < S(11) ? lerp(0, 0.45, clamp01((t - S(8)) / (S(9) - S(8)))) : lerp(0.45, 1, clamp01((t - S(11)) / (S(12) - S(11))));
+const miaFam = (t, f = 'happy') => { const k = famK(t); reveal(DR.fam, k, 1.5); miaAt(t, f, revealX(DR.fam, k, 1.5) + 0.15); };
 add(S(8), 'street', 'day', '"My little sister Mia draws pictures": crane down over the zombies to Mia drawing', (t, u) => {
-  miaAt(t); DR.sun.visible = DR.cat.visible = true;
+  miaFam(t); DR.sun.visible = DR.cat.visible = true;
   cm(V(-1.2, 7.5, lineZ + 6.5), V(-1.6, 2.6, lineZ + 3.0), V(-1.5, 0, IN(-1.5)), V(-1.6, 0.4, IN(-1.5, 1.6)), 48, u); }, mia);
 add(Wd(8, 6), 'street', 'day', '"inside our circle": top-down, Mia + drawings inside, zombies outside the line', (t, u) => {
-  miaAt(t); DR.sun.visible = DR.cat.visible = DR.fam.visible = true;
+  miaFam(t); DR.sun.visible = DR.cat.visible = true;
   camAt(V(-1.2, lerp(9.5, 8.6, u), lineZ - 0.6), V(-1.2, 0, lineZ - 0.6), 50, { up: V(0, 0, -1), clear: false }); }, mia);
 add(S(9), 'street', 'day', '"Suns." top-down insert, the sun is coloured in', (t, u) => {
-  miaAt(t, 'happy', revealX(DR.sun, lerp(0.55, 1, u), 1.05) + 0.15); reveal(DR.sun, lerp(0.55, 1, u), 1.05); DR.cat.visible = true;
+  miaAt(t, 'happy', revealX(DR.sun, lerp(0.55, 1, u), 1.05) + 0.15); reveal(DR.sun, lerp(0.55, 1, u), 1.05); DR.cat.visible = true; reveal(DR.fam, 0.45, 1.5);
   camAt(V(DR.sun.position.x, lerp(2.7, 2.2, ease(u)), DR.sun.position.z + 0.05), V(DR.sun.position.x, 0, DR.sun.position.z), 50, { up: V(0, 0, -1), clear: false }); });
 add(S(10), 'street', 'day', '"Cats."', (t, u) => {
-  miaAt(t, 'giggle', revealX(DR.cat, lerp(0.6, 1, u), 1.05) + 0.15); DR.sun.visible = true; reveal(DR.cat, lerp(0.6, 1, u), 1.05);
+  miaAt(t, 'giggle', revealX(DR.cat, lerp(0.6, 1, u), 1.05) + 0.15); DR.sun.visible = true; reveal(DR.cat, lerp(0.6, 1, u), 1.05); reveal(DR.fam, 0.45, 1.5);
   camAt(V(DR.cat.position.x - 0.2, lerp(2.7, 2.2, ease(u)), DR.cat.position.z + 0.1), V(DR.cat.position.x, 0, DR.cat.position.z), 50, { up: V(0, 0, -1), clear: false }); });
 add(S(11), 'street', 'day', '"Our family." low angle, Mia proud next to her family drawing', (t, u) => {
-  put(mia, -1.5, IN(-1.5, 1.56), 0.2, miaPose(t, 0.3), 'happy'); DR.sun.visible = DR.cat.visible = DR.fam.visible = true;
-  cm(V(1.9, 1.5, IN(1.9, 3.7)), V(1.6, 1.4, IN(1.6, 3.5)), V(-1.0, 0.45, IN(-1, 1.6)), V(-1.1, 0.45, IN(-1.1, 1.6)), 50, u); }, mia);
+  miaFam(t); DR.sun.visible = DR.cat.visible = true;
+  cm(V(-0.2, 2.5, lineZ + 3.3), V(-0.3, 2.35, lineZ + 3.0), V(-0.4, 0.35, IN(-0.4, 1.3)), V(-0.4, 0.35, IN(-0.4, 1.3)), 50, u); }, mia);   // v4.3: from the street side, Mia finishing the family picture under her chalk
 add(S(12), 'street', 'day', '"Dad. Me. Her. And Mom." top-down pan along the four figures, ending on Mom (flower)', (t, u) => {
   miaAt(t); DR.sun.visible = DR.cat.visible = DR.fam.visible = true;
   const k = ease(clamp01((t - S(12)) / (S(16) - 0.15 - S(12)))), x = DR.fam.position.x + lerp(-0.47, 0.42, k);
@@ -777,7 +797,7 @@ add(Wd(29, 7), 'kitchen', 'warmflash', '"lunch bags." insert: the paper bag with
 
 // P5 3 AM (S30-S42), night
 add(S(30), 'street', 'night', '"So that night, I stayed up" Jake at his upstairs window, the house at night', (t, u) => {
-  atWindow(jake, 'stare'); cm(V(WIN.x + 3, 3.0, WIN.z + 9), V(WIN.x + 2.0, 3.2, WIN.z + 8.0), V(WIN.x, WIN.y - 0.8, WIN.z), V(WIN.x, WIN.y - 0.7, WIN.z), 44, u, { clear: false }); }, jake);
+  atWindow(jake, 'stare'); PORCH.visible = true; cm(V(WIN.x + 3.6, 3.1, WIN.z + 16.8), V(WIN.x + 2.8, 3.2, WIN.z + 15.6), V(WIN.x, WIN.y - 1.7, WIN.z), V(WIN.x, WIN.y - 1.6, WIN.z), 46, u, { clear: false }); }, jake);   // v4.3 (F1532): from the street behind the zombies at our line, they walk to and fro under his window
 add(Wd(30, 6), 'street', 'night', '"and watched from the window." over his shoulder through the window frame at the line', (t, u) => {
   
   cm(V(WIN.x + 0.4, WIN.y + 0.9, WIN.z + 1.7), V(WIN.x + 0.45, WIN.y + 0.85, WIN.z + 1.8), V(0.5, 0, lineZ + 1), V(0.5, 0, lineZ + 1.4), 52, u, { clear: false }); });
@@ -813,21 +833,22 @@ add(S(38), 'street', 'night', '"Every night it came back." from the window: she 
   clearSpot(-1.4, 1.8); DR.school.visible = true; const x = 3.9, z = lerp(OUT(x, 4), OUT(x, 0.8), u); put(momZ, x, z, PI, zwalk(t * 1.4), 4); clearSpot(3.9, 1.8);
   winGroup.visible = true; camAt(V(WIN.x + 0.8, WIN.y + 0.6, WIN.z + 2.0), V(3.9, 0.8, z), 48, { clear: false }); }, momZ);
 add(S(39), 'street', 'night', '"Every night it drew something new." Jake at the window, watching', (t, u) => {
-  DR.school.visible = true; atWindow(jake, 'determined'); cm(V(WIN.x - 2.8, 2.4, WIN.z + 10.5), V(WIN.x - 2.3, 2.6, WIN.z + 9.6), V(WIN.x, WIN.y - 1.0, WIN.z), V(WIN.x, WIN.y - 0.9, WIN.z), 44, u, { clear: false }); }, jake);   // v4.2 (Harish F1931): wide on the whole house front, so the porch reads as a porch, no dark slab in the corner
+  DR.school.visible = true; atWindow(jake, 'determined'); PORCH.visible = true; cm(V(WIN.x - 4.2, 5.9, WIN.z + 13.0), V(WIN.x - 3.4, 5.6, WIN.z + 11.8), V(WIN.x + 0.9, WIN.y - 1.9, WIN.z), V(WIN.x + 0.9, WIN.y - 1.8, WIN.z), 46, u, { clear: false }); }, jake);   // v4.3 (F1931): from above the porch roof, the porch lit by its lamp (no dark slab bottom-left)   // v4.2 (Harish F1931): wide on the whole house front, so the porch reads as a porch, no dark slab in the corner
+SH2[SH2.length - 1].noglide = true;   // v4.3: the glide from the window shot swept through the porch
 // v4.2 (Harish F1992-2045: "a wider shot, not those things covering the screen"): a high three-quarter look, the drawing small on the road with the line and the street round it
 const insert = (m, u, a0 = 0.1) => { m.visible = true; clearSpot(m.position.x, 2.6); const p = m.position, a = lerp(a0, -a0, u);
-  camAt(V(p.x + lerp(-0.6, 0.6, u) + Math.sin(a), lerp(6.4, 5.8, u), p.z + 3.6), V(p.x, 0, p.z - 0.3), 50, { clear: false }); };
+  camAt(V(p.x + lerp(-0.6, 0.6, u) + Math.sin(a) * 1.5, lerp(8.4, 7.8, u), p.z + 5.6), V(p.x, 0, p.z - 0.5), 54, { clear: false }); };   // v4.3: wider again, the street and the zombies round the drawing
 add(S(40), 'street', 'night', '"A school."', (t, u) => insert(DR.school, u));
 add(S(41), 'street', 'night', '"A roof."', (t, u) => insert(DR.roof, u, -0.1));
 add(S(42), 'street', 'night', '"An arrow." it points down the street, east', (t, u) => insert(DR.arrow, u, 0.08));
 
 // P6 THE STORM (S43-S48)
 add(S(43), 'kitchen', 'rain', '"Then the radio said a storm was coming." push-in on the radio', (t, u) => {
-  kitchen.visible = true; KL.bag.visible = false; KL.radio.visible = KL.lan.visible = true; const r = KL.radio.position; camK(V(r.x + lerp(2.6, 2.2, u), r.y + 0.95, r.z + lerp(3.2, 2.7, u)), V(r.x - 0.3, r.y + 0.1, r.z - 0.4), 50); });   // v4.2: wider, the radio on the table in the room
+  kitchen.visible = true; KL.bag.visible = false; KL.radio.visible = KL.lan.visible = true; const r = KL.radio.position; camK(V(lerp(3.7, 3.4, u), 2.9, lerp(4.0, 3.7, u)), V(r.x - 0.6, r.y + 0.2, r.z - 0.9), 64); });   // v4.3: from the room corner, the whole survivor room   // v4.2: wider, the radio on the table in the room
 add(Wd(43, 5), 'kitchen', 'rain', '"a storm was coming." the family around the table, listening', (t, u) => {
   kitchen.visible = true; KL.bag.visible = false; KL.radio.visible = KL.lan.visible = true;
   put(dad, KX, KZ - 1.35, 0, { ...CLIPS.idle(t), Head: [0.3, 0, 0] }, 'worried'); put(jake, KX + 1.45, KZ - 0.95, -0.35, CLIPS.idle(t), 'worried'); put(mia, KX - 1.45, KZ - 0.95, 0.35, CLIPS.idle(t + 1), 'scared');
-  camK(mix(V(0, 2.5, 4.3), V(0, 2.35, 4.0), ease(u)), V(0, 1.25, -0.7), 60); }, dad);   // v4.2: the family behind the table, faces to the lens
+  camK(mix(V(0.6, 3.1, 4.15), V(0.4, 2.9, 3.9), ease(u)), V(0, 1.05, -1.2), 72); }, dad);   // v4.2: the family behind the table, faces to the lens
 add(S(44), 'street', 'storm', '"The biggest rain in years." drone: storm clouds rolling over the ruined city', (t, u) => {
   cm(V(-40, 45, 26), V(-30, 38, 22), V(40, 5, -30), V(44, 6, -32), 58, u, { clear: false }); });
 add(S(45), 'street', 'storm', '"Every chalk line in town would be gone by midnight." top-down over the loops', (t, u) => {
@@ -1100,7 +1121,7 @@ function update2(t) {
   cullNearGrass();
 }
 function stage2(t, sh, u) {
-  T.grass.forEach(g => g.visible = true); resetPlaces();
+  T.grass.forEach(g => g.visible = true); resetPlaces(); PORCH.visible = false;
   setMood(sh.mood, t);
   PEOPLE2.forEach(c => c.root.visible = false);
   const P = sh.place;
