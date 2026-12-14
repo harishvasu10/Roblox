@@ -43,7 +43,9 @@ const start = parseInt(opt('--start', '0'));
 for (const w of [Math.max(0, start - 2), Math.max(0, start - 1)]) await page.evaluate((f) => window.captureFrame(f), w);
 const listFile = opt('--list', null);   // render only these frames (one number per line), e.g. the frames a fix changed
 const todo = listFile ? (await import('node:fs')).readFileSync(listFile, 'utf8').split(/\s+/).filter(Boolean).map(Number) : Array.from({ length: Math.max(0, total - start) }, (_, i) => start + i);
+const { existsSync } = await import('node:fs');
 for (const f of todo) {
+  if (process.env.SKIP_EXISTING && existsSync(join(frames, `f_${String(f).padStart(4, '0')}.png`))) continue;   // resume a stopped render
   const data = await page.evaluate((f) => window.captureFrame ? window.captureFrame(f) : (window.renderFrame(f), document.querySelector('canvas').toDataURL('image/png')), f);
   await writeFile(join(frames, `f_${String(f).padStart(4, '0')}.png`), Buffer.from(data.split(',')[1], 'base64'));
   if (f % 15 === 0) console.log(`frame ${f}/${total}  ${((Date.now() - t0) / 1000).toFixed(1)}s`);
