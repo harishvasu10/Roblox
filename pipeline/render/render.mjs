@@ -18,8 +18,9 @@ const server = createServer(async (req, res) => {
   try {
     const p = join(root, decodeURIComponent(req.url.split('?')[0]));
     if (!p.startsWith(root)) throw new Error('outside root');
+    const b = await readFile(p);
     res.writeHead(200, { 'Content-Type': types[extname(p)] || 'application/octet-stream' });
-    res.end(await readFile(p));
+    res.end(b);
   } catch { res.writeHead(404); res.end(); }
 });
 await new Promise(r => server.listen(0, '127.0.0.1', r));

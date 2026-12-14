@@ -33,7 +33,8 @@ export async function hdriSky(renderer, scene, file, { envIntensity = 1, bgInten
 
 // PBR material from a Poly Haven texture set in assets/tex: <name>_diff/_nor_gl/_rough_1k.jpg
 export async function pbr(name, { repeat = [1, 1], color = 0xffffff, normalScale = 1, roughness = 1 } = {}) {
-  const [map, normalMap, roughnessMap] = await Promise.all(['diff', 'nor_gl', 'rough'].map(k => loadTex(`tex/${name}_${k}_1k.jpg`)));
+  const res = globalThis.TEXRES || '1k';   // a page can ask for sharper sets (2k) where they exist; falls back to 1k
+  const [map, normalMap, roughnessMap] = await Promise.all(['diff', 'nor_gl', 'rough'].map(k => loadTex(`tex/${name}_${k}_${res}.jpg`).catch(() => loadTex(`tex/${name}_${k}_1k.jpg`))));
   map.colorSpace = THREE.SRGBColorSpace;
   for (const t of [map, normalMap, roughnessMap]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...repeat); t.anisotropy = 8; }
   return new THREE.MeshStandardMaterial({ map, normalMap, roughnessMap, color, roughness,

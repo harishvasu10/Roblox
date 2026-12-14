@@ -28,6 +28,7 @@ const CIRCLE_R = CR0 * K;
 
 const PI = Math.PI;
 const q = new URLSearchParams(location.search);
+globalThis.TEXRES = q.get('look') === 'old' ? '1k' : '2k';   // v4.7b: 2k Poly Haven sets for clarity at 4K
 const scale = parseFloat(q.get('scale') || '1');
 const UPTO = parseFloat(q.get('upto') || '139.62');   // cut to black right after the last word (139.32)
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
@@ -471,7 +472,7 @@ const MOODS = {
 };
 const LIGHTNING = [69.95, 72.4, 82.1, 91.95, 98.2, 107.4, 116.0, 123.6];
 function setMood(name, t) {
-  const m = MOODS[name]; sun.intensity = m.sun; sun.color.setHex(m.sunC); hemi.intensity = m.hemi; hemi.color.setHex(m.hC); hemi.groundColor.setHex(m.hG);
+  const m = MOODS[name]; scene.backgroundIntensity = m.bgI || 1; if (m.fogN !== undefined && scene.fog.isFog) { scene.fog.near = m.fogN; scene.fog.far = m.fogF; } sun.intensity = m.sun; sun.color.setHex(m.sunC); hemi.intensity = m.hemi; hemi.color.setHex(m.hC); hemi.groundColor.setHex(m.hG);
   scene.fog.color.setHex(m.fog); scene.fog.density = m.fogD; scene.background = m.sky; scene.environmentIntensity = m.env; renderer.toneMappingExposure = m.exp;
   GRADE.uniforms.saturation.value = m.sat; GRADE.uniforms.contrast.value = m.con; GRADE.uniforms.shadowTint.value.set(...m.tint); GRADE.uniforms.highTint.value.set(...m.hi);
   if (name === 'storm' || name === 'rain') { for (const L of LIGHTNING) { const d = t - L; if (d > 0 && d < 0.35) { const f = Math.sin(PI * d / 0.35) ** 2; hemi.intensity += 1.1 * f; renderer.toneMappingExposure += 0.1 * f; } } }
@@ -1360,9 +1361,13 @@ const REAL = q.get('look') !== 'old';
 if (REAL) {
   const MZ = { day: [5.2, 0xffe6c4, 0.42, 1.1, 0.95], dawn: [4.8, 0xffd6a8, 0.42, 1.05, 0.98], rain: [1.1, 0xc8d0dc, 0.85, 0.85, 1.0], flash: [2.0, 0xdfe6f0, 0.9, 0.8, 1.05],
     warmflash: [3.4, 0xffd8a8, 0.55, 1.0, 1.0], night: [1.0, 0x8fa8ff, 0.42, 0.35, 1.3], storm: [1.25, 0xa8b8d0, 0.8, 0.5, 1.35] };
-  for (const k in MZ) { const [si, sc, hi, en, ex] = MZ[k]; Object.assign(MOODS[k], { sun: si, sunC: sc, hemi: hi, env: en, exp: ex, sat: MOODS[k].sat * 0.96, con: 1.0 }); }
+  for (const k in MZ) { const [si, sc, hi, en, ex] = MZ[k]; Object.assign(MOODS[k], { sun: si, sunC: sc, hemi: hi, env: en, exp: ex, sat: MOODS[k].sat * 0.8, con: 1.0 }); }
+  // SensBlox-style aerial perspective: everything near the lens stays clear, the city far away melts into a cool haze
+  const FZ = { day: [0x9eb0c4, 28, 230], dawn: [0xb3b2b4, 28, 230], warmflash: [0xc8bcaa, 30, 260], flash: [0xaab4c0, 20, 200], rain: [0x7a8693, 18, 170], storm: [0x3c4654, 16, 150], night: [0x1c2434, 20, 170] };
+  scene.fog = new THREE.Fog(0x9eb0c4, 28, 230);
+  for (const k in FZ) { MOODS[k].fog = FZ[k][0]; MOODS[k].fogN = FZ[k][1]; MOODS[k].fogF = FZ[k][2]; }
   if (gtaoPass) { gtaoPass.blendIntensity = 1.0; gtaoPass.updateGtaoMaterial({ radius: 0.6, distanceExponent: 1.4, thickness: 1.2, scale: 1.25 }); }
-  const FILM = new GRADE.constructor({ uniforms: { tDiffuse: { value: null }, px: { value: new THREE.Vector2(1 / (W * scale), 1 / (H * scale)) }, sharp: { value: 0.55 }, ca: { value: 0.0016 } },
+  const FILM = new GRADE.constructor({ uniforms: { tDiffuse: { value: null }, px: { value: new THREE.Vector2(1 / (W * scale), 1 / (H * scale)) }, sharp: { value: 0.55 }, ca: { value: 0.0 } },
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
     fragmentShader: `uniform sampler2D tDiffuse; uniform vec2 px; uniform float sharp, ca; varying vec2 vUv;
       vec3 S(vec2 u){ return texture2D(tDiffuse, u).rgb; }
@@ -1376,14 +1381,46 @@ if (REAL) {
         gl_FragColor = vec4(clamp(c, 0.0, 1.0), 1.0); }` });
   composer.passes.splice(composer.passes.indexOf(GRADE), 0, FILM);
   GRADE.uniforms.vignette.value = 1.18;
+  // photo skies (Poly Haven CC0 "puresky" HDRIs, no ground in them) instead of the painted gradients
+  const ph = async f => { const h = await new RGBELoader().loadAsync(new URL('../assets/hdri/' + f + '_4k.hdr', location.href).href); h.mapping = THREE.EquirectangularReflectionMapping; return h; };
+  const [pDay, pOver, pNight] = await Promise.all(['kloofendal_48d_partly_cloudy_puresky', 'kloofendal_overcast_puresky', 'kloppenheim_07_puresky'].map(ph));
+  const SK = { day: [pDay, Number(q.get('bgd') || 0.55)], dawn: [pDay, 0.5], warmflash: [pDay, 0.55], rain: [pOver, 0.32], flash: [pOver, 0.45], storm: [pOver, 0.16], night: [pNight, 0.35] };
+  for (const k in SK) { MOODS[k].sky = SK[k][0]; MOODS[k].bgI = SK[k][1]; }
+  // real surfaces on every plain-coloured big surface (towers, stores, school, walls, slabs, tree crowns, far ground): a photo texture
+  // projected in world space from 3 sides (no UVs needed) multiplies the old colour, so colours stay, but concrete, dirt and stains show
+  const TL = new THREE.TextureLoader(), tload = f => new Promise(ok => TL.load(new URL('../assets/tex/' + f, location.href).href, t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; ok(t); }));
+  const [tConc, tPlas, tLeaf, tGround] = await Promise.all(['concrete_wall_008_diff_2k.jpg', 'painted_plaster_wall_diff_2k.jpg', 'leafy_grass_diff_2k.jpg', 'concrete_floor_worn_001_diff_2k.jpg'].map(tload));
+  const meanOf = t => { const c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d'); g.drawImage(t.image, 0, 0, 32, 32); const d = g.getImageData(0, 0, 32, 32).data; let r = 0, gg = 0, b = 0; for (let i = 0; i < d.length; i += 4) { r += d[i]; gg += d[i + 1]; b += d[i + 2]; } const n = d.length / 4 * 255; return new THREE.Vector3(Math.pow(r / n, 2.2), Math.pow(gg / n, 2.2), Math.pow(b / n, 2.2)); };
+  function triplanar(mat, tex, sc, k, base = 0) { if (mat.userData.tp) return; mat.userData.tp = 1; const mean = meanOf(tex);
+    mat.onBeforeCompile = sh => { Object.assign(sh.uniforms, { tpMap: { value: tex }, tpS: { value: sc }, tpK: { value: k }, tpMean: { value: mean }, tpBase: { value: base } });
+      sh.vertexShader = 'varying vec3 vTpW; varying vec3 vTpN;\n' + sh.vertexShader.replace('#include <worldpos_vertex>', `#include <worldpos_vertex>
+        vec4 tpw = vec4(transformed, 1.0); vec3 tpn = objectNormal;
+        #ifdef USE_INSTANCING
+          tpw = instanceMatrix * tpw; tpn = mat3(instanceMatrix) * tpn;
+        #endif
+        vTpW = (modelMatrix * tpw).xyz; vTpN = normalize(mat3(modelMatrix) * tpn);`);
+      sh.fragmentShader = 'uniform sampler2D tpMap; uniform float tpS, tpK, tpBase; uniform vec3 tpMean; varying vec3 vTpW; varying vec3 vTpN;\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+        vec3 bw = pow(abs(vTpN), vec3(4.0)); bw /= (bw.x + bw.y + bw.z);
+        vec3 tx = texture2D(tpMap, vTpW.zy * tpS).rgb * bw.x + texture2D(tpMap, vTpW.xz * tpS).rgb * bw.y + texture2D(tpMap, vTpW.xy * tpS).rgb * bw.z;
+        diffuseColor.rgb *= clamp(mix(vec3(1.0), tx / tpMean, tpK), 0.0, 2.2);
+        diffuseColor.rgb *= mix(1.0, mix(0.55, 1.0, smoothstep(0.0, 2.2, vTpW.y)), tpBase);   // damp, dirty foot of every wall`); };
+    mat.customProgramCacheKey = () => 'tp' + sc + k + base; mat.needsUpdate = true; }
+  { const B = new THREE.Box3(), S = new THREE.Vector3(), skip = new Set(); for (const c of [...CAST, ...ZCAST, ...CROWD]) c.root.traverse(o => skip.add(o));
+    scene.traverse(o => { if (!o.isMesh || skip.has(o) || !o.material || Array.isArray(o.material) || (o.material.map && !(o.material.map.image instanceof HTMLCanvasElement)) || !o.material.isMeshStandardMaterial || o.material.transparent) return;   // plain colour or painted (canvas) surfaces
+      B.setFromObject(o); B.getSize(S); const ar = Math.max(S.x * S.y, S.x * S.z, S.y * S.z); if (ar < 6 && !(o.isInstancedMesh && o.geometry.type !== 'BufferGeometry')) return;
+      const g = o.geometry.type, hx = o.material.color.getHSL({}); if (/Ring|Circle/.test(g)) return;
+      if (/Icosahedron/.test(g) || (hx.h > 0.2 && hx.h < 0.42 && hx.s > 0.2)) triplanar(o.material, tLeaf, 0.55, 0.9);   // tree crowns / green ground
+      else if (S.y < 0.8 && Math.max(S.x, S.z) > 3) triplanar(o.material, tConc, 0.18, 1.5);                          // slabs, yards, floors
+      else if (S.y > 12) triplanar(o.material, tConc, 0.12, 1.3, 1);                                                         // towers
+      else triplanar(o.material, tConc, 0.3, 1.35, 1); }); }                                           // stores, school, walls
 }
-const BOKEH = REAL && q.get('dof') !== '0' ? new BokehPass(scene, camera, { focus: 6, aperture: 0.0015, maxblur: 0.008 }) : null;
+const BOKEH = REAL && q.get('dof') !== '0' ? new BokehPass(scene, camera, { focus: 6, aperture: 0.0007, maxblur: 0.005 }) : null;
 if (BOKEH) { const ri = composer.passes.findIndex(p => p === MBP); composer.passes.splice(ri, 0, BOKEH); BOKEH.setSize(W * scale, H * scale); }
 const _fh = new THREE.Vector3();
 function focusHero() { if (!BOKEH) return; const sh = SH2.find(s => Tnow >= s.t0 && Tnow < s.t1);
   const c = sh && sh.hero && sh.hero.root && sh.hero.root.visible ? sh.hero : null;
   if (!c) { BOKEH.enabled = false; return; } (c.p.Head || c.root).getWorldPosition(_fh); const d = _fh.distanceTo(camera.position);
-  BOKEH.enabled = d > 1.5 && d < 30; BOKEH.uniforms.focus.value = d; BOKEH.uniforms.aperture.value = 0.0015 * Math.min(1.6, 8 / Math.max(d, 4)); }
+  BOKEH.enabled = d > 1.5 && d < 30; BOKEH.uniforms.focus.value = d; BOKEH.uniforms.aperture.value = 0.0007 * Math.min(1.6, 8 / Math.max(d, 4)); }
 const MB = q.get('mb') !== '0', _vp = new THREE.Matrix4(), _p6 = new THREE.Vector3(), _ndc = new THREE.Vector3();
 function realUpdate(t) {
   if (!MB) { update(t); contactShadows(); focusHero(); return; }
@@ -1397,6 +1434,9 @@ mountCinematic({ duration: UPTO, composer, overlay, update: realUpdate });
 window.SHOTS = SHOTS.map(s => [s.t0, s.t1, s.name]);
 window.GAPDBG = () => { const w = GAPC.mesh.getWorldPosition(new THREE.Vector3()); return { gx: GAPC.x, gz: GAPC.z, R: CIRCLE_R, vis: GAPC.mesh.visible, par: GAPC.mesh.parent && GAPC.mesh.parent.visible, w: w.toArray(), prog: gapRing.prog.value, gw: gapRing.gapW.value, lineZ }; };
 window.DBG = () => ({ plan: (() => { const sh = SH2.find(s => Tnow >= s.t0 && Tnow < s.t1); return sh && sh.plan ? [sh.name.slice(0, 30), sh.plan.k, sh.plan.hideC.size, sh.plan.hideH[0].size, sh.plan.hideH[1].size, sh.nofit] : null; })(), crowd: CROWD.length, horde: farSpots.length, cam: camera.position.toArray().map(v => +v.toFixed(2)) });
+window.UNTEX = () => { const m = new Map(), B = new THREE.Box3(), S = new THREE.Vector3(); scene.traverse(o => { if (!o.isMesh || o.isInstancedMesh || !o.material || Array.isArray(o.material) || o.material.map) return;
+  B.setFromObject(o); B.getSize(S); const ar = Math.max(S.x * S.y, S.x * S.z, S.y * S.z); if (ar < 6) return; const k = o.material.uuid; const e = m.get(k) || { col: '#' + (o.material.color ? o.material.color.getHexString() : '?'), type: o.material.type, geo: o.geometry.type, n: 0, area: 0, name: o.name, par: o.parent && o.parent.name }; e.n++; e.area += ar; m.set(k, e); });
+  return JSON.stringify([...m.values()].sort((a, b) => b.area - a.area).slice(0, 40).map(e => [e.col, e.type, e.geo, e.n, Math.round(e.area), e.name, e.par])); };
 window.GLIDES = () => SH2.map((s, i) => [i, s.name.slice(0, 40), !!s.glide]);
 // floor under a point: the highest low surface (road, sidewalk, curb, steps, the school slab) found by a ray; litter and grass ignored
 let FLOORS = null; const _fr = new THREE.Raycaster();
