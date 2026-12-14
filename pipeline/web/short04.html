@@ -110,8 +110,13 @@ const load = async (n) => { const c = await loadCharacter(scene, n); const z = /
 const jake = await load('s4_jake'), mia = await load('s4_mia'), dad = await load('s4_dad');
 const kid1 = await load('s4_kid1'), kid2 = await load('s4_kid2'), kid3 = await load('s4_kid1'), kid4 = await load('s4_kid2'), kidP = await load('s4_kid2');
 const zp = []; for (let i = 1; i <= 12; i++) zp.push(await load('s4_z' + i));
-const ZT = await new THREE.TextureLoader().loadAsync(new URL('../assets/faces_zombie_ref.png', location.href).href); ZT.colorSpace = THREE.SRGBColorSpace; ZT.flipY = false;
-function zombieFaces(ch) { ch.faceMeshes.forEach(o => { const t = ZT.clone(); t.repeat.set(0.25, 0.5); o.userData.maps = [t, t]; o.material.map = t; }); ch._face = -1; ch.setFace(0); }
+// v4.6 (Harish: "face reactions ... even for zombies, different styles of eyes, mouths, movements"): 4x4 atlas, cells 0-7 as before,
+// 8 blink, 9 snarl, 10 jaw drop, 11 look left, 12 look right, 13 mom blink, 14 mom smile, 15 mom looks up (tools/make_faces_zombie_ref.py)
+const ZT = await new THREE.TextureLoader().loadAsync(new URL('../assets/faces_zombie_ref16.png', location.href).href); ZT.colorSpace = THREE.SRGBColorSpace; ZT.flipY = false;
+const zCell = (tx, c) => tx.offset.set((c % 4) * 0.25, Math.floor(c / 4) * 0.25);
+function zombieFaces(ch) { ch.faceMeshes.forEach(o => { const t = ZT.clone(); t.repeat.set(0.25, 0.25); o.userData.maps = [t]; o.material.map = t; o.material.needsUpdate = true; });
+  ch.setFace = (cell) => { const c = typeof cell === 'number' ? cell : 0; if (c === ch._face) return; ch._face = c; for (const o of ch.faceMeshes) zCell(o.material.map, c); };
+  ch._face = -1; ch.setFace(0); }
 zp.forEach(zombieFaces); zp.forEach((z, i) => z.setFace([0, 2, 1, 7, 0, 2, 3, 1, 0, 7, 2, 1][i]));
 async function actor(n, face) { const c = await load(n); zombieFaces(c); c.setFace(face); return c; }
 const zWalker = await actor('s4_z3', 0), zFoot = await actor('s4_z1', 0), zGap = await actor('s4_z6', 2);
@@ -143,7 +148,8 @@ const sitting = (t, ph = 0, lean = SIT_LEAN) => { const s = Math.sin((t + ph) * 
   return { Torso: [lean, 0, 0], Head: [0.12, 0.1 * Math.sin((t + ph) * 1.1), 0], LeftArm: [-0.55 - lean, 0, 0.32], RightArm: [-0.5 - lean + 0.1 * s, 0.22 * Math.sin((t + ph) * 3), -0.12],
     LeftLeg: [-1.5 - lean, 0, 0.3], RightLeg: [-1.5 - lean, 0, -0.3], bob: -1.6 }; };
 const drawing = (t, ph = 0) => sitting(t, ph);
-const pose = (c, p) => c.applyPose(p);
+let CUR_T = -1;
+const pose = (c, p) => { c.applyPose(p); c._posedT = CUR_T; };   // v4.6: head reactions are added on top only when the body was posed this frame
 const miaPose = (t, k = 1) => { const p = sitting(t * k, 1.7, 0.95); p.RightArm[0] += 0.4; p.LeftArm[0] += 0.3; return p; };   // v4.5: sitting, leaning in, arm straight down so her chalk touches the ground
 
 // ---------- the horde ----------
@@ -263,7 +269,7 @@ function poseCrowd(t, wallNear = null) {
   for (const c of CROWD) { let p;
     if (c.kind === 'line') p = wallNear && Math.abs(c.root.position.x - wallNear.x) < wallNear.r && Math.abs(c.root.position.z - lineZ) < 2.5 ? wall(t * c.sp, c.ph) : reach(t * c.sp, c.ph);
     else p = shamble(t * c.sp, c.ph, c.tilt);
-    p = wander(c, t, p);
+    p = wander(c, t, p); p = zReact(c, t, p);
     for (const j of J) c.parts[j].rotation.set(...(p[j] || [0, 0, 0])); }
   HORDE.update(t);
 }
@@ -393,7 +399,7 @@ function glide1(sh) { const i = SHOTS.indexOf(sh), pr = SHOTS[i - 1]; if (!GLIDE
   if (d > 35 || ang > 2.4 || [0.25, 0.5, 0.75].some(f => blocked(camera.position.clone().lerp(from.p, f)))) return null;
   return { from, g: Math.min(0.5, 0.4 * (sh.t1 - sh.t0)) }; }
 function stage1(t) {
-  setMood('day', t); resetPlaces();
+  CUR_T = t; initFaces(); setMood('day', t); resetPlaces();
   T.grass.forEach(g => g.visible = true);
   PEOPLE.forEach(c => c.root.visible = false);
   CROWD.forEach(c => c.root.visible = c.kind === 'line' || c.kind === 'road'); HORDE.meshes.forEach(m => m.visible = true); HORDE2.meshes.forEach(m => m.visible = true);
@@ -425,7 +431,7 @@ function stage1(t) {
   if (shotI === 8) { dad.root.visible = true; const dx = lerp(-5.6, -7.2, u); dad.place(dx, edgeZ(dx) - 0.55, -PI / 2); pose(dad, { ...CLIPS.walk(t, { speed: 2.0 }), Head: [0.35, 0.25, 0] }); face(dad, 'stare', t, [[SENT[5].i0 + 1, 'angry']]); }
   if (shotI === 9) { const p = porchOf(GAPC); kidP.root.visible = true; kidP.place(p.x, p.z, PI, 0.48); pose(kidP, CLIPS.scared(t)); face(kidP, 'scared', t, [[SENT[6].i0 + 3, 'scream']]); }
   sh.run(t, u);
-  groundAll(PEOPLE); groundCrowd();   // v4.1: nobody sinks into the floor
+  castReact(t); groundAll(PEOPLE); groundCrowd();   // v4.1: nobody sinks into the floor
   faceLight([jake, zFoot, null, zWalker, null, kid1, jake, null, dad, kidP][shotI], shotI === 9 ? { k: 30, r: 30 } : {});
   for (const c of sticks.keys()) holdStick(c);
 }
@@ -493,6 +499,87 @@ const miaStickMat = sticks.get(mia).material;
 const PEOPLE2 = [...PEOPLE, mom, momZ];
 const put = (c, x, z, hd, p, f, y = 0) => { c.root.visible = true; c.place(x, z, hd, y); if (p) pose(c, p); if (f !== undefined && f !== null) c.setFace(f); return c; };
 SPEAKS.push([wt(135) - 0.05, WORDS[136][0] - 0.05, dad], [wt(138) - 0.05, WORDS[141][1] + 0.05, dad], [wt(372) - 0.05, WORDS[372][1] + 0.12, mia]);
+// ---------- v4.6 face reactions (Harish 16:27: "add face reactions ... mom zombie, hero, dad, Mia" + "even for zombies ... different styles of
+// eyes, mouths, movements") ----------
+// Every rigged zombie in the crowd gets its own face material, blinks on its own clock and, every 5-9 s, does a short reaction with a head
+// move: snarl (jut forward), jaw drop (head back), look left / right (head turns with the eyes), plus a rare head twitch.
+// The cast blink (closed-eye face for 4 frames, never while talking or with closed/happy eyes) and react on the key words of the voice-over.
+const hsh = (x) => { const v = Math.sin(x * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
+function crowdFace(c) { if (c.fm) return; c.fm = []; c.root.traverse(o => { if (o.isMesh && /^Face/.test(o.name) && o.material && o.material.map) { o.material = o.material.clone(); o.material.map = o.material.map.clone(); c.fm.push(o); } });
+  const of = c.fm.length ? c.fm[0].material.map.offset : null; c.fbase = of ? Math.round(of.x / 0.25) + 4 * Math.round(of.y / 0.25) : 0; c._face = c.fbase;
+  c.setFace = (cell) => { if (cell === c._face) return; c._face = cell; for (const o of c.fm) zCell(o.material.map, cell); }; }
+const ZRE = [9, 10, 11, 12];
+function zReact(c, t, p) {
+  if (!c.fm) crowdFace(c);
+  const h = c.ph || 0, base = c.fbase; let cell = base, hx = 0, hy = 0, hz = 0;
+  const R = 5.2 + hsh(h + 1) * 3.6, n = Math.floor((t + h * 1.7) / R), lr = t + h * 1.7 - n * R, D = 1.05;
+  const P = 3.6 + hsh(h) * 2.4, bl = (t + h * 3.1) % P;
+  if (lr < D) { const kind = ZRE[Math.floor(hsh(h * 3 + n) * 4)], e = Math.sin(PI * lr / D);
+    if (lr > 0.07 && lr < D - 0.07) cell = kind;
+    if (kind === 9) hx = 0.22 * e; else if (kind === 10) hx = -0.32 * e; else hy = (kind === 11 ? 1 : -1) * ZLOOK * 0.5 * e; }
+  else if (bl < 0.14 && base !== 7) cell = 8;
+  const tw = (t + h * 2.3) % 8.5; if (tw < 0.4) hz = 0.26 * Math.sin(tw / 0.4 * PI * 3) * (1 - tw / 0.4);
+  c.setFace(cell);
+  if (hx || hy || hz) { const H = p.Head || [0, 0, 0]; p = { ...p, Head: [H[0] + hx, H[1] + hy, H[2] + hz] }; }
+  return p; }
+const ZLOOK = Number(q.get('zlook') || 1);   // sign so the head turns the way the eyes look
+// the cast: the face each shot asks for is remembered, then the reaction / blink is laid over it for this frame only
+const CAST = [jake, mia, dad, mom, kid1, kid2, kid3, kid4, kidP], ZCAST = [momZ, zWalker, zFoot, zGap];
+for (const c of [...CAST, ...ZCAST]) { const raw = c.setFace.bind(c); c.rawFace = raw; c.setFace = (f, g) => { c._want = [f, g]; raw(f, g); }; }
+const NOBLINK = new Set([1, 4, 7, 10, 14, 16, 17, 19, 21, 22, 23]);   // happy ^^, asleep, crying, giggle, scream, talking faces
+const NOBLINK_Z = new Set([7, 8, 13, 14]);
+// [word, who, face (null = keep), head move (null = none), seconds]
+const REACT = [
+  [3, mia, 'scared', 'flinch', 1.0], [9, jake, null, 'shake', 1.1], [12, jake, null, 'down', 1.2], [24, jake, null, 'nod', 0.9],
+  [37, jake, 'determined', 'nod', 0.9], [39, dad, null, 'lookR', 1.4], [44, kidP, null, 'flinch', 1.0],
+  [52, jake, 'scared', 'lookL', 0.9], [52, mia, 'scared', 'flinch', 0.8],
+  [63, mia, null, 'tilt', 1.4], [69, mia, null, 'nod', 0.8], [72, mia, 'happy', 'tilt', 1.2],
+  [80, mom, 'happy', 'lookR', 1.6], [81, mia, null, 'nod', 1.2], [82, jake, 'happy', null, 1.4],
+  [86, jake, 'lost', 'down', 2.0], [86, mia, null, 'sob', 2.2], [92, mia, null, 'tilt', 1.6],
+  [100, jake, 'shocked', 'flinch', 1.2], [108, jake, 'worried', 'lookL', 1.2], [122, jake, 'shocked', 'down', 1.4], [129, jake, 'worried', 'shake', 1.2],
+  [132, dad, 'angry', null, 1.2], [141, jake, 'worried', 'down', 1.0], [148, jake, 'shocked', 'flinch', 1.2],
+  [156, jake, 'happy', 'tilt', 1.6], [156, mom, 'happy', 'nod', 1.6], [172, jake, 'stare', null, 1.2],
+  [180, jake, 'scared', 'flinch', 1.4], [193, jake, 'shocked', null, 1.4], [228, dad, 'worried', 'lookL', 1.6], [228, jake, 'worried', null, 1.6],
+  [247, jake, 'scared', 'lookR', 1.2], [247, dad, null, 'lookL', 1.2], [260, jake, 'shocked', 'down', 1.2], [262, mia, 'scared', 'flinch', 1.0],
+  [265, jake, 'determined', 'nod', 0.9], [273, jake, 'shocked', 'flinch', 1.3], [273, dad, 'shocked', 'flinch', 1.3], [273, mia, 'scream', 'flinch', 1.2],
+  [293, mia, 'scared', 'lookL', 1.2], [318, jake, 'shocked', 'up', 1.4], [322, jake, 'relieved', 'nod', 1.2], [322, dad, 'relieved', null, 1.2],
+  [338, mia, 'happy', 'tilt', 1.4], [338, dad, 'lost', 'down', 1.4], [344, jake, 'relieved', null, 1.2], [344, dad, 'relieved', 'nod', 1.0],
+  [355, dad, 'stare', null, 1.4], [355, jake, 'shocked', null, 1.4], [370, mia, 'crying', 'tilt', 1.2], [373, dad, 'worried', 'shake', 1.4],
+  [379, jake, 'stare', null, 1.6], [394, mia, 'shocked', null, 1.4], [402, mia, 'shocked', 'flinch', 0.9], [404, mia, 'happy', 'tilt', 1.2],
+  [405, mia, 'crying', 'sob', 1.8], [405, jake, 'lost', 'down', 1.6], [411, dad, 'relieved', 'nod', 1.2], [411, jake, 'relieved', null, 1.2],
+  [417, mia, 'happy', 'tilt', 1.6], [440, jake, 'happy', null, 1.6], [445, mia, 'happy', 'tilt', 1.6],
+  // Mom as a zombie: soft face, looks up at Mia, a tear, a small smile, looks down at the chalk
+  [365, momZ, 15, 'up', 1.6], [372, momZ, 6, 'tilt', 1.6], [379, momZ, 14, 'tilt', 1.8], [384, momZ, 6, null, 1.2], [388, momZ, 5, 'down', 1.8],
+  [402, momZ, 14, 'nod', 1.0], [404, momZ, 6, 'down', 1.4], [188, momZ, null, 'tilt', 1.4], [199, momZ, null, 'nod', 1.0],
+].map(([w, c, f, m, d]) => ({ t0: wt(w), c, f, m, d }));
+function headMove(m, lt, e) {
+  switch (m) {
+    case 'flinch': { const k = lt < 0.12 ? lt / 0.12 : Math.exp(-(lt - 0.12) * 4); return [-0.26 * k, 0, 0.08 * k]; }
+    case 'up': return [-0.38 * e, 0, 0];
+    case 'down': return [0.42 * e, 0, 0];
+    case 'nod': return [0.17 * Math.max(0, Math.sin(lt * 9)) * e, 0, 0];
+    case 'lookL': return [0, 0.55 * e, 0];
+    case 'lookR': return [0, -0.55 * e, 0];
+    case 'tilt': return [0.06 * e, 0, 0.24 * e];
+    case 'shake': return [0, 0.22 * Math.sin(lt * 13) * e, 0];
+    case 'sob': return [0.14 * e + 0.06 * Math.sin(lt * 17) * e, 0, 0.05 * e];
+  } return [0, 0, 0]; }
+function castReact(t) {
+  for (const c of [...CAST, ...ZCAST]) {
+    if (!c.root.visible) continue;
+    const isZ = ZCAST.includes(c), talking = SPEAKS.some(x => x[2] === c && t >= x[0] && t < x[1]);
+    if (c._want) c.rawFace(...c._want);
+    let off = [0, 0, 0], faced = false;
+    for (const r of REACT) { if (r.c !== c || t < r.t0 || t >= r.t0 + r.d) continue; const lt = t - r.t0, e = smooth01(lt / 0.18) * smooth01((r.d - lt) / 0.35);
+      if (r.f !== null && !talking) { c.rawFace(r.f); faced = true; }
+      if (r.m) { const o = headMove(r.m, lt, e); off = [off[0] + o[0], off[1] + o[1], off[2] + o[2]]; } }
+    // blink: own rhythm per character, 4 frames
+    const h = CAST.indexOf(c) * 1.37 + ZCAST.indexOf(c) * 2.11 + 3, P = 3.1 + hsh(h) * 1.6, bl = (t + h) % P;
+    if (bl < 0.13 && !talking) { if (isZ) { if (!NOBLINK_Z.has(c._face)) c.rawFace(c._face === 4 || c._face === 5 || c._face === 6 || c._face === 15 ? 13 : 8); }
+      else if (!NOBLINK.has(c._face)) c.rawFace('asleep'); }
+    if ((off[0] || off[1] || off[2]) && c._posedT === t) { const H = c.p.Head.rotation; H.x += off[0]; H.y += off[1]; H.z += off[2]; } } }
+let _faceInit = false;
+function initFaces() { if (_faceInit) return; _faceInit = true; CROWD.forEach(crowdFace); }
 const carry = (t) => ({ Torso: [0.22, 0, 0], Head: [-0.18, 0.2 * Math.sin(t * 2), 0], LeftArm: [0.62, 0, 0.32], RightArm: [0.62, 0, -0.32] });   // piggyback: hands back under her knees
 const carried = (t) => ({ Torso: [0.2, 0, 0], Head: [-0.1, 0.3 * Math.sin(t * 1.3), 0], LeftArm: [-1.6, 0, -0.42], RightArm: [-1.6, 0, 0.42], LeftLeg: [-1.35, 0, 0.42], RightLeg: [-1.35, 0, -0.42] });   // on his back, arms round his neck
 function dadCarries(x, z, hd, p, t, miaFace = 'scared') {   // Harish: Dad carries Mia on his BACK (piggyback) in every clip
@@ -691,11 +778,9 @@ const schoolSp = []; { let s = 12; const r = () => (s = (s * 16807) % 2147483647
 const SCHOOL = placeCrowd(zp, spaced(schoolSp), { seedC: 10 }); SCHOOL.forEach(c => { c.kind = 'school'; scene.add(c.root); CROWD.push(c); });
 // v4.2 (Harish F3197: "show the zombies face to face, growling, face expressions on the ones in front"): the front ring gets its own face textures
 const GROWL = SCHOOL;
-GROWL.forEach(c => { c.fm = []; c.root.traverse(o => { if (o.isMesh && /^Face/.test(o.name) && o.material && o.material.map) { o.material = o.material.clone(); o.material.map = o.material.map.clone(); c.fm.push(o); } });
-  c.f0 = c.fm.length ? c.fm[0].material.map.offset.clone() : null; });
+GROWL.forEach(crowdFace);
 const GROWL_SEQ = [2, 2, 0, 2, 7, 2, 1, 2];   // angry teeth, jaw open/shut: a growl cycle
-function growlFaces(on, t) { for (const c of GROWL) { if (!c.f0) continue; const cell = GROWL_SEQ[Math.floor(t * 5 + c.ph * 3) % GROWL_SEQ.length];
-  for (const o of c.fm) on ? o.material.map.offset.set((cell % 4) * 0.25, Math.floor(cell / 4) * 0.5) : o.material.map.offset.copy(c.f0); } }
+function growlFaces(on, t) { if (!on) return; for (const c of GROWL) { const cell = GROWL_SEQ[Math.floor(t * 5 + c.ph * 3) % GROWL_SEQ.length]; c.setFace(cell === 1 ? 9 : cell === 7 ? 10 : cell); } }
 const schoolFar = []; { let s = 19; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
   for (let i = 0; i < 900; i++) { const x = 151 + r() * 45, z = -26 + r() * 34; if (Math.hypot(x - SC.x, z - SC.z) < SR + 3.3 || (z < -26.5)) continue; schoolFar.push([x, z, Math.atan2(SC.x - x, SC.z - z) + (r() - 0.5) * 0.8]); } }
 const HORDE2 = massCrowd(scene, spaced(schoolFar), { seedC: 31, still: true });   // the school ring holds still at the red line
@@ -843,12 +928,15 @@ add(S(34), 'street', 'night', '"It knelt down, and started drawing." long from t
   clearSpot(-1.4, 2.8); const k = clamp01(u * 2.2), kd = Math.max(0, (u - 0.45) / 0.55) * 0.14;
   if (kd <= 0) { put(momZ, schoolTip(0) - 0.32, MOMD_Z, PI, blendPoses(slowWalk(0, 0), kneel(t, 0, 1.2), k), 5); redStick.visible = true; } else momDraw(t, kd);
   cm(V(-1.0, 4.8, lineZ - 4.2), V(-1.1, 4.5, lineZ - 4.0), V(-1.6, 0.5, MOMD_Z - 0.5), V(-1.7, 0.4, MOMD_Z - 0.5), 56, u); }, momZ);
-add(S(35), 'street', 'night', '"Slow." top-to-down move: from high over her shoulder down to her kneeling, the red line growing', (t, u) => {
-  clearSpot(-1.4, 2.8); const k = lerp(0.14, 0.28, u); momDraw(t, k); const e = ease(u), hx = schoolTip(k);
-  camAt(mix(V(hx + 0.4, 5.2, MOMD_Z - 0.9), V(hx - 3.6, 2.7, lineZ - 3.9), e), mix(V(hx, 0, MOMD_Z - 0.6), V(hx, 0.5, MOMD_Z - 0.5), e), 54, { up: e < 0.25 ? V(0, 0, 1).lerp(UP, e * 4).normalize() : UP, clear: false }); }, momZ);
-add(S(36), 'street', 'night', '"Careful." from the left side: her face looking down at her drawing', (t, u) => {
-  clearSpot(-1.4, 2.8); const k = lerp(0.28, 0.36, u); momDraw(t, k); const hx = schoolTip(k);
-  cm(V(0.7, 2.0, lineZ - 3.3), V(0.6, 1.95, lineZ - 3.1), V(hx - 0.2, 0.7, MOMD_Z - 0.2), V(hx - 0.2, 0.7, MOMD_Z - 0.2), 52, u); }, momZ);
+// v4.6 (Harish F1808-1827: "some lag between those clips, make it a smooth transition"): "Slow." + "Careful." were two 0.3-0.5 s cuts with a
+// top-down flip between them. Now ONE continuous move from exactly where the previous shot ends: down and round to her left side.
+add(S(35), 'street', 'night', '"Slow. Careful." one smooth move from the high wide down and round to her side, the red line growing', (t, u) => {
+  clearSpot(-1.4, 2.8); const k = lerp(0.14, 0.36, u); momDraw(t, k); const hx = schoolTip(k), e = ease(u);
+  const p0 = V(-1.1, 4.5, lineZ - 4.0), p2 = V(0.6, 1.95, lineZ - 3.1), p1 = V(-0.6, 3.6, lineZ - 4.6);
+  const pos = p0.clone().multiplyScalar((1 - e) * (1 - e)).addScaledVector(p1, 2 * e * (1 - e)).addScaledVector(p2, e * e);
+  const look = mix(V(-1.7, 0.4, MOMD_Z - 0.5), V(hx - 0.2, 0.7, MOMD_Z - 0.2), e);
+  camAt(pos, look, lerp(56, 52, e), { clear: false }); }, momZ);
+SH2[SH2.length - 1].noglide = true;
 add(S(37), 'street', 'night', '"With a piece of red chalk." close: the red chalk in her grey hand, drawing', (t, u) => {
   clearSpot(-1.4, 2.8); const k = lerp(0.36, 0.5, u); momDraw(t, k);
   momZ.root.updateMatrixWorld(true); holdStick(momZ); const hp = redStick.position.clone();
@@ -1161,7 +1249,7 @@ function update2(t) {
   cullNearGrass();
 }
 function stage2(t, sh, u) {
-  T.grass.forEach(g => g.visible = true); resetPlaces(); PORCH.visible = false; CORNER_L.visible = false;
+  CUR_T = t; initFaces(); T.grass.forEach(g => g.visible = true); resetPlaces(); PORCH.visible = false; CORNER_L.visible = false;
   setMood(sh.mood, t);
   PEOPLE2.forEach(c => c.root.visible = false);
   const P = sh.place;
@@ -1171,7 +1259,7 @@ function stage2(t, sh, u) {
   // poses: the line crowd reaches, the school ring presses on the wall, the rest shamble
   for (const c of CROWD) { if (!c.root.visible) continue; let p;
     if (c.kind === 'line') p = reach(t * c.sp, c.ph); else if (c.kind === 'school') p = wall(t * c.sp, c.ph); else if (c.kind === 'alley') p = reach(t * c.sp * 1.6, c.ph); else p = shamble(t * c.sp, c.ph, c.tilt);
-    p = wander(c, t, p);
+    p = wander(c, t, p); p = zReact(c, t, p);
     for (const j of J) c.parts[j].rotation.set(...(p[j] || [0, 0, 0])); }
   HORDE.update(t); HORDE2.update(t);
   // Harish v3: Mom never walks through bodies: a clear lane opens in the school crowd along her path (from "one walked through the crowd")
@@ -1185,7 +1273,7 @@ function stage2(t, sh, u) {
   sticks.set(momZ, redStick); redStick.scale.setScalar(1.6);   // a chalk stick big enough to read at long-shot distance
   growlFaces(P === 'school' && t >= S(68) && t < S(71), t);
   sh.run(t, u);
-  groundAll(PEOPLE2); groundCrowd();   // v4.1: nobody sinks into the floor
+  castReact(t); groundAll(PEOPLE2); groundCrowd();   // v4.1: nobody sinks into the floor
 }
 window.SHOTS2 = SH2.map(s => [s.t0, s.t1, s.name]);
 

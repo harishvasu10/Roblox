@@ -70,6 +70,11 @@ class Cell:
                 d.line([self.p(xa, edge(xa)), self.p(xb, edge(xb))], fill=INK, width=SS * 15)
         d.ellipse(self.box(cx - rx, cy - ry, cx + rx, cy + ry), outline=INK, width=SS * OUT)
 
+    def shut(self, cx, cy, rx, up=False):          # v4.6: a closed eye (blink): one thick curved lid line
+        n = 24; sgn = -1 if up else 1
+        pts = [self.p(cx - rx + 2 * rx * k / n, cy + 10 + sgn * 16 * math.sin(math.pi * k / n)) for k in range(n + 1)]
+        self.d.line(pts, fill=INK, width=SS * 13, joint="curve")
+
     def brow(self, cx, y, sx, kind):
         a = {"angry": (14, -10), "worried": (-12, 8), "flat": (0, 0)}[kind]
         self.d.line([self.p(cx - sx * 34, y + a[0]), self.p(cx + sx * 34, y + a[1])], fill=INK, width=SS * 10)
@@ -165,12 +170,53 @@ def atlas(d):
     c.mouth(cy=350, w=64, h=74, tilt=-0.16, top_teeth=5, gap=3, tongue=False, seed=13)
 
 
+def reactions(d):
+    """v4.6 (Harish 2026-12-14 16:27 IST: "face reactions ... even for zombies, different styles of eyes, mouths"): cells 8-15 of the
+    4 x 4 atlas faces_zombie_ref16.png. 8 blink  9 snarl  10 jaw_drop  11 look_left  12 look_right  13 mom_blink  14 mom_smile  15 mom_up"""
+    c = Cell(d, 8)                                   # blink: both eyes shut, mouth still hanging open
+    c.shut(256 - GAP - 4, EY + 4, 46); c.shut(256 + GAP + 2, EY + 8, 42)
+    c.mouth(cy=348, w=70, h=78, tilt=0.08, top_teeth=6, gap=-1, tongue=False, seed=3)
+    c = Cell(d, 9)                                   # snarl: hard angry lids, teeth clenched top + bottom
+    for sx in (-1, 1):
+        c.eye(256 + sx * GAP, EY + 10, 44, 46, look=(0, 0.1), pupil=6, lid=0.42, lid_tilt=sx * 0.2)
+    c.mouth(cy=350, w=84, h=62, tilt=-0.04, top_teeth=8, bottom_teeth=6, gap=-1, tongue=False, seed=17)
+    c = Cell(d, 10)                                  # jaw drop: eyes wide, tiny pupils, a huge black mouth
+    c.eye(256 - GAP - 4, EY - 4, 50, 60, look=(0, -0.1), pupil=5, lid=0.06)
+    c.eye(256 + GAP + 4, EY, 46, 56, look=(0, -0.1), pupil=5, lid=0.12, lid_tilt=-0.04)
+    c.mouth(cy=362, w=72, h=118, tilt=0.06, top_teeth=5, bottom_teeth=3, gap=2, tongue=True, seed=21)
+    c = Cell(d, 11)                                  # looks left
+    c.eye(256 - GAP, EY + 2, 46, 54, look=(-0.95, 0.1), pupil=7, lid=0.3, lid_tilt=0.06)
+    c.eye(256 + GAP, EY + 6, 42, 50, look=(-0.95, 0.15), pupil=7, lid=0.38, lid_tilt=-0.06)
+    c.mouth(cx=244, cy=348, w=66, h=70, tilt=0.18, top_teeth=5, gap=1, tongue=False, seed=23)
+    c = Cell(d, 12)                                  # looks right
+    c.eye(256 - GAP, EY + 6, 42, 50, look=(0.95, 0.15), pupil=7, lid=0.38, lid_tilt=0.06)
+    c.eye(256 + GAP, EY + 2, 46, 54, look=(0.95, 0.1), pupil=7, lid=0.3, lid_tilt=-0.06)
+    c.mouth(cx=268, cy=348, w=66, h=70, tilt=-0.18, top_teeth=5, gap=3, tongue=False, seed=29)
+    c = Cell(d, 13)                                  # mom blink
+    for sx in (-1, 1):
+        c.shut(256 + sx * GAP, EY + 6, 46)
+        c.brow(256 + sx * GAP, EY - 72, sx, "worried")
+    c.small_mouth(w=22, h=18, tooth=False)
+    c = Cell(d, 14)                                  # mom soft smile: gentle curved eyes, a small closed smile
+    for sx in (-1, 1):
+        c.eye(256 + sx * GAP, EY + 4, 46, 56, look=(0, 0.2), pupil=12, lid=0.4, lid_tilt=-sx * 0.05)
+    n = 20; pts = [c.p(256 - 40 + 80 * k / n, 336 + 22 * math.sin(math.pi * k / n)) for k in range(n + 1)]
+    d.line(pts, fill=INK, width=SS * 12, joint="curve")
+    c = Cell(d, 15)                                  # mom looks up (at the family), worried brows
+    for sx in (-1, 1):
+        c.eye(256 + sx * GAP, EY, 46, 58, look=(0, -0.95), pupil=12, lid=0.2, lid_tilt=-sx * 0.05)
+        c.brow(256 + sx * GAP, EY - 80, sx, "worried")
+    c.small_mouth(w=24, h=22, tooth=True)
+
+
 def main():
     im = Image.new("RGBA", (4 * C, 2 * C), (0, 0, 0, 0))
     atlas(ImageDraw.Draw(im))
-    im = im.resize((2048, 1024), Image.LANCZOS)
-    im.save(ASSETS / "faces_zombie_ref.png")
-    print("wrote", ASSETS / "faces_zombie_ref.png")
+    im.resize((2048, 1024), Image.LANCZOS).save(ASSETS / "faces_zombie_ref.png")
+    im16 = Image.new("RGBA", (4 * C, 4 * C), (0, 0, 0, 0)); im16.paste(im, (0, 0))
+    reactions(ImageDraw.Draw(im16))
+    im16.resize((2048, 2048), Image.LANCZOS).save(ASSETS / "faces_zombie_ref16.png")
+    print("wrote", ASSETS / "faces_zombie_ref.png", ASSETS / "faces_zombie_ref16.png")
 
 
 if __name__ == "__main__":
