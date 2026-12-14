@@ -1,6 +1,6 @@
 # Shorts workflow
 
-**Current reference: Short #4 "The Red Chalk" (v4.1, 2026-12-14), SensBlox-style camera.**
+**Current reference: Short #4 "Zombies Can't Cross Chalk" (final 2026-12-15), SensBlox-style camera + photoreal look.**
 Harish: "This last video is better than our first video. In the camera movements and all."
 Section A below is the Short #4 way of working and wins wherever it differs from the older Short #2 notes.
 Sections 0-12 (the Short #2 v15 workflow, approved 2026-12-11) still hold for script, voice, captions, export and delivery.
@@ -78,6 +78,42 @@ and the file is over GitHub's 100 MB limit. Section 11 has everything needed to 
   the chalk slide, door, soft bells on the warm ending. Cue times from the shot table and word times (`W(word, after)`).
 - Levels: SFX bus -27.5 LUFS, bed -36, voice loudnorm -16, static gain to -14 (never dynamic loudnorm on the
   final mix), resample after loudnorm. Subtle, never over the voice, no screechy stings, no squeaks.
+
+### A7. Photoreal look (approved 2026-12-14 20:01 IST, "these are good, go forward")
+- Harish's bar after round 1 ("it's nothing about the realism"): **photoreal world like SensBlox**. Ask for 2-3 stills before each step.
+- In `web/short04.html` (REAL block, `?look=old` = previous look): low warm sun, less fill, filmic S-curve + split tone,
+  4k Poly Haven puresky skies per mood, 2k texture sets (`globalThis.TEXRES`, pbr falls back to 1k), `triplanar()`
+  world-space grime on plain surfaces, weathered store walls + shutters/pipes/AC/streaks, wet roads + puddles in rain,
+  contact-shadow blobs, light hero DOF, motion blur capped ~1 px, grain.
+- Fog rule (Harish): never a blanket haze. Only small local fog patches (`FOGP` sprites, fade near the lens) + far skyline fog.
+- Cast heads lean to the audience (`AUD` 0.7); characters must not keep looking at the ground. "Don't change what is already good."
+- Page load is ~2-3 min in swiftshader with this look.
+
+### A8. Final render and delivery (Short #4, 2026-12-14/15)
+- Title first, by the title method (`competitors` + Google Trends/vidIQ): Short #4 = **"Zombies Can't Cross Chalk 🧟"**.
+  Upload text (description, hashtags, pinned comment question) goes in the project's `final/upload_text.txt`.
+- Render 1080x1920 frames at scale 1 with **3 workers** (4 OOM): `render/final/render_final.sh web/short04.html 4189 /tmp/fin`
+  (adds swap, restarts a worker after "Context Lost", deletes the tiny black PNGs it wrote). ~30-40 frames/min, ~2 h.
+  Stay in the turn: renders die when the turn ends AND at context compaction; relaunch with `SKIP_EXISTING=1`.
+- QA: `python3 render/final/flicker_scan.py /tmp/fin/out/frames 4189` (missing, black, one-frame spikes, tiny PNGs).
+  Look at any spike: one was a wrong-shot frame written during a lost context.
+- 4K: `render/final/encode_4k.sh /tmp/fin/out/frames mix.wav "Title 4K.mp4"` (lanczos 2160x3840, crf17, 35M, ~620 MB).
+  Harish chose this "4K from 1080p frames, on time" over a native 4K render. No 1080p copy needed.
+- To his PC: `render/final/split_for_pc.sh "Title 4K.mp4" /mnt/project-files/<short>/final/4k_parts zc4k`, then
+  `device_commit_files` ~9 parts per call into `Downloads\<folder>`, check sizes with `device_list_dir`, then a
+  Remote Control session joins + unzips and opens the video for him (he taps Allow). He uploads to YouTube himself.
+
+### A9. Mistakes from the Short #4 final (do NOT repeat)
+- **Road decal flicker:** transparent decals (oil stains y 0.064, gutter debris 0.066) almost on the road surface
+  z-fight with the road and with chalk drawings -> Harish saw the road under the chalk, side zombies and the lunch bag
+  flicker. Next time: keep decals >= 2 cm above the surface they sit on (or bake them into the road texture), and
+  check a slow close-up shot frame by frame (pixel heatmap) before the full render.
+- **Over-sharpening shimmer:** FILM sharpen 0.55 + 4K unsharp 0.6 on fine 2k textures sparkles as the camera moves.
+  Keep page sharpen <= 0.3 when the 4K unsharp is on.
+- `render/final/despike.py` (post filter) hides decal flicker but blended caption words, so Harish kept the
+  unfiltered file. Only use it with the caption band masked, and show him a sample first.
+- Workers are deterministic (a single-worker re-render matched the 3-worker frames), so interleaved lists are fine.
+- Leave a 30-minute margin before his upload time for a last fix.
 
 ---
 
