@@ -742,20 +742,37 @@ const east = new THREE.Group(); scene.add(east);
   const SIGNS = [['GROCERY', '#2f7a4a'], ['PHARMACY', '#2a5a9a'], ['PIZZA', '#b8382a'], ['TOYS', '#d88a1a'], ['HARDWARE', '#6a6a6a'], ['DINER', '#a83a5a'], ['BOOKS', '#5a3a8a'], ['LAUNDRY', '#2a8a8a']];
   const shardTex = canvasTex(256, 256, (g) => { g.fillStyle = '#0d1116'; g.fillRect(0, 0, 256, 256); g.fillStyle = 'rgba(160,190,210,0.55)';
     for (const [a, b, c] of [[[0, 0], [90, 0], [20, 140]], [[256, 0], [256, 110], [170, 0]], [[0, 256], [70, 256], [0, 150]], [[256, 256], [150, 256], [256, 170]]]) { g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.lineTo(...c); g.fill(); } });
+  // photoreal pass: real plaster / brick / concrete store walls (old flat colours kept for ?look=old)
+  const STM = q.get('look') === 'old' ? null : await Promise.all([['concrete_wall_003', 0xffffff], ['blue_plaster_weathered', 0xd8e0e0], ['brick_wall_10', 0xffffff], ['concrete_wall_003', 0xc8c0d0]].map(([n, c]) => pbr(n, { repeat: [2, 1.5], color: c })));
+  const SFM = STM && { frame: S_(0x24282c, 0.45, { metalness: 0.6 }), plinth: S_(0x45423e, 0.95), cornice: S_(0x6e6a64, 0.9), pipe: S_(0x3c3f40, 0.5, { metalness: 0.5 }), ac: S_(0x9a9a92, 0.6, { metalness: 0.3 }),
+    shutter: await pbr('rusty_metal_02', { repeat: [3, 1] }),
+    streak: new THREE.MeshBasicMaterial({ map: canvasTex(64, 256, (c) => { const gr = c.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, 'rgba(20,18,14,0.55)'); gr.addColorStop(1, 'rgba(20,18,14,0)'); c.fillStyle = gr;
+      for (let k = 0; k < 9; k++) { const x0 = 4 + k * 7 + (k % 3) * 2, w = 2 + (k % 4); c.fillRect(x0, 0, w, 120 + ((k * 53) % 136)); } }), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }) };
   let si = 0;
   for (const side of [-1, 1]) for (let i = 0; i < 4; i++) { if (side < 0 && i === 3) continue;   // the 4th north store would stand in the school yard
     const x = 129 + i * 8.4, fz = side * 8.2, h = 4.6 + (i % 3) * 0.9, [label, col] = SIGNS[si++ % SIGNS.length];
     const g = new THREE.Group(); g.position.set(x, 0, fz + side * 4); east.add(g);
-    bx(6.2, h, 8, 0, h / 2, 0, S_([0xb8a890, 0x9a8a78, 0xa8786a, 0x8a9aa0][i]), 0, g);
+    bx(6.2, h, 8, 0, h / 2, 0, STM ? STM[(i + (side > 0 ? 1 : 0)) % 4] : S_([0xb8a890, 0x9a8a78, 0xa8786a, 0x8a9aa0][i]), 0, g);
     const front = -side * 4.02, glass = new THREE.MeshStandardMaterial({ map: shardTex, roughness: 0.2, metalness: 0.3 });
     const gl = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 2.2), glass); gl.position.set(0, 1.5, front); gl.rotation.y = side > 0 ? PI : 0; g.add(gl);
     const sign = new THREE.Mesh(new THREE.PlaneGeometry(5.4, 0.9), new THREE.MeshStandardMaterial({ map: canvasTex(512, 96, (c) => { c.fillStyle = col; c.fillRect(0, 0, 512, 96); c.fillStyle = '#f4efe2'; c.font = 'bold 64px sans-serif'; c.textAlign = 'center'; c.fillText(label, 256, 70); }), roughness: 0.7 }));
     sign.position.set(0, 3.25, front - side * 0.02); sign.rotation.y = side > 0 ? PI : 0; g.add(sign);
     const aw = bx(5.6, 0.12, 1.6, 0, 2.85, front - side * 0.75, S_(col, 0.9), 0, g); aw.rotation.x = side * 0.32;
     if (i % 2) { const plank = bx(1.6, 0.2, 0.05, -0.6, 1.4, front - side * 0.05, S_(0x8a6a48)); plank.parent.remove(plank); g.add(plank); plank.rotation.z = 0.4; }
+    if (STM) {   // photoreal store front, all flush to the wall (< 0.35 m) so nobody walks through it
+      const ff = (d) => front - side * d, fr = SFM.frame;
+      bx(6.34, 0.42, 0.14, 0, 0.21, ff(0.06), SFM.plinth, 0, g);                                   // dark concrete plinth
+      bx(6.5, 0.26, 8.3, 0, h + 0.13, 0, SFM.cornice, 0, g); bx(6.5, 0.14, 0.3, 0, h - 0.35, ff(0.14), SFM.cornice, 0, g);   // roof cornice + band
+      for (const yy of [0.36, 2.64]) bx(4.84, 0.12, 0.12, 0, yy, ff(0.05), fr, 0, g);            // window frame
+      for (const xx of [-2.36, 0, 2.36]) bx(xx ? 0.12 : 0.07, 2.4, 0.12, xx, 1.5, ff(0.05), fr, 0, g);
+      if (i % 2 === 0) { bx(4.7, 0.95, 0.05, 0, 2.12, ff(0.1), SFM.shutter, 0, g); bx(4.9, 0.24, 0.3, 0, 2.66, ff(0.16), SFM.frame, 0, g); }   // half-down rusty shutter
+      const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, h, 10), SFM.pipe); pipe.position.set(2.98, h / 2, ff(0.08)); pipe.castShadow = true; g.add(pipe);
+      bx(0.9, 0.55, 0.32, -2.2, h - 1.05, ff(0.17), SFM.ac, 0, g);                                    // old AC box
+      for (let k = 0; k < 3; k++) { const st = new THREE.Mesh(new THREE.PlaneGeometry(0.35 + k * 0.18, h * (0.35 + 0.15 * k)), SFM.streak); st.position.set(-1.6 + k * 1.7 + (i % 2) * 0.4, h * (1 - (0.35 + 0.15 * k) / 2) - 0.4, ff(0.012)); st.rotation.y = side > 0 ? PI : 0; g.add(st); }   // rain streaks under the cornice
+    }
   }
   // the old school + covered playground
-  const brickM = S_(0x9a4a3a, 0.85);
+  const brickM = q.get('look') === 'old' ? S_(0x9a4a3a, 0.85) : await pbr('red_brick_03', { repeat: [9, 3] });
   bx(36, 10, 12, 170, 5, -33, brickM); bx(36.6, 0.5, 12.6, 170, 10.1, -33, S_(0x5a5550, 0.7));
   const winM = S_(0x1a242c, 0.2, { metalness: 0.4 });
   for (let r = 0; r < 2; r++) for (let k = 0; k < 9; k++) bx(2.2, 1.9, 0.1, 155 + k * 3.8, 2.6 + r * 4, -26.95, winM);
@@ -1389,7 +1406,7 @@ if (REAL) {
   // real surfaces on every plain-coloured big surface (towers, stores, school, walls, slabs, tree crowns, far ground): a photo texture
   // projected in world space from 3 sides (no UVs needed) multiplies the old colour, so colours stay, but concrete, dirt and stains show
   const TL = new THREE.TextureLoader(), tload = f => new Promise(ok => TL.load(new URL('../assets/tex/' + f, location.href).href, t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; ok(t); }));
-  const [tConc, tPlas, tLeaf, tGround] = await Promise.all(['concrete_wall_008_diff_2k.jpg', 'painted_plaster_wall_diff_2k.jpg', 'leafy_grass_diff_2k.jpg', 'concrete_floor_worn_001_diff_2k.jpg'].map(tload));
+  const [tConc, tPlas, tLeaf, tGround] = await Promise.all(['concrete_wall_003_diff_2k.jpg', 'painted_plaster_wall_diff_2k.jpg', 'leafy_grass_diff_2k.jpg', 'concrete_floor_worn_001_diff_2k.jpg'].map(tload));
   const meanOf = t => { const c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d'); g.drawImage(t.image, 0, 0, 32, 32); const d = g.getImageData(0, 0, 32, 32).data; let r = 0, gg = 0, b = 0; for (let i = 0; i < d.length; i += 4) { r += d[i]; gg += d[i + 1]; b += d[i + 2]; } const n = d.length / 4 * 255; return new THREE.Vector3(Math.pow(r / n, 2.2), Math.pow(gg / n, 2.2), Math.pow(b / n, 2.2)); };
   function triplanar(mat, tex, sc, k, base = 0) { if (mat.userData.tp) return; mat.userData.tp = 1; const mean = meanOf(tex);
     mat.onBeforeCompile = sh => { Object.assign(sh.uniforms, { tpMap: { value: tex }, tpS: { value: sc }, tpK: { value: k }, tpMean: { value: mean }, tpBase: { value: base } });
@@ -1411,8 +1428,8 @@ if (REAL) {
       const g = o.geometry.type, hx = o.material.color.getHSL({}); if (/Ring|Circle/.test(g)) return;
       if (/Icosahedron/.test(g) || (hx.h > 0.2 && hx.h < 0.42 && hx.s > 0.2)) triplanar(o.material, tLeaf, 0.55, 0.9);   // tree crowns / green ground
       else if (S.y < 0.8 && Math.max(S.x, S.z) > 3) triplanar(o.material, tConc, 0.18, 1.5);                          // slabs, yards, floors
-      else if (S.y > 12) triplanar(o.material, tConc, 0.12, 1.3, 1);                                                         // towers
-      else triplanar(o.material, tConc, 0.3, 1.35, 1); }); }                                           // stores, school, walls
+      else if (S.y > 12) triplanar(o.material, tConc, 0.09, 1.0, 1);                                                         // towers
+      else triplanar(o.material, tConc, 0.22, 1.1, 1); }); }                                           // stores, school, walls
 }
 const BOKEH = REAL && q.get('dof') !== '0' ? new BokehPass(scene, camera, { focus: 6, aperture: 0.0007, maxblur: 0.005 }) : null;
 if (BOKEH) { const ri = composer.passes.findIndex(p => p === MBP); composer.passes.splice(ri, 0, BOKEH); BOKEH.setSize(W * scale, H * scale); }
