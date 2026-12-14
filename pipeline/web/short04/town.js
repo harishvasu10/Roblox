@@ -71,8 +71,25 @@ export function chalkDrawing(kind, { color = '#d8332e', size = 1.4, seed: s0 = 3
   const N = 1024;
   const tex = canvasTex(N, N, (g) => {
     g.strokeStyle = color; g.fillStyle = color; g.lineWidth = 26; g.lineCap = 'round'; g.lineJoin = 'round'; g.globalAlpha = 0.9;
-    const L = (pts) => { g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); };
-    const O = (x, y, r) => { g.beginPath(); g.arc(x, y, r, 0, 6.28); g.stroke(); };
+    // v4.5 (Harish F628: "Mia's drawings are very artificial"): hand-drawn chalk, not clip-art. Every stroke is resampled and bent by a slow
+    // wobble, drawn twice (a firm pass + a lighter, offset re-trace like a kid going over it again), with uneven width; circles never close
+    // exactly (the end runs past the start) and come out a little lumpy.
+    let ws = s0 * 7919 + 17; const wr = () => (ws = (ws * 16807) % 2147483647) / 2147483647;
+    const wob = (pts, A) => { const out = [], p1 = wr() * 6.28, p2 = wr() * 6.28, f1 = 0.012 + wr() * 0.01, f2 = 0.03 + wr() * 0.02; let d = 0;
+      for (let i = 0; i < pts.length - 1; i++) { const [x0, y0] = pts[i], [x1, y1] = pts[i + 1], len = Math.hypot(x1 - x0, y1 - y0), n = Math.max(1, Math.ceil(len / 10));
+        for (let k = 0; k < n; k++) { const f = k / n, x = x0 + (x1 - x0) * f, y = y0 + (y1 - y0) * f, q = d + len * f;
+          out.push([x + A * (Math.sin(q * f1 + p1) + 0.4 * Math.sin(q * f2 + p2)), y + A * (Math.cos(q * f1 * 0.9 + p2) + 0.4 * Math.sin(q * f2 * 1.1 + p1))]); }
+        d += len; }
+      const e = pts[pts.length - 1]; out.push([e[0] + A * Math.sin(d * f1 + p1), e[1] + A * Math.cos(d * f1 * 0.9 + p2)]); return out; };
+    const path = (pts) => { g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); };
+    const hand = (pts) => { const w0 = g.lineWidth, a0 = g.globalAlpha, A = 4 + w0 * 0.12;
+      g.lineWidth = w0 * (0.85 + wr() * 0.3); path(wob(pts, A));
+      g.globalAlpha = a0 * 0.55; g.lineWidth = w0 * (0.45 + wr() * 0.2); const ox = (wr() - 0.5) * w0 * 0.5, oy = (wr() - 0.5) * w0 * 0.5;
+      path(wob(pts.map(([x, y]) => [x + ox, y + oy]), A * 1.2)); g.lineWidth = w0; g.globalAlpha = a0; };
+    const L = (pts) => hand(pts);
+    const O = (x, y, r) => { const a0 = wr() * 6.28, over = 0.25 + wr() * 0.35, n = Math.max(12, Math.ceil(r / 4)), sq = 0.9 + wr() * 0.2, lump = wr() * 6.28, pts = [];
+      for (let i = 0; i <= n; i++) { const a = a0 + (6.28 + over) * i / n, rr2 = r * (1 + 0.06 * Math.sin(a * 2 + lump) + 0.04 * (i / n)); pts.push([x + Math.cos(a) * rr2 * sq, y + Math.sin(a) * rr2 / sq]); }
+      hand(pts); };
     const person = (x, h, kid = false) => { const k = kid ? 0.75 : 1; O(x, 700 - 300 * k, 42 * k); L([[x, 742 - 300 * k], [x, 860 - 120 * (1 - k)]]);
       L([[x - 60 * k, 600 - 60 * (1 - k)], [x + 60 * k, 600 - 60 * (1 - k)]]); L([[x, 860 - 120 * (1 - k)], [x - 45 * k, 960]]); L([[x, 860 - 120 * (1 - k)], [x + 45 * k, 960]]); };
     if (kind === 'house') { L([[260, 520], [260, 860], [700, 860], [700, 520]]); L([[200, 540], [480, 260], [760, 540]]); L([[420, 860], [420, 700], [520, 700], [520, 860]]);
@@ -91,7 +108,7 @@ export function chalkDrawing(kind, { color = '#d8332e', size = 1.4, seed: s0 = 3
     if (kind === 'cat') { O(512, 430, 150); L([[400, 330], [380, 190], [470, 290]]); L([[624, 330], [644, 190], [554, 290]]);
       g.beginPath(); g.arc(460, 420, 14, 0, 6.28); g.arc(564, 420, 14, 0, 6.28); g.fill(); L([[512, 460], [490, 490]]); L([[512, 460], [534, 490]]);
       for (const sy of [-1, 1]) { L([[440, 470], [300, 470 + sy * 30]]); L([[584, 470], [724, 470 + sy * 30]]); }
-      g.beginPath(); g.ellipse(512, 760, 150, 180, 0, 0, 6.28); g.stroke(); L([[650, 820], [820, 700], [860, 560]]); }
+      { const pts = []; for (let i = 0; i <= 40; i++) { const a = 1.2 + 6.6 * i / 40; pts.push([512 + Math.cos(a) * 150, 760 + Math.sin(a) * 180]); } L(pts); } L([[650, 820], [820, 700], [860, 560]]); }
     // Mia's family: Dad (tall, round glasses), Me (spiky hair), Her (pigtails), Mom (long hair + a flower)
     if (kind === 'mfamily' || kind === 'hands') {
       const fig = (x, k, extra) => { const hy = 700 - 330 * k, r = 46 * k; O(x, hy, r); L([[x, hy + r], [x, 860 - 110 * (1 - k)]]);
@@ -105,7 +122,7 @@ export function chalkDrawing(kind, { color = '#d8332e', size = 1.4, seed: s0 = 3
         for (let k = 0; k < 5; k++) { const a = k / 5 * 6.28; O(x + r * 1.1 + Math.cos(a) * r * 0.32, y - r * 0.9 + Math.sin(a) * r * 0.32, r * 0.2); } };
       if (kind === 'mfamily') { fig(190, 1, glasses); fig(400, 0.72, spikes); fig(580, 0.6, pig); fig(800, 1, momF); }
       else {   // holding hands inside a drawn circle, Mom just outside it
-        g.beginPath(); g.ellipse(400, 640, 330, 380, 0, 0, 6.28); g.stroke();
+        { const pts = []; for (let i = 0; i <= 80; i++) { const a = -1.7 + 6.6 * i / 80; pts.push([400 + Math.cos(a) * 330, 640 + Math.sin(a) * 380]); } L(pts); }
         fig(210, 0.9, glasses); fig(400, 0.66, spikes); fig(570, 0.56, pig); fig(860, 0.9, momF);
         g.lineWidth = 14; L([[770, 600], [745, 610]]); g.lineWidth = 26; }
     }

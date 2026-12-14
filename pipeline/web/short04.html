@@ -135,11 +135,16 @@ const shamble = (t, ph = 0, tilt = 0) => { const s = Math.sin((t + ph) * 2.4), b
 const zwalk = (t, ph = 0) => { const p = shamble(t, ph); const s = Math.sin((t + ph) * PI * 1.3); p.LeftLeg = [-0.55 * s, 0, 0.05]; p.RightLeg = [0.55 * s, 0, -0.05]; p.bob = 0.03 * Math.abs(s); return p; };
 const reach = (t, ph = 0) => { const s = Math.sin((t + ph) * 3); const hr = 0.38 * Math.sin(ph * 7.3); return { Torso: [0.34, 0, 0.03 * Math.sin(t + ph)], Head: [-0.2, 0.1 * Math.sin((t + ph) * 0.8), hr + 0.05 * Math.sin((t + ph) * 0.9)], LeftArm: [-1.75 + 0.1 * s, 0, 0.2], RightArm: [-1.7 - 0.1 * s, 0, -0.2], bob: 0 }; };
 const wall = (t, ph = 0) => { const k = Math.sin((t + ph) * 2.2) * 0.06; return { Torso: [0.32, 0, 0], Head: [-0.18, 0, 0.36 * Math.sin(ph * 3)], LeftArm: [-1.62 + k, 0, 0.32], RightArm: [-1.62 - k, 0, -0.32], LeftLeg: [-0.25, 0, 0], RightLeg: [0.2, 0, 0], bob: 0 }; };
-const drawing = (t, ph = 0) => { const s = Math.sin((t + ph) * 6);
-  return { Torso: [0.7, 0, 0], Head: [0.1, 0.1 * Math.sin((t + ph) * 1.1), 0], LeftArm: [-0.75, 0, 0.3], RightArm: [-0.95 + 0.12 * s, 0.25 * Math.sin((t + ph) * 3), -0.15],
-    LeftLeg: [0.82, 0, 0.1], RightLeg: [0.82, 0, -0.1], bob: -0.62 }; };   // v4.1: a real kneel (shins behind, on the floor); groundAll() keeps it on the ground
+// v4.5 (Harish: "when they bend to draw or to take something their legs go backside, like lying down; it should look like SITTING"):
+// a kid sitting on the ground, legs out in front in a V, leaning in, the chalk hand on the ground between the feet. Legs/arms are children
+// of the Torso, so the leg angle = -(90 deg + lean); bob drops the hips and groundAll() lifts the body back until it just sits on the floor.
+const SIT_LEAN = 0.75;   // probed: the chalk tip lands on the ground at this lean (render/checks STK probe)
+const sitting = (t, ph = 0, lean = SIT_LEAN) => { const s = Math.sin((t + ph) * 6);
+  return { Torso: [lean, 0, 0], Head: [0.12, 0.1 * Math.sin((t + ph) * 1.1), 0], LeftArm: [-0.55 - lean, 0, 0.32], RightArm: [-0.5 - lean + 0.1 * s, 0.22 * Math.sin((t + ph) * 3), -0.12],
+    LeftLeg: [-1.5 - lean, 0, 0.3], RightLeg: [-1.5 - lean, 0, -0.3], bob: -1.6 }; };
+const drawing = (t, ph = 0) => sitting(t, ph);
 const pose = (c, p) => c.applyPose(p);
-const miaPose = (t, k = 1) => ({ ...drawing(t * k, 1.7), Torso: [1.0, 0, 0] });   // v4.2 (Harish F602): leaning in far enough that her chalk touches the ground
+const miaPose = (t, k = 1) => { const p = sitting(t * k, 1.7, 0.95); p.RightArm[0] += 0.4; p.LeftArm[0] += 0.3; return p; };   // v4.5: sitting, leaning in, arm straight down so her chalk touches the ground
 
 // ---------- the horde ----------
 // Rigged clones where the camera gets close (a ring around our loop, the front arcs of the four nearest loops, the road by our
@@ -223,6 +228,10 @@ function wander(c, t, p) { if (!c.base) return p; const w = (t * 0.55 + c.ph) * 
     c.root.rotation.y = c.h00 + turn;
     const a = Math.min(1, Math.abs(v) * 1.3), g = Math.sin(c.A * ROAD_W * t * 4.2 + c.ph);
     return { ...p, LeftLeg: [-0.42 * g * a, 0, 0.05], RightLeg: [0.42 * g * a, 0, -0.05], bob: 0.025 * Math.abs(g) * a }; }
+  if (c.kind === 'endz') {   // v4.5: the end group drifts slowly up the road toward our circle, all at one pace (nobody walks into anybody)
+    const d = 0.12 * Math.max(0, t - c.t0), g = Math.sin(t * 3.0 + c.ph);
+    c.root.position.x = c.base[0]; c.root.position.z = c.base[1] - d; c.root.rotation.y = PI + c.dh;
+    return { ...p, LeftLeg: [-0.4 * g, 0, 0.05], RightLeg: [0.4 * g, 0, -0.05], bob: 0.025 * Math.abs(g) }; }
   if (c.kind === 'corner') {   // v4.4 (Harish F2458: "animate what the script is saying"): they stand with their backs to us, swaying,
     // snap round all at once on "turned", then come for us ("All at once")
     if (t < T_TURN) { c.root.position.x = c.base[0]; c.root.position.z = c.base[1]; return { ...p, LeftLeg: [0, 0, 0.04], RightLeg: [0, 0, -0.04], bob: 0 }; }
@@ -491,7 +500,7 @@ function dadCarries(x, z, hd, p, t, miaFace = 'scared') {   // Harish: Dad carri
   put(mia, x - f.x * PIGGY.back, z - f.z * PIGGY.back, hd, carried(t), miaFace, PIGGY.up + (p.bob || 0));
 }
 const PIGGY = { back: Number(q.get('pb') || 0.5), up: Number(q.get('pu') || 0.95) };
-const kneel = (t, ph = 0) => drawing(t * 0.5, ph);
+const kneel = (t, ph = 0, lean = SIT_LEAN) => sitting(t * 0.5, ph, lean);
 const scrub = (t) => { const p = drawing(t * 2.2); p.RightArm = [-1.5 + 0.2 * Math.sin(t * 16), 0.35 * Math.sin(t * 8), -0.15]; return p; };
 const slowWalk = (t, ph) => { const p = zwalk(t * 0.6, ph); p.LeftArm = [-0.35, 0, 0.08]; p.RightArm = [-0.3, 0, -0.08]; p.Head = [0.15, 0, 0]; return p; };
 
@@ -514,7 +523,8 @@ const DR = {
   fam: drawingAt('mfamily', -0.55, IN(-0.55, 1.0), { size: 1.5, color: '#f4f2ea' }),
   house: drawingAt('house', 1.3, OUT(1.3)), heart: drawingAt('heart', 1.3, OUT(1.3), { seed: 5 }),
   school: drawingAt('school', -1.4, OUT(-1.4), { seed: 7 }), roof: drawingAt('roof', 3.9, OUT(3.9, 1.25), { seed: 8 }), arrow: drawingAt('arrow', 6.3, OUT(6.3, 1.5), { seed: 9 }),
-  hands: drawingAt('hands', 1.3, OUT(1.3, 2.1), { size: 1.6, seed: 11 }),   // v4.2 (Harish F3929/4067): wholly on the road, clear of the curb and sidewalk that hid half of it
+  hands: drawingAt('hands', 1.3, OUT(1.3, 2.1), { size: 1.6, seed: 11 }),
+  rsun: drawingAt('sun', -2.35, IN(-2.35, 1.0), { size: 1.0, color: '#d8332e', seed: 13 }),   // v4.5 (Harish F3822): Mia's first picture in Mom's red chalk   // v4.2 (Harish F3929/4067): wholly on the road, clear of the curb and sidewalk that hid half of it
 };
 function reveal(m, k, size) { const x0 = m.position.x - size / 2; m.visible = k > 0; m.material.clippingPlanes = k < 1 ? [new THREE.Plane(V(-1, 0, 0), x0 + k * size)] : null; }
 const clearSpot = (x, r = 1.7) => { for (const c of CROWD) if ((c.kind === 'line' || c.kind === 'road') && Math.abs(c.root.position.x - x) < r && c.root.position.z > lineZ - 0.5 && c.root.position.z < lineZ + 4.5) hideX(c); };
@@ -714,11 +724,15 @@ add(S(7), 'street', 'rain', 'rain arrives: low drone down the street, rain strea
 add(Wd(7, 4), 'street', 'rain', '"everyone runs inside": kids sprint for their porches', (t, u) => {
   const p = porchOf(T.circles.find(c => Math.abs(c.x + 17 * K) < 0.1 && c.z < 0));
   const x = lerp(p.x - 1.5, p.x, u), z = lerp(edgeZ(p.x - 1.5, T.circles.find(c => Math.abs(c.x + 17 * K) < 0.1 && c.z < 0)) - 0.8, p.z + 0.4, u);
-  put(kid1, x, z, PI + 0.3, CLIPS.run(t), 'scared'); put(jake, lerp(-1.5, 1.2, u), lerp(lineZ - 1.2, DOOR.z + 0.5, u), PI - 0.6, CLIPS.run(t + 0.3), 'worried');
-  put(mia, lerp(-3.0, 0.6, u), lerp(lineZ - 1.6, DOOR.z + 0.8, u), PI - 0.7, CLIPS.run(t + 0.1), 'scared');
+  put(kid1, x, z, PI + 0.3, CLIPS.run(t), 'scared');
+  // v4.5 (Harish F491: "passing through some pillar"): the porch posts stand at DOOR.x -/+ 1.875, DOOR.z + 1.2. The kids run along the yard in
+  // front of the posts, then turn up between them to the door (two legs of a path, heading = direction of travel)
+  const leg2 = (a, b, c, k, v) => { const w = v < k ? v / k : (v - k) / (1 - k), p0 = v < k ? a : b, p1 = v < k ? b : c; return [lerp(p0[0], p1[0], w), lerp(p0[1], p1[1], w), Math.atan2(p1[0] - p0[0], p1[1] - p0[1])]; };
+  const jp = leg2([-1.5, lineZ - 1.2], [DOOR.x - 0.5, DOOR.z + 1.75], [DOOR.x - 0.1, DOOR.z + 0.35], 0.62, u), mp = leg2([-3.0, lineZ - 1.6], [DOOR.x - 1.0, DOOR.z + 1.85], [DOOR.x - 0.7, DOOR.z + 0.9], 0.72, u);
+  put(jake, jp[0], jp[1], jp[2], CLIPS.run(t + 0.3), 'worried'); put(mia, mp[0], mp[1], mp[2], CLIPS.run(t + 0.1), 'scared');
   cm(V(-6.5, 6.0, lineZ + 6.5), V(-5.5, 5.6, lineZ + 5.8), V(-0.5, 0.8, lineZ - 2.6), V(0.2, 0.8, lineZ - 3.0), 50, u, { hh: 0.03 }); }, jake);
 add(Wd(7, 7), 'street', 'rain', '"rain washes the lines away": the line dissolves under the drops', (t, u) => {
-  for (const c of T.circles) c.mesh.material.opacity = lerp(1, 0.25, ease(u)); clearSpot(-4.0, 2.4);
+  for (const c of T.circles) c.mesh.material.opacity = lerp(1, 0, smooth01(u / 0.85)); clearSpot(-4.0, 2.4);   // v4.5 (Harish F553): washed away completely
   cm(V(-2.6, 2.8, lineZ - 2.0), V(-2.4, 2.6, lineZ - 1.8), V(-4.2, 0, edgeZ(-4.2) + 0.3), V(-4.0, 0, edgeZ(-4.0) + 0.3), 48, u); });
 
 // P3 MIA'S DRAWINGS (S8-S18), sunny
@@ -773,17 +787,22 @@ add(S(21), 'street', 'day', '"A little house with a flower." top-down insert', (
   camAt(V(p.x, lerp(2.5, 2.2, u), p.z), p, 46, { up: V(Math.sin(a), 0, -Math.cos(a)), clear: false }); });
 add(S(22), 'street', 'day', '"And it was drawn in red chalk." Jake kneels, red dust on his fingertip', (t, u) => {
   clearSpot(1.3); DR.house.visible = true; put(jake, 1.0, IN(1.0, 0.55), 0.1, kneel(t), 'worried');
-  cm(V(2.8, 1.7, IN(2.8, 1.9)), V(2.6, 1.6, IN(2.6, 1.8)), V(1.2, 0.2, OUT(1.3, 0.8)), V(1.2, 0.2, OUT(1.3, 0.9)), 48, u); }, jake);
+  cm(V(3.6, 2.5, lineZ + 0.6), V(3.4, 2.4, lineZ + 0.5), V(1.15, 0.3, lineZ + 0.1), V(1.15, 0.3, lineZ + 0.15), 48, u); }, jake);   // v4.5: Jake now sits, so the old over-the-shoulder cam was inside his arm: from the side
 add(S(23), 'street', 'day', '"Nobody on our street has red chalk." the other kids, all with white chalk', (t, u) => {
   const cN1 = T.circles.find(c => Math.abs(c.x + 17 * K) < 0.1 && c.z < 0), cS1 = T.circles.find(c => Math.abs(c.x + 8.5 * K) < 0.1 && c.z > 0);
   put(kid1, cN1.x + 2.0, cN1.z + CIRCLE_R - 0.75, 0, drawing(t, 0.6), 'neutral'); put(kid2, cS1.x - 1.5, cS1.z - CIRCLE_R + 0.75, PI, drawing(t, 2.3), 'neutral');
   cm(V(-18.5, 6.5, -1.0), V(-20.5, 6.0, -1.5), V(-23.5, 0.5, -7.0), V(-23.5, 0.5, -7.2), 48, u, { clear: false }); }, kid1);
 add(S(24), 'street', 'day', '"Dad scrubbed it away." Dad kneels at the line with a brush', (t, u) => {
-  clearSpot(1.3); DR.house.visible = true; DR.house.material.opacity = lerp(1, 0.25, ease(u)); put(dad, 1.2, IN(1.2, 0.5), 0.05, scrub(t), 'angry');
-  cm(V(3.0, 1.8, IN(3.0, 1.7)), V(2.8, 1.7, IN(2.8, 1.6)), V(1.2, 0.3, lineZ + 0.4), V(1.2, 0.3, lineZ + 0.5), 48, u); }, dad);
+  clearSpot(1.3, 4.2); DR.house.visible = true; DR.house.material.opacity = lerp(1, 0.25, ease(u)); put(dad, 1.2, IN(1.2, 0.5), 0.05, scrub(t), 'angry');
+  // v4.5 (Harish F1238): a high 180-degree arc, right to left round the front, the drawing and Dad scrubbing it always in frame
+  const C = V(1.25, 0.25, (IN(1.2, 0.5) + DR.house.position.z * 2) / 3), a = lerp(0.12, PI - 0.12, ease(u)), R = 4.8;
+  for (const c of CROWD) if ((c.kind === 'line' || c.kind === 'road') && Math.hypot(c.root.position.x - C.x, c.root.position.z - C.z) < 5.2 && c.root.position.z > C.z - 1.6) hideX(c);
+  camAt(V(C.x + R * Math.cos(a), 4.2, C.z + R * Math.sin(a)), C, 54); }, dad);
+SH2[SH2.length - 1].noglide = true;
 add(S(25), 'street', 'day', '"Raiders," he said. Dad stands and turns to Jake', (t, u) => {
   clearSpot(1.3); put(dad, 1.4, IN(1.4, 1.2), -PI / 2 - 0.25, CLIPS.idle(t), null); face(dad, 'angry', t); put(jake, -0.5, IN(-0.5, 1.5), PI / 2 + 0.2, CLIPS.idle(t), 'worried');
-  cm(V(0.6, 1.5, IN(0.6, 4.3)), V(0.5, 1.45, IN(0.5, 4.0)), V(0.5, 1.2, IN(0.5, 1.3)), V(0.5, 1.2, IN(0.5, 1.3)), 44, u); }, dad);
+  clearSpot(2.0, 3.5); cm(V(3.6, 1.6, lineZ + 1.7), V(3.4, 1.6, lineZ + 1.5), V(0.45, 1.15, IN(0.45, 1.35)), V(0.45, 1.15, IN(0.45, 1.35)), 46, u); }, dad);   // v4.5 (Harish F1270): a new angle, low from the front right, both faces
+SH2[SH2.length - 1].noglide = true;
 add(S(26), 'street', 'day', '"Trying to scare us." Dad walks back to the house; Jake looks at the smudge', (t, u) => {
   clearSpot(1.3); put(dad, lerp(1.0, 2.2, u), lerp(IN(1.0, 1.2), DOOR.z + 1.0, u), PI - 0.25, CLIPS.walk(t), null); face(dad, 'angry', t); put(jake, -0.2, IN(-0.2, 1.6), 0.5, { ...CLIPS.idle(t), Head: [0.3, -0.3, 0] }, 'worried');
   cm(V(0.8, 1.6, lineZ + 0.9), V(0.6, 1.55, lineZ + 0.7), V(0.2, 1.0, IN(0.4, 2.2)), V(0.4, 1.0, IN(0.6, 2.4)), 46, u); }, jake);
@@ -810,7 +829,7 @@ const momZFace = (t, base) => { momZ.setFace(base); };
 // Harish v3: long shots, angles alternate right/left and long/close, and Mom visibly DRAWS: she kneels just past the drawing and her
 // chalk hand rides the growing edge of the red line (momDraw keeps her hand on the reveal edge)
 const MOMD_Z = OUT(-1.4, 1.95), schoolTip = (k) => -2.1 + k * 1.4;
-const momDraw = (t, k, f = 5) => { reveal(DR.school, k, 1.4); put(momZ, schoolTip(k) - 0.32, MOMD_Z, PI, kneel(t), f); redStick.visible = true; };
+const momDraw = (t, k, f = 5) => { reveal(DR.school, k, 1.4); put(momZ, schoolTip(k) - 0.32, MOMD_Z, PI, kneel(t, 0, 1.2), f); redStick.visible = true; };
 add(S(31), 'street', 'night', '"At three AM, a zombie walked up to our line." long: she walks up out of the dark, camera on the right', (t, u) => {
   clearSpot(-1.4, 2.4); const x = -1.4, z = lerp(OUT(x, 6.0), MOMD_Z, Math.min(1, u * 1.15)); put(momZ, x, z, PI, u < 0.87 ? zwalk(t * 1.4) : slowWalk(0, 0), 4);
   cm(V(x + 1.6, 4.4, lineZ - 4.8), V(x + 1.4, 4.1, lineZ - 4.6), V(x, 1.0, z), V(x, 1.0, z), 50, u); }, momZ);
@@ -822,7 +841,7 @@ add(S(33), 'street', 'night', '"It didn\'t push." wide along the line: the other
   cm(V(0.7, 2.6, lineZ - 3.4), V(0.6, 2.5, lineZ - 3.2), V(-1.4, 0.9, MOMD_Z), V(-1.5, 0.9, MOMD_Z), 50, u); }, momZ);
 add(S(34), 'street', 'night', '"It knelt down, and started drawing." long from the right: she kneels, her chalk starts the red line', (t, u) => {
   clearSpot(-1.4, 2.8); const k = clamp01(u * 2.2), kd = Math.max(0, (u - 0.45) / 0.55) * 0.14;
-  if (kd <= 0) { put(momZ, schoolTip(0) - 0.32, MOMD_Z, PI, blendPoses(slowWalk(0, 0), kneel(t), k), 5); redStick.visible = true; } else momDraw(t, kd);
+  if (kd <= 0) { put(momZ, schoolTip(0) - 0.32, MOMD_Z, PI, blendPoses(slowWalk(0, 0), kneel(t, 0, 1.2), k), 5); redStick.visible = true; } else momDraw(t, kd);
   cm(V(-1.0, 4.8, lineZ - 4.2), V(-1.1, 4.5, lineZ - 4.0), V(-1.6, 0.5, MOMD_Z - 0.5), V(-1.7, 0.4, MOMD_Z - 0.5), 56, u); }, momZ);
 add(S(35), 'street', 'night', '"Slow." top-to-down move: from high over her shoulder down to her kneeling, the red line growing', (t, u) => {
   clearSpot(-1.4, 2.8); const k = lerp(0.14, 0.28, u); momDraw(t, k); const e = ease(u), hx = schoolTip(k);
@@ -1020,13 +1039,11 @@ add(S(79), 'school', 'storm', '"And it walked back out into the rain." from insi
 add(S(80), 'street', 'dawn', '"We made it through the storm." sunrise drone down the washed street', (t, u) => {
   cm(V(-50, 26, 30), V(-38, 20, 24), V(20, 0, -6), V(24, 0, -8), 54, u, { clear: false }); });
 add(S(81), 'street', 'dawn', '"Now Mia draws with red chalk." Mia drawing in red inside our circle', (t, u) => {
-  miaStickMat.color.setHex(0xd8332e); put(mia, -1.5, IN(-1.5, 1.56), 0.2, miaPose(t), 'happy'); reveal(DR.fam, 1, 1.5); DR.fam.material.color.setHex(0xffffff);
-  cm(V(-0.45, 2.5, lineZ + 3.4), V(-0.45, 2.5, lineZ + 3.4), V(-1.2, 0.45, IN(-1.2, 1.7)), V(-1.2, 0.45, IN(-1.2, 1.7)), 50, u); }, mia);   // v4.3 (F3863): a locked-off camera, so the road gravel cannot shimmer   // v4.2 (Harish F3863 ground flicker): from the street side, higher: her face, the drawing, the house behind; no grazing look over the lawn
+  // v4.5 (Harish F3822: "Mia is not drawing anything with the red chalk"): a red sun grows under her red chalk, next to the old family picture
+  const kr = lerp(0.12, 1, u); miaStickMat.color.setHex(0xd8332e); reveal(DR.rsun, kr, 1.0); put(mia, revealX(DR.rsun, kr, 1.0) + 0.15, IN(-2.0, 1.56), 0.2, miaPose(t), 'happy'); reveal(DR.fam, 1, 1.5); DR.fam.material.color.setHex(0xffffff);
+  cm(V(-0.9, 2.5, lineZ + 3.4), V(-0.9, 2.5, lineZ + 3.4), V(-1.6, 0.45, IN(-1.6, 1.7)), V(-1.6, 0.45, IN(-1.6, 1.7)), 50, u); }, mia);   // v4.3 (F3863): a locked-off camera, so the road gravel cannot shimmer   // v4.2 (Harish F3863 ground flicker): from the street side, higher: her face, the drawing, the house behind; no grazing look over the lawn
 add(S(82), 'street', 'dawn', '"And every morning," the family comes out of the door', (t, u) => {
-  // Harish v3: no legs through the porch steps: they are already down on the path, walking out from the foot of the steps
-  put(dad, DOOR.x - 0.4, lerp(DOOR.z + 1.5, DOOR.z + 3.0, u), -0.15, CLIPS.walk(t), 'happy');
-  put(jake, DOOR.x + 0.7, lerp(DOOR.z + 1.2, DOOR.z + 2.7, u), -0.2, CLIPS.walk(t + 0.3), 'happy');
-  put(mia, DOOR.x - 1.3, lerp(DOOR.z + 1.2, DOOR.z + 2.5, u), -0.1, CLIPS.walk(t + 0.1), 'happy');
+  famWalk(t);   // v4.5: the same walk the next shot continues (no swap)
   cm(V(DOOR.x - 1.5, 1.7, DOOR.z + 6.4), V(DOOR.x - 1.3, 1.7, DOOR.z + 6.0), V(DOOR.x, 1.1, DOOR.z), V(DOOR.x, 1.1, DOOR.z + 0.6), 46, u); }, jake);
 // Harish v3: the ending is ONE continuous drone move: behind the family (short) -> up to a 45-degree drone (long, whole drawing) -> wider
 // -> down to straight over the drawing -> close on Mom's figure -> the final pull-up. Catmull-Rom through keyframes, no cuts, no auto-fit.
@@ -1038,8 +1055,20 @@ function endCam(t) { const T = ENDK.T; let i = 0; while (i < T.length - 2 && t >
   const f = clamp01((t - T[i]) / (T[i + 1] - T[i])), g = (i + (i === T.length - 2 ? ease(f) : f)) / (T.length - 1);
   const p = ENDK.P.getPoint(g), l = ENDK.L.getPoint(g), d = l.clone().sub(p).normalize(), w = clamp01((Math.abs(d.y) - 0.85) / 0.13);
   camAt(p, l, 48, { up: UP.clone().multiplyScalar(1 - w).add(V(0, 0, -1).multiplyScalar(w)).normalize(), clear: false }); }
-function endScene(t) { clearSpot(1.3, 5.5); for (const c of CROWD) if (c.kind === 'road' && Math.abs(c.root.position.x - 1.5) < 6 && c.root.position.z < lineZ + 9) hideX(c); DR.hands.visible = true; fam3(t, [0.2, 1.1, 2.0], IN(1.1, 0.9), 0, ['happy', 'happy', 'happy']);
-  [dad, jake, mia].forEach(c => c.p.Head.rotation.x = 0.4); put(momZ, 34, 3.5, -PI / 2 - 0.3, slowWalk(t, 0), 4); endCam(t); }
+// v4.5 (Harish F3879-3917: "the person just swapped; don't swap them, walk them from the door to the point"): one walk from the foot of the
+// porch steps to the spot behind the line, in the same left-to-right order (Dad, Jake, Mia) in both shots, arriving at FAM_T1
+const FAM_T0 = S(82), FAM_T1 = Wd(82, 3) + 0.8;
+const famWalk = (t) => { const zA = IN(1.1, 0.9), u = clamp01((t - FAM_T0) / (FAM_T1 - FAM_T0)), stop = clamp01((u - 0.82) / 0.18);
+  const R = [[dad, [DOOR.x - 0.75, DOOR.z + 1.55], [0.2, zA - 0.3], 2], [jake, [DOOR.x, DOOR.z + 1.3], [1.1, zA], 0], [mia, [DOOR.x + 0.7, DOOR.z + 1.5], [2.0, zA + 0.2], 1]];
+  for (const [c, a, b, ph] of R) { const e = u < 1 ? u : 1, x = lerp(a[0], b[0], e), z = lerp(a[1], b[1], e), hd = lerp(Math.atan2(b[0] - a[0], b[1] - a[1]), 0, stop);
+    put(c, x, z, hd, blendPoses(CLIPS.walk(t + ph * 0.2), CLIPS.idle(t + ph), stop), 'happy'); }
+  return stop; };
+// v4.5 (Harish F4175: "the road is very empty, add a few zombies, carefully"): a small group in a gentle arc across the road below the picture
+const endzSp = []; for (let i = 0; i < 8; i++) { const x = -4.6 + i * 1.65 + (i % 2 ? 0.25 : -0.15); endzSp.push([x, 0.7 + 0.055 * (x - 1.5) ** 2 + (i % 3 - 1) * 0.3, PI]); }
+const ENDZ = placeCrowd(zp, endzSp, { seedC: 12 }); ENDZ.forEach((c, i) => { c.kind = 'endz'; c.base = [c.root.position.x, c.root.position.z]; c.t0 = S(84); c.dh = (i % 2 ? 1 : -1) * 0.12; scene.add(c.root); CROWD.push(c); });
+function endScene(t) { clearSpot(1.3, 5.5); for (const c of CROWD) if (c.kind === 'road' && Math.abs(c.root.position.x - 1.5) < 7.8 && c.root.position.z < 7.5) hideX(c); DR.hands.visible = true;
+  ENDZ.forEach(c => c.root.visible = t >= S(84));   // only once the drone is down over the picture (they are out of frame then), so nobody pops in const stop = famWalk(t);
+  [dad, jake, mia].forEach(c => c.p.Head.rotation.x = 0.4 * stop); put(momZ, 34, 3.5, -PI / 2 - 0.3, slowWalk(t, 0), 4); endCam(t); }
 add(Wd(82, 3), 'street', 'dawn', '"outside our circle," behind the family, the red picture past the line (start of the one-take drone move)', (t, u) => endScene(t), jake);
 add(Wd(82, 8), 'street', 'dawn', '"there\'s one new picture waiting for us." rising to a 45-degree drone: family + the whole picture', (t, u) => endScene(t), jake);
 add(S(83), 'street', 'dawn', '"Always the same one." wider drone, then gliding down over the picture', (t, u) => endScene(t), jake);
