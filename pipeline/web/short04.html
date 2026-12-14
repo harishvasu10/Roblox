@@ -18,7 +18,7 @@
 // ?upto=SECONDS limits the render. ?nocap=1 hides the review captions. ?shot=N&u=0..1 is used by the stills check.
 import * as THREE from 'three';
 import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
-import { W, H, loadCharacter, useSensFaces, CLIPS, blendPoses, ease, easeOut, clamp01, lerp, talkFace } from './lib/roblox.js';
+import { W, H, loadCharacter, useSensFaces, useEmoteFaces, CLIPS, blendPoses, ease, easeOut, clamp01, lerp, talkFace } from './lib/roblox.js';
 import { plasticize, cinematicComposer, mountCinematic, popCaptions, pbr } from './lib/look.js';
 import { matteDetail, grimeProps } from './short04/texture.js';
 import { buildTown, placeCrowd, ringAngle, chalkDrawing, chalkRing, canvasTex, CIRCLE_R as CR0, CIRCLE_SX, TOWN_K as K } from './short04/town.js';
@@ -36,7 +36,7 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.localClippingEnable
 document.body.appendChild(renderer.domElement);
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(50, W / H, 0.1, 1600);
-await useSensFaces();
+if (q.get('faces') === 'sens') await useSensFaces(); else await useEmoteFaces();   // v4.6: strong-emotion faces
 
 // ---------- voice clock ----------
 const WORDS = await (await fetch(new URL('short04_words_raw.json', location.href))).json();   // [start, end, word]
@@ -533,9 +533,9 @@ const REACT = [
   [3, mia, 'scared', 'flinch', 1.0], [9, jake, null, 'shake', 1.1], [12, jake, null, 'down', 1.2], [24, jake, null, 'nod', 0.9],
   [37, jake, 'determined', 'nod', 0.9], [39, dad, null, 'lookR', 1.4], [44, kidP, null, 'flinch', 1.0],
   [52, jake, 'scared', 'lookL', 0.9], [52, mia, 'scared', 'flinch', 0.8],
-  [63, mia, null, 'tilt', 1.4], [69, mia, null, 'nod', 0.8], [72, mia, 'happy', 'tilt', 1.2],
-  [80, mom, 'happy', 'lookR', 1.6], [81, mia, null, 'nod', 1.2], [82, jake, 'happy', null, 1.4],
-  [86, jake, 'lost', 'down', 2.0], [86, mia, null, 'sob', 2.2], [92, mia, null, 'tilt', 1.6],
+  [63, mia, 'happy', 'tilt', 1.8], [69, mia, null, 'nod', 0.8], [71, mia, 'happy', 'tilt', 1.9],
+  [80, mom, 'happy', 'lookR', 1.6], [81, mia, null, 'nod', 1.2], [79, jake, 'worried', null, 2.6],
+  [86, jake, 'lost', 'down', 2.0], [86, mia, null, 'sob', 2.2], [89, mia, 'relieved', 'tilt', 3.6],
   [100, jake, 'shocked', 'flinch', 1.2], [108, jake, 'worried', 'lookL', 1.2], [122, jake, 'shocked', 'down', 1.4], [129, jake, 'worried', 'shake', 1.2],
   [132, dad, 'angry', null, 1.2], [141, jake, 'worried', 'down', 1.0], [148, jake, 'shocked', 'flinch', 1.2],
   [156, jake, 'happy', 'tilt', 1.6], [156, mom, 'happy', 'nod', 1.6], [172, jake, 'stare', null, 1.2],
@@ -577,7 +577,21 @@ function castReact(t) {
     const h = CAST.indexOf(c) * 1.37 + ZCAST.indexOf(c) * 2.11 + 3, P = 3.1 + hsh(h) * 1.6, bl = (t + h) % P;
     if (bl < 0.13 && !talking) { if (isZ) { if (!NOBLINK_Z.has(c._face)) c.rawFace(c._face === 4 || c._face === 5 || c._face === 6 || c._face === 15 ? 13 : 8); }
       else if (!NOBLINK.has(c._face)) c.rawFace('asleep'); }
-    if ((off[0] || off[1] || off[2]) && c._posedT === t) { const H = c.p.Head.rotation; H.x += off[0]; H.y += off[1]; H.z += off[2]; } } }
+    // the face turns to the lens while it shows the feeling (Harish 17:04: "the faces don't react as the script feels" - most faces were
+    // turned away or bowed over the chalk, so nobody could see them)
+    if (c._posedT !== t) continue;
+    let cw = 0; for (const r of REACT) { if (r.c !== c || t < r.t0 || t >= r.t0 + r.d || r.m === 'lookL' || r.m === 'lookR' || r.f === null) continue;
+      const lt = t - r.t0; cw = Math.max(cw, 0.9 * smooth01(lt / 0.3) * smooth01((r.d - lt) / 0.4)); }
+    const H = c.p.Head.rotation;
+    if (cw > 0) { const tg = lookAtCam(c); if (tg) { H.x = lerp(H.x, tg[0], cw); H.y = lerp(H.y, tg[1], cw); H.z = lerp(H.z, 0, cw); } }
+    if (off[0] || off[1] || off[2]) { H.x += off[0]; H.y += off[1]; H.z += off[2]; } } }
+const _lq = new THREE.Quaternion(), _hp = new THREE.Vector3(), _d = new THREE.Vector3();
+function lookAtCam(c) {   // head rotation (parent space, XYZ order) that points the face (+z) at the camera, clamped to a natural turn
+  const hd = c.p.Head; if (!hd.parent) return null; c.root.updateMatrixWorld(true);
+  hd.getWorldPosition(_hp); _d.copy(camera.position).sub(_hp).normalize(); hd.parent.getWorldQuaternion(_lq); _d.applyQuaternion(_lq.invert());
+  const y = Math.max(-1.0, Math.min(1.0, Math.atan2(_d.x, _d.z))), cy = Math.max(0.3, Math.cos(y));
+  const x = Math.max(-1.35, Math.min(0.7, -Math.asin(Math.max(-1, Math.min(1, _d.y / cy)))));
+  return [x, y]; }
 let _faceInit = false;
 function initFaces() { if (_faceInit) return; _faceInit = true; CROWD.forEach(crowdFace); }
 const carry = (t) => ({ Torso: [0.22, 0, 0], Head: [-0.18, 0.2 * Math.sin(t * 2), 0], LeftArm: [0.62, 0, 0.32], RightArm: [0.62, 0, -0.32] });   // piggyback: hands back under her knees
@@ -846,12 +860,13 @@ add(S(12), 'street', 'day', '"Dad. Me. Her. And Mom." top-down pan along the fou
   const k = ease(clamp01((t - S(12)) / (S(16) - 0.15 - S(12)))), x = DR.fam.position.x + lerp(-0.47, 0.42, k);
   camAt(V(x, 1.45, DR.fam.position.z + 0.02), V(x, 0, DR.fam.position.z), 46, { up: V(0, 0, -1), clear: false }); });
 add(S(16), 'street', 'flash', '"Mom went out for medicine last winter." flashback: Mom walks out of the gate into the grey street', (t, u) => {
-  put(mom, lerp(DOOR.x - 0.5, -3, u), lerp(DOOR.z + 1.5, lineZ + 2.5, u), 0.6, CLIPS.walk(t), 'neutral');
+  put(mom, lerp(DOOR.x - 0.5, -3, u), lerp(DOOR.z + 1.5, lineZ + 2.5, u), Math.atan2(-3 - (DOOR.x - 0.5), lineZ + 2.5 - (DOOR.z + 1.5)), CLIPS.walk(t), 'neutral');   // v4.6: she faces where she walks (was sideways), so her face is seen
   put(jake, DOOR.x + 0.6, DOOR.z - 0.2, PI * 0 + 0.3, CLIPS.idle(t), 'neutral', 0.48); put(mia, DOOR.x - 0.4, DOOR.z - 0.3, 0.2, { ...CLIPS.wave(t) }, 'happy', 0.48);
   cm(V(-5.5, 1.7, lineZ + 3.0), V(-5.8, 1.7, lineZ + 3.4), V(DOOR.x - 1, 1.2, DOOR.z + 1), V(-2.5, 1.1, lineZ + 1.5), 48, u); }, mom);
 add(S(17), 'street', 'flash', '"She never came back." flashback: the empty street, Jake and Mia waiting at the line', (t, u) => {
   put(jake, -0.6, IN(-0.6, 0.7), 0.1, CLIPS.idle(t), 'lost'); put(mia, 0.5, IN(0.5, 0.75), -0.1, CLIPS.idle(t + 1), 'crying');
-  cm(V(1.8, 3.4, IN(1.8, 3.4)), V(1.9, 3.6, IN(1.9, 3.8)), V(0, 0.6, lineZ + 4), V(0, 0.6, lineZ + 5), 46, u); }, mia);
+  // v4.6 (Harish 17:04: faces must show the feeling): from the street side, over the zombies' heads, onto their faces at the line
+  cm(V(0.3, 2.5, lineZ + 3.6), V(0.1, 2.3, lineZ + 3.2), V(0, 0.9, IN(0, 0.7)), V(0, 0.95, IN(0, 0.7)), 46, u); }, mia);
 add(S(18), 'street', 'day', '"Mia still draws her in every picture." Mia adds Mom with her flower', (t, u) => {
   const k = lerp(0.72, 1, u); DR.sun.visible = DR.cat.visible = true; reveal(DR.fam, k, 1.5); miaAt(t, 'happy', revealX(DR.fam, k, 1.5) + 0.15);
   for (const c of CROWD) { const q = c.root.position; if (Math.abs(q.x + 0.7) < 1.7 && q.z > lineZ - 0.6 && q.z < lineZ + 3.8) hideX(c); }

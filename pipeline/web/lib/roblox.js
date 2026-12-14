@@ -33,6 +33,12 @@ export async function useSensFaces() {
     t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; return t; };
   FACES1 = await load('faces_sens.png'); FACES2 = await load('faces2_sens.png'); FACES3 = await load('faces3_sens.png');
 }
+// Strong-emotion cast faces (tools/make_faces_emote.py, Short #4 v4.6): thick angled brows, lids, big mouths, tears; same 24 names
+export async function useEmoteFaces() {
+  const load = async (f) => { const t = await new THREE.TextureLoader().loadAsync(new URL('../../assets/' + f, import.meta.url).href);
+    t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; return t; };
+  FACES1 = await load('faces_emote.png'); FACES2 = await load('faces2_emote.png'); FACES3 = await load('faces3_emote.png');
+}
 export async function useFaceAtlas2() {
   FACES2 = await new THREE.TextureLoader().loadAsync(new URL('../../assets/faces2.png', import.meta.url).href);
   FACES2.colorSpace = THREE.SRGBColorSpace; FACES2.flipY = false;
