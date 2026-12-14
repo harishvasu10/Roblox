@@ -1067,7 +1067,8 @@ const famWalk = (t) => { const zA = IN(1.1, 0.9), u = clamp01((t - FAM_T0) / (FA
 const endzSp = []; for (let i = 0; i < 8; i++) { const x = -4.6 + i * 1.65 + (i % 2 ? 0.25 : -0.15); endzSp.push([x, 0.7 + 0.055 * (x - 1.5) ** 2 + (i % 3 - 1) * 0.3, PI]); }
 const ENDZ = placeCrowd(zp, endzSp, { seedC: 12 }); ENDZ.forEach((c, i) => { c.kind = 'endz'; c.base = [c.root.position.x, c.root.position.z]; c.t0 = S(84); c.dh = (i % 2 ? 1 : -1) * 0.12; scene.add(c.root); CROWD.push(c); });
 function endScene(t) { clearSpot(1.3, 5.5); for (const c of CROWD) if (c.kind === 'road' && Math.abs(c.root.position.x - 1.5) < 7.8 && c.root.position.z < 7.5) hideX(c); DR.hands.visible = true;
-  ENDZ.forEach(c => c.root.visible = t >= S(84));   // only once the drone is down over the picture (they are out of frame then), so nobody pops in const stop = famWalk(t);
+  ENDZ.forEach(c => c.root.visible = t >= S(84));   // only once the drone is down over the picture (they are out of frame then), so nobody pops in
+  const stop = famWalk(t);
   [dad, jake, mia].forEach(c => c.p.Head.rotation.x = 0.4 * stop); put(momZ, 34, 3.5, -PI / 2 - 0.3, slowWalk(t, 0), 4); endCam(t); }
 add(Wd(82, 3), 'street', 'dawn', '"outside our circle," behind the family, the red picture past the line (start of the one-take drone move)', (t, u) => endScene(t), jake);
 add(Wd(82, 8), 'street', 'dawn', '"there\'s one new picture waiting for us." rising to a 45-degree drone: family + the whole picture', (t, u) => endScene(t), jake);
