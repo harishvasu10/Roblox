@@ -397,7 +397,7 @@ function glide1(sh) { const i = SHOTS.indexOf(sh), pr = SHOTS[i - 1]; if (!GLIDE
   Tnow = sh.t0; stage1(sh.t0); CLEAR_SINK = null; Tnow = T0;
   const d = camera.position.distanceTo(from.p), ang = camera.quaternion.angleTo(from.q);
   if (d > 35 || ang > 2.4 || [0.25, 0.5, 0.75].some(f => blocked(camera.position.clone().lerp(from.p, f)))) return null;
-  return { from, g: Math.min(0.5, 0.4 * (sh.t1 - sh.t0)) }; }
+  return { from, g: glideLen(Math.min(0.5, 0.4 * (sh.t1 - sh.t0)), d, ang, sh.t1 - sh.t0) }; }
 function stage1(t) {
   CUR_T = t; initFaces(); setMood('day', t); resetPlaces();
   T.grass.forEach(g => g.visible = true);
@@ -526,6 +526,7 @@ const ZLOOK = Number(q.get('zlook') || 1);   // sign so the head turns the way t
 // the cast: the face each shot asks for is remembered, then the reaction / blink is laid over it for this frame only
 const CAST = [jake, mia, dad, mom, kid1, kid2, kid3, kid4, kidP], ZCAST = [momZ, zWalker, zFoot, zGap];
 for (const c of [...CAST, ...ZCAST]) { const raw = c.setFace.bind(c); c.rawFace = raw; c.setFace = (f, g) => { c._want = [f, g]; raw(f, g); }; }
+const AUD = Number(q.get('aud') || 0.7);   // how strongly cast heads turn to the audience outside reactions
 const NOBLINK = new Set([1, 4, 7, 10, 14, 16, 17, 19, 21, 22, 23]);   // happy ^^, asleep, crying, giggle, scream, talking faces
 const NOBLINK_Z = new Set([7, 8, 13, 14]);
 // [word, who, face (null = keep), head move (null = none), seconds]
@@ -580,19 +581,25 @@ function castReact(t) {
     // the face turns to the lens while it shows the feeling (Harish 17:04: "the faces don't react as the script feels" - most faces were
     // turned away or bowed over the chalk, so nobody could see them)
     if (c._posedT !== t) continue;
-    let cw = 0; for (const r of REACT) { if (r.c !== c || t < r.t0 || t >= r.t0 + r.d || r.m === 'lookL' || r.m === 'lookR' || r.f === null) continue;
-      const lt = t - r.t0; cw = Math.max(cw, 0.9 * smooth01(lt / 0.3) * smooth01((r.d - lt) / 0.4)); }
+    // v4.6d (Harish F1241: "make sure Dad's head is like that all through the video ... not all the time bending down looking at the ground,
+    // they should be looking at the audience"): every cast head leans toward the lens most of the time (AUD), fully on reaction words
+    let cw = isZ ? (c === momZ ? 0.45 : 0) : AUD; for (const r of REACT) { if (r.c !== c || t < r.t0 || t >= r.t0 + r.d || r.m === 'lookL' || r.m === 'lookR' || r.f === null) continue;
+      const lt = t - r.t0; cw = Math.max(cw, 0.92 * smooth01(lt / 0.3) * smooth01((r.d - lt) / 0.4)); }
     const H = c.p.Head.rotation;
-    if (cw > 0) { const tg = lookAtCam(c); if (tg) { H.x = lerp(H.x, tg[0], cw); H.y = lerp(H.y, tg[1], cw); H.z = lerp(H.z, 0, cw); } }
+    if (cw > 0) { const tg = lookAtCam(c); if (tg) { const w = cw * tg[2]; H.x = lerp(H.x, tg[0], w); H.y = lerp(H.y, tg[1], w); H.z = lerp(H.z, 0, w); } }
     if (off[0] || off[1] || off[2]) { H.x += off[0]; H.y += off[1]; H.z += off[2]; } } }
 const _lq = new THREE.Quaternion(), _hp = new THREE.Vector3(), _d = new THREE.Vector3();
 function lookAtCam(c) {   // head rotation (parent space, XYZ order) that points the face (+z) at the camera, clamped to a natural turn
   const hd = c.p.Head; if (!hd.parent) return null; c.root.updateMatrixWorld(true);
-  hd.getWorldPosition(_hp); _d.copy(camera.position).sub(_hp); if (_d.length() < 2.2) return null; _d.normalize(); hd.parent.getWorldQuaternion(_lq); _d.applyQuaternion(_lq.invert());
-  const ya = Math.atan2(_d.x, _d.z); if (Math.abs(ya) > 1.25) return null;   // over-the-shoulder / behind: never twist the head round to the lens (F969)
-  const y = Math.max(-1.0, Math.min(1.0, ya)), cy = Math.max(0.3, Math.cos(y));
-  const x = Math.max(-1.35, Math.min(0.7, -Math.asin(Math.max(-1, Math.min(1, _d.y / cy)))));
-  return [x, y]; }
+  hd.getWorldPosition(_hp); _d.copy(camera.position).sub(_hp); const dist = _d.length(); _d.normalize();
+  // yaw is judged around the body's heading (stable even when the torso leans far over the chalk); pitch in the torso's own frame
+  const hy = c.root.rotation.y, ya = Math.atan2(_d.x * Math.cos(hy) - _d.z * Math.sin(hy), _d.x * Math.sin(hy) + _d.z * Math.cos(hy));
+  // fades instead of hard limits, so a moving camera never makes a head snap: none over the shoulder / from behind (F969) or right at the lens
+  const fade = smooth01((1.5 - Math.abs(ya)) / 0.45) * smooth01((dist - 1.7) / 0.9); if (fade <= 0) return null;
+  hd.parent.getWorldQuaternion(_lq); _d.applyQuaternion(_lq.invert());
+  const y = Math.max(-1.0, Math.min(1.0, ya));
+  const x = Math.max(-1.35, Math.min(0.7, -Math.atan2(_d.y, Math.hypot(_d.x, _d.z))));
+  return [x, y, fade]; }
 let _faceInit = false;
 function initFaces() { if (_faceInit) return; _faceInit = true; CROWD.forEach(crowdFace); }
 const carry = (t) => ({ Torso: [0.22, 0, 0], Head: [-0.18, 0.2 * Math.sin(t * 2), 0], LeftArm: [0.62, 0, 0.32], RightArm: [0.62, 0, -0.32] });   // piggyback: hands back under her knees
@@ -803,7 +810,7 @@ const momWalkZ = (k) => lerp(SC.z + SR + 6.5, SC.z + SR + 0.5, k);          // M
 function resetPlaces() {
   for (const m of Object.values(DR)) { m.visible = false; m.material.clippingPlanes = null; m.material.opacity = 1; }
   for (const c of T.circles) { c.mesh.material.opacity = 1; } redRing.visible = DR4.visible = true; ARROWS.forEach(a => a.visible = true);
-  winGroup.visible = false; winGroup.userData.lamp.intensity = 0; RAIN.visible = false; kitchen.visible = false; sirenOn(0, false);
+  winGroup.visible = false; winGroup.userData.lamp.intensity = 0; RAIN.visible = false; if (typeof wetness === 'function') wetness(false); kitchen.visible = false; sirenOn(0, false);
   for (const c of PEOPLE2) { if (c.p.LeftLeg) c.p.LeftLeg.visible = true; if (c.p.RightLeg) c.p.RightLeg.visible = true; }
   mom.root.visible = momZ.root.visible = false; miaStickMat.color.setHex(0xf4f2ea); redStick.visible = false;
 }
@@ -867,7 +874,7 @@ add(S(16), 'street', 'flash', '"Mom went out for medicine last winter." flashbac
 add(S(17), 'street', 'flash', '"She never came back." flashback: the empty street, Jake and Mia waiting at the line', (t, u) => {
   put(jake, -0.6, IN(-0.6, 0.7), 0.1, CLIPS.idle(t), 'lost'); put(mia, 0.5, IN(0.5, 0.75), -0.1, CLIPS.idle(t + 1), 'crying');
   // v4.6 (Harish 17:04: faces must show the feeling): from the street side, over the zombies' heads, onto their faces at the line
-  cm(V(0.3, 2.5, lineZ + 3.6), V(0.1, 2.3, lineZ + 3.2), V(0, 0.9, IN(0, 0.7)), V(0, 0.95, IN(0, 0.7)), 46, u); }, mia);
+  cm(V(3.0, 1.6, lineZ + 2.8), V(2.7, 1.55, lineZ + 2.5), V(-0.1, 1.0, IN(0, 0.7)), V(-0.1, 1.0, IN(0, 0.7)), 44, u); }, mia);   // v4.7: from the right, so the cut to S18 is a clear new angle (F858)
 add(S(18), 'street', 'day', '"Mia still draws her in every picture." Mia adds Mom with her flower', (t, u) => {
   const k = lerp(0.72, 1, u); DR.sun.visible = DR.cat.visible = true; reveal(DR.fam, k, 1.5); miaAt(t, 'happy', revealX(DR.fam, k, 1.5) + 0.15);
   for (const c of CROWD) { const q = c.root.position; if (Math.abs(q.x + 0.7) < 1.7 && q.z > lineZ - 0.6 && q.z < lineZ + 3.8) hideX(c); }
@@ -1015,7 +1022,7 @@ add(S(52), 'street', 'storm', '"All at once." closer: the whole group comes for 
   melt(); sirenOn(t, true); CORNER_L.visible = true; for (const c of CORNER) { c.root.visible = true; c.root.rotation.y = -PI / 2 + (c.h0 - PI / 2) * 0.3; c.setFace && c.setFace(2); }
   for (const c of CROWD) if (c.kind !== 'corner' && c.root.position.x > 9.5 && c.root.position.x < 30 && Math.abs(c.root.position.z - 1) < 5.5) c.root.visible = false;
   cm(V(14.2, 1.8, 0.9), V(14.7, 1.75, 0.95), V(22.0, 1.15, 1.1), V(22.0, 1.15, 1.1), 52, u); });
-SH2[SH2.length - 1].hbox = [9, 31, -6, 8]; SH2[SH2.length - 1].nofit = true; SH2[SH2.length - 1].noglide = true;
+SH2[SH2.length - 1].hbox = [9, 31, -6, 8]; SH2[SH2.length - 1].nofit = true;   // v4.7: glides in from S51 (same axis, closer) instead of a jump cut (F2503)
 const RUNX = (t) => lerp(0, 160, clamp01((t - S(53)) / (S(58) - S(53))));
 const runFam = (t, x, z = 0.3, hd = PI / 2) => { const f = V(Math.sin(hd), 0, Math.cos(hd)), sd = V(f.z, 0, -f.x);
   const dp = CLIPS.run(t, { speed: 2.6 }); const cp = carry(t); cp.LeftLeg = dp.LeftLeg; cp.RightLeg = dp.RightLeg; cp.bob = dp.bob; cp.Torso = [0.15, 0, 0];
@@ -1211,9 +1218,16 @@ function measurePull(sh) { if (sh.nofit || sh.place === 'kitchen') return 0; con
 function pullStep(sh, under) {
   if (sh.place === 'school') { if (camera.fov >= 78) return false; camera.fov += 1.1; camera.position.addScaledVector(_f, -0.05); if (inRoof(camera.position) && camera.position.y > 4.15 && camera.position.y < 5.2) camera.position.y = 4.15; camera.updateProjectionMatrix(); return true; }   // v4.1: never back up into the roof slab (F3067 blue wall)
   camera.position.addScaledVector(_f, -0.2); if (blocked(camera.position)) { camera.position.addScaledVector(_f, 0.2); return false; } if (camera.position.y < 0.25) camera.position.y = 0.25; if (under && inRoof(camera.position)) camera.position.y = Math.min(camera.position.y, 4.2); return true; }
-function applyPull(sh, k) { if (!k || sh.nofit || sh.place === 'kitchen') return; camera.getWorldDirection(_f); const under = sh.place === 'school' && camera.position.y < 4.45;
-  for (let i = 0; i < k; i++) if (!pullStep(sh, under)) break;
+function applyPull(sh, k, t) { if (!k || sh.nofit || sh.place === 'kitchen') return; camera.getWorldDirection(_f); const under = sh.place === 'school' && camera.position.y < 4.45;
+  // v4.7 (Harish: "recheck all the transitions, make them smooth"): where a wall/car stops the pull-back on some frames, the planned pull
+  // follows a smooth curve over the shot (kt) instead of snapping between full pull and none (F2613, F2657)
+  const kt = t !== undefined && sh.plan && sh.plan.kt; let kk = k;
+  if (kt) { let i = 0; while (i + 1 < kt.length && kt[i + 1][0] <= t) i++; const a = kt[i], b = kt[Math.min(i + 1, kt.length - 1)]; kk = b[0] > a[0] ? lerp(a[1], b[1], clamp01((t - a[0]) / (b[0] - a[0]))) : a[1]; }
+  const n = Math.floor(kk + 1e-6), fr = kk - n; let ok = true;
+  for (let i = 0; i < n; i++) if (!pullStep(sh, under)) { ok = false; break; }
+  if (ok && fr > 0.001) { const p0 = camera.position.clone(), f0 = camera.fov; if (pullStep(sh, under)) { camera.position.lerp(p0, 1 - fr); camera.fov = lerp(f0, camera.fov, fr); camera.updateProjectionMatrix(); } }
   camera.updateMatrixWorld(true); }
+function pullCount(sh, k) { camera.getWorldDirection(_f); const under = sh.place === 'school' && camera.position.y < 4.45; let n = 0; for (; n < k; n++) if (!pullStep(sh, under)) break; return n; }
 function collectHides(sh, hideC, hideH) {
   if (sh.place === 'kitchen') return; camera.updateMatrixWorld(true);
   const S = sh.nofit ? [] : subjectPts(), cp = camera.position, NEAR = sh.keepNear ? 1.6 : 2.6;
@@ -1230,25 +1244,31 @@ function collectHides(sh, hideC, hideH) {
 // same place and mood starts on the previous shot's last camera pose and eases into its own move over min(0.5 s, 40 %).
 const GLIDE = q.get('glide') !== '0';
 function endPose(sh) { if (sh.endPose) return sh.endPose; if (!sh.plan) planShot(sh); const T0 = Tnow, ts = sh.t1 - 0.02; Tnow = ts;
-  CLEAR_SINK = new Set(); stage2(ts, sh, clamp01((ts - sh.t0) / (sh.t1 - sh.t0))); CLEAR_SINK = null; applyPull(sh, sh.plan.k); applyGlide(sh, ts); camera.updateMatrixWorld(true);
+  CLEAR_SINK = new Set(); stage2(ts, sh, clamp01((ts - sh.t0) / (sh.t1 - sh.t0))); CLEAR_SINK = null; applyPull(sh, sh.plan.k, ts); applyGlide(sh, ts); camera.updateMatrixWorld(true);
   sh.endPose = { p: camera.position.clone(), q: camera.quaternion.clone(), fov: camera.fov }; Tnow = T0; return sh.endPose; }
 function glideFor(sh) { const i = SH2.indexOf(sh), pr = SH2[i - 1];
   if (!GLIDE || !pr || sh.noglide || pr.place !== sh.place || pr.mood !== sh.mood || sh.place === 'kitchen' || Math.abs(pr.t1 - sh.t0) > 0.05) return null;
   const from = endPose(pr), g = Math.min(0.5, 0.4 * (sh.t1 - sh.t0));
-  const T0 = Tnow; Tnow = sh.t0; CLEAR_SINK = new Set(); stage2(sh.t0, sh, 0); CLEAR_SINK = null; applyPull(sh, sh.plan ? sh.plan.k : 0); Tnow = T0;
+  const T0 = Tnow; Tnow = sh.t0; CLEAR_SINK = new Set(); stage2(sh.t0, sh, 0); CLEAR_SINK = null; applyPull(sh, sh.plan ? sh.plan.k : 0, sh.t0); Tnow = T0;
   const d = camera.position.distanceTo(from.p), ang = camera.quaternion.angleTo(from.q), mid = camera.position.clone().lerp(from.p, 0.5);
   if (d > 35 || ang > 2.4 || [0.25, 0.5, 0.75].some(f => blocked(camera.position.clone().lerp(from.p, f)))) return null;
-  return { from, g }; }
+  return { from, g: glideLen(g, d, ang, sh.t1 - sh.t0) }; }
+// v4.7: a long glide gets more time (top speed ~7 m/s, ~80 deg/s), so it never whips (it read as a "lag" at F1808, F455, F834, F2000...)
+function glideLen(g, d, ang, dur) { if (d / g < 9 && ang / g < 3) return g; return Math.max(g, Math.min(Math.max(0.22 * d, 1.1 * ang), 1.3, 0.6 * dur)); } // only whips get longer; good glides untouched
 function applyGlide(sh, t) { const G = sh.glide; if (!G) return; const w = 1 - ease(clamp01((t - sh.t0) / G.g)); if (w <= 0) return;
   camera.position.lerp(G.from.p, w); camera.quaternion.slerp(G.from.q, w); camera.fov = lerp(camera.fov, G.from.fov, w); camera.updateProjectionMatrix(); camera.updateMatrixWorld(true); }
 function planShot(sh) {
   const T0 = Tnow; let k = 0;
   for (const uu of SAMPLES) { const ts = sh.t0 + uu * (sh.t1 - sh.t0 - 0.02); Tnow = ts; CLEAR_SINK = new Set(); stage2(ts, sh, uu); CLEAR_SINK = null; k = Math.max(k, measurePull(sh)); }
-  sh.plan = { k, hideC: new Set(), hideH: [new Set(), new Set()] }; sh.glide = glideFor(sh);
+  sh.plan = { k, hideC: new Set(), hideH: [new Set(), new Set()] };
+  let kt = null; if (k > 0 && !sh.nofit && sh.place !== 'kitchen') { kt = []; let lim = false;
+    for (let ts = sh.t0; ts < sh.t1 - 0.01; ts += 0.1) { Tnow = ts; CLEAR_SINK = new Set(); stage2(ts, sh, clamp01((ts - sh.t0) / (sh.t1 - sh.t0))); CLEAR_SINK = null; const n = pullCount(sh, k); if (n < k) lim = true; kt.push([ts, n]); }
+    if (!lim) kt = null; else { const sm = kt.map((e, i) => [e[0], Math.min(...kt.slice(Math.max(0, i - 2), i + 3).map(x => x[1]))]); kt = sm; } }   // never pull further than any frame close by allows
+  sh.plan.kt = kt; sh.glide = glideFor(sh);
   const hideC = new Set(), hideH = [new Set(), new Set()], T = SAMPLES.map(uu => sh.t0 + uu * (sh.t1 - sh.t0 - 0.02));
   if (sh.glide) for (const f of [0, 0.2, 0.4, 0.6, 0.8]) T.push(sh.t0 + f * sh.glide.g);
-  for (const ts of T) { Tnow = ts; CLEAR_SINK = hideC; stage2(ts, sh, clamp01((ts - sh.t0) / (sh.t1 - sh.t0))); CLEAR_SINK = null; applyPull(sh, k); applyGlide(sh, ts); collectHides(sh, hideC, hideH); }
-  Tnow = T0; sh.plan = { k, hideC, hideH };
+  for (const ts of T) { Tnow = ts; CLEAR_SINK = hideC; stage2(ts, sh, clamp01((ts - sh.t0) / (sh.t1 - sh.t0))); CLEAR_SINK = null; applyPull(sh, k, kt ? ts : undefined); applyGlide(sh, ts); collectHides(sh, hideC, hideH); }
+  Tnow = T0; sh.plan = { k, hideC, hideH, kt };
 }
 function applyHides(pl) { for (const c of pl.hideC) c.root.visible = false;
   [HORDE, HORDE2].forEach((H, j) => { if (!pl.hideH[j].size) return; for (const i of pl.hideH[j]) for (const m of H.meshes) m.setMatrixAt(i, _zero); for (const m of H.meshes) m.instanceMatrix.needsUpdate = true; }); }
@@ -1257,7 +1277,7 @@ function update2(t) {
   const u = clamp01((t - sh.t0) / (sh.t1 - sh.t0));
   if (!sh.plan) planShot(sh);
   CLEAR_SINK = new Set(); stage2(t, sh, u); CLEAR_SINK = null;
-  applyPull(sh, sh.plan.k); applyGlide(sh, t); applyHides(sh.plan);
+  applyPull(sh, sh.plan.k, t); applyGlide(sh, t); applyHides(sh.plan);
   const P = sh.place;
   if (P !== 'kitchen' && ((sh.mood === 'storm' && t >= S(47)) || sh.mood === 'rain')) RAIN.go(t, camera.position, { R: P === 'school' ? 20 : 16 });
   faceLight(sh.hero, sh.mood === "night" || sh.mood === "storm" ? { k: 24, r: 22 } : {});
@@ -1294,7 +1314,53 @@ function stage2(t, sh, u) {
 window.SHOTS2 = SH2.map(s => [s.t0, s.t1, s.name]);
 
 // stills check: ?shot=N&u=0.5 freezes one moment
-mountCinematic({ duration: UPTO, composer, overlay, update });
+// ---------- v4.7 REALISM PASS (Harish 17:44: "quality top class ... make everything feel realistic") ----------
+// 1) wet street in the rain/storm: the asphalt/concrete get darker and glossy (env reflections), puddles lie on the road
+const WETM = []; scene.traverse(o => { if (!o.isMesh || !o.material || !o.material.map) return; const src = (o.material.map.source && o.material.map.source.data && o.material.map.source.data.src) || '';
+  if (/asphalt|concrete_floor/.test(src) && !WETM.some(w => w.m === o.material)) WETM.push({ m: o.material, c: o.material.color.clone(), r: o.material.roughness, e: o.material.envMapIntensity }); });
+const PUD = new THREE.Group(); scene.add(PUD); PUD.visible = false;
+{ let s = 91; const r = () => (s = (s * 16807) % 2147483647) / 2147483647; const pm = new THREE.MeshStandardMaterial({ color: 0x56606c, roughness: 0.04, metalness: 0.85, envMapIntensity: 1.6, transparent: true, opacity: 0.6, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
+  for (let i = 0; i < 70; i++) { const x = -40 + r() * 188, z = (r() - 0.5) * 8; if (x > 148) continue;
+    const g = new THREE.CircleGeometry(1, 20); const p = g.attributes.position; for (let k = 1; k < p.count; k++) { const a = Math.atan2(p.getY(k), p.getX(k)), w = 1 + 0.22 * Math.sin(a * 3 + i) + 0.12 * Math.sin(a * 5 + i * 2); p.setXY(k, p.getX(k) * w, p.getY(k) * w); }
+    const m = new THREE.Mesh(g, pm); m.rotation.x = -PI / 2; m.scale.set(0.5 + r() * 1.3, 0.35 + r() * 0.8, 1); m.position.set(x, 0.006, z); m.receiveShadow = true; m.renderOrder = 1; PUD.add(m); } }
+function wetness(on) { if (on && !PUD.placed) { PUD.placed = true; for (const m of PUD.children) m.position.y = floorY(m.position.x, m.position.z) + 0.006; } for (const w of WETM) { w.m.color.copy(w.c); if (on) w.m.color.multiplyScalar(0.62); w.m.roughness = on ? w.r * 0.32 : w.r; w.m.envMapIntensity = on ? 1.9 : w.e; } PUD.visible = on; }
+// 2) rain splashes on the ground around the lens (child of the rain, so they exist only where it rains)
+const SPL = (() => { const N = 900, m = new THREE.InstancedMesh(new THREE.TorusGeometry(0.05, 0.007, 4, 10), new THREE.MeshBasicMaterial({ color: 0xc8d4e2, transparent: true, opacity: 0.55, depthWrite: false }), N);
+  m.frustumCulled = false; RAIN.add(m); let s = 5; const r = () => (s = (s * 16807) % 2147483647) / 2147483647; const d = []; for (let i = 0; i < N; i++) d.push([r() * 2 - 1, r() * 2 - 1, r()]);
+  const m4 = new THREE.Matrix4(), qx = new THREE.Quaternion().setFromEuler(new THREE.Euler(-PI / 2, 0, 0)), v = new THREE.Vector3(), sc = new THREE.Vector3();
+  m.go = (t, c) => { for (let i = 0; i < N; i++) { const [dx, dz, ph] = d[i], cyc = (t * 2.2 + ph * 7) % 1, n = Math.floor(t * 2.2 + ph * 7), x = c.x + dx * 11 + Math.sin(n * 12.9 + i) * 0.6, z = c.z + dz * 11 + Math.cos(n * 7.1 + i) * 0.6;
+      const under = RAIN.roofs.some(b => x > b[0] && x < b[1] && z > b[2] && z < b[3]); const k = cyc < 0.22 ? cyc / 0.22 : 0;
+      m4.compose(v.set(x, 0.05, z), qx, under || k <= 0 ? sc.set(0, 0, 0) : sc.set(0.4 + 1.4 * k, 0.4 + 1.4 * k, 1)); m.setMatrixAt(i, m4); } m.instanceMatrix.needsUpdate = true; };
+  return m; })();
+const _rainGo = RAIN.go; RAIN.go = (t, c, o) => { _rainGo(t, c, o); SPL.go(t, c); wetness(true); };
+// 3) soft contact shadows under every character and rigged zombie, so nobody floats
+const BLOBT = (() => { const cv = document.createElement('canvas'); cv.width = cv.height = 128; const x = cv.getContext('2d'); const g = x.createRadialGradient(64, 64, 4, 64, 64, 62);
+  g.addColorStop(0, 'rgba(0,0,0,0.85)'); g.addColorStop(0.5, 'rgba(0,0,0,0.42)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); const t = new THREE.CanvasTexture(cv); return t; })();
+const BLOBM = new THREE.MeshBasicMaterial({ map: BLOBT, transparent: true, depthWrite: false, opacity: 0.55, polygonOffset: true, polygonOffsetFactor: -4, fog: false });
+const BLOB_LIST = [...CAST, ...ZCAST];
+const BLOBS = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-PI / 2), BLOBM, BLOB_LIST.length + CROWD.length); BLOBS.frustumCulled = false; BLOBS.renderOrder = 2; scene.add(BLOBS);
+const _bm = new THREE.Matrix4(), _bq = new THREE.Quaternion(), _bv = new THREE.Vector3(), _bs = new THREE.Vector3();
+function contactShadows() { let i = 0; const put1 = (x, y, z, s) => { _bm.compose(_bv.set(x, y + 0.012, z), _bq, _bs.set(s, 1, s)); BLOBS.setMatrixAt(i++, _bm); };
+  for (const c of BLOB_LIST) { if (!c.root.visible) continue; const p = c.root.position, f = floorY(p.x, p.z); if (p.y - f > 0.5) continue; put1(p.x, f, p.z, 1.15); }
+  for (const c of CROWD) { if (!c.root.visible) continue; const p = c.root.position; put1(p.x, c.fl !== undefined ? c.fl : p.y, p.z, 1.1); }
+  BLOBS.count = i; BLOBS.instanceMatrix.needsUpdate = true; }
+// 4) camera motion blur (fast pans/glides only) + a finer, animated film grain
+const MBP = new GRADE.constructor({ uniforms: { tDiffuse: { value: null }, dir: { value: new THREE.Vector2() } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+  fragmentShader: `uniform sampler2D tDiffuse; uniform vec2 dir; varying vec2 vUv;
+    void main(){ vec4 c = vec4(0.0); float w = 0.0; for (int i = -4; i <= 4; i++) { float k = float(i) / 4.0, ww = 1.0 - abs(k) * 0.5; c += texture2D(tDiffuse, vUv + dir * k * 0.5) * ww; w += ww; } gl_FragColor = c / w; }` });
+composer.passes.splice(composer.passes.indexOf(GRADE), 0, MBP); MBP.enabled = false;
+GRADE.uniforms.grain.value = 0.024;
+const MB = q.get('mb') !== '0', _vp = new THREE.Matrix4(), _p6 = new THREE.Vector3(), _ndc = new THREE.Vector3();
+function realUpdate(t) {
+  if (!MB) { update(t); contactShadows(); return; }
+  const dt = 1 / 60; update(Math.max(0, t - dt)); camera.updateMatrixWorld(true); _vp.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+  update(t); contactShadows(); camera.updateMatrixWorld(true);
+  _p6.set(0, 0, -6).applyMatrix4(camera.matrixWorld); _ndc.copy(_p6).project(camera); const a = _ndc.clone(); _ndc.copy(_p6).applyMatrix4(_vp);
+  const dx = (a.x - _ndc.x) / 2, dy = (a.y - _ndc.y) / 2, len = Math.hypot(dx, dy);
+  // shutter = half a frame; skipped across a cut (huge jump) and for slow moves (< ~1.5 px)
+  MBP.enabled = len > 0.0009 && len < 0.06; MBP.uniforms.dir.value.set(dx, dy).multiplyScalar(Math.min(0.6, 0.007 / Math.max(len, 1e-6))); } // clarity first: at most ~2-4 px of smear
+mountCinematic({ duration: UPTO, composer, overlay, update: realUpdate });
 window.SHOTS = SHOTS.map(s => [s.t0, s.t1, s.name]);
 window.GAPDBG = () => { const w = GAPC.mesh.getWorldPosition(new THREE.Vector3()); return { gx: GAPC.x, gz: GAPC.z, R: CIRCLE_R, vis: GAPC.mesh.visible, par: GAPC.mesh.parent && GAPC.mesh.parent.visible, w: w.toArray(), prog: gapRing.prog.value, gw: gapRing.gapW.value, lineZ }; };
 window.DBG = () => ({ plan: (() => { const sh = SH2.find(s => Tnow >= s.t0 && Tnow < s.t1); return sh && sh.plan ? [sh.name.slice(0, 30), sh.plan.k, sh.plan.hideC.size, sh.plan.hideH[0].size, sh.plan.hideH[1].size, sh.nofit] : null; })(), crowd: CROWD.length, horde: farSpots.length, cam: camera.position.toArray().map(v => +v.toFixed(2)) });
