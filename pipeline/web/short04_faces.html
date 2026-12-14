@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Short 04 - face expression sheet</title>
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+<script type="importmap">{ "imports": { "three": "../node_modules/three/build/three.module.js", "three/addons/": "../node_modules/three/examples/jsm/" } }</script>
+</head><body>
+<script type="module">
+// Expression sheet: every face name on a real Roblox head, lit with the Version Six face key + rim light.
+// ?set=sens (default) or googly; ?who=s3_jake. Rendered with render/stills.mjs --frames 0.
+import * as THREE from 'three';
+import { loadCharacter, useGooglyFaces, useSensFaces, FACE } from './lib/roblox.js';
+import { plasticize } from './lib/look.js';
+const q = new URLSearchParams(location.search), scale = parseFloat(q.get('scale') || '1');
+const COLS = 6, ROWS = 4, CW = 360, CH = 400, Wd = COLS * CW, Hd = ROWS * CH + 120;
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); renderer.setSize(Wd * scale, Hd * scale); renderer.setPixelRatio(1);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; document.body.appendChild(renderer.domElement);
+renderer.setScissorTest(true);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x2b3442);
+scene.add(new THREE.HemisphereLight(0xb9d3ff, 0x5a5850, 1.2));
+const key = new THREE.DirectionalLight(0xffffff, 2.6); key.position.set(-2.2, 2.2, 2.2); scene.add(key);      // 45 deg side + above
+const rim = new THREE.DirectionalLight(0xdfe8ff, 2.2); rim.position.set(1.5, 2.0, -2.5); scene.add(rim);      // back light
+if ((q.get('set') || 'sens') === 'sens') await useSensFaces(); else await useGooglyFaces();
+const who = (q.get('who') || 's3_jake').split(',');
+const names = Object.keys(FACE).sort((a, b) => FACE[a] - FACE[b]);
+const chars = [];
+for (let i = 0; i < names.length; i++) { const c = await loadCharacter(scene, who[i % who.length]); plasticize(c.root); c.setFace(names[i]); c.root.visible = false; chars.push(c); }
+const cam = new THREE.PerspectiveCamera(24, CW / CH, 0.05, 50);
+const ov = document.createElement('canvas'); ov.width = Wd * scale; ov.height = Hd * scale; const g = ov.getContext('2d');
+function draw() {
+  renderer.setScissorTest(true);
+  for (let i = 0; i < chars.length; i++) {
+    const c = chars[i], col = i % COLS, row = Math.floor(i / COLS);
+    chars.forEach(x => x.root.visible = false); c.root.visible = true; c.place(0, 0, 0.18);
+    const head = new THREE.Vector3(); c.root.updateMatrixWorld(true); (c.p.Head).getWorldPosition(head);
+    cam.position.set(head.x + 0.35, head.y + 0.2, head.z + 2.6); cam.lookAt(head.x, head.y + 0.02, head.z);
+    const x = col * CW * scale, y = (Hd - (row + 1) * CH) * scale;
+    renderer.setViewport(x, y, CW * scale, CH * scale); renderer.setScissor(x, y, CW * scale, CH * scale); renderer.render(scene, cam);
+  }
+  g.drawImage(renderer.domElement, 0, 0);
+  g.fillStyle = '#111'; g.fillRect(0, (Hd - 120) * scale, Wd * scale, 120 * scale);
+  g.font = `bold ${30 * scale}px sans-serif`; g.textAlign = 'center';
+  for (let i = 0; i < names.length; i++) { const col = i % COLS, row = Math.floor(i / COLS);
+    g.fillStyle = 'rgba(0,0,0,0.55)'; g.fillRect((col * CW + 10) * scale, ((row + 1) * CH - 50) * scale, (CW - 20) * scale, 42 * scale);
+    g.fillStyle = '#ffe600'; g.fillText(`${FACE[names[i]]}  ${names[i]}`, (col * CW + CW / 2) * scale, ((row + 1) * CH - 18) * scale); }
+  g.fillStyle = '#fff'; g.font = `bold ${40 * scale}px sans-serif`; g.fillText('Short #4 face expressions (SensBlox style): 24 faces, key light 45° + back light', Wd * scale / 2, (Hd - 50) * scale);
+  return ov.toDataURL('image/png');
+}
+window.captureFrame = () => draw(); window.TOTAL_FRAMES = 1; window.READY = true;
+</script></body></html>

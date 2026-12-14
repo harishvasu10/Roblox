@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Short #3 cast look options</title>
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+<script type="importmap">
+{ "imports": { "three": "../node_modules/three/build/three.module.js", "three/addons/": "../node_modules/three/examples/jsm/" } }
+</script>
+</head>
+<body>
+<script type="module">
+// One look per frame: frame i shows LOOKS[i] full body on snow, 3/4 front view.
+// node render/stills.mjs web/preview_short03_cast.html out/s3cast --scale 0.5 --frames 0,1,...
+import * as THREE from 'three';
+import { W, H, loadCharacter, loadGLB, CLIPS, useGooglyFaces } from './lib/roblox.js';
+import { hdriSky, plasticize, cinematicComposer, mountCinematic } from './lib/look.js';
+
+const ROUND = new URLSearchParams(location.search).get('round');
+const LOOKS = ROUND === 'thawfinal' ? ['s3_thaw', 's3_thaw:scale'] : ROUND === 'thaw' ? ['s3_th_shadow', 's3_th_pale_eyes', 's3_th_frostbite', 's3_th_shadow:scale', 's3_th_pale_eyes:scale', 's3_th_frostbite:scale']
+  : ROUND === 'giants' ? ['s3_cr_thaw', 's3_cr_yeti', 's3_cr_frosty', 's3_cr_creeper', 's3_cr_thaw:scale', 's3_cr_yeti:scale', 's3_cr_frosty:scale', 's3_cr_creeper:scale']
+  : ROUND === 'cast' ? ['s3_jake', 's3_mia_5', 's3_dad_5', 's3_holt_1', 's3_buttons:normal', 's3_buttons:haunted'] : ROUND === 'faces' ? Array(16).fill('s3_jake') : ROUND === 'hair' || ROUND === 'mhair' || ROUND === 'uhair' ? Array.from({ length: 10 }, (_, i) => ({ mhair: 's3_mhair_', uhair: 's3_uhair_' }[ROUND] || 's3_hair_') + String(i + 1).padStart(2, '0')) : (ROUND === '2')
+  ? ['s3_jake_a', 's3_jake_b', 's3_jake_c', 's3_mia_5', 's3_dad_5', 's3_holt_1', 's3_buttons:normal', 's3_buttons:haunted', 's3_giant', 's3_giant:scale', 's3_jake_c2']
+  : ['s3_jake_1', 's3_jake_2', 's3_jake_3', 's3_jake_4', 's3_mia_1', 's3_mia_2', 's3_mia_3', 's3_mia_4',
+     's3_dad_1', 's3_dad_2', 's3_dad_3', 's3_dad_4', 's3_holt_1', 's3_holt_2', 's3_holt_3', 's3_holt_4',
+     's3_buttons_1', 's3_buttons_2', 's3_buttons_3'];
+const q = new URLSearchParams(location.search);
+const scale = parseFloat(q.get('scale') || '1');
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W * scale, H * scale); renderer.setPixelRatio(1);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(30, W / H, 0.05, 100);
+await hdriSky(renderer, scene, 'evening_road_01_1k.hdr', { envIntensity: 1.0, bgIntensity: 0.5, blur: 0.6 });
+const key = new THREE.DirectionalLight(0xfff4e8, 2.0); key.position.set(2, 5, 4); key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0015; key.shadow.normalBias = 0.04; scene.add(key);
+const floor = new THREE.Mesh(new THREE.CircleGeometry(5, 64), new THREE.MeshStandardMaterial({ color: 0xeef2f8, roughness: 0.9 }));
+floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+
+if (ROUND === 'faces' || ROUND === 'cast' || ROUND === 'giants' || ROUND === 'thaw' || ROUND === 'thawfinal' || new URLSearchParams(location.search).get('googly')) await useGooglyFaces();
+const actors = [];
+for (const entry of LOOKS) {
+  const [n, mode] = entry.split(':');
+  if (n.includes('buttons') || n.includes('giant') || n.includes('_cr_') || (n.includes('_th_') || n === 's3_thaw')) {
+    const g = await loadGLB(n + '.glb'); g.scene.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
+    g.scene.traverse(o => { if (/^FaceHaunted/.test(o.name)) o.visible = mode === 'haunted'; if (/^FaceNormal/.test(o.name)) o.visible = mode !== 'haunted'; });
+    const root = new THREE.Group(); root.add(g.scene); scene.add(root);
+    let h = n.includes('giant') || n.includes('_cr_') || (n.includes('_th_') || n === 's3_thaw') ? 5.0 : 1.75;
+    if (mode === 'scale') { const kid = await loadCharacter(scene, 's3_jake'); plasticize(kid.root); kid.setFace('scared');
+      kid.root.position.set(n.includes('_cr_') || (n.includes('_th_') || n === 's3_thaw') ? 2.3 : 1.6, 0, 1.2); kid.root.rotation.y = 0.45; scene.remove(kid.root); root.add(kid.root); h = 5.6; }
+    if (mode === 'haunted') g.scene.traverse(o => { if (o.name === 'Head') o.rotation.z = 0.18; });
+    actors.push({ root, h });
+  } else {
+    const c = await loadCharacter(scene, n); plasticize(c.root); c.setFace(ROUND === 'faces' ? actors.length : 'happy');
+    c.applyPose(CLIPS.idle(0.3)); actors.push({ root: c.root, h: n.includes('mia') ? 1.45 : 1.9, ch: c });
+  }
+}
+actors.forEach(a => { a.root.rotation.y = (ROUND === 'hair' || ROUND === 'mhair' || ROUND === 'uhair') ? -0.3 : -0.45; a.root.visible = false; });
+const post = cinematicComposer(renderer, scene, camera, scale, { dof: false, bloom: 0.1, bloomThreshold: 0.95, grade: { grain: 0.0 } });
+
+function update(t) {
+  const i = Math.min(LOOKS.length - 1, Math.round(t * 30));
+  actors.forEach((a, k) => a.root.visible = k === i);
+  const h = actors[i].h;
+  camera.position.set(0, h * 0.6, h * 3.6); camera.lookAt(0, h * 0.5, 0);
+  if (q.get('face') && actors[i].h > 3) {   // creature head close-up
+    const a = actors[i]; a.root.rotation.y = -0.35; a.root.updateMatrixWorld(true);
+    let top = null; a.root.traverse(o => { if (/Head$/.test(o.name) && !top) top = o; });
+    const bb = new THREE.Box3().setFromObject(top || a.root), c = bb.getCenter(new THREE.Vector3()), sz = bb.getSize(new THREE.Vector3());
+    const d = Math.max(sz.x, sz.y, sz.z) * 2.6;
+    camera.position.set(c.x + d * 0.25, c.y + d * 0.1, c.z + d); camera.lookAt(c.x, c.y - sz.y * 0.1, c.z);
+  }
+  if (q.get('dark')) { key.intensity = 0.35; scene.environmentIntensity = 0.12; scene.backgroundIntensity = 0.12; }
+  if (q.get('head')) {               // bust close-up for hair checks; yaw= turns the character
+    const a = actors[i]; a.root.rotation.y = parseFloat(q.get('yaw') || '-0.3');
+    const hd = a.ch && a.ch.p.Head;
+    const p = new THREE.Vector3(); (hd || a.root).getWorldPosition(p); p.y += 0.3;
+    camera.position.set(p.x, p.y + 0.35, p.z + 2.6); camera.lookAt(p.x, p.y - 0.08, p.z);
+  }
+}
+mountCinematic({ duration: LOOKS.length / 30, update, composer: post.composer });
+</script>
+</body>
+</html>
