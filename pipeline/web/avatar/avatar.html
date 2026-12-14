@@ -14,7 +14,7 @@
 // ?design=<name> picks a layout from DESIGNS below; ?size=1600 sets the render size (downscale to 800 after).
 // Render: node render/avatar.mjs  (writes out/avatar/<design>.png)
 import * as THREE from 'three';
-import { loadCharacter, loadGLB, useFaceAtlas2, CLIPS } from '../lib/roblox.js';
+import { loadCharacter, loadGLB, useFaceAtlas2, useEmoteFaces, CLIPS } from '../lib/roblox.js';
 import { plasticize, propKit } from '../lib/look.js';
 
 const q = new URLSearchParams(location.search);
@@ -29,7 +29,7 @@ renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadow
 document.body.appendChild(renderer.domElement);
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(22, 1, 0.05, 100);
-await useFaceAtlas2();
+if (designName === 'hero') await useEmoteFaces(); else await useFaceAtlas2();
 
 // ---- backgrounds: flat 2D canvas behind everything (radial glow + optional rays), crisp, no bloom ----
 function backdrop({ inner, outer, rays = 0, rayAlpha = 0.10, cx = 0.5, cy = 0.42, r = 0.75, vignette = 0.0 }) {
@@ -213,6 +213,37 @@ const DESIGNS = {
     frameHead(k, dressed ? { fill: parseFloat(q.get('fill') || 0.35), yPos: parseFloat(q.get('ypos') || 0.13), yaw: 0.12, pitch: 0.12 }
                          : { fill: parseFloat(q.get('fill') || 0.46), yPos: 0.0, yaw: 0.12, pitch: 0.1 });
     if (q.get('props')) await addProps(k);
+  },
+
+  // HERO avatar (Harish 2026-12-15): Jake from Short #4 (s4_jake) as the channel face. ?bg= colour, ?face= expression,
+  // ?z=1|3 zombies behind him (Short #4 zombie look), ?ring=1 red chalk ring on the backdrop, ?yaw/?fill/?ypos framing.
+  async hero() {
+    const BG = { toxic: ['#7dff3a', '#031300', 0xc8ff9a], amber: ['#ffb21f', '#2e0b00', 0xffd27a], red: ['#ff2f3d', '#2a0006', 0xff9a8a],
+      blue: ['#2f8cff', '#020a24', 0x9fd0ff], purple: ['#a24dff', '#16052e', 0xe0b0ff], teal: ['#18e0c8', '#00191a', 0x9ffff0],
+      yellow: ['#ffe94a', '#2b2200', 0xfff4b0], orange: ['#ff7a1a', '#2a0c00', 0xffc08a], night: ['#3b6b8f', '#02060c', 0xbfe0ff] }[q.get('bg') || 'toxic'];
+    backdrop({ inner: BG[0], outer: BG[1], rays: q.get('rays') === '0' ? 0 : 16, rayAlpha: 0.07, cy: 0.40, r: 0.74 });
+    if (q.get('ring')) { const t = scene.background, c = t.image, g = c.getContext('2d'); g.save(); g.translate(1024, 900); g.rotate(-0.5);
+      for (let i = 0; i < 3; i++) { g.strokeStyle = `rgba(225,30,35,${0.9 - i * 0.25})`; g.lineWidth = 70 - i * 18; g.beginPath(); g.ellipse(0, 0, 700 + i * 16, 680 - i * 12, 0, 0.15 + i * 0.4, Math.PI * 2 - 0.02); g.stroke(); }
+      g.restore(); t.needsUpdate = true; }
+    studioLights({ rimL: BG[2], rimR: BG[2], rimI: 5.5, keyI: 2.6, key: 0xfff0e0, fill: 0xffeedd, fillI: 0.8 });
+    const k = await loadCharacter(scene, 'jake' === q.get('char') ? 's3_jake' : 's4_jake'); plasticize(k.root);
+    k.place(0, 0, 0);
+    const hy = parseFloat(q.get('hy') || 0), hr = parseFloat(q.get('hr') || 0.1);
+    k.applyPose({ Head: [-0.08, hy, hr], LeftArm: [0, 0, 0.08], RightArm: [0, 0, -0.08] });
+    k.setFace(q.get('face') || 'scared', 0);
+    const nz = parseInt(q.get('z') || '0');
+    if (nz) {
+      const ZT = await new THREE.TextureLoader().loadAsync(new URL('../../assets/faces_zombie_ref16.png', location.href).href); ZT.colorSpace = THREE.SRGBColorSpace; ZT.flipY = false;
+      const spots = [[-0.62, -0.95, 's4_z3', 9], [0.58, -1.6, 's4_z5', 10], [0.0, -2.2, 's4_z1', 9]].slice(0, nz);
+      for (const [x, z, n, cell] of spots) {
+        const zc = await loadCharacter(scene, n); plasticize(zc.root); zc.place(x, z, -x * 0.35);
+        zc.root.traverse(o => { if (o.isMesh && o.material && !/^Face/.test(o.name)) { o.material = o.material.clone(); o.material.color.multiplyScalar(0.5); } });
+        zc.applyPose({ Torso: [0.25, 0, 0], Head: [-0.1, x > 0 ? 0.25 : -0.25, 0.1], LeftArm: [-1.9, 0, 0.15], RightArm: [-1.75, 0, -0.12] });
+        zc.faceMeshes.forEach(o => { const t = ZT.clone(); t.repeat.set(0.25, 0.25); t.offset.set((cell % 4) * 0.25, Math.floor(cell / 4) * 0.25); o.userData.maps = [t, t]; o.material.map = t; });
+        zc._face = -2;
+      }
+    }
+    frameHead(k, { fill: parseFloat(q.get('fill') || (nz ? 0.48 : 0.56)), yPos: parseFloat(q.get('ypos') || (nz ? 0.02 : 0.02)), yaw: parseFloat(q.get('yaw') || 0.14), pitch: parseFloat(q.get('pitch') || 0.22) });
   },
   // C: the "possessed kid": our kid with the creepy grin on a blood-red glow
   async grin() {
