@@ -1011,7 +1011,7 @@ add(S(80), 'street', 'dawn', '"We made it through the storm." sunrise drone down
   cm(V(-50, 26, 30), V(-38, 20, 24), V(20, 0, -6), V(24, 0, -8), 54, u, { clear: false }); });
 add(S(81), 'street', 'dawn', '"Now Mia draws with red chalk." Mia drawing in red inside our circle', (t, u) => {
   miaStickMat.color.setHex(0xd8332e); put(mia, -1.5, IN(-1.5, 1.56), 0.2, miaPose(t), 'happy'); reveal(DR.fam, 1, 1.5); DR.fam.material.color.setHex(0xffffff);
-  cm(V(-0.4, 2.6, lineZ + 3.6), V(-0.5, 2.45, lineZ + 3.2), V(-1.2, 0.45, IN(-1.2, 1.7)), V(-1.2, 0.45, IN(-1.2, 1.7)), 50, u); }, mia);   // v4.2 (Harish F3863 ground flicker): from the street side, higher: her face, the drawing, the house behind; no grazing look over the lawn
+  cm(V(-0.45, 2.5, lineZ + 3.4), V(-0.45, 2.5, lineZ + 3.4), V(-1.2, 0.45, IN(-1.2, 1.7)), V(-1.2, 0.45, IN(-1.2, 1.7)), 50, u); }, mia);   // v4.3 (F3863): a locked-off camera, so the road gravel cannot shimmer   // v4.2 (Harish F3863 ground flicker): from the street side, higher: her face, the drawing, the house behind; no grazing look over the lawn
 add(S(82), 'street', 'dawn', '"And every morning," the family comes out of the door', (t, u) => {
   // Harish v3: no legs through the porch steps: they are already down on the path, walking out from the foot of the steps
   put(dad, DOOR.x - 0.4, lerp(DOOR.z + 1.5, DOOR.z + 3.0, u), -0.15, CLIPS.walk(t), 'happy');
