@@ -19,7 +19,7 @@
 import * as THREE from 'three';
 import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
 import { W, H, loadCharacter, useSensFaces, CLIPS, blendPoses, ease, easeOut, clamp01, lerp, talkFace } from './lib/roblox.js';
-import { plasticize, cinematicComposer, mountCinematic, popCaptions } from './lib/look.js';
+import { plasticize, cinematicComposer, mountCinematic, popCaptions, pbr } from './lib/look.js';
 import { matteDetail, grimeProps } from './short04/texture.js';
 import { buildTown, placeCrowd, ringAngle, chalkDrawing, chalkRing, canvasTex, CIRCLE_R as CR0, CIRCLE_SX, TOWN_K as K } from './short04/town.js';
 import { buildCity, massCrowd, insideAny } from './short04/city.js';
@@ -194,12 +194,31 @@ zp.forEach(z => z.root.visible = false);
 CROWD.forEach(c => { c.base = [c.root.position.x, c.root.position.z]; c.h00 = c.root.rotation.y;
   if (c.kind === 'line') { const ci = T.circles.reduce((a, b) => Math.hypot(b.x - c.base[0], b.z - c.base[1]) < Math.hypot(a.x - c.base[0], a.z - c.base[1]) ? b : a);
     const dx = (c.base[0] - ci.x) / 1.56, dz = c.base[1] - ci.z, L = Math.hypot(dx, dz) || 1; c.out = [dx / L, dz / L]; } });
+const ROAD_W = 0.3, smooth01 = (x) => { x = clamp01(x); return x * x * (3 - 2 * x); };
+{ const R = CROWD.filter(c => c.kind === 'road');
+  for (const c of R) { c.dir = [Math.sin(c.h00), Math.cos(c.h00)]; c.gph = 0.09 * c.base[0] + 0.13 * c.base[1];   // neighbours share a phase, so a flock walks together
+    let A = 1.6; for (const sgn of [1, -1]) { const ex = c.base[0] + sgn * c.dir[0] * A, ez = c.base[1] + sgn * c.dir[1] * A;
+      if (Math.abs(ez) > 4.3) A = Math.min(A, Math.max(0.2, (4.3 - Math.abs(c.base[1])) / (Math.abs(c.dir[1]) + 1e-3)));
+      if (Math.abs(ex) > 26.5) A = Math.min(A, Math.max(0.2, (26.5 - Math.abs(c.base[0])) / (Math.abs(c.dir[0]) + 1e-3))); }
+    c.A = A; }
+  const pos = (c, t) => { const d = c.A * Math.sin(ROAD_W * t + c.gph); return [c.base[0] + c.dir[0] * d, c.base[1] + c.dir[1] * d]; };
+  for (let it = 0; it < 6; it++) { let bad = 0;   // nobody walks into anybody: shrink the walk of any pair that comes closer than 0.95 m
+    for (let i = 0; i < R.length; i++) for (let j = i + 1; j < R.length; j++) { const a = R[i], b = R[j];
+      if (Math.hypot(a.base[0] - b.base[0], a.base[1] - b.base[1]) > a.A + b.A + 1.3) continue;
+      for (let t = 0; t < 2 * PI / ROAD_W; t += 0.4) { const p = pos(a, t), q = pos(b, t); if (Math.hypot(p[0] - q[0], p[1] - q[1]) < 0.95) { a.A *= 0.7; b.A *= 0.7; bad++; break; } } }
+    if (!bad) break; }
+  window.ROADWALK = R.map(c => +c.A.toFixed(2)); }
 function wander(c, t, p) { if (!c.base) return p; const w = (t * 0.55 + c.ph) * c.sp;
   if (c.kind === 'line') { const k = 0.32 * (1 - Math.cos(w)), v = Math.abs(Math.sin(w));
     c.root.position.x = c.base[0] + c.out[0] * k; c.root.position.z = c.base[1] + c.out[1] * k;
     if (v > 0.15) { const g = Math.sin(t * c.sp * 5 + c.ph); p = { ...p, LeftLeg: [-0.45 * g * v, 0, 0.05], RightLeg: [0.45 * g * v, 0, -0.05] }; } return p; }
-  if (c.kind === 'road') { const a = 0.2; c.root.position.x = c.base[0] + a * Math.sin(w * 0.7); c.root.position.z = c.base[1] + a * Math.sin(w * 0.5 + 1.3);
-    c.root.rotation.y = c.h00 + 0.35 * Math.sin(w * 0.35); return p; }
+  if (c.kind === 'road') {   // v4.2 (Harish: "walking like on a treadmill"): they really walk, to and fro along their heading, and turn round at the ends
+    const th = ROAD_W * t + c.gph, d = c.A * Math.sin(th), v = Math.cos(th);           // v in -1..1 (share of top speed)
+    c.root.position.x = c.base[0] + c.dir[0] * d; c.root.position.z = c.base[1] + c.dir[1] * d;
+    const turn = PI * smooth01((0.3 - v) / 0.6);                                        // faces where it is going; turns round while slowing at the ends
+    c.root.rotation.y = c.h00 + turn;
+    const a = Math.min(1, Math.abs(v) * 1.3), g = Math.sin(c.A * ROAD_W * t * 4.2 + c.ph);
+    return { ...p, LeftLeg: [-0.42 * g * a, 0, 0.05], RightLeg: [0.42 * g * a, 0, -0.05], bob: 0.025 * Math.abs(g) * a }; }
   return p; }
 // instanced: everywhere outside the loops, out to the tower rows; plus the rings around every other loop
 const farSpots = [];
@@ -313,10 +332,13 @@ const SHOTS = [
       camAt(V(dx - 3.8, 8.6, dz - 3.4), V(dx + 0.9, 0.5, dz + 0.9), 48); aimSun(dx, dz, 18); } },
   { t0: S(6), name: '"One gap, and they get in." HANDHELD dutch follow behind a zombie, through the neighbour\'s gap, a kid on the porch', run(t, u) {
       const g = GAPC, fz = g.z - CIRCLE_R, k = easeOut(clamp01((t - S(6)) / (SENT[6].t1 - S(6) + 0.1)));
-      const z = lerp(fz - 1.8, fz + 1.2, k);
-      gapRing.gapW.value = GAPW;  zGap.root.visible = true; zGap.place(g.x + 0.05, z, 0.05); pose(zGap, zwalk(t * 2.0, 2)); zGap.setFace(2);
-      // Harish v3: a new angle that SHOWS the gap: high three-quarter view, the open ends of the line both in frame as he steps through
-      camAt(V(g.x - lerp(6.2, 5.4, u), 1.35, fz + 0.9).add(hh(t, 0.015)), V(g.x + 0.4, 0.35, fz - 0.1), 46, { roll: 0.04 }); aimSun(g.x, fz, 22); } },
+      const pc = porchOf(GAPC), z = lerp(fz - 1.8, fz + 1.6, k), zx = lerp(g.x + 0.05, pc.x, smooth01((z - fz) / (pc.z - fz)) * 0.5);
+      gapRing.gapW.value = GAPW;  zGap.root.visible = true; zGap.place(zx, z, 0.05 + (pc.x - g.x) * 0.06); pose(zGap, zwalk(t * 2.0, 2)); zGap.setFace(2);
+      // Harish v3: a new angle that SHOWS the gap: high three-quarter view, the open ends of the line both in frame as he steps through.
+      // v4.2 (Harish F411): he walks clean out of frame on the right, then the camera swings right onto the house he is heading for (the kid on its porch)
+      const sw = smooth01((u - 0.55) / 0.45);
+      camAt(V(g.x - lerp(lerp(6.2, 5.6, u), 9.2, sw), lerp(1.35, 5.4, sw), fz + lerp(0.9, -4.2, sw)), mix(V(g.x + 0.4, 0.35, fz - 0.1), V(pc.x - 0.6, 1.0, pc.z - 0.4), sw), lerp(46, 54, sw), { roll: 0.04 * (1 - sw) }); aimSun(g.x, fz, 22);
+      if (sw > 0) for (const c of CROWD) if (Math.hypot(c.root.position.x - camera.position.x, c.root.position.z - camera.position.z) < 4.2) hideX(c); } },
 ];
 SHOTS.forEach((s, i) => s.t1 = i + 1 < SHOTS.length ? SHOTS[i + 1].t0 : S(7));
 
@@ -481,7 +503,7 @@ const DR = {
   fam: drawingAt('mfamily', -0.55, IN(-0.55, 1.0), { size: 1.5, color: '#f4f2ea' }),
   house: drawingAt('house', 1.3, OUT(1.3)), heart: drawingAt('heart', 1.3, OUT(1.3), { seed: 5 }),
   school: drawingAt('school', -1.4, OUT(-1.4), { seed: 7 }), roof: drawingAt('roof', 3.9, OUT(3.9, 1.25), { seed: 8 }), arrow: drawingAt('arrow', 6.3, OUT(6.3, 1.5), { seed: 9 }),
-  hands: drawingAt('hands', 1.3, OUT(1.3, 1.25), { size: 1.6, seed: 11 }),
+  hands: drawingAt('hands', 1.3, OUT(1.3, 2.1), { size: 1.6, seed: 11 }),   // v4.2 (Harish F3929/4067): wholly on the road, clear of the curb and sidewalk that hid half of it
 };
 function reveal(m, k, size) { const x0 = m.position.x - size / 2; m.visible = k > 0; m.material.clippingPlanes = k < 1 ? [new THREE.Plane(V(-1, 0, 0), x0 + k * size)] : null; }
 const clearSpot = (x, r = 1.7) => { for (const c of CROWD) if ((c.kind === 'line' || c.kind === 'road') && Math.abs(c.root.position.x - x) < r && c.root.position.z > lineZ - 0.5 && c.root.position.z < lineZ + 4.5) hideX(c); };
@@ -515,21 +537,45 @@ const kitchen = new THREE.Group(); kitchen.position.set(KX, 0, KZ); scene.add(ki
 const KL = { lamp: null, win: null };
 { const S_ = (c, r = 0.8) => new THREE.MeshStandardMaterial({ color: c, roughness: r });
   const bx = (w, h, d, x, y, z, m) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; kitchen.add(o); return o; };
-  const plank = canvasTex(512, 512, (g) => { for (let i = 0; i < 8; i++) { g.fillStyle = ['#9a7652', '#8c6a48', '#a47e58', '#93704c'][i % 4]; g.fillRect(0, i * 64, 512, 62); g.fillStyle = 'rgba(40,25,10,0.35)'; g.fillRect(0, i * 64 + 62, 512, 2); } });
-  plank.wrapS = plank.wrapT = THREE.RepeatWrapping; plank.repeat.set(3, 3);
-  bx(9, 0.1, 9, 0, 0.05, 0, new THREE.MeshStandardMaterial({ map: plank, roughness: 0.7 }));
-  const wallM = S_(0xe2d6bc, 0.9), trim = S_(0x7a5a3c, 0.7);
-  bx(9, 4, 0.2, 0, 2, -4.5, wallM); bx(0.2, 4, 9, -4.5, 2, 0, wallM); bx(9, 0.12, 9, 0, 4.0, 0, S_(0xf0ead8));
+  // v4.2 (Harish F2076: "looks like plastic"): a WOODEN survivors' house: plank walls, a boarded window, shelves of supplies, lanterns, crates
+  const wallW = await pbr('old_planks_02', { repeat: [4, 2], color: 0xb89a7a }), floorW = await pbr('dark_planks', { repeat: [4, 4], color: 0xc0a080 });
+  const ceilW = await pbr('wood_planks_grey', { repeat: [3, 3], color: 0x9a8a78 }), tableW = await pbr('wood_floor', { repeat: [1, 1], color: 0xb08860 });
+  const crateW = await pbr('old_planks_02', { repeat: [1, 1], color: 0xc8a878 });
+  bx(9, 0.1, 9, 0, 0.05, 0, floorW);
+  const wallM = wallW, trim = S_(0x4a3220, 0.8);
+  bx(9, 4, 0.2, 0, 2, -4.5, wallM); bx(0.2, 4, 9, -4.5, 2, 0, wallM); bx(9, 0.12, 9, 0, 4.0, 0, ceilW);
   bx(0.2, 4, 3.0, 4.5, 2, -3.0, wallM); bx(0.2, 4, 3.0, 4.5, 2, 3.0, wallM); bx(0.2, 1.2, 3, 4.5, 0.6, 0, wallM); bx(0.2, 1.0, 3, 4.5, 3.5, 0, wallM);   // window wall
   bx(9, 4, 0.2, 0, 2, 4.5, wallM);
-  bx(9, 1.0, 0.06, 0, 0.5, -4.38, trim); bx(0.06, 1.0, 9, -4.38, 0.5, 0, trim);
+  for (const x of [-4.4, 4.4]) for (const z of [-4.4, 4.4]) bx(0.22, 4, 0.22, x, 2, z, trim);   // corner posts
+  for (let i = -4; i <= 4; i += 2) bx(0.18, 0.2, 9, i, 3.88, 0, trim);                            // ceiling beams
   const sky = new THREE.Mesh(new THREE.PlaneGeometry(6, 5), new THREE.MeshBasicMaterial({ color: 0x8a96a6, fog: false })); sky.position.set(6.5, 2.3, 0); sky.rotation.y = -PI / 2; kitchen.add(sky); KL.win = sky;
   for (const z of [-1.5, 1.5]) bx(0.08, 2.6, 0.08, 4.42, 2.4, z, trim); bx(0.08, 0.08, 3, 4.42, 2.4, 0, trim);
-  bx(0.1, 2.4, 0.9, 4.3, 2.4, -1.75, S_(0xb84a3a)); bx(0.1, 2.4, 0.9, 4.3, 2.4, 1.75, S_(0xb84a3a));                // curtains
-  bx(2.6, 0.12, 1.5, 0, 1.2, 0, S_(0x8a5a36, 0.6)); for (const [x, z] of [[-1.15, -0.6], [1.15, -0.6], [-1.15, 0.6], [1.15, 0.6]]) bx(0.1, 1.15, 0.1, x, 0.6, z, S_(0x6a4428));   // table
-  for (const [x, z] of [[-0.6, -1.25], [0.6, 1.25], [-1.8, 0]]) { bx(0.7, 0.1, 0.7, x, 0.75, z, S_(0x7a5032)); bx(0.7, 0.9, 0.1, x, 1.2, z + (z < 0 ? -0.3 : z > 0 ? 0.3 : 0), S_(0x7a5032)); }
-  bx(4.4, 1.3, 0.9, -1.8, 0.65, -4.0, S_(0xd8d2c4)); bx(4.6, 0.08, 1.0, -1.8, 1.32, -4.0, S_(0x5a5a5a, 0.4)); bx(1.1, 2.6, 1.0, -4.0, 1.3, -2.6, S_(0xeef0f0, 0.3));   // counter + fridge
-  for (let i = 0; i < 3; i++) bx(0.9, 0.7, 0.4, -3.2 + i * 1.1, 2.9, -4.2, S_(0x9a7a56));   // cupboards
+  for (const [y, r] of [[1.55, 0.12], [2.25, -0.08], [3.0, 0.1]]) { const b2 = bx(0.06, 0.24, 3.3, 4.34, y, 0, crateW); b2.rotation.x = r; }   // boards nailed over the window, gaps to the storm
+  bx(0.1, 2.4, 0.9, 4.3, 2.4, -1.75, S_(0x6a4a3a)); bx(0.1, 2.4, 0.9, 4.3, 2.4, 1.75, S_(0x6a4a3a));                // old curtains
+  bx(2.6, 0.12, 1.5, 0, 1.2, 0, tableW); for (const [x, z] of [[-1.15, -0.6], [1.15, -0.6], [-1.15, 0.6], [1.15, 0.6]]) bx(0.1, 1.15, 0.1, x, 0.6, z, trim);   // table
+  for (const [x, z] of [[-2.7, -2.0], [2.6, -2.2]]) { bx(0.7, 0.1, 0.7, x, 0.75, z, tableW); bx(0.7, 0.9, 0.1, x, 1.2, z - 0.3, tableW); }   // chairs pushed back to the walls: nothing between the lens and the family
+  bx(4.4, 1.3, 0.9, -1.8, 0.65, -4.0, crateW); bx(4.6, 0.08, 1.0, -1.8, 1.32, -4.0, tableW); bx(1.1, 2.6, 1.0, -4.0, 1.3, -2.6, S_(0x55625a, 0.55));   // wooden counter + a rusty dead fridge
+  bx(0.7, 0.06, 0.5, -1.0, 1.37, -4.0, S_(0x8a8a8a, 0.35));                                           // sink basin
+  // shelves of supplies on the back wall: cans, jars, water jugs, a first-aid box
+  const canC = [0xb83a2a, 0x2f6a3a, 0xd8a040, 0x3a5a8a, 0xc8c0b0, 0x8a3a6a];
+  for (const y of [2.2, 2.75, 3.3]) { bx(4.2, 0.06, 0.4, -1.6, y, -4.22, trim);
+    for (let i = 0; i < 9; i++) { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.18, 12), S_(canC[(i * 7 + Math.round(y * 10)) % canC.length], 0.5)); c.position.set(-3.5 + i * 0.42 + (y * 13 % 0.2), y + 0.12, -4.2); c.castShadow = true; kitchen.add(c); } }
+  for (let i = 0; i < 3; i++) { const j = bx(0.28, 0.42, 0.28, -3.9 + i * 0.36, 0.21, -3.2, new THREE.MeshStandardMaterial({ color: 0x5a8ab8, roughness: 0.2, transparent: true, opacity: 0.75 })); }   // water jugs
+  { const fa = bx(0.4, 0.28, 0.12, 0.8, 2.9, -4.32, S_(0xeeeeee, 0.5)); const cr = bx(0.06, 0.18, 0.01, 0.8, 2.9, -4.255, S_(0xc02020)); const cr2 = bx(0.18, 0.06, 0.01, 0.8, 2.9, -4.255, S_(0xc02020)); }
+  // crates, a backpack, a bat by the door, a rug, a map and a tally calendar on the wall
+  for (const [x, y, z, w] of [[3.6, 0.3, -3.8, 0.6], [3.6, 0.85, -3.8, 0.5], [3.0, 0.3, -3.9, 0.6], [-3.9, 0.3, 3.7, 0.6]]) bx(w, w, w, x, y, z, crateW);
+  bx(0.45, 0.6, 0.3, 2.6, 0.35, 3.9, S_(0x3a4a2a, 0.9)); bx(0.35, 0.25, 0.1, 2.6, 0.32, 4.07, S_(0x2a3a20, 0.9));     // backpack
+  { const bat = bx(0.07, 1.0, 0.07, 4.25, 0.55, 2.2, S_(0x8a6a3a, 0.5)); bat.rotation.z = 0.25; }
+  { const rug = bx(3.2, 0.02, 2.4, 0, 0.11, 0, S_(0x6a2e24, 0.95)); rug.receiveShadow = true; }
+  const paper = (w, h, draw, x, y, z, ry) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: canvasTex(256, Math.round(256 * h / w), draw), roughness: 0.9 })); m.position.set(x, y, z); m.rotation.y = ry; kitchen.add(m); };
+  paper(1.2, 0.8, (g) => { g.fillStyle = '#d8c8a0'; g.fillRect(0, 0, 256, 171); g.strokeStyle = '#6a5a40'; g.lineWidth = 3; for (let i = 0; i < 7; i++) { g.beginPath(); g.moveTo(0, 20 + i * 22); g.lineTo(256, 30 + i * 18); g.stroke(); } g.strokeStyle = '#c02a2a'; g.lineWidth = 5; g.beginPath(); g.arc(170, 80, 22, 0, 6.3); g.stroke(); }, -4.38, 2.3, 1.2, PI / 2);   // street map, the school circled
+  paper(0.6, 0.8, (g) => { g.fillStyle = '#e8e0cc'; g.fillRect(0, 0, 256, 341); g.strokeStyle = '#333'; g.lineWidth = 4; for (let i = 0; i < 24; i++) { const x = 20 + (i % 6) * 38, y = 30 + Math.floor(i / 6) * 70; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 24, y + 40); g.moveTo(x + 24, y); g.lineTo(x, y + 40); g.stroke(); } }, -4.38, 2.4, -1.0, PI / 2);   // days crossed off
+  // chalk boxes + a lantern on the table, candles on the counter
+  bx(0.3, 0.08, 0.16, 0.9, 1.3, 0.45, S_(0xe8e4d8, 0.8)); for (let i = 0; i < 4; i++) bx(0.03, 0.03, 0.12, 0.8 + i * 0.06, 1.36, 0.45, S_(0xf4f2ea, 0.9));
+  { const ln = new THREE.Group(); ln.position.set(-0.45, 1.26, -0.45); kitchen.add(ln); KL.lan = ln; const fr = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 0.3, 8), new THREE.MeshStandardMaterial({ color: 0xffd8a0, emissive: 0xffb860, emissiveIntensity: 0.9, transparent: true, opacity: 0.85 })); fr.position.y = 0.17; ln.add(fr);
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.12, 0.06, 8), S_(0x2a2a2a, 0.4)); cap.position.y = 0.35; ln.add(cap); const ll = new THREE.PointLight(0xffb870, 3, 4, 2); ll.position.y = 0.2; ln.add(ll); }
+  for (const x of [-3.2, -2.9]) { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.18, 8), new THREE.MeshStandardMaterial({ color: 0xf0e8d0, emissive: 0xffd090, emissiveIntensity: 0.25 })); c.position.set(x, 1.45, -3.8); kitchen.add(c); }
+  for (let i = 0; i < 3; i++) { const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.13, 0.14, 12), S_(0x4a4a4a, 0.35)); pot.position.set(-3.2 + i * 0.5, 2.0, -4.3); kitchen.add(pot); }
   // the radio on the table
   const rad = new THREE.Group(); rad.position.set(0.3, 1.26, -0.1); kitchen.add(rad); KL.radio = rad;
   const rb = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.36, 0.24), S_(0x6a3a22, 0.5)); rb.position.y = 0.18; rb.castShadow = true; rad.add(rb);
@@ -539,7 +585,7 @@ const KL = { lamp: null, win: null };
   for (const x of [0.1, 0.2]) { const k = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.03, 12), S_(0x222222, 0.4)); k.rotation.x = PI / 2; k.position.set(x, 0.1, 0.13); rad.add(k); }
   const ant = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.6, 6), S_(0xaaaaaa, 0.3)); ant.position.set(0.22, 0.6, 0); ant.rotation.z = -0.35; rad.add(ant);
   // Mom's lunch bag with the red heart (flashback)
-  const bag = new THREE.Group(); bag.position.set(-0.6, 1.26, 0.2); kitchen.add(bag); KL.bag = bag;
+  const bag = new THREE.Group(); bag.position.set(-0.05, 1.26, -0.45); kitchen.add(bag); KL.bag = bag;
   const bm = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.42, 0.2), S_(0xb8925e, 0.95)); bm.position.y = 0.21; bm.castShadow = true; bag.add(bm);
   const fold = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.06, 0.12), S_(0xa8824e, 0.95)); fold.position.set(0, 0.44, 0.03); fold.rotation.x = -0.4; bag.add(fold);
   const hrt = chalkDrawing('heart', { size: 0.3, color: '#d8332e', seed: 4 }); hrt.rotation.set(0, 0, 0); hrt.position.set(0, 0.21, 0.102); bag.add(hrt);
@@ -592,6 +638,10 @@ const BLOCKB = [...T.houses.map(h => h.group), ...east.children.filter(o => o.ty
 const blocked = (p) => BLOCKB.some(b => b.containsPoint(p));
 const SC = V(166, 0, -14), SR = 6.0;                                        // the giant red circle
 const redRing = chalkRing(SR, { color: '#d8332e', width: 0.32, wobble: 0.05, seed: 21 }); redRing.position.set(SC.x, 0.032, SC.z); scene.add(redRing);
+// v4.2 (Harish F2823/3079/3156: "the red circle is not complete"): seen at a low angle the textured chalk band faded out (its mip-mapped alpha fell
+// under alphaTest), so a solid red band of real geometry now runs under it: the ring reads complete from every camera
+{ const g = new THREE.RingGeometry(SR - 0.12, SR + 0.12, 400, 1), m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0xb83a30, roughness: 1, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
+  m.rotation.x = -PI / 2; m.position.set(SC.x, 0.028, SC.z); m.receiveShadow = true; redRing.add(m); m.position.set(0, 0, -0.004); m.rotation.x = 0; }
 const DR4 = chalkDrawing('mfamily', { size: 3.6, color: '#d8332e', seed: 23 }); DR4.position.set(SC.x, 0.036, SC.z + 0.8); scene.add(DR4);
 const ARROWS = []; for (const [x, z, r] of [[9, 3.0, 0], [24, -1.5, 0], [40, 2.0, 0.05], [56, -1.0, 0], [72, 1.6, 0], [90, -0.5, 0], [106, 2.2, 0], [122, -0.8, 0], [138, 0.6, 0], [152, -1.2, 0.5], [160, -4.2, 1.2]]) {
   const a = chalkDrawing('arrow', { size: 1.6, color: '#d8332e', seed: 30 + ARROWS.length }); a.position.set(x, surfaceY(x, z, 0.8) + 0.012, z); a.rotation.z = r; scene.add(a); ARROWS.push(a); }
@@ -605,9 +655,16 @@ const schoolSp = []; { let s = 12; const r = () => (s = (s * 16807) % 2147483647
   for (const [n, off, jit] of [[32, 0.55, 0.25], [30, 1.65, 0.3], [28, 2.75, 0.35]]) for (let k = 0; k < n; k++) { const a = (k + r() * 0.6) / n * 2 * PI, rr_ = SR + off + r() * jit;
     const x = SC.x + Math.cos(a) * rr_, z = SC.z + Math.sin(a) * rr_; if (z < -23 || x < 152) continue; schoolSp.push([x, z, Math.atan2(SC.x - x, SC.z - z) + (r() - 0.5) * 0.3]); } }
 const SCHOOL = placeCrowd(zp, spaced(schoolSp), { seedC: 10 }); SCHOOL.forEach(c => { c.kind = 'school'; scene.add(c.root); CROWD.push(c); });
+// v4.2 (Harish F3197: "show the zombies face to face, growling, face expressions on the ones in front"): the front ring gets its own face textures
+const GROWL = SCHOOL;
+GROWL.forEach(c => { c.fm = []; c.root.traverse(o => { if (o.isMesh && /^Face/.test(o.name) && o.material && o.material.map) { o.material = o.material.clone(); o.material.map = o.material.map.clone(); c.fm.push(o); } });
+  c.f0 = c.fm.length ? c.fm[0].material.map.offset.clone() : null; });
+const GROWL_SEQ = [2, 2, 0, 2, 7, 2, 1, 2];   // angry teeth, jaw open/shut: a growl cycle
+function growlFaces(on, t) { for (const c of GROWL) { if (!c.f0) continue; const cell = GROWL_SEQ[Math.floor(t * 5 + c.ph * 3) % GROWL_SEQ.length];
+  for (const o of c.fm) on ? o.material.map.offset.set((cell % 4) * 0.25, Math.floor(cell / 4) * 0.5) : o.material.map.offset.copy(c.f0); } }
 const schoolFar = []; { let s = 19; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
   for (let i = 0; i < 900; i++) { const x = 151 + r() * 45, z = -26 + r() * 34; if (Math.hypot(x - SC.x, z - SC.z) < SR + 3.3 || (z < -26.5)) continue; schoolFar.push([x, z, Math.atan2(SC.x - x, SC.z - z) + (r() - 0.5) * 0.8]); } }
-const HORDE2 = massCrowd(scene, spaced(schoolFar), { seedC: 31 });
+const HORDE2 = massCrowd(scene, spaced(schoolFar), { seedC: 31, still: true });   // the school ring holds still at the red line
 const momWalkZ = (k) => lerp(SC.z + SR + 6.5, SC.z + SR + 0.5, k);          // Mom comes in from the south side (the road side) of the circle
 function resetPlaces() {
   for (const m of Object.values(DR)) { m.visible = false; m.material.clippingPlanes = null; m.material.opacity = 1; }
@@ -703,19 +760,20 @@ add(S(26), 'street', 'day', '"Trying to scare us." Dad walks back to the house; 
   cm(V(0.8, 1.6, lineZ + 0.9), V(0.6, 1.55, lineZ + 0.7), V(0.2, 1.0, IN(0.4, 2.2)), V(0.4, 1.0, IN(0.6, 2.4)), 46, u); }, jake);
 add(S(27), 'street', 'day', '"But the next morning, there was another one." crane down from the roof to the line', (t, u) => {
   clearSpot(1.3); DR.heart.visible = u > 0.0; put(jake, 0.9, IN(0.9, 1.0), 0.15, { ...CLIPS.idle(t), Head: [0.45, 0, 0] }, u > 0.55 ? 'shocked' : 'neutral');
-  cm(V(0.0, 16, OH.z + 4), V(0.3, 3.6, IN(0.3, 2.6)), V(0.5, 0, lineZ + 2), V(1.2, 0.2, OUT(1.3)), 50, u); }, jake);
+  // v4.2 (Harish F1336-1360: the house hid Jake): a drone that comes down from high over the street, Jake, the line, the heart and the zombies all in view
+  cm(V(1.4, 15, OUT(1.0) + 8.5), V(1.2, 6.2, OUT(1.0) + 5.2), V(0.9, 0, IN(0.9, 0.4)), V(1.0, 0.3, lineZ + 0.2), 50, u); }, jake);
 add(S(28), 'street', 'day', '"A heart with a smiley face." top-down insert', (t, u) => {
   DR.heart.visible = true; clearSpot(1.3, 1.9); const p = DR.heart.position; camAt(V(p.x, lerp(2.4, 2.1, u), p.z), p, 46, { up: V(Math.sin(0.1 - 0.2 * u), 0, -Math.cos(0.1 - 0.2 * u)), clear: false }); });
 add(S(29), 'kitchen', 'warmflash', '"Mom used to draw that on my lunch bags." flashback: Mom hands Jake his lunch bag', (t, u) => {
-  kitchen.visible = true; const b = KL.bag.position;
-  put(mom, KX - 0.9, KZ + 1.1, 2.12, { ...CLIPS.idle(t), RightArm: [-1.1, 0, -0.2] }, 'happy'); put(jake, KX + 0.4, KZ + 0.3, -1.02, CLIPS.idle(t), 'happy');
-  camK(mix(V(2.4, 1.8, 3.1), V(2.1, 1.75, 2.8), ease(u)), V(-0.5, 1.2, 0.9), 44); }, mom);
+  kitchen.visible = true; KL.bag.visible = true; KL.radio.visible = KL.lan.visible = false; const b = KL.bag.position;
+  put(mom, KX - 0.7, KZ - 2.2, 1.05, { ...CLIPS.idle(t), RightArm: [-1.1, 0, -0.2] }, 'happy'); put(jake, KX + 0.65, KZ - 2.2, -1.05, CLIPS.idle(t), 'happy');   // v4.2: both in front of the table, never inside it
+  camK(mix(V(0.3, 2.7, 4.3), V(0.2, 2.6, 4.05), ease(u)), V(0, 1.1, -2.0), 54); }, mom);   // long over the table: Mom and Jake by the counter   // v4.2: wide enough for Mom AND Jake in the new wooden room
 add(Wd(29, 7), 'kitchen', 'warmflash', '"lunch bags." insert: the paper bag with the red heart', (t, u) => {
-  kitchen.visible = true; const b = KL.bag.position; camK(V(b.x + 0.05, b.y + 0.32, b.z + lerp(1.15, 0.95, u)), V(b.x, b.y + 0.22, b.z), 40); });
+  kitchen.visible = true; KL.bag.visible = true; KL.radio.visible = KL.lan.visible = false; const b = KL.bag.position; camK(V(b.x + 0.05, b.y + 0.32, b.z + lerp(1.15, 0.95, u)), V(b.x, b.y + 0.22, b.z), 40); });
 
 // P5 3 AM (S30-S42), night
 add(S(30), 'street', 'night', '"So that night, I stayed up" Jake at his upstairs window, the house at night', (t, u) => {
-  atWindow(jake, 'stare'); cm(V(WIN.x + 3, 3.0, WIN.z + 9), V(WIN.x + 2.2, 4.0, WIN.z + 6.5), V(WIN.x, WIN.y - 0.8, WIN.z), V(WIN.x, WIN.y - 0.3, WIN.z), 44, u, { clear: false }); }, jake);
+  atWindow(jake, 'stare'); cm(V(WIN.x + 3, 3.0, WIN.z + 9), V(WIN.x + 2.0, 3.2, WIN.z + 8.0), V(WIN.x, WIN.y - 0.8, WIN.z), V(WIN.x, WIN.y - 0.7, WIN.z), 44, u, { clear: false }); }, jake);
 add(Wd(30, 6), 'street', 'night', '"and watched from the window." over his shoulder through the window frame at the line', (t, u) => {
   
   cm(V(WIN.x + 0.4, WIN.y + 0.9, WIN.z + 1.7), V(WIN.x + 0.45, WIN.y + 0.85, WIN.z + 1.8), V(0.5, 0, lineZ + 1), V(0.5, 0, lineZ + 1.4), 52, u, { clear: false }); });
@@ -751,19 +809,21 @@ add(S(38), 'street', 'night', '"Every night it came back." from the window: she 
   clearSpot(-1.4, 1.8); DR.school.visible = true; const x = 3.9, z = lerp(OUT(x, 4), OUT(x, 0.8), u); put(momZ, x, z, PI, zwalk(t * 1.4), 4); clearSpot(3.9, 1.8);
   winGroup.visible = true; camAt(V(WIN.x + 0.8, WIN.y + 0.6, WIN.z + 2.0), V(3.9, 0.8, z), 48, { clear: false }); }, momZ);
 add(S(39), 'street', 'night', '"Every night it drew something new." Jake at the window, watching', (t, u) => {
-  DR.school.visible = true; atWindow(jake, 'determined'); cm(V(WIN.x - 2.0, WIN.y - 1.6, WIN.z + 4.6), V(WIN.x - 1.6, WIN.y - 1.3, WIN.z + 4.0), V(WIN.x, WIN.y, WIN.z), V(WIN.x, WIN.y, WIN.z), 40, u, { clear: false }); }, jake);
-const insert = (m, u, a0 = 0.1) => { m.visible = true; clearSpot(m.position.x, 1.9); const p = m.position, a = lerp(a0, -a0, u); camAt(V(p.x, lerp(2.5, 2.2, u), p.z), p, 46, { up: V(Math.sin(a), 0, -Math.cos(a)), clear: false }); };
+  DR.school.visible = true; atWindow(jake, 'determined'); cm(V(WIN.x - 2.8, 2.4, WIN.z + 10.5), V(WIN.x - 2.3, 2.6, WIN.z + 9.6), V(WIN.x, WIN.y - 1.0, WIN.z), V(WIN.x, WIN.y - 0.9, WIN.z), 44, u, { clear: false }); }, jake);   // v4.2 (Harish F1931): wide on the whole house front, so the porch reads as a porch, no dark slab in the corner
+// v4.2 (Harish F1992-2045: "a wider shot, not those things covering the screen"): a high three-quarter look, the drawing small on the road with the line and the street round it
+const insert = (m, u, a0 = 0.1) => { m.visible = true; clearSpot(m.position.x, 2.6); const p = m.position, a = lerp(a0, -a0, u);
+  camAt(V(p.x + lerp(-0.6, 0.6, u) + Math.sin(a), lerp(6.4, 5.8, u), p.z + 3.6), V(p.x, 0, p.z - 0.3), 50, { clear: false }); };
 add(S(40), 'street', 'night', '"A school."', (t, u) => insert(DR.school, u));
 add(S(41), 'street', 'night', '"A roof."', (t, u) => insert(DR.roof, u, -0.1));
 add(S(42), 'street', 'night', '"An arrow." it points down the street, east', (t, u) => insert(DR.arrow, u, 0.08));
 
 // P6 THE STORM (S43-S48)
 add(S(43), 'kitchen', 'rain', '"Then the radio said a storm was coming." push-in on the radio', (t, u) => {
-  kitchen.visible = true; KL.bag.visible = false; const r = KL.radio.position; camK(V(r.x + lerp(0.9, 0.6, u), r.y + 0.35, r.z + lerp(1.3, 0.95, u)), V(r.x, r.y + 0.18, r.z), 40); });
+  kitchen.visible = true; KL.bag.visible = false; KL.radio.visible = KL.lan.visible = true; const r = KL.radio.position; camK(V(r.x + lerp(2.6, 2.2, u), r.y + 0.95, r.z + lerp(3.2, 2.7, u)), V(r.x - 0.3, r.y + 0.1, r.z - 0.4), 50); });   // v4.2: wider, the radio on the table in the room
 add(Wd(43, 5), 'kitchen', 'rain', '"a storm was coming." the family around the table, listening', (t, u) => {
-  kitchen.visible = true; KL.bag.visible = false;
-  put(dad, KX - 0.6, KZ - 1.3, 0.2, { ...CLIPS.idle(t), Head: [0.3, 0, 0] }, 'worried'); put(jake, KX + 1.5, KZ - 0.2, -1.4, CLIPS.idle(t), 'worried'); put(mia, KX - 1.6, KZ + 0.4, 1.3, CLIPS.idle(t + 1), 'scared');
-  camK(mix(V(2.8, 2.2, 3.4), V(2.4, 2.1, 3.0), ease(u)), V(-0.2, 1.2, -0.3), 46); }, dad);
+  kitchen.visible = true; KL.bag.visible = false; KL.radio.visible = KL.lan.visible = true;
+  put(dad, KX, KZ - 1.35, 0, { ...CLIPS.idle(t), Head: [0.3, 0, 0] }, 'worried'); put(jake, KX + 1.45, KZ - 0.95, -0.35, CLIPS.idle(t), 'worried'); put(mia, KX - 1.45, KZ - 0.95, 0.35, CLIPS.idle(t + 1), 'scared');
+  camK(mix(V(0, 2.5, 4.3), V(0, 2.35, 4.0), ease(u)), V(0, 1.25, -0.7), 60); }, dad);   // v4.2: the family behind the table, faces to the lens
 add(S(44), 'street', 'storm', '"The biggest rain in years." drone: storm clouds rolling over the ruined city', (t, u) => {
   cm(V(-40, 45, 26), V(-30, 38, 22), V(40, 5, -30), V(44, 6, -32), 58, u, { clear: false }); });
 add(S(45), 'street', 'storm', '"Every chalk line in town would be gone by midnight." top-down over the loops', (t, u) => {
@@ -855,6 +915,7 @@ add(S(63), 'school', 'storm', '"Dad. Me. Mia. And Mom." top-down pan along the f
   camAt(V(x, 2.9, DR4.position.z + 0.05), V(x, 0, DR4.position.z), 50, { up: V(0, 0, -1), clear: false }); });
 add(S(67), 'school', 'storm', '"We jumped inside." side: they leap the red line', (t, u) => {
   const k = clamp01(u * 1.1), z = lerp(SOUTH + 1.2, SOUTH - 1.6, ease(k)), j = CLIPS.jump(k * 0.8);
+  for (const c of SCHOOL) { const a = Math.atan2(c.home[1] - SC.z, c.home[0] - SC.x); c.root.position.x = c.home[0] + Math.cos(a) * 2.2; c.root.position.z = c.home[1] + Math.sin(a) * 2.2; }   // v4.2 (Harish F3156): the horde is still 2 m back (where S68's rush starts), nobody jumps through a zombie
   dadCarries(165.5, z, PI, { ...carry(t), LeftLeg: j.LeftLeg, RightLeg: j.RightLeg, bob: Math.max(0, j.bob) }, t, 'scared');
   put(jake, 164.4, z + 0.25, PI, j, 'scared', 0);
   cm(V(166.6, 1.3, SC.z - 1.2), V(166.5, 1.25, SC.z - 0.9), V(165.2, 1.0, SOUTH + 0.6), V(165.2, 1.0, SOUTH), 50, u, { clear: false }); }, jake);
@@ -863,7 +924,10 @@ const inCircle = (t, faces = ['determined', 'scared', 'scared'], hd = 0) => { pu
 add(S(68), 'school', 'storm', '"The zombies stopped." the horde rushes in and stops dead at the line', (t, u) => {
   inCircle(t); for (const c of SCHOOL) { const back = (1 - ease(clamp01(u * 1.6))) * 2.2, a = Math.atan2(c.root.position.z - SC.z, c.root.position.x - SC.x);
     c.root.position.x = c.home[0] + Math.cos(a) * back; c.root.position.z = c.home[1] + Math.sin(a) * back; }
-  cm(V(163, 0.6, SAFE_Z + 0.2), V(163.2, 0.6, SAFE_Z + 0.4), V(166, 1.0, SOUTH + 2), V(166, 1.0, SOUTH + 2), 52, u, { clear: false }); }, jake);
+  const e = ease(u); for (const c of GROWL) if (c.root.visible && Math.hypot(c.home[0] - SC.x, c.home[1] - SC.z) < SR + 1.3) { const k = Math.sin((t + c.ph) * 9) * 0.06, P_ = c.parts;   // growling at the line: arms low, heads jerking forward
+    P_.LeftArm.rotation.set(-0.85 + k, 0, 0.35); P_.RightArm.rotation.set(-0.8 - k, 0, -0.35); P_.Torso.rotation.set(0.24, 0, 0); P_.Head.rotation.set(-0.1 + 0.06 * Math.sin((t + c.ph) * 11), 0, 0.15 * Math.sin(c.ph * 3)); }
+  camAt(mix(V(167.0, 1.35, -12.1), V(167.5, 1.3, -11.7), e), V(171.4, 1.5, -9.2), 50, { clear: false }); }, jake);   // v4.2: face to face with the front row, growling at the line
+SH2[SH2.length - 1].noglide = true;   // a hard cut into the face-to-face (the glide swept past Mia)
 add(S(69), 'school', 'storm', '"Hundreds of them." drone pull-up: the ring and the yard full of them', (t, u) => {
   inCircle(t); const e = ease(u); camAt(V(SC.x + lerp(-2, 2, e), 4.15, SC.z - 6.8), V(SC.x + lerp(-1, 1, e), 0, SC.z + 5), 72, { clear: false }); });
 add(S(70), 'school', 'storm', '"Right at the edge." feet at the red line', (t, u) => {
@@ -922,7 +986,7 @@ add(S(80), 'street', 'dawn', '"We made it through the storm." sunrise drone down
   cm(V(-50, 26, 30), V(-38, 20, 24), V(20, 0, -6), V(24, 0, -8), 54, u, { clear: false }); });
 add(S(81), 'street', 'dawn', '"Now Mia draws with red chalk." Mia drawing in red inside our circle', (t, u) => {
   miaStickMat.color.setHex(0xd8332e); put(mia, -1.5, IN(-1.5, 2.0), 0.2, drawing(t, 1.7), 'happy'); reveal(DR.fam, 1, 1.5); DR.fam.material.color.setHex(0xffffff);
-  cm(V(1.8, 1.6, IN(1.8, 3.4)), V(1.5, 1.5, IN(1.5, 3.2)), V(-1.2, 0.4, IN(-1.2, 1.6)), V(-1.2, 0.35, IN(-1.2, 1.6)), 50, u); }, mia);
+  cm(V(-0.4, 2.6, lineZ + 3.6), V(-0.5, 2.45, lineZ + 3.2), V(-1.2, 0.45, IN(-1.2, 1.7)), V(-1.2, 0.45, IN(-1.2, 1.7)), 50, u); }, mia);   // v4.2 (Harish F3863 ground flicker): from the street side, higher: her face, the drawing, the house behind; no grazing look over the lawn
 add(S(82), 'street', 'dawn', '"And every morning," the family comes out of the door', (t, u) => {
   // Harish v3: no legs through the porch steps: they are already down on the path, walking out from the foot of the steps
   put(dad, DOOR.x - 0.4, lerp(DOOR.z + 1.5, DOOR.z + 3.0, u), -0.15, CLIPS.walk(t), 'happy');
@@ -1026,7 +1090,7 @@ function update2(t) {
   CLEAR_SINK = new Set(); stage2(t, sh, u); CLEAR_SINK = null;
   applyPull(sh, sh.plan.k); applyGlide(sh, t); applyHides(sh.plan);
   const P = sh.place;
-  if ((sh.mood === 'storm' && t >= S(47)) || sh.mood === 'rain') RAIN.go(t, camera.position, { R: P === 'school' ? 20 : 16 });
+  if (P !== 'kitchen' && ((sh.mood === 'storm' && t >= S(47)) || sh.mood === 'rain')) RAIN.go(t, camera.position, { R: P === 'school' ? 20 : 16 });
   faceLight(sh.hero, sh.mood === "night" || sh.mood === "storm" ? { k: 24, r: 22 } : {});
   for (const c of sticks.keys()) if (!(c === momZ && sh.t0 >= Wd(78, 8))) holdStick(c);
   cullNearGrass();
@@ -1052,8 +1116,9 @@ function stage2(t, sh, u) {
     if (any) for (const m of HORDE2.meshes) m.instanceMatrix.needsUpdate = true; }
   ourRing.prog.value = 1; ourRing.start.value = 0; ourRing.gapW.value = 0; gapRing.gapW.value = 0;
   if (sh.mood === 'storm' && t >= S(47)) RAIN.go(t, camera.position);
-  if (sh.mood === 'rain') RAIN.go(t, camera.position);
+  if (sh.mood === 'rain' && sh.place !== 'kitchen') RAIN.go(t, camera.position);   // v4.2: no rain falling indoors
   sticks.set(momZ, redStick); redStick.scale.setScalar(1.6);   // a chalk stick big enough to read at long-shot distance
+  growlFaces(P === 'school' && t >= S(68) && t < S(71), t);
   sh.run(t, u);
   groundAll(PEOPLE2); groundCrowd();   // v4.1: nobody sinks into the floor
 }

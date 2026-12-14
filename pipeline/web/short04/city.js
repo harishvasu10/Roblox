@@ -139,7 +139,7 @@ const SKIN = [0x8ba6b8, 0x92a898, 0x9aa9b4, 0x86a0a6, 0x9fb0a4, 0x8a9cae];   // 
 const SHIRT = [0x6e4a44, 0x45505c, 0x5a5e44, 0x77746c, 0x9c937c, 0xa8a848, 0xb5b0a2, 0x2e3644, 0x4c5638, 0x5e4a3a, 0x6a5a62, 0x5a6670];   // faded, dusty
 const PANTS = [0x2e3640, 0x3b3128, 0x4a4a48, 0x2a2c2e, 0x5e5646, 0x343c30];
 
-export function massCrowd(scene, spots, { seedC = 11 } = {}) {
+export function massCrowd(scene, spots, { seedC = 11, still = false } = {}) {
   let s = seedC; const rr = () => (s = (s * 16807) % 2147483647) / 2147483647;
   const G = partGeos(), N = spots.length, cloth = clothTex();
   const mk = (geo, mat) => { const im = new THREE.InstancedMesh(geo, mat, N); im.castShadow = true; im.receiveShadow = true; im.frustumCulled = false; scene.add(im); return im; };
@@ -154,10 +154,14 @@ export function massCrowd(scene, spots, { seedC = 11 } = {}) {
     info.push({ x, z, hd, k: 0.92 + rr() * 0.16, ph: rr() * 10, sp: 0.7 + rr() * 0.6, lean: 0.08 + rr() * 0.2, tilt: (rr() - 0.5) * 0.25 });
   });
   const o = new THREE.Object3D();
+  // v4.2 (Harish: no treadmill walking): every herd really wanders to and fro along its heading; neighbours share a phase so a herd moves together
+  const DW = 0.28, DA = 1.0;
+  function drift(p, t) { if (still) return { dx: 0, dz: 0, turn: 0, a: 0 }; const th = DW * t + 0.09 * p.x + 0.13 * p.z, d = DA * p.k * Math.sin(th), v = Math.cos(th), x = Math.max(0, Math.min(1, (0.3 - v) / 0.6));
+    return { dx: Math.sin(p.hd) * d, dz: Math.cos(p.hd) * d, turn: Math.PI * x * x * (3 - 2 * x), a: Math.abs(v) }; }
   function update(t) {
-    for (let i = 0; i < N; i++) { const p = info[i], w = (t + p.ph) * p.sp;
-      o.position.set(p.x, 0.5 * U * p.k * Math.sin(0.24 + p.lean + 0.05) + 0.02 * Math.abs(Math.sin(w * 2.4)), p.z);   // v4.1: lift so the tilted feet never dip into the road
-      o.rotation.set(p.lean + 0.04 * Math.sin(w * 1.3), p.hd + 0.12 * Math.sin(w * 0.6), p.tilt + 0.06 * Math.sin(w * 2.4), 'YXZ');
+    for (let i = 0; i < N; i++) { const p = info[i], w = (t + p.ph) * p.sp, m = drift(p, t);
+      o.position.set(p.x + m.dx, 0.5 * U * p.k * Math.sin(0.24 + p.lean + 0.05) + 0.02 * Math.abs(Math.sin(w * 2.4)), p.z + m.dz);   // v4.1: lift so the tilted feet never dip into the road
+      o.rotation.set(p.lean + 0.04 * Math.sin(w * 1.3), p.hd + m.turn + 0.12 * Math.sin(w * 0.6), p.tilt + 0.06 * Math.sin(w * 2.4) * (0.4 + 0.6 * m.a), 'YXZ');
       o.scale.setScalar(p.k); o.updateMatrix();
       head.setMatrixAt(i, o.matrix); torso.setMatrixAt(i, o.matrix); arms.setMatrixAt(i, o.matrix); legs.setMatrixAt(i, o.matrix); }
     for (const m of [head, torso, arms, legs]) m.instanceMatrix.needsUpdate = true;
@@ -165,11 +169,11 @@ export function massCrowd(scene, spots, { seedC = 11 } = {}) {
   // v4.1 (Harish F2570: "their body is passing through the zombies"): zombies near a runner step aside to keep R metres clear
   let lastT = 0; const _u = update; function update2(t) { lastT = t; _u(t); }
   function push(pts, R = 1.25) { let any = false;
-    for (let i = 0; i < N; i++) { const p = info[i]; let px = p.x, pz = p.z, moved = false;
+    for (let i = 0; i < N; i++) { const p = info[i], m0 = drift(p, lastT); let px = p.x + m0.dx, pz = p.z + m0.dz, moved = false;
       for (const q of pts) { const dx = px - q.x, dz = pz - q.z, d = Math.hypot(dx, dz); if (d < R) { const k = (R - d) / (d || 1e-3); px += dx * k; pz += dz * k; moved = true; } }
       if (!moved) continue; any = true; const w = (lastT + p.ph) * p.sp;
       o.position.set(px, 0.5 * U * p.k * Math.sin(0.24 + p.lean + 0.05) + 0.02 * Math.abs(Math.sin(w * 2.4)), pz);
-      o.rotation.set(p.lean + 0.04 * Math.sin(w * 1.3), p.hd + 0.12 * Math.sin(w * 0.6), p.tilt + 0.06 * Math.sin(w * 2.4), 'YXZ'); o.scale.setScalar(p.k); o.updateMatrix();
+      o.rotation.set(p.lean + 0.04 * Math.sin(w * 1.3), p.hd + m0.turn + 0.12 * Math.sin(w * 0.6), p.tilt + 0.06 * Math.sin(w * 2.4), 'YXZ'); o.scale.setScalar(p.k); o.updateMatrix();
       head.setMatrixAt(i, o.matrix); torso.setMatrixAt(i, o.matrix); arms.setMatrixAt(i, o.matrix); legs.setMatrixAt(i, o.matrix); }
     if (any) for (const m of [head, torso, arms, legs]) m.instanceMatrix.needsUpdate = true; }
   update2(0);
