@@ -9,6 +9,10 @@ What the reference faces have that ours did not:
 Same 4 x 2 layout and meaning as before, so the page only swaps the file:
   0 droopy  1 droopy_left  2 snarl  3 blank  4 mom_soft  5 mom_down  6 mom_tear  7 socket
 Run: python tools/make_faces_zombie_ref.py  -> assets/faces_zombie_ref.png
+
+v5 (Harish 2026-12-14 13:07 IST, 7 more SensBlox frames: "exactly copy these zombies"): the lids are the SKIN (transparent
+here, so the head colour shows) under a thick black lid line, no grey rings, tiny pupils, and much bigger mouths: black
+inside, a close row of big white top teeth (a few bottom teeth on the screamers), almost no tongue.
 """
 import math
 from pathlib import Path
@@ -20,14 +24,14 @@ C = 512 * SS
 ASSETS = Path(__file__).resolve().parent.parent / "assets"
 INK = (16, 14, 16, 255)
 WHITE = (246, 246, 240, 255)
-LID = (104, 116, 124, 255)
-RING = (60, 66, 74, 120)
-MOUTH = (30, 14, 16, 255)
-GUM = (92, 34, 38, 255)
-TOOTH = (238, 232, 206, 255)
+LID = (0, 0, 0, 0)                        # v5: the lid is the skin (transparent)
+RING = (40, 44, 52, 70)
+MOUTH = (14, 10, 12, 255)
+GUM = (52, 20, 24, 255)
+TOOTH = (244, 242, 232, 255)
 TEAR = (120, 190, 235, 255)
-K = 1.38
-OUT = 11                                  # outline width in cell px (Harish: thick outlines)
+K = 1.72                                   # v5: features fill the face like the refs (was 1.38)
+OUT = 14                                  # outline width in cell px (Harish: thick outlines)
 
 
 class Cell:
@@ -41,7 +45,7 @@ class Cell:
     def box(self, x0, y0, x1, y1):
         return [self.p(x0, y0), self.p(x1, y1)]
 
-    def eye(self, cx, cy, rx, ry, look=(0, 0), pupil=9, lid=0.3, lid_tilt=0.0, socket=False, ring=True):
+    def eye(self, cx, cy, rx, ry, look=(0, 0), pupil=9, lid=0.3, lid_tilt=0.0, socket=False, ring=False):
         d = self.d
         if ring:
             d.ellipse(self.box(cx - rx - 10, cy - ry + 30, cx + rx + 10, cy + ry + 22), fill=RING)
@@ -63,7 +67,7 @@ class Cell:
             if len(top) > 2:
                 xa, xb = min(x for x, _ in top), max(x for x, _ in top)
                 d.polygon([self.p(x, y) for x, y in top] + [self.p(xb, edge(xb)), self.p(xa, edge(xa))], fill=LID)
-                d.line([self.p(xa, edge(xa)), self.p(xb, edge(xb))], fill=INK, width=SS * 8)
+                d.line([self.p(xa, edge(xa)), self.p(xb, edge(xb))], fill=INK, width=SS * 15)
         d.ellipse(self.box(cx - rx, cy - ry, cx + rx, cy + ry), outline=INK, width=SS * OUT)
 
     def brow(self, cx, y, sx, kind):
@@ -118,27 +122,26 @@ class Cell:
             self.d.line([self.p(x - 3, cy - 12), self.p(x + 3, cy + 14)], fill=INK, width=SS * 6)
 
 
-EY, GAP = 214, 74
+EY, GAP = 206, 70
 
 
 def atlas(d):
-    c = Cell(d, 0)                                   # droopy: big left eye, small half-shut right eye, slanted open mouth
-    c.eye(256 - GAP - 4, EY, 50, 64, look=(-0.3, 0.2), pupil=9, lid=0.22, lid_tilt=0.06)
-    c.eye(256 + GAP + 2, EY + 8, 40, 50, look=(0.5, 0.3), pupil=8, lid=0.46, lid_tilt=-0.08)
-    c.mouth(cy=338, w=64, h=60, tilt=0.16, top_teeth=4, gap=2, seed=3)
-    c = Cell(d, 1)                                   # droopy left: both lids heavy, pupils off to the side, mouth hanging
-    c.eye(256 - GAP, EY + 4, 44, 56, look=(-0.9, 0.2), pupil=8, lid=0.42, lid_tilt=0.08)
-    c.eye(256 + GAP + 6, EY, 48, 62, look=(-0.6, 0.1), pupil=9, lid=0.30, lid_tilt=-0.04)
-    c.mouth(cy=342, w=56, h=56, tilt=-0.14, top_teeth=4, gap=1, seed=9)
-    c = Cell(d, 2)                                   # snarl / screamer: angry brows, wide eyes, huge mouth with top + bottom teeth
-    for sx, rx, ry in ((-1, 50, 60), (1, 46, 56)):
-        c.eye(256 + sx * GAP, EY + 6, rx, ry, look=(0, 0.25), pupil=8, lid=0.26, lid_tilt=sx * 0.12)
-        c.brow(256 + sx * GAP, EY - 72, sx, "angry")
-    c.mouth(cy=350, w=74, h=86, tilt=0.06, top_teeth=6, bottom_teeth=4, gap=4, seed=5)
-    c = Cell(d, 3)                                   # blank: white eyes, no pupils, lids, slack open mouth
-    c.eye(256 - GAP, EY, 48, 60, pupil=0, lid=0.34, lid_tilt=0.05)
-    c.eye(256 + GAP, EY + 6, 42, 52, pupil=0, lid=0.40, lid_tilt=-0.05)
-    c.mouth(cy=344, w=44, h=48, tilt=0.2, top_teeth=3, gap=1, seed=11)
+    c = Cell(d, 0)                                   # droopy: one big round eye, one half-shut, a big open mouth, top teeth
+    c.eye(256 - GAP - 4, EY, 48, 58, look=(-0.2, 0.1), pupil=7, lid=0.18, lid_tilt=0.08)
+    c.eye(256 + GAP + 2, EY + 6, 42, 50, look=(0.4, 0.2), pupil=6, lid=0.44, lid_tilt=-0.10)
+    c.mouth(cy=346, w=78, h=84, tilt=0.10, top_teeth=6, gap=-1, tongue=False, seed=3)
+    c = Cell(d, 1)                                   # tired: both lids heavy, pupils aside, mouth hanging wide open
+    c.eye(256 - GAP, EY + 4, 44, 54, look=(-0.8, 0.2), pupil=6, lid=0.42, lid_tilt=0.10)
+    c.eye(256 + GAP + 6, EY, 46, 56, look=(-0.6, 0.1), pupil=7, lid=0.34, lid_tilt=-0.06)
+    c.mouth(cy=350, w=70, h=88, tilt=-0.10, top_teeth=5, gap=3, tongue=False, seed=9)
+    c = Cell(d, 2)                                   # screamer: angry slanted lids, huge mouth, top + bottom teeth
+    for sx, rx, ry in ((-1, 48, 56), (1, 44, 52)):
+        c.eye(256 + sx * GAP, EY + 6, rx, ry, look=(0, 0.2), pupil=6, lid=0.34, lid_tilt=sx * 0.16)
+    c.mouth(cy=352, w=82, h=92, tilt=0.04, top_teeth=7, bottom_teeth=4, gap=-1, tongue=True, seed=5)
+    c = Cell(d, 3)                                   # blank: white eyes, no pupils, slack open mouth
+    c.eye(256 - GAP, EY, 46, 56, pupil=0, lid=0.36, lid_tilt=0.06)
+    c.eye(256 + GAP, EY + 6, 42, 50, pupil=0, lid=0.42, lid_tilt=-0.06)
+    c.mouth(cy=348, w=62, h=70, tilt=0.16, top_teeth=5, gap=2, tongue=False, seed=11)
     c = Cell(d, 4)                                   # mom soft: sad worried lids, gentle closed-ish mouth with one tooth
     for sx in (-1, 1):
         c.eye(256 + sx * GAP, EY, 46, 58, look=(0, 0.15), pupil=12, lid=0.32, lid_tilt=-sx * 0.07)
@@ -156,10 +159,10 @@ def atlas(d):
         cx = 256 + sx * (GAP + 28)
         c.d.ellipse(c.box(cx - 10, EY + 70, cx + 10, EY + 104), fill=TEAR, outline=INK, width=SS * 3)
     c.small_mouth(w=24, h=20, tooth=False)
-    c = Cell(d, 7)                                   # sunken socket: one dark socket, one small white eye, stitched mouth
-    c.eye(256 - GAP, EY + 2, 48, 58, look=(0.2, 0.1), socket=True)
-    c.eye(256 + GAP, EY + 4, 40, 50, look=(0.7, 0.2), pupil=7, lid=0.36, lid_tilt=-0.1)
-    c.mouth(cy=344, w=58, h=50, tilt=-0.18, top_teeth=5, gap=3, seed=13)
+    c = Cell(d, 7)                                   # socket: one black ringed socket with a pin pupil, one droopy eye, open mouth
+    c.eye(256 - GAP, EY + 2, 46, 56, look=(0.2, 0.1), socket=True, ring=True)
+    c.eye(256 + GAP, EY + 4, 40, 48, look=(0.6, 0.2), pupil=6, lid=0.40, lid_tilt=-0.12)
+    c.mouth(cy=350, w=64, h=74, tilt=-0.16, top_teeth=5, gap=3, tongue=False, seed=13)
 
 
 def main():

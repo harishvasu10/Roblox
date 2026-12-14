@@ -50,7 +50,7 @@ export function matteDetail(root, { zombie = false, shade = 1, roughness = 0.82 
     const m = o.material, nm = (m.name || '') + ' ' + (o.name || ''), k = kindOf(nm);
     const map = k === 'hair' ? hair() : k === 'skin' ? skin(zombie) : cloth(zombie);
     const col = m.color.clone().multiplyScalar(shade);
-    if (zombie && k === 'cloth') { const l = col.r * 0.3 + col.g * 0.55 + col.b * 0.15; col.lerp(new THREE.Color(l, l, l * 0.95), 0.35).lerp(new THREE.Color(0.2, 0.2, 0.19), 0.22); }   // faded, dusty (reference)
+    if (zombie && k === 'cloth') { const l = col.r * 0.3 + col.g * 0.55 + col.b * 0.15; col.lerp(new THREE.Color(l, l, l * 0.95), 0.3).lerp(new THREE.Color(0.56, 0.56, 0.54), 0.15); }   // v5: faded, dusty and LIGHT (Harish refs 2026-12-14)
     o.material = new THREE.MeshStandardMaterial({ color: col, map, roughness: k === 'hair' ? 0.6 : roughness, metalness: 0,
       emissive: m.emissive, emissiveIntensity: m.emissiveIntensity });
     o.material.name = m.name;

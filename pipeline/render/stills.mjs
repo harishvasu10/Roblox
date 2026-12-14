@@ -23,7 +23,7 @@ const page = await browser.newPage({ viewport: { width: Math.round(1080 * scale)
 page.on('console', m => console.log('[page]', m.text()));
 page.on('pageerror', e => console.log('[page error]', e.message));
 const qi = rest.indexOf('--query'); const extraQ = qi >= 0 ? rest[qi + 1] : '';
-await page.goto(`http://127.0.0.1:${server.address().port}/${page_}?headless=1&scale=${scale}${extraQ ? '&' + extraQ : ''}`);
+page.on('pageerror', e => console.error('PAGEERR', e.message)); await page.goto(`http://127.0.0.1:${server.address().port}/${page_}?headless=1&scale=${scale}${extraQ ? '&' + extraQ : ''}`);
 await page.waitForFunction(() => window.READY === true, null, { timeout: 180000 });
 await mkdir(outDir, { recursive: true });
 for (const f of frames) {

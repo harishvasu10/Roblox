@@ -22,8 +22,8 @@ import s4_zgear                     # noqa: E402
 
 P, BOOTS, S = c3.P, c3.BOOTS, bc.S
 Z1, Z2, Z3 = (0.56, 0.62, 0.66), (0.52, 0.60, 0.56), (0.62, 0.64, 0.66)   # zombie skins: blue-grey, grey-green, ash
-ZA, ZB, ZC = (0.40, 0.50, 0.57), (0.42, 0.51, 0.46), (0.47, 0.52, 0.56)   # v4: darker, like the reference horde
-DULL = [(0.30, 0.31, 0.33), (0.26, 0.24, 0.22), (0.22, 0.25, 0.30), (0.33, 0.30, 0.26)]
+ZA, ZB, ZC = (0.58, 0.66, 0.72), (0.60, 0.68, 0.64), (0.66, 0.69, 0.72)   # v5 (Harish 2026-12-14 refs): PALE blue-grey / grey-green / ash
+DULL = [(0.36, 0.37, 0.39), (0.32, 0.30, 0.27), (0.28, 0.32, 0.38), (0.40, 0.37, 0.32)]   # v5: faded, lighter
 OLD_SHOES = ((0.25, 0.23, 0.21), (0.18, 0.17, 0.16))
 
 LOOKS = {
@@ -33,29 +33,29 @@ LOOKS = {
                   hair_style="long", print="s4_cardigan_mom_z", flower=(0.70, 0.16, 0.20), shoes=OLD_SHOES, moss=2, rips=1),
     # the crowd, from Harish's SensBlox reference frames (v4): ordinary people turned, each with ONE readable job/item,
     # torn faded layered clothes, moss and dirt on the shoulders, ripped knees; the page tints and mixes them
-    "s4_z1": P(skin=ZB, shirt=(0.40, 0.22, 0.18), pants=DULL[2], hair=(0.26, 0.25, 0.25), s3_hair="shaggy", print="s4_rag_flannel", shoes=OLD_SHOES,
+    "s4_z1": P(skin=ZB, shirt=(0.50, 0.30, 0.24), pants=DULL[2], hair=(0.44, 0.44, 0.46), s3_hair="shaggy", print="s4_rag_flannel", shoes=OLD_SHOES,
                moss=1, rips=1, badge=True),                                                         # plaid flannel, ID card
-    "s4_z2": P(skin=ZA, shirt=(0.26, 0.32, 0.42), pants=(0.20, 0.24, 0.30), hair=(0.12, 0.11, 0.10), s3_hair="buzz", print="s4_rag_tee_blue", shoes=OLD_SHOES,
-               hat="helmet", tac=(0.27, 0.35, 0.46), moss=3),                                       # soldier: blue-grey helmet + vest
-    "s4_z3": P(scale=1.08, skin=ZC, shirt=(0.70, 0.70, 0.72), pants=(0.18, 0.18, 0.22), hair=(0.32, 0.31, 0.30), s3_hair="sidepart",
-               print="s4_rag_office", sleeves=True, shoes=((0.10, 0.10, 0.10), (0.10, 0.10, 0.10)), coat=(0.22, 0.23, 0.26), coat_seed=2, badge=True, rips=2),
-    "s4_z4": P(skin=ZA, shirt=(0.30, 0.31, 0.34), pants=DULL[1], hair=(0.20, 0.17, 0.15), hood=True, print="s4_rag_hoodie", shoes=OLD_SHOES,
+    "s4_z2": P(skin=ZA, shirt=(0.38, 0.46, 0.58), pants=(0.20, 0.24, 0.30), hair=(0.36, 0.36, 0.38), s3_hair="buzz", print="s4_rag_tee_blue", shoes=OLD_SHOES,
+               hat="helmet", tac=(0.30, 0.40, 0.55), moss=3),                                       # soldier: blue-grey helmet + vest
+    "s4_z3": P(scale=1.08, skin=ZC, shirt=(0.80, 0.80, 0.82), pants=(0.18, 0.18, 0.22), hair=(0.54, 0.54, 0.57), s3_hair="sidepart",
+               print="s4_rag_office", sleeves=True, shoes=((0.10, 0.10, 0.10), (0.10, 0.10, 0.10)), coat=(0.46, 0.48, 0.52), coat_seed=2, badge=True, rips=2),
+    "s4_z4": P(skin=ZA, shirt=(0.50, 0.52, 0.56), pants=DULL[1], hair=(0.42, 0.42, 0.44), hood=True, print="s4_rag_hoodie", shoes=OLD_SHOES,
                phones=True, rips=1),                                                                # hoodie teen + headphones
     "s4_z5": P(scale=0.98, skin=ZB, shirt=(0.80, 0.79, 0.76), pants=DULL[3], hair=(0.30, 0.28, 0.26), s3_hair="buzz", print="s4_rag_apron", shoes=OLD_SHOES,
                hat="chef", apron=(0.78, 0.77, 0.73), moss=4),                                       # chef: tall hat + apron
-    "s4_z6": P(skin=ZC, shirt=(0.28, 0.36, 0.28), pants=DULL[2], hair=(0.10, 0.09, 0.09), s3_hair="buzz", print="s4_rag_tee_green", shoes=OLD_SHOES,
+    "s4_z6": P(skin=ZC, shirt=(0.44, 0.52, 0.44), pants=DULL[2], hair=(0.40, 0.40, 0.42), s3_hair="buzz", print="s4_rag_tee_green", shoes=OLD_SHOES,
                hat="hardhat", hivis=(0.58, 0.58, 0.32), rips=2),                                    # builder: hard hat + dirty hi-vis
-    "s4_z7": P(scale=1.02, skin=ZA, shirt=(0.44, 0.38, 0.30), pants=DULL[0], hair=(0.66, 0.66, 0.68), s3_hair="bun", print="s4_rag_knit", shoes=OLD_SHOES,
+    "s4_z7": P(scale=1.02, skin=ZA, shirt=(0.60, 0.52, 0.42), pants=DULL[0], hair=(0.74, 0.74, 0.76), s3_hair="bun", print="s4_rag_knit", shoes=OLD_SHOES,
                moss=5, rips=1),                                                                     # granny bun, knit cardigan
-    "s4_z8": P(scale=1.1, skin=ZB, shirt=(0.28, 0.22, 0.19), pants=DULL[1], hair=(0.18, 0.16, 0.15), s3_hair="curly", print="s4_rag_coat", shoes=OLD_SHOES,
-               coat=(0.36, 0.28, 0.21), coat_seed=3, moss=6, rips=2),                               # long torn coat
-    "s4_z9": P(scale=1.04, skin=ZC, shirt=(0.24, 0.27, 0.34), pants=(0.16, 0.18, 0.24), hair=(0.12, 0.11, 0.10), s3_hair="buzz", print="s4_rag_office",
+    "s4_z8": P(scale=1.1, skin=ZB, shirt=(0.46, 0.38, 0.32), pants=DULL[1], hair=(0.62, 0.62, 0.64), s3_hair="curly", print="s4_rag_coat", shoes=OLD_SHOES,
+               coat=(0.52, 0.44, 0.36), coat_seed=3, moss=6, rips=2),                               # long torn coat
+    "s4_z9": P(scale=1.04, skin=ZC, shirt=(0.36, 0.44, 0.58), pants=(0.24, 0.28, 0.36), hair=(0.36, 0.36, 0.38), s3_hair="buzz", print="s4_rag_office",
                sleeves=True, shoes=((0.08, 0.08, 0.08), (0.08, 0.08, 0.08)), hat="cap", badge=True, rips=1),   # cop: peaked cap
-    "s4_z10": P(scale=0.96, skin=ZA, shirt=(0.46, 0.30, 0.34), pants=DULL[3], hair=(0.34, 0.26, 0.20), s3_hair="ponytail", print="s4_rag_tee_green",
-                shoes=OLD_SHOES, coat=(0.44, 0.40, 0.36), coat_seed=5, moss=7, rips=2),            # torn trench over a tee
-    "s4_z11": P(skin=ZB, shirt=(0.36, 0.34, 0.30), pants=DULL[0], hair=(0.22, 0.20, 0.18), s3_hair="mohawk", print="s4_rag_flannel", shoes=OLD_SHOES,
-                vest=(0.24, 0.26, 0.24), moss=8, rips=1),                                           # puffer vest over flannel
-    "s4_z12": P(scale=1.06, skin=ZC, shirt=(0.62, 0.62, 0.64), pants=(0.22, 0.20, 0.18), hair=(0.40, 0.40, 0.42), s3_hair="sidepart", print="s4_rag_apron",
+    "s4_z10": P(scale=0.96, skin=ZA, shirt=(0.58, 0.36, 0.34), pants=DULL[3], hair=(0.56, 0.56, 0.58), s3_hair="bun", print="s4_rag_tee_green",
+                shoes=OLD_SHOES, coat=(0.58, 0.54, 0.48), coat_seed=5, moss=7, rips=2),            # torn trench over a tee
+    "s4_z11": P(skin=ZB, shirt=(0.52, 0.50, 0.46), pants=DULL[0], hair=(0.48, 0.48, 0.50), s3_hair="sidepart", print="s4_rag_flannel", shoes=OLD_SHOES,
+                vest=(0.40, 0.44, 0.40), moss=8, rips=1),                                           # puffer vest over flannel
+    "s4_z12": P(scale=1.06, skin=ZC, shirt=(0.72, 0.72, 0.74), pants=(0.22, 0.20, 0.18), hair=(0.40, 0.40, 0.42), s3_hair="sidepart", print="s4_rag_apron",
                 shoes=OLD_SHOES, hat="helmet", hat_rgb=(0.34, 0.38, 0.30), tac=(0.34, 0.37, 0.30), rips=2),   # army green helmet + vest
     # SensBlox-style 3D layered clothes (s4_layers.py) on the recurring cast; identities kept (red knit, flannel+scarf+glasses, overalls)
     "s4_jake": dict(c3.LOOKS2["s3_jake"], vest=(0.16, 0.22, 0.36)),

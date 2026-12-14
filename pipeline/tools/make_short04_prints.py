@@ -108,10 +108,24 @@ def tear(im, seed, rips=5, stains=9, skin=ZSKIN):
     return im
 
 
+def patch_flannel():
+    """v5 (Harish 2026-12-14 ref 'now'): patchwork plaid - a red check shirt with green and brown check patches sewn on."""
+    base = p3.flannel((150, 60, 50))
+    rnd = random.Random(21)
+    for col, box in (((70, 100, 60), (40, 150, 230, 330)), ((120, 90, 55), (290, 60, 470, 220)), ((90, 70, 110), (250, 330, 440, 470))):
+        pt = p3.flannel(col).crop(box)
+        base.paste(pt, box[:2])
+        d = ImageDraw.Draw(base)
+        d.rectangle(box, outline=(30, 26, 22, 255), width=3)
+        for k in range(box[0], box[2], 14):                     # stitches
+            d.line([(k, box[1] - 4), (k + 6, box[1] + 4)], fill=(210, 200, 180, 255), width=2)
+    return base
+
+
 PRINTS = {
     "s4_cardigan_mom": lambda: mom_cardigan(),
     "s4_cardigan_mom_z": lambda: tear(fade(mom_cardigan(), k=0.82, grey=0.3), 41, rips=3, stains=7),
-    "s4_rag_flannel": lambda: tear(fade(p3.flannel((150, 60, 50))), 1),
+    "s4_rag_flannel": lambda: tear(fade(patch_flannel(), k=0.8, grey=0.35), 1),
     "s4_rag_tee_blue": lambda: tear(fade(tee((70, 100, 150), logo=(220, 220, 220))), 2),
     "s4_rag_office": lambda: tear(fade(office(), k=0.7, grey=0.4), 3, rips=4),
     "s4_rag_hoodie": lambda: tear(fade(p3.vest_hoodie((90, 95, 100), (60, 75, 90))), 4),
@@ -122,10 +136,24 @@ PRINTS = {
 }
 
 
+def lift(im, target=185.0):
+    """v5 (Harish 2026-12-14 refs): the reference zombies wear LIGHT faded clothes; lift dark rag prints to a light mean."""
+    import numpy as np
+    a = np.asarray(im.convert("RGBA")).astype(float)
+    m = a[..., 3] > 10
+    mean = a[..., :3][m].mean()
+    if mean < target:
+        a[..., :3] = 255 - (255 - a[..., :3]) * (255 - target) / (255 - mean)
+    return Image.fromarray(a.clip(0, 255).astype("uint8"))
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     for name, fn in PRINTS.items():
-        fn().save(OUT / f"{name}.png")
+        im = fn()
+        if name.startswith("s4_rag_"):
+            im = lift(im, 130.0 if name == "s4_rag_flannel" else 185.0)   # the plaid keeps its pattern
+        im.save(OUT / f"{name}.png")
         print("print", name)
 
 

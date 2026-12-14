@@ -528,10 +528,9 @@ walk(12.6, 14.0, 0.5, 0.35, soft=True, pan=0.2); put(shuffle(0.6), 12.8, 0.4)
 
 # P2 rain, Mia's pictures, Mom (B0-B11)
 put(whoosh(1.0, True, 200), 14.1, 0.4)
-for k in range(3): walk(15.1 + k * 0.15, 16.6, 0.2, 0.3, pan=-0.6 + 0.6 * k)    # kids sprint for their porches
-put(lp(door(1.0), 1800), 16.3, 0.35, -0.5); put(lp(door(1.0), 1500), 16.8, 0.3, 0.5)
+# v4.4 (Harish F505-506: only zombie sounds here): kids' sprint steps and porch doors removed
 put(whoosh(0.8, True), 23.64, 0.25)
-walk(26.0, 27.6, 0.48, 0.3, soft=True); put(lp(creak(0.7, 140, 110), 2500), 26.1, 0.4)     # Mom out through the gate
+# v4.4 (Harish F807-808 'weird noise'): Mom's gate creak and steps removed from the flashback
 
 # P3 the red drawings (B12-B24)
 walk(31.05, 31.9, 0.4, 0.4)
@@ -561,7 +560,7 @@ put(scrape(1.6, 0.4), 77.4, 0.3)                                           # lin
 put(rustle(0.5), 79.1, 0.6); walk(79.15, 79.9, 0.3, 0.4, wet=True)         # Dad grabs Mia
 put(clatter(0.35), 80.3, 0.5); put(rustle(0.3), 80.2, 0.4)                 # Jake grabs the chalk box
 # v4.3 (Harish: zombies make only zombie voices, no other noise): for k in range(9): put(shuffle(rng.uniform(0.35, 0.5)), 81.5 + rng.uniform(0, 1.2), 0.45, rng.uniform(-0.6, 0.6))   # corner group turns
-zgroup(81.9, 0.85, 0.3)
+zgroup(82.32, 0.9, 0.2)   # v4.4: on "turned", when they snap round
 put(sub_hit(), 83.38, 0.45); zgroup(83.4, 1.0, 0.0, 0.8)                  # all at once
 walk(84.1, 93.6, 0.27, 0.26, wet=True, jit=0.01)                            # the run: Jake
 walk(84.2, 93.6, 0.31, 0.2, wet=True, pan=0.15)                            # Dad (carrying Mia)

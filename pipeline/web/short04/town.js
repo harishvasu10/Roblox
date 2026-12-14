@@ -183,7 +183,9 @@ export async function buildTown(scene, { crowdFiles = [] } = {}) {
 
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(260, 90), grass); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; g.add(ground);
   box(g, [260, 0.04, 7], [0, 0.02, 0], asphalt, { cast: false });
-  for (const s of [-1, 1]) { box(g, [260, 0.05, 2.0], [0, 0.025, s * 4.5], concrete, { cast: false }); box(g, [260, 0.07, 0.18], [0, 0.035, s * 3.5], std(0x9a9890, 0.9), { cast: false }); }
+  // v4.4 (Harish F3081): no sidewalk over the school playground slab (local x 103-118.4), it hid the red circle
+  for (const s of [-1, 1]) { if (s > 0) box(g, [260, 0.05, 2.0], [0, 0.025, s * 4.5], concrete, { cast: false });
+    else { box(g, [233, 0.05, 2.0], [-13.5, 0.025, -4.5], concrete, { cast: false }); box(g, [11.6, 0.05, 2.0], [124.2, 0.025, -4.5], concrete, { cast: false }); } box(g, [260, 0.07, 0.18], [0, 0.035, s * 3.5], std(0x9a9890, 0.9), { cast: false }); }
   // faded lane line + cracks with weeds
   for (let x = -130; x < 130; x += 4) box(g, [2, 0.005, 0.12], [x, 0.045, 0], std(0xb8ae84, 0.9), { cast: false });
   const GR = [];

@@ -129,11 +129,12 @@ const _hs = new THREE.Vector3();
 // ---------- poses ----------
 const J = ['Torso', 'Head', 'LeftArm', 'RightArm', 'LeftLeg', 'RightLeg'];
 const shamble = (t, ph = 0, tilt = 0) => { const s = Math.sin((t + ph) * 2.4), b = Math.sin((t + ph) * 1.3);
-  return { Torso: [0.2, 0.08 * s, 0.05 * b + tilt * 0.3], Head: [-0.06 + 0.05 * b, 0.15 * b, tilt * 1.5], LeftArm: [-1.45 + 0.08 * s, 0, 0.12], RightArm: [-1.3 - 0.08 * s, 0, -0.1],
+  return { Torso: [0.38, 0.08 * s, 0.05 * b + tilt * 0.3], Head: [-0.22 + 0.05 * b, 0.15 * b, tilt * 1.5],   // v5: hunched like the refs, face kept to the front
+    LeftArm: [-1.45 + 0.08 * s, 0, 0.12], RightArm: [-1.3 - 0.08 * s, 0, -0.1],
     LeftLeg: [-0.3 * s, 0, 0.05], RightLeg: [0.3 * s, 0, -0.05], bob: 0.02 * Math.abs(s) }; };
 const zwalk = (t, ph = 0) => { const p = shamble(t, ph); const s = Math.sin((t + ph) * PI * 1.3); p.LeftLeg = [-0.55 * s, 0, 0.05]; p.RightLeg = [0.55 * s, 0, -0.05]; p.bob = 0.03 * Math.abs(s); return p; };
-const reach = (t, ph = 0) => { const s = Math.sin((t + ph) * 3); const hr = 0.38 * Math.sin(ph * 7.3); return { Torso: [0.22, 0, 0.03 * Math.sin(t + ph)], Head: [-0.1, 0.1 * Math.sin((t + ph) * 0.8), hr + 0.05 * Math.sin((t + ph) * 0.9)], LeftArm: [-1.75 + 0.1 * s, 0, 0.2], RightArm: [-1.7 - 0.1 * s, 0, -0.2], bob: 0 }; };
-const wall = (t, ph = 0) => { const k = Math.sin((t + ph) * 2.2) * 0.06; return { Torso: [0.2, 0, 0], Head: [-0.08, 0, 0.36 * Math.sin(ph * 3)], LeftArm: [-1.62 + k, 0, 0.32], RightArm: [-1.62 - k, 0, -0.32], LeftLeg: [-0.25, 0, 0], RightLeg: [0.2, 0, 0], bob: 0 }; };
+const reach = (t, ph = 0) => { const s = Math.sin((t + ph) * 3); const hr = 0.38 * Math.sin(ph * 7.3); return { Torso: [0.34, 0, 0.03 * Math.sin(t + ph)], Head: [-0.2, 0.1 * Math.sin((t + ph) * 0.8), hr + 0.05 * Math.sin((t + ph) * 0.9)], LeftArm: [-1.75 + 0.1 * s, 0, 0.2], RightArm: [-1.7 - 0.1 * s, 0, -0.2], bob: 0 }; };
+const wall = (t, ph = 0) => { const k = Math.sin((t + ph) * 2.2) * 0.06; return { Torso: [0.32, 0, 0], Head: [-0.18, 0, 0.36 * Math.sin(ph * 3)], LeftArm: [-1.62 + k, 0, 0.32], RightArm: [-1.62 - k, 0, -0.32], LeftLeg: [-0.25, 0, 0], RightLeg: [0.2, 0, 0], bob: 0 }; };
 const drawing = (t, ph = 0) => { const s = Math.sin((t + ph) * 6);
   return { Torso: [0.7, 0, 0], Head: [0.1, 0.1 * Math.sin((t + ph) * 1.1), 0], LeftArm: [-0.75, 0, 0.3], RightArm: [-0.95 + 0.12 * s, 0.25 * Math.sin((t + ph) * 3), -0.15],
     LeftLeg: [0.82, 0, 0.1], RightLeg: [0.82, 0, -0.1], bob: -0.62 }; };   // v4.1: a real kneel (shins behind, on the floor); groundAll() keeps it on the ground
@@ -222,16 +223,12 @@ function wander(c, t, p) { if (!c.base) return p; const w = (t * 0.55 + c.ph) * 
     c.root.rotation.y = c.h00 + turn;
     const a = Math.min(1, Math.abs(v) * 1.3), g = Math.sin(c.A * ROAD_W * t * 4.2 + c.ph);
     return { ...p, LeftLeg: [-0.42 * g * a, 0, 0.05], RightLeg: [0.42 * g * a, 0, -0.05], bob: 0.025 * Math.abs(g) * a }; }
-  if (c.kind === 'corner') {
-    const t1 = S(51) + 0.45 * (S(52) - S(51));
-    if (t < t1) { const th = 0.42 * t + c.gph, d = c.A * Math.sin(th), v = Math.cos(th);
-      c.root.position.x = c.base[0] + c.dir[0] * d; c.root.position.z = c.base[1] + c.dir[1] * d;
-      c.root.rotation.y = c.h00 + PI * smooth01((0.3 - v) / 0.6);
-      const a = Math.min(1, Math.abs(v) * 1.4), g = Math.sin(t * 3.4 + c.ph);
-      return { ...p, LeftLeg: [-0.42 * g * a, 0, 0.05], RightLeg: [0.42 * g * a, 0, -0.05], bob: 0.025 * Math.abs(g) * a }; }
-    const th = 0.42 * t1 + c.gph, d = c.A * Math.sin(th), w = Math.min(2.2, 0.5 * (t - t1)), g = Math.sin(t * 3.4 + c.ph);
-    c.root.position.x = c.base[0] + c.dir[0] * d - w; c.root.position.z = c.base[1] + c.dir[1] * d;
-    return { ...p, LeftLeg: [-0.45 * g, 0, 0.05], RightLeg: [0.45 * g, 0, -0.05], bob: 0.03 * Math.abs(g) }; }
+  if (c.kind === 'corner') {   // v4.4 (Harish F2458: "animate what the script is saying"): they stand with their backs to us, swaying,
+    // snap round all at once on "turned", then come for us ("All at once")
+    if (t < T_TURN) { c.root.position.x = c.base[0]; c.root.position.z = c.base[1]; return { ...p, LeftLeg: [0, 0, 0.04], RightLeg: [0, 0, -0.04], bob: 0 }; }
+    const w = Math.min(2.6, Math.max(0, 0.6 * (t - T_TURN - 0.45))), g = Math.sin(t * 3.6 + c.ph), a = w > 0 ? 1 : 0;
+    c.root.position.x = c.base[0] - w; c.root.position.z = c.base[1];
+    return { ...p, LeftLeg: [-0.45 * g * a, 0, 0.05], RightLeg: [0.45 * g * a, 0, -0.05], bob: 0.03 * Math.abs(g) * a }; }
   return p; }
 // instanced: everywhere outside the loops, out to the tower rows; plus the rings around every other loop
 const farSpots = [];
@@ -314,7 +311,8 @@ const SHOTS = [
   { t0: wt(7), name: '"chalk line." ground level along our line, a zombie\'s foot comes down right at it', run(t, u) {
       const fz = edgeZ(FOOT_X) + 0.42, k = easeOut(clamp01(u / 0.75));
       zFoot.root.visible = true; zFoot.place(FOOT_X, lerp(fz + 1.0, fz, k), PI); pose(zFoot, k < 1 ? zwalk(t * 2.0, 1) : reach(t, 1)); zFoot.setFace(1);
-      const x = lerp(-0.45, -0.75, u); camAt(V(x, 0.3, edgeZ(x) - 0.32).add(hh(t, 0.01)), V(-6.5, 0.55, edgeZ(-6.5) + 0.35), 50); aimSun(-2, lineZ, 20); } },
+      const ez = edgeZ(FOOT_X), cx = FOOT_X - lerp(1.4, 1.1, u);   // v4.4 (Harish F83): from inside our loop, low, facing them: the foot at the line AND their faces
+      camAt(V(cx, 0.65, ez - 3.0), V(FOOT_X - 0.2, 1.05, ez + 0.4), 58); aimSun(-2, lineZ, 20); } },   // v4.4 (F83): tilted up + wider, so the near zombies' faces are in frame
   { t0: S(1), name: '"Nobody knows why." TOP-DOWN: a perfect ring of zombies around our loop, slow turn + descent', run(t, u) {
       const e = ease(u), yaw = lerp(0.16, 0.0, e);
       camAt(V(0, lerp(66, 57, e), -9), V(0, 0, -9), 50, { up: V(Math.sin(yaw), 0, -Math.cos(yaw)), clear: false }); aimSun(0, -9, 40); } },
@@ -389,7 +387,7 @@ function stage1(t) {
   setMood('day', t); resetPlaces();
   T.grass.forEach(g => g.visible = true);
   PEOPLE.forEach(c => c.root.visible = false);
-  CROWD.forEach(c => c.root.visible = c.kind === 'line' || c.kind === 'road' || c.kind === 'corner'); HORDE.meshes.forEach(m => m.visible = true); HORDE2.meshes.forEach(m => m.visible = true);
+  CROWD.forEach(c => c.root.visible = c.kind === 'line' || c.kind === 'road'); HORDE.meshes.forEach(m => m.visible = true); HORDE2.meshes.forEach(m => m.visible = true);
   const sh = SHOTS.find(s => t >= s.t0 && t < s.t1) || SHOTS[SHOTS.length - 1];
   const u = clamp01((t - sh.t0) / (sh.t1 - sh.t0)), shotI = SHOTS.indexOf(sh);
   poseCrowd(t, shotI === 4 ? { x: 3.0, r: 4.5 } : shotI === 3 ? { x: WALKER_X, r: 1.2 } : null);
@@ -664,11 +662,17 @@ const ARROWS = []; for (const [x, z, r] of [[9, 3.0, 0], [24, -1.5, 0], [40, 2.0
   const a = chalkDrawing('arrow', { size: 1.6, color: '#d8332e', seed: 30 + ARROWS.length }); a.position.set(x, surfaceY(x, z, 0.8) + 0.012, z); a.rotation.z = r; scene.add(a); ARROWS.push(a); }
 
 // ---------- crowds of places 5-8: the corner group, the alleys, the school ----------
-const cornerSp = []; { let s = 4; const r = () => (s = (s * 16807) % 2147483647) / 2147483647; for (let i = 0; i < 12; i++) cornerSp.push([20 + r() * 6, -1 + r() * 4.5, PI / 2 + (r() - 0.5) * 0.6]); }
-const CORNER = placeCrowd(zp, spaced(cornerSp), { seedC: 8 }); CORNER.forEach(c => { c.kind = 'corner'; c.h0 = c.root.rotation.y; scene.add(c.root); CROWD.push(c); });
+// v4.4 (Harish F2458): spaced() against the road crowd had silently dropped EVERY corner spot, so the "turned toward us" shots showed road
+// zombies only. The corner group now has its own spacing and stands in for the road zombies of its block in S51/S52 only (hbox hides those).
+const cornerSp = []; { let s = 4; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 400 && cornerSp.length < 14; i++) { const x = 20 + r() * 6, z = -1.4 + r() * 4.8, h = PI / 2 + (r() - 0.5) * 0.5;
+    if (!cornerSp.some(q => (q[0] - x) ** 2 + (q[1] - z) ** 2 < 1.35 * 1.35)) cornerSp.push([x, z, h]); } }
+const CORNER = placeCrowd(zp, cornerSp, { seedC: 8 }); CORNER.forEach(c => { c.kind = 'corner'; c.h0 = c.root.rotation.y; scene.add(c.root); CROWD.push(c); });
 // v4.3 (Harish: "no treadmill, moving here and there, every clip"): the corner group walks to and fro along its heading (one shared phase, so
 // nobody walks into a neighbour); once it has turned to us (S51) it starts walking our way.
 CORNER.forEach(c => { c.base = [c.root.position.x, c.root.position.z]; c.h00 = c.h0; c.dir = [Math.sin(c.h0), Math.cos(c.h0)]; c.A = 0.55; c.gph = 0.5; });
+const CORNER_L = new THREE.PointLight(0xc8d8ff, 30, 16, 1.5); CORNER_L.position.set(19.5, 4.2, 2.5); CORNER_L.visible = false; scene.add(CORNER_L);   // v4.4: a cold street-lamp on the corner group
+const T_TURN = WORDS.find(w => w[2] === 'turned' && w[0] > 78)[0];   // "The zombies on the corner TURNED toward us"
 const alleySp = []; for (const side of [-1, 1]) for (let i = 0; i < 3; i++) { const ax = 129 + i * 8.4 + 4.2; for (let k = 0; k < 3; k++) alleySp.push([ax + (k - 1) * 0.55, side * (7.6 + k * 1.1), side > 0 ? PI : 0]); }
 const ALLEY = placeCrowd(zp, spaced(alleySp), { seedC: 6 }); ALLEY.forEach(c => { c.kind = 'alley'; scene.add(c.root); CROWD.push(c); });
 const schoolSp = []; { let s = 12; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
@@ -750,8 +754,9 @@ add(S(17), 'street', 'flash', '"She never came back." flashback: the empty stree
   put(jake, -0.6, IN(-0.6, 0.7), 0.1, CLIPS.idle(t), 'lost'); put(mia, 0.5, IN(0.5, 0.75), -0.1, CLIPS.idle(t + 1), 'crying');
   cm(V(1.8, 3.4, IN(1.8, 3.4)), V(1.9, 3.6, IN(1.9, 3.8)), V(0, 0.6, lineZ + 4), V(0, 0.6, lineZ + 5), 46, u); }, mia);
 add(S(18), 'street', 'day', '"Mia still draws her in every picture." Mia adds Mom with her flower', (t, u) => {
-  miaAt(t, 'happy'); DR.sun.visible = DR.cat.visible = true; reveal(DR.fam, lerp(0.72, 1, u), 1.5);
-  cm(V(1.8, 1.6, IN(1.8, 3.4)), V(1.5, 1.5, IN(1.5, 3.2)), V(-0.9, 0.4, IN(-0.9, 1.5)), V(-0.8, 0.35, IN(-0.8, 1.4)), 50, u); }, mia);
+  const k = lerp(0.72, 1, u); DR.sun.visible = DR.cat.visible = true; reveal(DR.fam, k, 1.5); miaAt(t, 'happy', revealX(DR.fam, k, 1.5) + 0.15);
+  for (const c of CROWD) { const q = c.root.position; if (Math.abs(q.x + 0.7) < 1.7 && q.z > lineZ - 0.6 && q.z < lineZ + 3.8) hideX(c); }
+  cm(V(-0.5, 2.7, lineZ + 3.6), V(-0.5, 2.7, lineZ + 3.6), V(-0.9, 0.45, IN(-0.9, 1.6)), V(-0.9, 0.45, IN(-0.9, 1.6)), 50, u); }, mia);   // v4.4 (F903): locked camera so the lawn cannot shimmer; she draws Mom under her hand
 
 // P4 THE RED DRAWINGS (S19-S29), morning
 add(S(19), 'street', 'day', '"Then one morning," Jake steps off the porch with his chalk', (t, u) => {
@@ -831,7 +836,7 @@ add(S(37), 'street', 'night', '"With a piece of red chalk." close: the red chalk
   cm(hp.clone().add(V(1.3, 0.5, -1.9)), hp.clone().add(V(1.15, 0.48, -1.75)), hp.clone().add(V(-0.1, 0.45, 0.25)), hp.clone().add(V(-0.1, 0.45, 0.25)), 46, u); }, momZ);
 add(S(38), 'street', 'night', '"Every night it came back." from the window: she walks up again', (t, u) => {
   clearSpot(-1.4, 1.8); DR.school.visible = true; const x = 3.9, z = lerp(OUT(x, 4), OUT(x, 0.8), u); put(momZ, x, z, PI, zwalk(t * 1.4), 4); clearSpot(3.9, 1.8);
-  winGroup.visible = true; camAt(V(WIN.x + 0.8, WIN.y + 0.6, WIN.z + 2.0), V(3.9, 0.8, z), 48, { clear: false }); }, momZ);
+  winGroup.visible = true; camAt(V(WIN.x + 0.8, WIN.y + 0.7, WIN.z + 3.4), V(3.9, 0.8, z), 48, { clear: false }); }, momZ);   // v4.4 (F1919): out past the porch roof edge, no grey roof slab in the corner
 add(S(39), 'street', 'night', '"Every night it drew something new." Jake at the window, watching', (t, u) => {
   DR.school.visible = true; atWindow(jake, 'determined'); PORCH.visible = true; cm(V(WIN.x - 4.2, 5.9, WIN.z + 13.0), V(WIN.x - 3.4, 5.6, WIN.z + 11.8), V(WIN.x + 0.9, WIN.y - 1.9, WIN.z), V(WIN.x + 0.9, WIN.y - 1.8, WIN.z), 46, u, { clear: false }); }, jake);   // v4.3 (F1931): from above the porch roof, the porch lit by its lamp (no dark slab bottom-left)   // v4.2 (Harish F1931): wide on the whole house front, so the porch reads as a porch, no dark slab in the corner
 SH2[SH2.length - 1].noglide = true;   // v4.3: the glide from the window shot swept through the porch
@@ -877,12 +882,17 @@ add(S(49), 'street', 'storm', '"Dad grabbed Mia." Dad scoops her up in the yard'
 add(S(50), 'street', 'storm', '"I grabbed the chalk." Jake snatches the chalk box from the step', (t, u) => {
   melt(); sirenOn(t, true); put(jake, DOOR.x - 0.3, DOOR.z + 1.4, PI, { ...CLIPS.idle(t), Torso: [0.4 * (1 - u), 0, 0], RightArm: [lerp(-1.4, -0.6, ease(u)), 0, -0.1] }, 'determined');
   cm(V(DOOR.x + 2.2, 1.6, DOOR.z + 4.0), V(DOOR.x + 1.9, 1.6, DOOR.z + 3.7), V(DOOR.x - 0.3, 0.8, DOOR.z + 1.4), V(DOOR.x - 0.3, 0.9, DOOR.z + 1.4), 46, u, { hh: 0.03 }); }, jake);
-add(S(51), 'street', 'storm', '"The zombies on the corner turned toward us." the corner group turns', (t, u) => {
-  melt(); sirenOn(t, true); const k = ease(clamp01((u - 0.25) / 0.5)); for (const c of CORNER) { c.root.visible = true; c.root.rotation.y = lerp(c.h0, -PI / 2 + (c.h0 - PI / 2) * 0.3, k); }
-  cm(V(12, 1.4, 1.2), V(13, 1.35, 1.0), V(23, 1.2, 1.2), V(23, 1.2, 1.0), 46, u); });
-add(S(52), 'street', 'storm', '"All at once." closer: their faces snap to us', (t, u) => {
-  melt(); sirenOn(t, true); for (const c of CORNER) { c.root.visible = true; c.root.rotation.y = -PI / 2 + (c.h0 - PI / 2) * 0.3; }
-  cm(V(17.5, 1.5, 0.8), V(18.2, 1.5, 0.8), V(22, 1.4, 1.0), V(22, 1.4, 1.0), 44, u); });
+add(S(51), 'street', 'storm', '"The zombies on the corner turned toward us." backs to us, then they snap round on "turned"', (t, u) => {
+  melt(); sirenOn(t, true); CORNER_L.visible = true; const k = smooth01((t - T_TURN + 0.05) / 0.4);
+  for (const c of CORNER) { c.root.visible = true; c.root.rotation.y = lerp(c.h0, -PI / 2 + (c.h0 - PI / 2) * 0.3, k); c.setFace && c.setFace(k > 0.5 ? 2 : 1); }
+  for (const c of CROWD) if (c.kind !== 'corner' && c.root.position.x > 9.5 && c.root.position.x < 30 && Math.abs(c.root.position.z - 1) < 5.5) c.root.visible = false;
+  cm(V(11.0, 2.8, 0.7), V(11.6, 2.75, 0.75), V(23.0, 1.0, 1.1), V(23.0, 1.0, 1.1), 46, u); });   // v4.4: a clear look at the whole corner group
+SH2[SH2.length - 1].hbox = [9, 31, -6, 8]; SH2[SH2.length - 1].nofit = true; SH2[SH2.length - 1].noglide = true;
+add(S(52), 'street', 'storm', '"All at once." closer: the whole group comes for us, snarling', (t, u) => {
+  melt(); sirenOn(t, true); CORNER_L.visible = true; for (const c of CORNER) { c.root.visible = true; c.root.rotation.y = -PI / 2 + (c.h0 - PI / 2) * 0.3; c.setFace && c.setFace(2); }
+  for (const c of CROWD) if (c.kind !== 'corner' && c.root.position.x > 9.5 && c.root.position.x < 30 && Math.abs(c.root.position.z - 1) < 5.5) c.root.visible = false;
+  cm(V(14.2, 1.8, 0.9), V(14.7, 1.75, 0.95), V(22.0, 1.15, 1.1), V(22.0, 1.15, 1.1), 52, u); });
+SH2[SH2.length - 1].hbox = [9, 31, -6, 8]; SH2[SH2.length - 1].nofit = true; SH2[SH2.length - 1].noglide = true;
 const RUNX = (t) => lerp(0, 160, clamp01((t - S(53)) / (S(58) - S(53))));
 const runFam = (t, x, z = 0.3, hd = PI / 2) => { const f = V(Math.sin(hd), 0, Math.cos(hd)), sd = V(f.z, 0, -f.x);
   const dp = CLIPS.run(t, { speed: 2.6 }); const cp = carry(t); cp.LeftLeg = dp.LeftLeg; cp.RightLeg = dp.RightLeg; cp.bob = dp.bob; cp.Torso = [0.15, 0, 0];
@@ -1078,7 +1088,7 @@ function collectHides(sh, hideC, hideH) {
     for (const s of S) { _sg2.set(cp, s.head); _sg2.closestPointToPoint(_q, true, _q2); if (_q2.distanceTo(_q) < 0.85 && _q.distanceTo(s.head) > 0.9) { hideC.add(c); break; } } }
   [HORDE, HORDE2].forEach((H, j) => { if (!H.meshes[0].visible) return; const I = H.info;
     for (let i = 0; i < I.length; i++) { const p = I[i]; const dx = p.x - cp.x, dz = p.z - cp.z; if (dx * dx + dz * dz > 400) continue;
-      _q.set(p.x, Math.min(1.0, Math.max(0.3, cp.y)), p.z); let hide = cp.distanceTo(_q) < NEAR || (cp.y < 5 && dx * dx + dz * dz < NEAR * NEAR);
+      _q.set(p.x, Math.min(1.0, Math.max(0.3, cp.y)), p.z); let hide = cp.distanceTo(_q) < NEAR || (cp.y < 5 && dx * dx + dz * dz < NEAR * NEAR) || (sh.hbox && p.x > sh.hbox[0] && p.x < sh.hbox[1] && p.z > sh.hbox[2] && p.z < sh.hbox[3]);
       if (!hide) for (const s of S) { _sg2.set(cp, s.head); _sg2.closestPointToPoint(_q, true, _q2); if (_q2.distanceTo(_q) < 0.85 && _q.distanceTo(s.head) > 0.9) { hide = true; break; } }
       if (hide) hideH[j].add(i); } });
 }
@@ -1121,11 +1131,11 @@ function update2(t) {
   cullNearGrass();
 }
 function stage2(t, sh, u) {
-  T.grass.forEach(g => g.visible = true); resetPlaces(); PORCH.visible = false;
+  T.grass.forEach(g => g.visible = true); resetPlaces(); PORCH.visible = false; CORNER_L.visible = false;
   setMood(sh.mood, t);
   PEOPLE2.forEach(c => c.root.visible = false);
   const P = sh.place;
-  for (const c of CROWD) { c.root.visible = P === 'street' ? (c.kind === 'line' || c.kind === 'road' || c.kind === 'corner' || c.kind === 'alley')
+  for (const c of CROWD) { c.root.visible = P === 'street' ? (c.kind === 'line' || c.kind === 'road' || c.kind === 'alley')
       : P === 'school' ? (c.kind === 'school' && t >= S(67)) : false; if (c.kind === 'corner') c.root.rotation.y = c.h0; if (c.kind === 'school' && c.home) { c.root.position.x = c.home[0]; c.root.position.z = c.home[1]; } }
   HORDE.meshes.forEach(m => m.visible = P !== 'kitchen'); HORDE2.meshes.forEach(m => m.visible = P === 'street' || (P === 'school' && t >= S(67)));
   // poses: the line crowd reaches, the school ring presses on the wall, the rest shamble

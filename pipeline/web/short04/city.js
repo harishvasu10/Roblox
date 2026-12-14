@@ -113,18 +113,19 @@ function partGeos() {
   const legs = mergeGeometries([leg(-1, 0.22), leg(1, -0.22)]);
   return { head, torso, arms, legs };
 }
-function faceTex() {   // SensBlox zombie face: tall white oval eyes, thin outline, grey lid, tiny pupils, open mouth + teeth
+function faceTex() {   // v5 (Harish 2026-12-14 refs): white eyes, thick black lid line (the lid is skin), tiny pupils, big black mouth + white top teeth
   return canvasTex(128, 128, (g) => {
     g.fillStyle = '#b8bec2'; g.fillRect(0, 0, 128, 128);   // skin grey: the instance colour tints it, eyes stay brighter
-    for (const x of [44, 84]) {
-      g.save(); g.beginPath(); g.ellipse(x, 54, 11, 15, 0, 0, 6.3); g.clip();
-      g.fillStyle = '#ffffff'; g.fillRect(x - 12, 38, 24, 32); g.fillStyle = '#8c969c'; g.fillRect(x - 12, 38, 24, 9); g.restore();
-      g.strokeStyle = '#141414'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(x - 10, 47); g.lineTo(x + 10, 47); g.stroke();
-      g.strokeStyle = '#141414'; g.lineWidth = 2.2; g.beginPath(); g.ellipse(x, 54, 11, 15, 0, 0, 6.3); g.stroke();
-      g.fillStyle = '#141414'; g.beginPath(); g.arc(x + 1, 58, 2.4, 0, 6.3); g.fill();
+    for (const [x, lid] of [[44, 47], [84, 50]]) {
+      g.save(); g.beginPath(); g.ellipse(x, 54, 12, 15, 0, 0, 6.3); g.clip();
+      g.fillStyle = '#ffffff'; g.fillRect(x - 13, 38, 26, 32); g.fillStyle = '#b8bec2'; g.fillRect(x - 13, 38, 26, lid - 38); g.restore();
+      g.strokeStyle = '#121212'; g.lineWidth = 3.2; g.beginPath(); g.moveTo(x - 12, lid); g.lineTo(x + 12, lid + 1); g.stroke();
+      g.strokeStyle = '#121212'; g.lineWidth = 3; g.beginPath(); g.ellipse(x, 54, 12, 15, 0, 0, 6.3); g.stroke();
+      g.fillStyle = '#121212'; g.beginPath(); g.arc(x + 1, 59, 2.2, 0, 6.3); g.fill();
     }
-    g.fillStyle = '#2a1416'; g.beginPath(); g.moveTo(48, 86); g.lineTo(80, 86); g.quadraticCurveTo(80, 104, 64, 104); g.quadraticCurveTo(48, 104, 48, 86); g.fill();
-    g.fillStyle = '#ece6cc'; for (let i = 0; i < 5; i++) g.fillRect(50 + i * 6, 86, 4, 5);
+    g.fillStyle = '#100c0e'; g.beginPath(); g.moveTo(42, 80); g.lineTo(86, 80); g.quadraticCurveTo(88, 110, 64, 110); g.quadraticCurveTo(40, 110, 42, 80); g.fill();
+    g.strokeStyle = '#121212'; g.lineWidth = 2.5; g.stroke();
+    g.fillStyle = '#f2f0e6'; for (let i = 0; i < 6; i++) g.fillRect(45 + i * 6.6, 81, 5, 7 + (i % 2) * 2);
   });
 }
 function clothTex() {
@@ -135,9 +136,9 @@ function clothTex() {
     for (let i = 0; i < 6; i++) { g.fillStyle = 'rgba(70,20,18,0.35)'; g.beginPath(); g.ellipse(rr() * 64, rr() * 64, 3 + rr() * 6, 2 + rr() * 4, rr() * 3, 0, 6.3); g.fill(); }
   });
 }
-const SKIN = [0x8ba6b8, 0x92a898, 0x9aa9b4, 0x86a0a6, 0x9fb0a4, 0x8a9cae];   // v4: grey-blue / grey-green like Harish's references (face canvas is 0.72 grey)
-const SHIRT = [0x6e4a44, 0x45505c, 0x5a5e44, 0x77746c, 0x9c937c, 0xa8a848, 0xb5b0a2, 0x2e3644, 0x4c5638, 0x5e4a3a, 0x6a5a62, 0x5a6670];   // faded, dusty
-const PANTS = [0x2e3640, 0x3b3128, 0x4a4a48, 0x2a2c2e, 0x5e5646, 0x343c30];
+const SKIN = [0xb4c8d6, 0xb8cabc, 0xc0ccd6, 0xaec4ca, 0xc4d0c6, 0xb0c0d0];   // v5: PALE blue-grey / grey-green like Harish's 2026-12-14 refs (face canvas is 0.72 grey)
+const SHIRT = [0x8a5e52, 0x6a7a8c, 0x7a7e62, 0x9a988e, 0xb8b09a, 0xd2d0c8, 0xc4c2ba, 0x52647e, 0x6e7a5a, 0x7e6650, 0x8a7882, 0x7a8896];   // v5: faded, lighter, like the refs
+const PANTS = [0x3e4652, 0x4b4136, 0x5a5a58, 0x3a3c3e, 0x6e6656, 0x444c40];
 
 export function massCrowd(scene, spots, { seedC = 11, still = false } = {}) {
   let s = seedC; const rr = () => (s = (s * 16807) % 2147483647) / 2147483647;
@@ -151,7 +152,7 @@ export function massCrowd(scene, spots, { seedC = 11, still = false } = {}) {
   spots.forEach(([x, z, hd], i) => {
     const sk = SKIN[Math.floor(rr() * SKIN.length)], sh = SHIRT[Math.floor(rr() * SHIRT.length)];
     head.setColorAt(i, c.setHex(sk)); torso.setColorAt(i, c.setHex(sh)); arms.setColorAt(i, c.setHex(rr() < 0.55 ? sh : sk)); legs.setColorAt(i, c.setHex(PANTS[Math.floor(rr() * PANTS.length)]));
-    info.push({ x, z, hd, k: 0.92 + rr() * 0.16, ph: rr() * 10, sp: 0.7 + rr() * 0.6, lean: 0.08 + rr() * 0.2, tilt: (rr() - 0.5) * 0.25 });
+    info.push({ x, z, hd, k: 0.92 + rr() * 0.16, ph: rr() * 10, sp: 0.7 + rr() * 0.6, lean: 0.2 + rr() * 0.2, tilt: (rr() - 0.5) * 0.25 });
   });
   const o = new THREE.Object3D();
   // v4.2 (Harish: no treadmill walking): every herd really wanders to and fro along its heading; neighbours share a phase so a herd moves together
