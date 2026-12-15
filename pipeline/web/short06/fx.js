@@ -83,6 +83,12 @@ function paperTex(kind) { if (paperTexCache[kind]) return paperTexCache[kind];
           c.beginPath(); c.moveTo(0, -26); c.lineTo(-10, -36); c.moveTo(0, -26); c.lineTo(10, -36); c.stroke(); } c.restore(); }
       else { c.beginPath(); for (let a = 0; a < 10; a++) { const rr = a % 2 ? 12 : 30, an = a * Math.PI / 5 - Math.PI / 2; c.lineTo(x + Math.cos(an) * rr, y + Math.sin(an) * rr); } c.closePath(); c.fill(); } }
     for (let i = 0; i < 400; i++) { c.fillStyle = `rgba(255,225,140,${0.4 + rndS(i, 7) * 0.5})`; c.beginPath(); c.arc(rndS(i, 5) * w, rndS(i, 6) * h, 1.5 + rndS(i, 8) * 2, 0, 7); c.fill(); } }); }
+let woodInT = null;
+// dark brown wood grain for the inside of the box
+function woodInTex() { return woodInT || (woodInT = canvasTex(512, 512, (c, w, h) => { c.fillStyle = '#3a2416'; c.fillRect(0, 0, w, h);
+  for (let i = 0; i < 140; i++) { const y = rndS(i, 1) * h, a = 0.08 + rndS(i, 2) * 0.14; c.strokeStyle = rndS(i, 3) > 0.5 ? `rgba(20,10,4,${a})` : `rgba(110,72,44,${a})`; c.lineWidth = 1 + rndS(i, 4) * 3;
+    c.beginPath(); for (let x = 0; x <= w; x += 16) c.lineTo(x, y + Math.sin(x * 0.02 + i) * 4 + Math.sin(x * 0.005 + i * 2) * 9); c.stroke(); }
+  for (let i = 0; i < 6; i++) { const x = rndS(i, 5) * w, y = rndS(i, 6) * h; c.fillStyle = 'rgba(20,10,4,0.45)'; c.beginPath(); c.ellipse(x, y, 9, 5, 0, 0, 7); c.fill(); } })); }
 let filigreeT = null;
 function filigreeTex() { return filigreeT || (filigreeT = canvasTex(1024, 1024, (c, w, h) => {
   const g = c.createRadialGradient(w / 2, h / 2, 50, w / 2, h / 2, w * 0.75); g.addColorStop(0, '#1c2f6a'); g.addColorStop(1, '#0a1434'); c.fillStyle = g; c.fillRect(0, 0, w, h);
@@ -99,7 +105,7 @@ export function makeGift(scene, { w = 0.8, h = 0.5, d = 0.55, paper = 'red', wra
   const pt = paperTex(paper), paperM = new THREE.MeshStandardMaterial({ map: pt, roughness: 0.32, metalness: 0.18 });
   const satin = new THREE.MeshStandardMaterial({ color: 0xe6b84a, roughness: 0.28, metalness: 0.55 });
   const blueM = new THREE.MeshStandardMaterial({ map: filigreeTex(), roughness: 0.45, metalness: 0.12 }), goldM = new THREE.MeshStandardMaterial({ color: 0xd8a83a, roughness: 0.25, metalness: 0.85 });
-  const velvet = new THREE.MeshStandardMaterial({ map: filigreeTex(), roughness: 0.45, metalness: 0.12, side: THREE.BackSide });   // inside = the same blue filigree as the lid
+  const velvet = new THREE.MeshStandardMaterial({ map: woodInTex(), color: 0x6a4a34, roughness: 0.7, side: THREE.BackSide });   // v7 (Harish): the inside is dark brown wood, clearly hollow
   const add = (par, geo, m, pos, rot) => { const o = new THREE.Mesh(geo, m); o.position.set(...pos); if (rot) o.rotation.set(...rot); o.castShadow = o.receiveShadow = true; par.add(o); return o; };
   const bh = h * 0.8, lh = h * 0.22, t = 0.022;
   // the box body (open top), corner caps
@@ -115,7 +121,7 @@ export function makeGift(scene, { w = 0.8, h = 0.5, d = 0.55, paper = 'red', wra
   add(lid, new THREE.BoxGeometry(w + 0.03, lh * 0.35, d + 0.03), blueM, [0, lh * 0.35 / 2 + 0.002, 0]);
   for (const sz of [-1, 1]) add(lid, new THREE.BoxGeometry(w + 0.034, 0.028, 0.03), goldM, [0, 0.016, sz * (d / 2 + 0.002)]);
   for (const sx of [-1, 1]) add(lid, new THREE.BoxGeometry(0.03, 0.028, d + 0.034), goldM, [sx * (w / 2 + 0.002), 0.016, 0]);
-  add(lid, new THREE.BoxGeometry(w - 0.01, 0.004, d - 0.01), new THREE.MeshStandardMaterial({ map: filigreeTex(), roughness: 0.5 }), [0, -0.006, 0]);
+  add(lid, new THREE.BoxGeometry(w - 0.01, 0.004, d - 0.01), new THREE.MeshStandardMaterial({ map: woodInTex(), color: 0x6a4a34, roughness: 0.7 }), [0, -0.006, 0]);
   const bow = (par, y, m) => { const b = new THREE.Group(); b.position.y = y; par.add(b);
     for (const s of [-1, 1]) { const loop = add(b, new THREE.TorusGeometry(0.07 * w / 0.8, 0.022 * w / 0.8, 12, 24), m, [s * 0.075 * w / 0.8, 0.05 * w / 0.8, 0], [0, Math.PI / 2, 0]); loop.scale.set(1, 0.75, 1.6); loop.rotation.z = s * 0.5;
       const tail = add(b, new THREE.BoxGeometry(0.05 * w / 0.8, 0.008, 0.16 * w / 0.8), m, [s * 0.05 * w / 0.8, 0.004, 0.1 * w / 0.8], [0, s * 0.5, 0]); }
@@ -130,6 +136,7 @@ export function makeGift(scene, { w = 0.8, h = 0.5, d = 0.55, paper = 'red', wra
   wrap.visible = wrapped;
   // magic inside
   const fire = makeFire({ w: w * 0.85, h: h * 2.1, kind: magic, layers: 5, embers: 40, light: 3.0, lightDist: 3.2 }); fire.position.y = t + 0.01; root.add(fire);   // the fire burns INSIDE the hollow box
+  fire.userData.light.position.y = bh + 0.12 - t;   // v7: its light sits above the rim, so it lights the inside and the faces, never glows through the box front
   // torn paper pieces (world space): bent paper with the same print, tumble off and settle on the floor
   const pieces = []; for (let i = 0; i < 14; i++) { const pw = 0.14 + rndS(i, 1) * 0.16, ph = 0.1 + rndS(i, 2) * 0.12;
     const m = new THREE.MeshStandardMaterial({ map: pt.clone(), roughness: 0.35, metalness: 0.15, side: THREE.DoubleSide }); m.map.needsUpdate = true; m.map.repeat.set(pw / W2 * 0.8, ph / H2 * 0.8); m.map.offset.set(rndS(i, 3), rndS(i, 4));
@@ -271,4 +278,53 @@ export function mercuryRain(scene, { n = 420, size = 0.05 } = {}) {
       const z = live ? size * (0.6 + rndS(i, 8) * 0.9) * (s > 0.97 ? (1 - s) / 0.03 : 1) : 0; sc.set(z, z * (1.5 + 1.2 * s), z); m4.compose(p, q, sc); im.setMatrixAt(i, m4); }
     im.instanceMatrix.needsUpdate = true; };
   return im;
+}
+
+
+// ---------------------------------------------------------------------------------------------------------------------
+// v7 GRAND CHRISTMAS TREE (Harish: "it just looks like a branch, it should be grand"): a dense nursery-grown fir made of
+// thousands of drooping fir fronds (alpha cards with drawn needles, many greens) in whorls around a bark trunk, warm
+// fairy lights, glass baubles, a gold star. Cheap to render (instanced) and full like a real Christmas tree.
+export function makeXmasTree({ h = 3.1, r = 1.15, seed = 1 } = {}) {
+  const g = new THREE.Group();
+  const frond = canvasTex(256, 512, (c, w, hh) => { c.clearRect(0, 0, w, hh); const greens = ['#18341d', '#1f4226', '#26502d', '#2e5c34', '#3b6b3c', '#1b3a22'];
+    const stem = (x0, y0, x1, y1, len, side) => { c.strokeStyle = '#3a2a1a'; c.lineWidth = 2.2; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke();
+      const n = 34, dx = (x1 - x0) / n, dy = (y1 - y0) / n, L = Math.hypot(dx, dy) || 1;
+      for (let k = 0; k < n; k++) { const x = x0 + dx * k, y = y0 + dy * k, nx = -dy / L, ny = dx / L, ll = len * (0.55 + 0.45 * Math.sin(Math.PI * (k + 2) / (n + 2)));
+        for (const sgn of [-1, 1]) { c.strokeStyle = greens[(k * 7 + (sgn > 0 ? 3 : 0) + side) % greens.length]; c.lineWidth = 2.4;
+          c.beginPath(); c.moveTo(x, y); c.lineTo(x + nx * ll * sgn + dx * 0.9, y + ny * ll * sgn + dy * 0.9); c.stroke(); } } };
+    stem(w / 2, hh - 4, w / 2, 10, 46, 0);
+    for (let k = 0; k < 7; k++) { const y = hh - 60 - k * 62, s = k % 2 ? 1 : -1, len = 70 - k * 6; stem(w / 2, y, w / 2 + s * len * 1.1, y - len * 1.3, 26, k); }
+    c.fillStyle = 'rgba(160,200,120,0.25)'; for (let i = 0; i < 40; i++) { c.beginPath(); c.arc(w / 2 + (rndS(i, 1) - 0.5) * 160, rndS(i, 2) * 120 + 8, 3, 0, 7); c.fill(); } });
+  const mat = new THREE.MeshStandardMaterial({ map: frond, alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.82, color: 0xd8e8d0 });
+  const geo = new THREE.PlaneGeometry(0.34, 0.62); geo.translate(0, 0.31, 0);
+  const list = [], dummy = new THREE.Object3D();
+  const R = (y) => r * Math.pow(Math.max(0, 1 - (y - 0.35) / (h - 0.35)), 0.92) + 0.04;
+  const layers = 64;
+  for (let k = 0; k < layers; k++) { const u = k / layers, y = 0.4 + u * (h - 0.55), rr = R(y), n = Math.round(8 + 30 * (1 - u));
+    for (let i = 0; i < n; i++) { const a = (i / n) * 6.283 + rndS(k * 61 + i, seed) * 0.6 + k * 0.37;
+      for (const fill of [0, 1]) { if (fill && rndS(k * 61 + i, seed + 5) > 0.55) continue; const len = (fill ? 0.6 : 1.0) * rr * (0.95 + rndS(k * 61 + i, seed + 2) * 0.2);
+        dummy.position.set(Math.cos(a) * 0.05, y + (fill ? 0.04 : 0), Math.sin(a) * 0.05);
+        const dir = new THREE.Vector3(Math.cos(a), -0.32 + 0.25 * u + (rndS(k * 61 + i, seed + 3) - 0.5) * 0.15, Math.sin(a)).normalize();
+        dummy.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir); dummy.rotateY((rndS(k * 61 + i, seed + 4) - 0.5) * 0.9 + Math.PI / 2 * 0.85);
+        const sc = Math.max(0.25, len / 0.62); dummy.scale.set(sc * (0.9 + rndS(i, k) * 0.4), sc, 1); dummy.updateMatrix(); list.push(dummy.matrix.clone()); } } }
+  // top leader
+  for (let i = 0; i < 6; i++) { dummy.position.set(0, h - 0.25, 0); dummy.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(Math.cos(i) * 0.25, 1, Math.sin(i) * 0.25).normalize()); dummy.rotateY(i); dummy.scale.set(0.6, 0.55, 1); dummy.updateMatrix(); list.push(dummy.matrix.clone()); }
+  const im = new THREE.InstancedMesh(geo, mat, list.length); list.forEach((m, i) => im.setMatrixAt(i, m)); im.castShadow = true; im.receiveShadow = true; g.add(im);
+  // a slightly darker inner cone so you never see through to the wall
+  const core = new THREE.Mesh(new THREE.ConeGeometry(r * 0.72, h - 0.45, 24, 1, true), new THREE.MeshStandardMaterial({ color: 0x0f2414, roughness: 1, side: THREE.DoubleSide })); core.position.y = 0.4 + (h - 0.45) / 2; g.add(core);
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.08, 0.6, 12), new THREE.MeshStandardMaterial({ color: 0x4a3222, roughness: 0.95 })); trunk.position.y = 0.3; g.add(trunk);
+  // warm fairy lights spiralling round, glass baubles, ribbon-free classic look, a gold star
+  const bulbM = new THREE.MeshStandardMaterial({ color: 0xfff0c8, emissive: 0xffc870, emissiveIntensity: 2.2, roughness: 0.3 }), bulbG = new THREE.SphereGeometry(0.018, 8, 6);
+  const lights = []; for (let i = 0; i < 260; i++) { const u = i / 260, y = 0.5 + u * (h - 0.8), a = u * 6.283 * 9 + rndS(i, 9) * 0.5, rr = R(y) * 0.93;
+    const b = new THREE.Mesh(bulbG, bulbM); b.position.set(Math.cos(a) * rr, y + (rndS(i, 8) - 0.5) * 0.06, Math.sin(a) * rr); g.add(b); lights.push(b); }
+  const cols = [0xa8161c, 0xc8a040, 0xd8dce4, 0x1f3f7a, 0x7a1020, 0xc8a040];
+  for (let i = 0; i < 80; i++) { const y = 0.6 + rndS(i, 11) * (h - 1.1), a = rndS(i, 12) * 6.283, rr = R(y) * 0.9, sz = 0.045 + rndS(i, 13) * 0.035;
+    const b = new THREE.Mesh(new THREE.SphereGeometry(sz, 18, 12), new THREE.MeshPhysicalMaterial({ color: cols[i % cols.length], metalness: 0.85, roughness: 0.12, clearcoat: 1 }));
+    b.position.set(Math.cos(a) * rr, y - sz, Math.sin(a) * rr); b.castShadow = true; g.add(b);
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(sz * 0.3, sz * 0.3, sz * 0.35, 10), new THREE.MeshStandardMaterial({ color: 0xc8a040, metalness: 0.9, roughness: 0.3 })); cap.position.copy(b.position).add(new THREE.Vector3(0, sz * 1.05, 0)); g.add(cap); }
+  const starShape = new THREE.Shape(); for (let i = 0; i < 10; i++) { const rr = i % 2 ? 0.07 : 0.17, a = i / 10 * 6.283 + Math.PI / 2; i ? starShape.lineTo(Math.cos(a) * rr, Math.sin(a) * rr) : starShape.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+  const star = new THREE.Mesh(new THREE.ExtrudeGeometry(starShape, { depth: 0.04, bevelEnabled: true, bevelSize: 0.012, bevelThickness: 0.012, bevelSegments: 2 }), new THREE.MeshStandardMaterial({ color: 0xe8c060, metalness: 0.9, roughness: 0.2, emissive: 0x8a6010, emissiveIntensity: 0.5 }));
+  star.position.set(0, h + 0.08, -0.02); g.add(star);
+  g.userData.R = R; return g;
 }

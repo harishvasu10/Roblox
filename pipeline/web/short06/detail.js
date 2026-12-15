@@ -204,7 +204,7 @@ export function dressStreet(ST, scene, SZ) {
     // icicles: a row of thin cones under the front eave
     for (let x = -3.2; x < 3.2; x += 0.13 + rnd() * 0.1) { const len = 0.08 + rnd() * 0.3; mesh(hg, new THREE.ConeGeometry(0.018, len, 6), ice, [x, 4.25 - len / 2 + rnd() * 0.3 * 0, front + 0.36], { rot: [Math.PI, 0, 0], cast: false }); }
     // candy canes along the path, a snowman or light-up reindeer in the yard
-    for (let k = 0; k < 4; k++) { const z = front + 1.0 + k * 0.7; for (const sx of [-0.85, 0.85]) { const px = 1.6 + sx; mesh(hg, new THREE.CylinderGeometry(0.03, 0.03, 0.6, 10), caneM, [px, 0.3, z]);
+    if (false) for (let k = 0; k < 4; k++) { const z = front + 1.0 + k * 0.7; for (const sx of [-0.85, 0.85]) {   // v7 (Harish): no candy canes along the path const px = 1.6 + sx; mesh(hg, new THREE.CylinderGeometry(0.03, 0.03, 0.6, 10), caneM, [px, 0.3, z]);
       mesh(hg, new THREE.TorusGeometry(0.08, 0.03, 8, 12, Math.PI), caneM, [px + 0.08 * Math.sign(sx), 0.6, z], { rot: [0, 0, 0] }); } }
     if (hi % 2 === 0) { const s = new THREE.Group(); s.position.set(-1.8, 0, front + 2.3); hg.add(s); mesh(s, new THREE.SphereGeometry(0.42, 18, 14), snowM, [0, 0.38, 0]); mesh(s, new THREE.SphereGeometry(0.3, 18, 14), snowM, [0, 0.95, 0]); mesh(s, new THREE.SphereGeometry(0.21, 16, 12), snowM, [0, 1.38, 0]);
       for (const ex of [-0.07, 0.07]) mesh(s, new THREE.SphereGeometry(0.025, 8, 6), std(0x111111, 0.6), [ex, 1.43, 0.19]); mesh(s, new THREE.ConeGeometry(0.035, 0.18, 8), std(0xf08020, 0.6), [0, 1.38, 0.27], { rot: [Math.PI / 2, 0, 0] });

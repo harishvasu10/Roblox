@@ -46,8 +46,11 @@ LOOKS = {
 # cast v3 (Short #5 49c325f): pale matte skin like SensBlox, a hint of each kid's own tone (Sam stays warmer)
 PALE6 = {"s6_jake": s5_sens.PALE["s5_jake"], "s6_jake_pj": s5_sens.PALE["s5_jake"], "s6_sam": (0.86, 0.74, 0.62),
          "s6_sam_pj": (0.86, 0.74, 0.62), "s6_tommy": (0.97, 0.90, 0.85), "s6_kid_a": (0.95, 0.91, 0.87), "s6_kid_b": (0.93, 0.90, 0.88)}
+# v7 (Harish 15:06 UTC): keep each character's original body/skin colour; only the texture work changes (pale skins off)
+USE_PALE = False
 for _n, _sk in PALE6.items():
-    LOOKS[_n] = dict(LOOKS[_n], skin=_sk)
+    if USE_PALE:
+        LOOKS[_n] = dict(LOOKS[_n], skin=_sk)
 # cast v2 hair (shared with Short #5): sculpted UGC hair, old shell hair off
 HAIR = {"s6_jake": "jake_curls", "s6_jake_pj": "jake_curls", "s6_sam": "spiky_up", "s6_sam_pj": "spiky_up", "s6_tommy": "messy_top",
         "s6_kid_b": "mia_pigtails"}   # v5: kid B gets the sculpted pigtails that hug the head (old shell pigtails floated)

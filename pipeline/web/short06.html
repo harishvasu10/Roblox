@@ -22,7 +22,7 @@ import { pbr } from './lib/look.js';
 import { buildSnowStreet, SZ } from './short03/sets.js';
 import { buildBedroom, BX } from './short06/bedroom.js';
 import { matteDetail } from './short04/texture.js';
-import { makeFire, makeGift, charcoalSkin, starSky, moonTex, roofDetail, mercurySkin, mercuryRain, loadPH } from './short06/fx.js';
+import { makeFire, makeGift, charcoalSkin, starSky, moonTex, roofDetail, mercurySkin, mercuryRain, loadPH, makeXmasTree } from './short06/fx.js';
 
 globalThis.TEXRES = '2k';
 const PI = Math.PI, q = new URLSearchParams(location.search), scale = parseFloat(q.get('scale') || '1');
@@ -69,6 +69,7 @@ const kidA = await load('s6_kid_a'), kidB = await load('s6_kid_b');
 const taker = await loadCharacter(scene, 's6_taker'); taker.root.visible = false;
 taker.root.traverse(o => { if (o.isMesh && /Mask/.test(o.name) && o.material) { o.material.roughness = 0.9; o.material.emissive = new THREE.Color(0xffffff); o.material.emissiveMap = o.material.map; o.material.emissiveIntensity = 0.06; } });
 const ALL = [jake, jakePJ, sam, samPJ, tommy, kidA, kidB, taker];
+for (const side of ['LeftLeg', 'RightLeg']) kidB.p[side].traverse(o => { if (o.isMesh && o.material && o.material.color) { const c = o.material.color; if ((c.r + c.g + c.b) / 3 > 0.5) { o.material = o.material.clone(); o.material.color.set(0x2c3256); } } });   // v7: dark sneakers (white soles read as white legs when she sits)
 ALL.forEach(c => c.root.traverse(o => { if (o.isMesh && /hair/i.test(o.name)) o.castShadow = false; }));   // no hard hair shadow streaks on the faces
 const show = (c, x, z, hd, pose, face) => { c.root.visible = true; c.place(x, z, hd); c.applyPose(pose); if (face) c.setFace(face); c.root.updateMatrixWorld(true); return c; };
 // hand-held props
@@ -80,7 +81,7 @@ function handFlames() { const g = new THREE.Group();
 // realistic shader fire (fx.js): Sam's hands, the fireplace; every fire is updated after the shot sets the camera (FIRES)
 const FIRES = [];
 const fireL = makeFire({ w: 0.4, h: 0.8, layers: 4, embers: 22, light: 2.2 }), fireR = makeFire({ w: 0.4, h: 0.8, layers: 4, embers: 22, light: 2.2 }); scene.add(fireL, fireR); fireL.visible = fireR.visible = false; FIRES.push(fireL, fireR);
-const HEARTH = makeFire({ w: 1.05, h: 0.85, layers: 5, embers: 40, light: 0 }); R.fire.add(HEARTH); HEARTH.position.set(0, 0.1, 0.66); R.flames.visible = false; FIRES.push(HEARTH);
+const HEARTH = makeFire({ w: 1.0, h: 0.85, layers: 5, embers: 40, light: 0 }); R.fire.add(HEARTH); HEARTH.position.set(0, 0.12, 0.33); R.flames.visible = false; FIRES.push(HEARTH);   // v7: inside the hollow firebox
 // the special gifts (fx.js): G1/G2 open magic boxes, GS = Sam's wrapped gift
 const AURA = makeFire({ w: 1.7, h: 2.6, layers: 3, kind: 'blue', embers: 30, light: 2.5, lightDist: 4, opacity: 0.6 }); scene.add(AURA); FIRES.push(AURA);
 const G1 = makeGift(scene, { paper: 'green' }), G2 = makeGift(scene, { paper: 'blue', magic: 'gold' }), GS = makeGift(scene, { paper: 'red' }); const GIFTS = [G1, G2, GS]; GIFTS.forEach(gg => FIRES.push(gg.fire));
@@ -93,27 +94,38 @@ let SOFA_Y = 0.4, SOFA_SEAT = 0.65;
 // sit a character ON a seat: lift the root so the bottom of the thighs rests on the cushion top (no sinking in)
 function sitOn(c, seatY) { c.root.updateMatrixWorld(true); const lo = Math.min(new THREE.Box3().setFromObject(c.p.LeftLeg).min.y, new THREE.Box3().setFromObject(c.p.RightLeg).min.y); c.root.position.y += seatY + 0.012 - lo; c.root.updateMatrixWorld(true); }
 { scene.traverse(o => { if (o.isGroup && o !== R.group && Math.abs(o.position.x + 2.75) < 0.01 && Math.abs(o.position.z - 1.6) < 0.01) o.visible = false; });   // the old box couch
-  const sofa = await loadPH('sofa_03', 1.3); sofa.position.set(-2.75, 0, 1.6); sofa.rotation.y = 0.55; R.group.add(sofa); R.group.updateMatrixWorld(true);
+  const sofa = await loadPH('sofa_03', 1.15); sofa.position.set(-2.75, 0, 1.6); sofa.rotation.y = 0.55; R.group.add(sofa); R.group.updateMatrixWorld(true);
   const h = new THREE.Raycaster(v3(-2.32, 3, 1.45), v3(0, -1, 0)).intersectObject(sofa, true)[0]; const seat = h ? h.point.y : 0.65; SOFA_Y = seat - 0.25; SOFA_SEAT = seat; console.log('SOFA seat', seat.toFixed(3));
   const kn = await pbr('knitted_fleece', { repeat: [2, 2], color: 0xb3202a, normalScale: 1.2 }); const th = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.03, 0.6), kn);
-  th.position.set(-0.85, seat + 0.02, 0.05); th.rotation.y = 0.25; th.castShadow = th.receiveShadow = true; sofa.add(th); th.scale.setScalar(1 / 1.3); th.position.multiplyScalar(1 / 1.3); }
+  th.position.set(-0.85, seat + 0.02, 0.05); th.rotation.y = 0.25; th.castShadow = th.receiveShadow = true; sofa.add(th); th.scale.setScalar(1 / 1.15); th.position.multiplyScalar(1 / 1.15); }
 { const pl = await pbr('painted_plaster_wall', { repeat: [3, 2] });
   scene.traverse(o => { const m = o.material; if (o.isMesh && m && m.map && m.map.userData && m.map.userData.wallpaper && !m.userData.v5) { m.normalMap = pl.normalMap; m.normalScale = new THREE.Vector2(0.7, 0.7); m.roughnessMap = pl.roughnessMap; m.userData.v5 = true; m.needsUpdate = true; } }); }
+{ const F = R.fire, hid = (o) => { const p = o.geometry && o.geometry.parameters; return o.isMesh && p && ((p.width === 2.6 && p.height === 1.6) || (p.width === 1.3 && p.height === 1.05)); };
+  F.children.filter(hid).forEach(o => o.visible = false);
+  const brick = await pbr('red_brick_03', { repeat: [0.9, 1.1], normalScale: 1.5 }), soot = await pbr('red_brick_03', { repeat: [0.8, 0.8], color: 0x3a2c28, normalScale: 1.8 }), stone = await pbr('concrete_floor_worn_001', { repeat: [2, 0.5], color: 0xb8b0a4, normalScale: 1.2 });
+  const bark = await pbr('bark_brown_02', { repeat: [1, 2], normalScale: 1.5 });
+  const bx = (sz, pos, m) => { const o = new THREE.Mesh(new THREE.BoxGeometry(...sz), m); o.position.set(...pos); o.castShadow = o.receiveShadow = true; F.add(o); return o; };
+  for (const sx of [-1, 1]) bx([0.65, 1.6, 0.6], [sx * 0.975, 0.8, 0.3], brick);
+  bx([1.3, 0.55, 0.6], [0, 1.325, 0.3], brick); bx([1.34, 0.07, 0.05], [0, 1.07, 0.61], new THREE.MeshStandardMaterial({ color: 0x1a1816, metalness: 0.6, roughness: 0.5 }));
+  bx([1.3, 1.05, 0.06], [0, 0.525, 0.03], soot); for (const sx of [-1, 1]) bx([0.06, 1.05, 0.56], [sx * 0.62, 0.525, 0.3], soot);
+  bx([1.3, 0.1, 0.56], [0, 0.05, 0.3], new THREE.MeshStandardMaterial({ color: 0x24201e, roughness: 1 }));
+  bx([2.9, 0.07, 0.55], [0, 0.035, 0.85], stone);
+  F.children.forEach(o => { if (o.isMesh && o.geometry.type === 'CylinderGeometry' && Math.abs(o.position.z - 0.45) < 0.01) { o.position.z = 0.33; o.material = bark; } if (o.isMesh && o.geometry.parameters && o.geometry.parameters.width === 1.0 && o.geometry.parameters.height === 0.05) o.position.z = 0.33; });
+  for (const sx of [-0.4, 0.4]) { bx([0.04, 0.22, 0.04], [sx, 0.15, 0.55], new THREE.MeshStandardMaterial({ color: 0x151412, metalness: 0.7, roughness: 0.45 })); bx([0.04, 0.04, 0.4], [sx, 0.1, 0.36], new THREE.MeshStandardMaterial({ color: 0x151412, metalness: 0.7, roughness: 0.45 })); } }
 // mercury: rain from the clouds into the chimney (C6), a few drips into the fireplace (C7)
 const RAIN = mercuryRain(scene, { n: 700, size: 0.06 }), DRIP = mercuryRain(scene, { n: 24, size: 0.022 });
 [RAIN, DRIP].forEach(m => { m.material.envMap = SKY.day.env; m.material.envMapIntensity = 1.3; });   // black chrome needs something bright to reflect
 // SensBlox-style real surfaces: painted lap siding on every house, deeper real snow, a real fir as the Christmas tree
-{ const lap = await pbr('weathered_plank_siding', { repeat: [1.6, 2.2], normalScale: 2.2 }); lap.roughness = 0.95;   // real weathered wood boards (grain, knots, gaps), not paint 
+{ const lap = await pbr('white_planks_clean', { repeat: [2.5, 4], normalScale: 2.6 }); lap.roughness = 0.8; [lap.map, lap.normalMap, lap.roughnessMap].forEach(t => { t.rotation = PI / 2; t.center.set(0.5, 0.5); });   // v7: freshly painted lap siding (colourful, like the cosy interiors)
+  const PAINT = [0xb8453a, 0x41709e, 0x5f8f5a, 0xdcae48, 0xe8ddc8, 0x9b5a3c, 0x4f8a8c, 0xc96a4a]; let pi = 0; 
   ST.group.traverse(o => { const m = o.material; if (!o.isMesh || !m || !m.map || !m.map.image || !/dark_planks/.test(m.map.image.src || '')) return;
-    const c = m.color.clone().lerp(new THREE.Color(0xffffff), 0.72); o.material = lap.clone(); o.material.color = c; });
+    const key = Math.round(o.parent.position.x); o.material = lap.clone(); o.material.color = new THREE.Color(PAINT[((key / 12 | 0) % PAINT.length + PAINT.length) % PAINT.length]); });
   for (const sm of [ST.snowM]) { sm.normalScale = new THREE.Vector2(1.6, 1.6); sm.color.set(0xeef2f8); }
   ST.group.traverse(o => { const m = o.material; if (o.isMesh && m && m.map && m.map.image && /snow_02/.test(m.map.image.src || '')) { m.normalScale = new THREE.Vector2(1.7, 1.7); m.color.set(0xe9eef6); m.roughness = 0.9; } }); }
-{ const T = R.tree.group || R.tree; const fir = await loadPH('fir_tree_01'); fir.scale.set(0.27, 0.13, 0.27); fir.position.y = 0.55; T.add(fir); T.updateMatrixWorld(true);
-  T.children.forEach(o => { if (o.isMesh && o !== fir && o.material && o.material.color && [0x1f4a2a, 0x2a5c34].includes(o.material.color.getHex())) o.visible = false; });
-  const rc = new THREE.Raycaster(), wp = new THREE.Vector3(), ax = new THREE.Vector3();
-  T.children.forEach(o => { if (!o.isMesh || o.geometry.type !== 'SphereGeometry' || o.position.y < 0.6) return; o.getWorldPosition(wp); T.getWorldPosition(ax); ax.y = wp.y;
-    const dir = ax.clone().sub(wp).normalize(), from = wp.clone().addScaledVector(dir, -1.5); rc.set(from, dir); const h = rc.intersectObject(fir, true)[0];
-    const r = h ? Math.hypot(h.point.x - ax.x, h.point.z - ax.z) : 0; if (h && r > 0.22) o.position.copy(T.worldToLocal(h.point.addScaledVector(dir, 0.04))); else o.visible = false; }); }
+{ const T = R.tree.group; T.children.forEach(o => { if (o.isMesh) o.visible = false; });   // v7: old cone tree + pot off
+  const xt = makeXmasTree({ h: 3.15, r: 1.12 }); T.add(xt);
+  const skirt = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.98, 0.03, 48), await pbr('velour_velvet', { repeat: [3, 3], color: 0x9a1a20, normalScale: 1 })); skirt.position.y = 0.015; skirt.receiveShadow = true; T.add(skirt);
+  const trim = new THREE.Mesh(new THREE.TorusGeometry(0.97, 0.035, 10, 64), new THREE.MeshStandardMaterial({ color: 0xf4f0e8, roughness: 0.95 })); trim.rotation.x = PI / 2; trim.position.y = 0.03; T.add(trim); }
 
 const CLOUDS = new THREE.Group(); scene.add(CLOUDS); CLOUDS.visible = false;
 // a back row of houses behind our street (seen from the drone)
@@ -275,7 +287,7 @@ const DRAPE = (() => { const g = new THREE.PlaneGeometry(1.7, 1.76, 48, 40); g.r
     p.setY(i, base + hump + 0.012 * Math.sin(x * 21 + z * 4) + 0.008 * Math.sin(z * 13 - x * 5)); }
   g.computeVertexNormals(); const m = new THREE.Mesh(g, BR.duvet.material); m.material.side = THREE.DoubleSide; m.castShadow = m.receiveShadow = true; m.visible = false; scene.add(m); return m; })();
 function bedJake(face) { BR.duvet.visible = false; DRAPE.visible = true; DRAPE.position.set(BR.bedX, 0, BR.bedZ0 + 1.64); lie(jakePJ, BR.bedX, 0.84, BR.bedZ0 + 2.25, [0, -1]); jakePJ.applyPose({ ...stand, LeftArm: [0, 0, -0.03], RightArm: [0, 0, 0.03] }); if (face) jakePJ.setFace(face); }
-const GX = 1.62, GZ = -0.45, JX = 1.12, JZ = -0.95;   // v5: Jake left of the tree, facing the camera
+const GX = 1.3, GZ = -0.3, JX = 0.8, JZ = -0.8;   // v7: clear of the grand tree   // v5: Jake left of the tree, facing the camera
 const livingPath = (U) => camPath([[V(1.2, 2.2, 3.3), V(GX, 0.45, GZ), 48], [V(-0.5, 1.5, 4.6), V(-2.4, 0.85, 1.55), 44]], U);
 taker.root.visible = true; upright(taker); taker.place(0, 0, 0); taker.applyPose(CLIPS.walk(0, { speed: 0.45 })); taker.root.updateMatrixWorld(true);
 const TAKER_TORSO_Y = new THREE.Vector3().setFromMatrixPosition(taker.p.Torso.matrixWorld).y; taker.root.visible = false;
@@ -287,7 +299,7 @@ const SHOTS = [
   { t0: 0, p: 'street-day', name: 'C1 "In this world," slow constant push on a kid holding his glowing gift', run(t, u) {
       const x = DOOR(-2), z = YARD + 0.4; show(kidA, x, z, 0.15, holdBox); faceAt(kidA, 'awe_up', [], t); street1(t);
       camPath([[V(x + 0.5, 1.45, z + 4.1), V(x, 1.02, z)], [V(x + 0.42, 1.42, z + 3.6), V(x, 1.0, z)]], u, 42);
-      CL.aim([x, 1.3, z], { keyFrom: [0, -0.6, 0.8], rimFrom: [-1, 2, -2], keyI: 4, rimI: 18, keyCol: 0xffc060 }); sunAt(x, z, 18); } },
+      CL.aim([x, 1.3, z], { keyFrom: [1.2, 1.0, 2.2], rimFrom: [-1, 2, -2], keyI: 5, rimI: 18, keyCol: 0xfff0e0 }); /* v7: key from above-front, the old low key made a hot spot on the box */ sunAt(x, z, 18); } },
   { t0: 1.40, p: 'street-day', name: 'C2 "the first gift you open... gives you your power." one constant pull-back and rise along the yards to a drone wide: a kid in every yard', run(t, u) {
       const x = DOOR(-2), z = YARD + 0.4; show(kidA, x, z, 0.15, holdBox); faceAt(kidA, 'awe_up', [[11, 'smile_open'], [14, 'laugh']], t); street1(t);
       camPath([[V(x + 0.42, 1.42, z + 3.6), V(x, 1.0, z), 42], [V(x + 1.6, 2.8, SZ - 1.2), V(x - 2.2, 1.0, YARD + 0.4), 46], [V(x + 4.5, 9.5, SZ + 8), V(x - 3.5, 0.2, YARD), 52]], u);
@@ -330,14 +342,13 @@ const SHOTS = [
       CL.aim([cx, top, cz], { keyFrom: [2, 1.5, 2], keyI: 30, rimFrom: [-2, 1.5, -2], rimI: 14, keyCol: 0xa8c0ff }); sunAt(cx, cz, 30); } },
   { t0: 16.00, p: 'room-night', name: 'C7 "to take the powers back." inside the fireplace: soot drifts down onto the logs, constant push', run(t, u) {
       const FX = R.FX;
-      DRIP.update(t, V(FX, 0.32, -2.45), { k: 1, H: 1.1, R: 0.22, speed: 0.33 });   // v5: a few slow drops of black mercury, not too many
+      DRIP.update(t, V(FX, 0.3, -3 + 0.32), { k: 1, H: 0.95, R: 0.14, speed: 0.33 });   // v7: drips fall from the flue INSIDE the firebox (they appear from under the lintel)   // v5: a few slow drops of black mercury, not too many
       R.fireL.intensity = 3.5; camPath([[V(FX + 1.0, 1.0, 0.9), V(FX, 0.6, -2.6)], [V(FX + 0.8, 0.85, 0.4), V(FX, 0.6, -2.6)]], u, 44); } },
   { t0: 17.34, p: 'street-night', name: 'C8 "We call it the Gift Taker." worm\'s-eye: the thin shape stands still on a rooftop against the moon, constant slow tilt', run(t, u) {
       const x = 24, z = SZ - 12, y = 7.25; taker.root.visible = true; upright(taker); taker.place(x, z, 0.4); taker.root.position.y = y; taker.applyPose(CREEP(t));
       DS.moon.visible = true; DS.moon.position.set(x - 0.39 * 60 + 4, 30, z - 0.92 * 60); DS.moon.scale.setScalar(2.2);
       taker.root.updateMatrixWorld(true); const tc = new THREE.Vector3().setFromMatrixPosition(taker.p.Torso.matrixWorld);
-      DRIP.update(t, tc.clone().add(V(0, -1.5, 0)), { k: 1, H: 1.6, R: 0.3, speed: 0.25 });   // mercury dripping off him onto the roof
-      camPath([[V(x + 0.39 * 16, 7.0, z + 0.92 * 16), V(x, 8.55, z)], [V(x + 0.39 * 8.5, 7.9, z + 0.92 * 8.5), V(x, 8.6, z)]], u, 36);   // v5: front long shot, him dead centre, straight push in
+      { const dd = lerp(30, 6.5, outCubic(u)); camAt(V(x + 0.39 * dd, lerp(5.6, 7.9, outCubic(u)), z + 0.92 * dd), V(x, 8.6, z), 36); }   // v7: from a long shot, close on him by F562   // v5: front long shot, him dead centre, straight push in
       faceKey.color.set(0xff6a3a); faceKey.intensity = 1.2; faceKey.distance = 3; faceKey.position.copy(tc).add(V(-0.4, 0.6, 0.6));
       CL.aim([x, y + 1.8, z], { keyFrom: [-3, 1.5, 4], keyI: 30, keyCol: 0xb8c8ff, rimFrom: [3, 3, -3], rimI: 70, rimCol: 0xc8d8ff }); hemi.intensity = 0.9; } },
   // one continuous camera path through the living room, night -> morning (same place, the time changes under the move)
@@ -352,7 +363,7 @@ const SHOTS = [
       G1.wrap.visible = false; G1.open(1); G1.group.visible = true; G1.group.scale.setScalar(0.62); G1.group.rotation.y = HD - 0.4;
       const kk = clamp01((t - 19.3) / 0.75); jakePJ.root.updateMatrixWorld(true);
       if (kk < 1 && !walking) { const hp = between(jakePJ); G1.group.position.copy(hp.clone().add(V(0, -0.18, 0)).lerp(V(GX, 0.005, GZ), ease(kk))); } else G1.group.position.set(GX, 0.005, GZ);
-      camPath([[V(0.55, 1.6, 3.7), V(1.6, 0.95, -1.0)], [V(0.75, 1.5, 3.0), V(1.62, 0.9, -1.0)]], u, 48);   // v5: tree on the right, Jake on the left
+      camPath([[V(0.35, 1.6, 3.9), V(1.45, 1.0, -1.0)], [V(0.5, 1.5, 3.2), V(1.5, 0.95, -1.0)]], u, 50);   // v5: tree on the right, Jake on the left
       CL.aim([JX, 1.0, JZ], { keyFrom: [-1.2, 1.2, 1.6], keyI: 8, rimI: 10, rimCol: 0xffd090 }); } },
   { t0: 21.26, p: 'room-night', name: 'C9b "It takes the power," one constant glide from the glowing box to the sleeping kid', run(t, u) {
       const U = (t - 21.26) / (23.44 - 21.26);
@@ -364,6 +375,8 @@ const SHOTS = [
   { t0: 22.50, p: 'room-day', name: 'C9b "and you wake up normal." same glide continues into morning: the kid sits up and stares at his plain hands', run(t, u) {
       const U = (t - 21.26) / (23.44 - 21.26);
       show(kidB, SOFA[0], SOFA[1], 0.55, sitUp); kidB.root.position.y = SOFA[2]; sitOn(kidB, SOFA_SEAT); faceAt(kidB, 'sad_tear', [], t);
+      sun.color.set(0xffd2a0); R.tree.glow.forEach(l => l.intensity = 1.2); DR.sconces.forEach(l => l.intensity = 1.2);   // v7: warm, full-colour morning (no drop in saturation)
+      FLASH.visible = t < 22.8; FLASH.material.opacity = 0.8 * clamp01(1 - (t - 22.5) / 0.3);   // the night->morning change hidden in a soft white flash (SensBlox)
       livingPath(U); CL.aim([-2.4, 1.0, 1.65], { keyI: 7, rimI: 10, rimCol: 0xffe2b8 }); } },
   { t0: 23.44, p: 'room-night', name: 'C10 "But if you hide your power, or you try to keep it, it takes you instead." one slow constant orbit: hide, clutch, gone in soot', run(t, u) {
       const gone = t >= wt(94) - 0.05;
@@ -604,12 +617,12 @@ function reset() {
   ALL.forEach(c => { c.root.visible = false; upright(c); c.root.position.y = 0; }); lightsOff(); faceKey.intensity = 0; faceKey.color.set(0xfff0e0); faceKey.distance = 6;
   DRAPE.visible = false; BR.duvet.visible = true; FIRES.forEach(f => { f.want = undefined; f.visible = false; }); GIFTS.forEach(gg => { gg.group.visible = false; gg.hidePieces(); gg.wrap.visible = true; gg.open(0); gg.group.scale.setScalar(1); });
   [GOLD, SOOT, SPRAY, INSNOW, STREAK].forEach(p => p.visible = false); RAIN.visible = DRIP.visible = CLOUDS.visible = false; SOOT.material.size = 0.16; SOOTG.material.size = 0.05; SOOTG.material.opacity = 0.55; boxGlow.intensity = 0; glowLid.visible = false; giftA.visible = giftC.visible = paper.visible = false;
-  fireL.scale.setScalar(1); fireR.scale.setScalar(1); BR.tbox.visible = false; yard(false); bell1.visible = shoes.visible = prints.visible = SMOKE.visible = false; fireM.visible = false; fireM.userData.light.intensity = 0; ST.homes.holt.door.visible = true; sun.color.set(0xffffff); VOID.visible = giftShut.visible = FLASH.visible = false; BELLS.forEach(m => m.visible = false); taker.root.scale.setScalar(TS); DR.coffee.position.set(-1.05, 0, 1.35); BR.tbox.position.set(-1.1, 0, -BR.D / 2 + 1.4); BR.tbox.rotation.set(0, 0, 0); DS.moon.position.set(-40, 30, SZ - 70); DS.moon.scale.setScalar(1); }
+  fireL.scale.setScalar(1); fireR.scale.setScalar(1); BR.tbox.visible = false; yard(false); bell1.visible = shoes.visible = prints.visible = SMOKE.visible = false; fireM.visible = false; fireM.userData.light.intensity = 0; ST.homes.holt.door.visible = true; sun.color.set(0xffffff); VOID.visible = giftShut.visible = FLASH.visible = false; BELLS.forEach(m => m.visible = false); taker.root.scale.setScalar(TS); DR.coffee.position.set(-2.2, 0, 2.6); DR.coffee.rotation.y = 0.55; BR.tbox.position.set(-1.1, 0, -BR.D / 2 + 1.4); BR.tbox.rotation.set(0, 0, 0); DS.moon.position.set(-40, 30, SZ - 70); DS.moon.scale.setScalar(1); }
 let curPlace = null;
 function update(t) {
   const s = SHOTS.find(s => t >= s.t0 && t < s.t1) || SHOTS[SHOTS.length - 1]; reset(); place(s.p);
   s.run(t, clamp01((t - s.t0) / (s.t1 - s.t0)));
-  if (R.group.visible && HEARTH.want === undefined) HEARTH.want = 1; SOOTG.visible = SOOT.visible;
+  if (R.group.visible && HEARTH.want === undefined) HEARTH.want = 1; SOOTG.visible = SOOT.visible && !s.name.startsWith('C10');
   FIRES.forEach(f => { const k = f.want ?? (f.visible ? 1 : 0); if (f.parent && f.parent.visible === false && f !== HEARTH) { f.update(t, camera, 0); return; } f.update(t, camera, k); }); tick(t); SNOWIN.update(t); SNOWST.update(t);
   if (q.get('probe')) { const rc = new THREE.Raycaster(); scene.updateMatrixWorld(true); for (const [px, py] of [[0, 0], [-0.6, 0.4], [0.6, 0.4], [0, -0.6]]) { rc.setFromCamera(new THREE.Vector2(px, py), camera);
     const h = rc.intersectObjects(scene.children, true).find(h => { for (let o = h.object; o; o = o.parent) if (!o.visible) return false; return !h.object.isPoints; });
