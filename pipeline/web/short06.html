@@ -89,10 +89,12 @@ mercurySkin(taker.root);   // v5: the Gift Taker is black glossy mercury, head t
 roofDetail(ST, ST.snowM);
 // ---------- v5 realism (Harish 13:57): real sofa + bed, real wallpaper surface, mercury rain, back row of houses ----------
 const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
-let SOFA_Y = 0.4;
+let SOFA_Y = 0.4, SOFA_SEAT = 0.65;
+// sit a character ON a seat: lift the root so the bottom of the thighs rests on the cushion top (no sinking in)
+function sitOn(c, seatY) { c.root.updateMatrixWorld(true); const lo = Math.min(new THREE.Box3().setFromObject(c.p.LeftLeg).min.y, new THREE.Box3().setFromObject(c.p.RightLeg).min.y); c.root.position.y += seatY + 0.012 - lo; c.root.updateMatrixWorld(true); }
 { scene.traverse(o => { if (o.isGroup && o !== R.group && Math.abs(o.position.x + 2.75) < 0.01 && Math.abs(o.position.z - 1.6) < 0.01) o.visible = false; });   // the old box couch
   const sofa = await loadPH('sofa_03', 1.3); sofa.position.set(-2.75, 0, 1.6); sofa.rotation.y = 0.55; R.group.add(sofa); R.group.updateMatrixWorld(true);
-  const h = new THREE.Raycaster(v3(-2.32, 3, 1.45), v3(0, -1, 0)).intersectObject(sofa, true)[0]; const seat = h ? h.point.y : 0.65; SOFA_Y = seat - 0.25; console.log('SOFA seat', seat.toFixed(3));
+  const h = new THREE.Raycaster(v3(-2.32, 3, 1.45), v3(0, -1, 0)).intersectObject(sofa, true)[0]; const seat = h ? h.point.y : 0.65; SOFA_Y = seat - 0.25; SOFA_SEAT = seat; console.log('SOFA seat', seat.toFixed(3));
   const kn = await pbr('knitted_fleece', { repeat: [2, 2], color: 0xb3202a, normalScale: 1.2 }); const th = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.03, 0.6), kn);
   th.position.set(-0.85, seat + 0.02, 0.05); th.rotation.y = 0.25; th.castShadow = th.receiveShadow = true; sofa.add(th); th.scale.setScalar(1 / 1.3); th.position.multiplyScalar(1 / 1.3); }
 { const pl = await pbr('painted_plaster_wall', { repeat: [3, 2] });
@@ -101,9 +103,9 @@ let SOFA_Y = 0.4;
 const RAIN = mercuryRain(scene, { n: 700, size: 0.06 }), DRIP = mercuryRain(scene, { n: 24, size: 0.022 });
 [RAIN, DRIP].forEach(m => { m.material.envMap = SKY.day.env; m.material.envMapIntensity = 1.3; });   // black chrome needs something bright to reflect
 // SensBlox-style real surfaces: painted lap siding on every house, deeper real snow, a real fir as the Christmas tree
-{ const lap = await pbr('white_planks_clean', { repeat: [2, 3], normalScale: 1.2 }); [lap.map, lap.normalMap, lap.roughnessMap].forEach(t => { t.rotation = PI / 2; t.center.set(0.5, 0.5); });
+{ const lap = await pbr('weathered_plank_siding', { repeat: [1.6, 2.2], normalScale: 2.2 }); lap.roughness = 0.95;   // real weathered wood boards (grain, knots, gaps), not paint 
   ST.group.traverse(o => { const m = o.material; if (!o.isMesh || !m || !m.map || !m.map.image || !/dark_planks/.test(m.map.image.src || '')) return;
-    const c = m.color.clone().lerp(new THREE.Color(0xffffff), 0.25); o.material = lap.clone(); o.material.color = c; });
+    const c = m.color.clone().lerp(new THREE.Color(0xffffff), 0.72); o.material = lap.clone(); o.material.color = c; });
   for (const sm of [ST.snowM]) { sm.normalScale = new THREE.Vector2(1.6, 1.6); sm.color.set(0xeef2f8); }
   ST.group.traverse(o => { const m = o.material; if (o.isMesh && m && m.map && m.map.image && /snow_02/.test(m.map.image.src || '')) { m.normalScale = new THREE.Vector2(1.7, 1.7); m.color.set(0xe9eef6); m.roughness = 0.9; } }); }
 { const T = R.tree.group || R.tree; const fir = await loadPH('fir_tree_01'); fir.scale.set(0.27, 0.13, 0.27); fir.position.y = 0.55; T.add(fir); T.updateMatrixWorld(true);
@@ -129,7 +131,7 @@ const climbOut = { Torso: [1.05, 0, 0], Head: [-0.95, 0, 0], LeftArm: [-0.9, 0, 
 const scaredBack = { Torso: [-0.15, 0, 0], Head: [0.1, 0, 0], LeftArm: [-1.3, 0, -0.5], RightArm: [-1.3, 0, 0.5], LeftLeg: [0.35, 0, 0], RightLeg: [-0.15, 0, 0] };
 const stand = { Torso: [0.15, 0, 0], Head: [-0.3, 0.35, 0.2], LeftArm: [-0.05, 0, 0.08], RightArm: [-0.05, 0, -0.08] };
 
-const { composer, focus, tick } = cinematicComposer(renderer, scene, camera, scale, { ao: true, dof: true, bloom: 0, aperture: 0.0016, maxblur: 0.008,
+const { composer, focus, tick } = cinematicComposer(renderer, scene, camera, scale, { ao: true, dof: true, bloom: 0, aperture: 0.0024, maxblur: 0.012,
   grade: { contrast: 1.07, saturation: 1.04, vignette: 1.05, grain: 0.022 } });
 
 function lightsOff() { R.fireL.intensity = 0; R.lampL.intensity = 0; R.shadeM.emissiveIntensity = 0; R.tree.glow.forEach(l => l.intensity = 0); faceKey.intensity = 0; hemi.intensity = 0; CL.off(); DS.moon.visible = false; DR.sconces.forEach(l => l.intensity = 0);
@@ -355,13 +357,13 @@ const SHOTS = [
   { t0: 21.26, p: 'room-night', name: 'C9b "It takes the power," one constant glide from the glowing box to the sleeping kid', run(t, u) {
       const U = (t - 21.26) / (23.44 - 21.26);
       G1.wrap.visible = false; G1.open(1); G1.group.visible = true; G1.group.scale.setScalar(0.62); G1.group.rotation.y = Math.atan2(0.62 - JX, 3.4 - JZ) - 0.4; G1.group.position.set(GX, 0.005, GZ);
-      show(kidB, SOFA[0], SOFA[1], 0.55, { ...sitUp, Head: [0.45, 0.3, 0.25] }); kidB.root.position.y = SOFA[2]; kidB.setFace('content');
+      show(kidB, SOFA[0], SOFA[1], 0.55, { ...sitUp, Head: [0.45, 0.3, 0.25] }); kidB.root.position.y = SOFA[2]; sitOn(kidB, SOFA_SEAT); kidB.setFace('content');
       if (t > wt(71)) { G1.fire.want = clamp01((t - wt(71)) / 0.4); const A = V(-2.6, 1.05, 1.55), B = V(GX, 0.35, GZ);
         setPts(GOLD, i => { const s = (rnd0(i, 1) + (t - wt(71)) * 0.45) % 1, p = mix(B, A, 1 - s); p.y += Math.sin(s * PI) * 0.9; return p.add(V((rnd0(i, 2) - 0.5) * 0.25, (rnd0(i, 3) - 0.5) * 0.25, (rnd0(i, 4) - 0.5) * 0.25)); }); }
       livingPath(U); CL.aim([lerp(GX, -2.45, U), 1.0, lerp(GZ, 1.6, U)], { keyFrom: [-1.2, 1.2, 1.6], keyI: 8, rimI: 10, rimCol: 0xffd090 }); } },
   { t0: 22.50, p: 'room-day', name: 'C9b "and you wake up normal." same glide continues into morning: the kid sits up and stares at his plain hands', run(t, u) {
       const U = (t - 21.26) / (23.44 - 21.26);
-      show(kidB, SOFA[0], SOFA[1], 0.55, sitUp); kidB.root.position.y = SOFA[2]; faceAt(kidB, 'sad_tear', [], t);
+      show(kidB, SOFA[0], SOFA[1], 0.55, sitUp); kidB.root.position.y = SOFA[2]; sitOn(kidB, SOFA_SEAT); faceAt(kidB, 'sad_tear', [], t);
       livingPath(U); CL.aim([-2.4, 1.0, 1.65], { keyI: 7, rimI: 10, rimCol: 0xffe2b8 }); } },
   { t0: 23.44, p: 'room-night', name: 'C10 "But if you hide your power, or you try to keep it, it takes you instead." one slow constant orbit: hide, clutch, gone in soot', run(t, u) {
       const gone = t >= wt(94) - 0.05;
