@@ -56,9 +56,9 @@ function poinsettia(g, x, y, z) { mesh(g, new THREE.CylinderGeometry(0.08, 0.06,
   const red = std(0xb8121c, 0.65, { side: THREE.DoubleSide }); for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2 + rnd() * 0.3; mesh(g, new THREE.SphereGeometry(0.05, 8, 6), red, [x + Math.cos(a) * 0.08, y + 0.15 + rnd() * 0.04, z + Math.sin(a) * 0.08], { scl: [1.7, 0.22, 0.75], rot: [0, -a, 0.3] }); }
   mesh(g, new THREE.SphereGeometry(0.02, 8, 6), std(0xe8c050, 0.5), [x, y + 0.18, z]); }
 function garlandAlong(g, a, b, { sag = 0.18, n = 40, lights = true, berries = true } = {}) {
-  const green = [std(0x1f4a2a, 0.9), std(0x2a5c34, 0.88), std(0x173d22, 0.9)], geo = new THREE.SphereGeometry(0.07, 7, 5); const out = [];
+  const green = [std(0x1f4a2a, 0.9), std(0x2a5c34, 0.88), std(0x173d22, 0.9), std(0x355f2c, 0.9)], geo = new THREE.ConeGeometry(0.022, 0.12, 5); const out = [];
   for (let i = 0; i <= n; i++) { const t = i / n, p = new THREE.Vector3().lerpVectors(a, b, t); p.y -= sag * 4 * t * (1 - t);
-    mesh(g, geo, pick(green), [p.x + (rnd() - 0.5) * 0.05, p.y + (rnd() - 0.5) * 0.05, p.z + (rnd() - 0.5) * 0.05], { scl: [1.2, 0.75, 0.9], rot: [rnd(), rnd(), rnd()], cast: false });
+    for (let k = 0; k < 7; k++) mesh(g, geo, pick(green), [p.x + (rnd() - 0.5) * 0.08, p.y + (rnd() - 0.5) * 0.07, p.z + (rnd() - 0.5) * 0.07], { rot: [rnd() * 6, rnd() * 6, rnd() * 6], cast: false });   // pine-needle sprigs
     if (berries && i % 3 === 0) mesh(g, new THREE.SphereGeometry(0.018, 6, 4), std(0xb3121c, 0.4), [p.x, p.y - 0.05, p.z + 0.05], { cast: false });
     if (lights && i % 2 === 1) out.push(mesh(g, new THREE.SphereGeometry(0.02, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffd08a }), [p.x, p.y - 0.06, p.z + 0.04], { scl: [1, 1.3, 1], cast: false })); }
   return out; }
@@ -69,7 +69,7 @@ function frame(g, x, y, z, w, h, map, { rotY = 0, col = 0x3a2418 } = {}) { const
 export function dressLivingRoom(R) {
   const g = R.group, D = R.D, W = R.W, H = R.H, BZ = -D / 2;      // back wall face z = -3
   const wood = std(0x5a3a24, 0.6), darkWood = std(0x3a2418, 0.55), brass = std(0xc9a24a, 0.3, { metalness: 0.85 });
-  const twinkle = [];
+  const twinkle = []; let coffee = null;
   // wallpaper on the upper walls (in front of the plaster), panelled wainscot below
   const wp = new THREE.MeshStandardMaterial({ map: wallpaperTex(), roughness: 0.85 });
   for (const [w, pos, ry] of [[W, [0, (H + 1.05) / 2, BZ + 0.012], 0], [D + 7, [-W / 2 + 0.012, (H + 1.05) / 2, 3.5 / 1], Math.PI / 2]]) {
@@ -77,7 +77,7 @@ export function dressLivingRoom(R) {
   for (let x = -W / 2 + 0.45; x < W / 2; x += 0.7) if (Math.abs(x - R.FX) > 1.45) box(g, [0.5, 0.62, 0.03], [x, 0.5, BZ + 0.05], std(0x6a4630, 0.55));
   for (let z = -D / 2 + 0.45; z < D / 2 + 6; z += 0.7) box(g, [0.03, 0.62, 0.5], [-W / 2 + 0.05, 0.5, z], std(0x6a4630, 0.55));
   // garlands + fairy lights along the first beams, mistletoe
-  for (const z of [-D / 2 + 0.6, -D / 2 + 1.9, -D / 2 + 3.2]) twinkle.push(...garlandAlong(g, new THREE.Vector3(-W / 2 + 0.2, H - 0.26, z + 0.12), new THREE.Vector3(W / 2 - 0.2, H - 0.26, z + 0.12), { sag: 0.22, n: 46 }));
+  for (const z of [-D / 2 + 0.6, -D / 2 + 3.2]) twinkle.push(...garlandAlong(g, new THREE.Vector3(-W / 2 + 0.2, H - 0.26, z + 0.12), new THREE.Vector3(W / 2 - 0.2, H - 0.26, z + 0.12), { sag: 0.22, n: 46 }));
   { const m = new THREE.Group(); m.position.set(0.2, H - 0.6, -D / 2 + 1.9); g.add(m); box(m, [0.01, 0.35, 0.01], [0, 0.17, 0], std(0xb3121c, 0.5));
     for (let i = 0; i < 12; i++) mesh(m, new THREE.SphereGeometry(0.05, 7, 5), std(0x3a6a2a, 0.8), [(rnd() - 0.5) * 0.15, -(rnd()) * 0.15, (rnd() - 0.5) * 0.15], { scl: [1.5, 0.4, 0.7], rot: [rnd(), rnd(), rnd()] });
     for (let i = 0; i < 5; i++) mesh(m, new THREE.SphereGeometry(0.015, 6, 4), std(0xf2f0e8, 0.3), [(rnd() - 0.5) * 0.1, -0.05 - rnd() * 0.08, (rnd() - 0.5) * 0.1]);
@@ -138,13 +138,13 @@ export function dressLivingRoom(R) {
     const kn = new THREE.MeshStandardMaterial({ map: knitTex(), roughness: 0.97 }); kn.map.repeat.set(2, 1);
     box(c, [0.7, 0.03, 0.8], [0.2, 0.67, -0.05], kn, { rot: [0, 0.2, 0.05] }); box(c, [0.7, 0.5, 0.03], [0.25, 0.42, -0.47], kn, { rot: [0.1, 0.2, 0] });
     for (const [sx, sz] of [[-0.9, -0.38], [0.9, -0.38], [-0.9, 0.38], [0.9, 0.38]]) mesh(c, new THREE.CylinderGeometry(0.03, 0.02, 0.1, 8), darkWood, [sx, 0.05, sz]); }
-  { const t = new THREE.Group(); t.position.set(-1.05, 0, 1.35); t.rotation.y = 0.3; g.add(t); box(t, [1.2, 0.06, 0.65], [0, 0.42, 0], std(0x6a4a30, 0.45));
+  { const t = new THREE.Group(); t.position.set(-1.05, 0, 1.35); t.rotation.y = 0.3; t.name = 'coffeeTable'; g.add(t); coffee = t; box(t, [1.2, 0.06, 0.65], [0, 0.42, 0], std(0x6a4a30, 0.45));
     box(t, [1.1, 0.03, 0.55], [0, 0.12, 0], std(0x5a3a24, 0.6)); for (const [sx, sz] of [[-0.55, -0.28], [0.55, -0.28], [-0.55, 0.28], [0.55, 0.28]]) box(t, [0.06, 0.42, 0.06], [sx, 0.21, sz], darkWood);
     mesh(t, new THREE.CylinderGeometry(0.16, 0.16, 0.012, 28), std(0xf2eee4, 0.3), [-0.25, 0.456, 0.05]);
     for (let i = 0; i < 6; i++) { const a = i / 6 * 6.28; mesh(t, new THREE.CylinderGeometry(0.035, 0.035, 0.012, 14), std(0xb07a40, 0.85), [-0.25 + Math.cos(a) * 0.08, 0.468 + (i % 2) * 0.01, 0.05 + Math.sin(a) * 0.08], { rot: [rnd() * 0.2, 0, rnd() * 0.2] }); }
     mesh(t, new THREE.CylinderGeometry(0.035, 0.03, 0.15, 14), new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.1, transparent: true, opacity: 0.5 }), [-0.02, 0.525, -0.1]);
     mesh(t, new THREE.CylinderGeometry(0.031, 0.027, 0.11, 14), std(0xf6f4ee, 0.4), [-0.02, 0.505, -0.1]);
-    poinsettia(g, -1.05 + 0.35, 0.45, 1.35 - 0.1); books(t, 0.15, 0.135, 0.0, 0.3, { depth: 0.2 }); mug(t, 0.4, 0.45, 0.12, 0x2a6a3a); }
+    poinsettia(t, 0.3, 0.45, -0.2); books(t, 0.15, 0.135, 0.0, 0.3, { depth: 0.2 }); mug(t, 0.4, 0.45, 0.12, 0x2a6a3a); }
   // plant by the window, a candle + wreath in the window, frost on the glass
   plant(g, W / 2 - 0.45, 0, 1.2, 1.6);
   { const fr = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 1.8), new THREE.MeshBasicMaterial({ map: frostTex(), transparent: true, depthWrite: false, opacity: 0.8 }));
@@ -172,7 +172,7 @@ export function dressLivingRoom(R) {
   for (let i = 0; i < 3; i++) box(g, [0.5, 0.06, 0.35], [-3.6, 0.03 + i * 0.065, 3.0], std([0xb3202a, 0x1f3a5a, 0xe8c050][i], 0.6), { rot: [0, rnd() * 0.3, 0] });
   // an armchair throw + a dog bed by the fire with a little dog bone
   { const db = mesh(g, new THREE.TorusGeometry(0.32, 0.12, 10, 24), fabricMat(0x8a6a50), [MX + 1.9, 0.1, BZ + 1.6], { rot: [Math.PI / 2, 0, 0] }); mesh(g, new THREE.CylinderGeometry(0.3, 0.3, 0.06, 24), fabricMat(0xb89a78), [MX + 1.9, 0.04, BZ + 1.6]); }
-  return { twinkle, sconces, paper };
+  return { twinkle, sconces, paper, coffee };
 }
 
 // ---------- the street dressing ----------

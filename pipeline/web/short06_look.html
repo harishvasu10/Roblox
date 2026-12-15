@@ -80,6 +80,7 @@ const fireL = handFlames(), fireR = handFlames(); scene.add(fireL, fireR); fireL
 function handPos(c, side) { const arm = c.p[side + 'Arm']; const v = new THREE.Vector3(0, -0.62 * c.root.scale.y, 0.02); arm.updateMatrixWorld(true); return arm.localToWorld(v); }
 
 const holdBox = { Torso: [0, 0, 0], Head: [0.12, 0, 0], LeftArm: [-1.05, 0, 0.12], RightArm: [-1.05, 0, -0.12] };
+const holdLow = { Torso: [-0.05, 0, 0], Head: [-0.05, 0, 0], LeftArm: [-0.95, 0, 0.12], RightArm: [-0.95, 0, -0.12], LeftLeg: [0.2, 0, 0], RightLeg: [-0.15, 0, 0] };
 const holdUp = { Torso: [-0.05, 0, 0], Head: [-0.15, 0, 0], LeftArm: [-1.75, 0, 0.1], RightArm: [-1.75, 0, -0.1], LeftLeg: [0.25, 0, 0], RightLeg: [-0.2, 0, 0] };
 const fireHands = { Torso: [0, 0, 0], Head: [0.05, 0, 0], LeftArm: [-1.25, 0, 0.3], RightArm: [-1.25, 0, -0.3] };
 const laughPose = { Torso: [-0.12, 0, 0.05], Head: [-0.3, 0.1, 0.05], LeftArm: [-0.4, 0, 0.5], RightArm: [-1.8, 0, -0.3], LeftLeg: [0, 0, 0.05], RightLeg: [0, 0, -0.05] };
@@ -96,7 +97,7 @@ function lightsOff() { R.fireL.intensity = 0; R.lampL.intensity = 0; R.shadeM.em
 function frameShot(n) {
   ALL.forEach(c => c.root.visible = false); lightsOff();
   R.group.visible = n === 0 || n === 2; ST.group.visible = n === 1 || n === 3; SNOWIN.visible = n === 0 || n === 2; SNOWST.visible = n === 1 || n === 3;
-  streetBoxes.forEach(b => b.visible = n === 1 || n === 3);
+  streetBoxes.forEach(b => b.visible = n === 1 || n === 3); DR.coffee.position.set(-1.05, 0, 1.35);
   if (n === 0) {   // Christmas morning: Jake holds his EMPTY box, Sam's hands on fire, Tommy + kids laughing
     mood('day', { env: 0.55, bg: 1.2, exposure: 1.05, rot: 1.2 });
     sun.color.set(0xfff1e0); sun.intensity = 2.4; sun.position.set(14, 7, -2); sun.target.position.set(0, 0, -0.5);
@@ -109,7 +110,7 @@ function frameShot(n) {
     show(kidA, 2.1, -1.0, -0.7, pointLaugh, 'laugh'); show(kidB, -2.2, -1.3, 0.8, laughPose, 'laugh');
     faceKey.position.set(0.6, 2.3, 2.2); faceKey.intensity = 2.5; DR.sconces.forEach(l => l.intensity = 1.5);
     CL.aim([0.1, 1.3, 0.6], { keyFrom: [1.6, 1.6, 3.0], rimFrom: [-1.2, 2.2, -2.4], keyI: 10, rimI: 14, rimCol: 0xffe2b8 });
-    camera.fov = 44; camera.position.set(0.2, 1.45, 7.4); camera.lookAt(0.2, 1.25, -0.8); focus(6.8);
+    camera.fov = 44; camera.position.set(0.2, 1.45, 7.4); camera.lookAt(0.2, 0.95, -0.8); focus(6.8);
   }
   if (n === 1) {   // Christmas night, our street: Tommy runs at the lens; the Gift Taker under the far streetlamp
     mood('night', { env: 0.35, bg: 0.55, exposure: 1.15, rot: 0.4, fog: new THREE.FogExp2(0x1a2233, 0.014) }); scene.background = DS.sky;
@@ -119,7 +120,7 @@ function frameShot(n) {
     show(taker, -17.4, SZ - 2.4, 0.5, stand);
     faceKey.position.set(0.5, 2.2, SZ + 1.8); faceKey.intensity = 3; faceKey.color.set(0xdfe8ff); DS.moon.visible = true;
     CL.aim([-2.6, 1.3, SZ + 0.6], { keyFrom: [2.2, 1.8, 2.5], rimFrom: [-2.5, 2.8, -2.0], keyI: 14, rimI: 30, keyCol: 0xffd6a8, rimCol: 0xa8c4ff });
-    camera.fov = 38; camera.position.set(3.6, 1.05, SZ + 2.2); camera.lookAt(-10, 1.7, SZ - 1.6); focus(6.4);
+    camera.fov = 38; camera.position.set(3.6, 1.05, SZ + 2.2); camera.lookAt(-10, 0.6, SZ - 1.6); focus(6.4);
   }
   if (n === 2) {   // midnight at Sam's: fire low, tree lights; the Gift Taker climbing out; Sam's hands burn; Jake lifts the box
     mood('night', { env: 0.12, bg: 0.7, exposure: 1.25, rot: 0.4 });
@@ -127,14 +128,14 @@ function frameShot(n) {
     hemi.color.set(0x6a7fb0); hemi.groundColor.set(0x2a1e18); hemi.intensity = 0.22;
     R.fireL.intensity = 9; R.tree.glow.forEach(l => l.intensity = 1.6);
     show(taker, R.FX + 0.05, -2.15, 0.1, climbOut);
-    show(samPJ, 0.75, 0.4, -0.6, scaredBack, 'terrified_tear');
+    show(samPJ, 0.2, 0.55, -0.45, scaredBack, 'terrified_tear');
     for (const [f, s] of [[fireL, 'Left'], [fireR, 'Right']]) { f.visible = true; f.position.copy(handPos(samPJ, s)); f.userData.light.intensity = 2.4; }
-    show(jakePJ, -2.05, 0.6, 0.7, holdUp, 'frown');
+    show(jakePJ, -1.5, 0.95, 0.55, holdLow, 'terrified_tear'); DR.coffee.position.set(-3.3, 0, 3.4);
     boxProp.visible = true; boxProp.position.copy(handPos(jakePJ, 'Left').add(handPos(jakePJ, 'Right')).multiplyScalar(0.5)); boxProp.position.y += 0.02; boxProp.rotation.set(-0.6, 0.45, 0);
     faceKey.position.set(-0.5, 2.0, 2.6); faceKey.intensity = 1.2; faceKey.color.set(0xbfd0ff); DR.sconces.forEach(l => l.intensity = 0.5);
     CL.aim([-0.6, 1.3, -0.5], { keyFrom: [0.4, 0.6, 2.8], rimFrom: [2.5, 2.6, -1.5], keyI: 8, rimI: 16, keyCol: 0xffa060, rimCol: 0x9ab8ff });
     hemi.intensity = 0.35;
-    camera.fov = 50; camera.position.set(0.0, 1.1, 7.0); camera.lookAt(-0.75, 1.3, -1.6); focus(6.4);
+    camera.fov = 50; camera.position.set(0.0, 1.1, 7.0); camera.lookAt(-0.75, 0.95, -1.6); focus(6.4);
   }
   if (n === 3) {   // drone wide: the whole street at night, every house lit, open boxes by the doors, snow
     mood('night', { env: 0.35, bg: 0.55, exposure: 1.15, rot: 0.4, fog: new THREE.FogExp2(0x1a2233, 0.010) }); scene.background = DS.sky;

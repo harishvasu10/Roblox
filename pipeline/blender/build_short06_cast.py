@@ -155,6 +155,9 @@ def build(name, spec, coll):
     spec = {k: v for k, v in spec.items() if v is not None}
     root = c3.build_person(name, spec, coll)
     s4_layers.add_layers(name, spec, root, coll)
+    if spec.get("ugc_hair") in ("spiky_up", "messy_top"):   # same hug layer as s5_hair.cap2: no gap between hair and head
+        bc.block("HairHug", (0.4, 0.38, 0.17), (0, 0, 0), bc.mat(f"{name}_hair", spec["hair"], 0.7), c3.child(root, "Head"),
+                 loc=(0, 0, 0.335), bevel=0.03, coll=coll)
     if spec.get("taker"):
         taker(name, root, coll)
     return root
