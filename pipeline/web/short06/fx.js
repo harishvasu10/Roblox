@@ -41,7 +41,7 @@ void main(){
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`;
-const FIRE_COLS = { fire: [0xfff4d6, 0xffa12a, 0xb8280a], gold: [0xfffbea, 0xffd66a, 0xd98a1a], blue: [0xe8f4ff, 0x7ab8ff, 0x2a4ac8] };
+const FIRE_COLS = { fire: [0xfff4d6, 0xffa12a, 0xb8280a], gold: [0xfffbea, 0xffd66a, 0xd98a1a], blue: [0xe8f4ff, 0x7ab8ff, 0x2a4ac8], green: [0xeaffea, 0x6aff8a, 0x13a83a], ice: [0xffffff, 0x8fe8ff, 0x1a9ad8], purple: [0xf6eaff, 0xc48aff, 0x6a2ad8] };   // v10: ending powers
 export function makeFire({ w = 0.4, h = 0.6, layers = 3, kind = 'fire', embers = 24, light = 2.2, lightDist = 3.5, opacity = 1 } = {}) {
   const g = new THREE.Group(), cols = FIRE_COLS[kind] || FIRE_COLS.fire, planes = [];
   for (let i = 0; i < layers; i++) {
@@ -110,11 +110,11 @@ export function makeGift(scene, { w = 0.8, h = 0.5, d = 0.55, paper = 'red', wra
   const bh = h * 0.8, lh = h * 0.22, t = 0.022;
   // the box body (open top), corner caps
   const body = new THREE.Group(); root.add(body);
-  add(body, new THREE.BoxGeometry(w, t, d), blueM, [0, t / 2, 0]);
+  add(body, new THREE.BoxGeometry(w - 2 * t - 0.002, t, d - 2 * t - 0.002), blueM, [0, t / 2, 0]);   // v10: floor inset between the walls (its edges were coplanar with the wall faces: the F1100 flicker line)
   for (const s of [-1, 1]) { add(body, new THREE.BoxGeometry(w, bh, t), blueM, [0, bh / 2, s * (d / 2 - t / 2)]); add(body, new THREE.BoxGeometry(t, bh, d), blueM, [s * (w / 2 - t / 2), bh / 2, 0]); }
   add(body, new THREE.BoxGeometry(w - 2 * t - 0.012, bh - 0.03, d - 2 * t - 0.012), velvet, [0, bh / 2 + 0.008, 0]);
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) add(body, new THREE.BoxGeometry(0.05, bh + 0.004, 0.05), goldM, [sx * (w / 2 - 0.02), bh / 2, sz * (d / 2 - 0.02)]);
-  for (const s of [-1, 1]) { add(body, new THREE.BoxGeometry(w + 0.006, 0.03, 0.035), goldM, [0, bh - 0.015, s * (d / 2 - 0.0145)]); add(body, new THREE.BoxGeometry(0.035, 0.03, d + 0.006), goldM, [s * (w / 2 - 0.0145), bh - 0.015, 0]); }   // v8: a gold rim FRAME (the old solid slab covered the opening)
+  for (const s of [-1, 1]) { add(body, new THREE.BoxGeometry(w + 0.006, 0.03, 0.035), goldM, [0, bh - 0.012, s * (d / 2 - 0.0145)]); add(body, new THREE.BoxGeometry(0.035, 0.03, d + 0.006), goldM, [s * (w / 2 - 0.0145), bh - 0.0115, 0]); }   // v10: rim tops 3 mm above the wall tops (no coplanar flicker), the two rim bars differ by 0.5 mm; v8: a gold rim FRAME (the old solid slab covered the opening)
   // the lid on a hinge at the back top edge; gold rim + a satin bow
   const hinge = new THREE.Group(); hinge.position.set(0, bh, -d / 2 - 0.012); root.add(hinge);
   const lid = new THREE.Group(); lid.position.set(0, 0, d / 2 + 0.012); hinge.add(lid);

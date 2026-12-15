@@ -24,7 +24,7 @@ def torn_outline(cx, cy, rx, ry, n=220, jag=0.03):
     return pts
 
 
-def main():
+def main(scared=False):
     paper = Image.new("RGBA", (N, N), (0, 0, 0, 0))
     d = ImageDraw.Draw(paper)
     d.polygon(torn_outline(N / 2, N / 2 + 10, N * 0.47, N * 0.47), fill=(236, 230, 214, 255))
@@ -54,6 +54,17 @@ def main():
     # cut-outs: eye slits (slanted down to the middle) and the crescent smile with scissor teeth
     holes = Image.new("L", (N, N), 0)
     dh = ImageDraw.Draw(holes)
+    if scared:   # v10 (Harish F3257): the SCARED face: wide round eyes pulled up at the middle, a tall jagged gasp instead of the smile
+        for sx in (-1, 1):
+            cx = N / 2 + sx * 185
+            dh.polygon(torn_outline(cx, 370, 78, 105, n=90, jag=0.05), fill=255)
+            dh.polygon([(cx - sx * 120, 230), (cx + sx * 80, 285), (cx + sx * 75, 300), (cx - sx * 120, 250)], fill=255)   # worried brow slits, inner end UP
+        dh.polygon(torn_outline(N / 2, 730, 105, 165, n=120, jag=0.07), fill=255)
+        alpha = Image.composite(Image.new("L", (N, N), 0), alpha, holes)
+        rim = holes.filter(ImageFilter.MaxFilter(9))
+        paper = Image.composite(Image.new("RGBA", (N, N), (70, 62, 52, 255)), paper, Image.eval(rim, lambda v: v))
+        paper.putalpha(alpha)
+        out = OUT.with_name("s6_taker_mask_scared.png"); paper.save(out); print("wrote", out); return
     for sx in (-1, 1):
         cx = N / 2 + sx * 190
         dh.polygon([(cx - sx * 100, 395), (cx + sx * 95, 320), (cx + sx * 85, 360), (cx - sx * 90, 440)], fill=255)   # inner end low
@@ -84,4 +95,5 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+    main(scared="--scared" in sys.argv)
