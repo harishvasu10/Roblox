@@ -308,7 +308,24 @@ if (SHOT === 'street' || SHOT === 'sky') {
     x.strokeStyle = 'rgba(240,248,255,0.95)'; x.lineWidth = 4; for (let j = 0; j < 16; j++) { x.beginPath(); let px = 1024, py = 900; x.moveTo(px, py); const a = j / 16 * PI * 2;
       for (let st = 0; st < 18; st++) { px += Math.cos(a + (rnd() - 0.5) * 0.8) * 36; py += Math.sin(a + (rnd() - 0.5) * 0.8) * 36; x.lineTo(px, py); } x.stroke(); }
     x.lineWidth = 2; for (let r = 60; r < 420; r += 90) { x.beginPath(); for (let a = 0; a < PI * 2; a += 0.3) { const rr = r * (0.9 + rnd() * 0.2); x.lineTo(1024 + Math.cos(a) * rr, 900 + Math.sin(a) * rr); } x.closePath(); x.stroke(); }
-    x.font = 'bold 104px sans-serif'; x.fillStyle = 'rgba(245,250,255,0.85)'; x.textAlign = 'center'; x.fillText("DON'T LOOK UP", 1024, 1290);
+    // Harish 11:40 UTC: the warning must look like REAL FROST on the glass, not a font: the letters are a mask
+    // (finger-scraped, slightly wobbly) filled with thousands of tiny ice needles + feathery fern crystals growing out
+    { const m = document.createElement('canvas'); m.width = 2048; m.height = 360; const mx = m.getContext('2d');
+      mx.font = '900 104px Arial Black, Arial, sans-serif'; mx.textAlign = 'center'; mx.textBaseline = 'middle'; mx.fillStyle = '#fff';
+      const word = "DON'T LOOK UP"; let cx = 1024 - mx.measureText(word).width / 2;
+      for (const ch of word) { const w = mx.measureText(ch).width; mx.save(); mx.translate(cx + w / 2, 180 + (rnd() - 0.5) * 14); mx.rotate((rnd() - 0.5) * 0.12); mx.fillText(ch, 0, 0); mx.restore(); cx += w + 6; }
+      const md = mx.getImageData(0, 0, 2048, 360).data, oy = 1290 - 180;
+      x.lineCap = 'round';
+      for (let i = 0; i < 110000; i++) { const px = (rnd() * 2048) | 0, py = (rnd() * 360) | 0; if (md[(py * 2048 + px) * 4] < 128) continue;
+        const a = rnd() * PI, L = 3 + rnd() * 9; x.strokeStyle = `rgba(238,247,255,${0.35 + rnd() * 0.5})`; x.lineWidth = 1.0 + rnd() * 1.6;
+        x.beginPath(); x.moveTo(px - Math.cos(a) * L, oy + py - Math.sin(a) * L); x.lineTo(px + Math.cos(a) * L, oy + py + Math.sin(a) * L); x.stroke(); }
+      const fern = (px, py, a, L, d) => { if (d > 3 || L < 3) return; const ex = px + Math.cos(a) * L, ey = py + Math.sin(a) * L;
+        x.strokeStyle = `rgba(232,244,255,${0.25 + 0.15 * (3 - d)})`; x.lineWidth = 1.6 - d * 0.35; x.beginPath(); x.moveTo(px, py); x.lineTo(ex, ey); x.stroke();
+        for (let k = 1; k <= 3; k++) { const t = k / 4, bx = px + (ex - px) * t, by = py + (ey - py) * t; fern(bx, by, a + 0.9, L * 0.38, d + 1); fern(bx, by, a - 0.9, L * 0.38, d + 1); } };
+      for (let i = 0; i < 4000 && i >= 0; i++) { const px = (rnd() * 2048) | 0, py = (rnd() * 360) | 0, j = (py * 2048 + px) * 4;   // ferns from the letter edges
+        if (md[j] > 128 && (md[j + 4 * 3] < 60 || md[j - 4 * 3] < 60 || md[j + 2048 * 12] < 60 || md[j - 2048 * 12] < 60) && rnd() < 0.03) fern(px, oy + py, rnd() * PI * 2, 14 + rnd() * 22, 0); }
+      const fog = x.createRadialGradient(1024, 1290, 40, 1024, 1290, 760); fog.addColorStop(0, 'rgba(225,238,252,0.14)'); fog.addColorStop(1, 'rgba(225,238,252,0)');
+      x.fillStyle = fog; x.fillRect(0, 0, 2048, 2048); }                                                          // faint frosted haze behind the words
     const crack = new THREE.CanvasTexture(c); crack.colorSpace = THREE.SRGBColorSpace;
     const crackM = new THREE.MeshBasicMaterial({ map: crack, transparent: true, depthWrite: false, fog: false });
     const cp = new THREE.Mesh(new THREE.PlaneGeometry(56, 56), crackM); cp.position.copy(CRACK); cp.lookAt(CAM_END); scene.add(cp);
@@ -324,8 +341,8 @@ if (SHOT === 'street' || SHOT === 'sky') {
     await cast('s5_mia', -4.75, -5.3, 0.1, 'awe_up', { ...CLIPS.idle(0.7), Head: [-0.55, 0, 0], RightArm: [-2.7, 0, 0.1] }, 0.2);
     camera.position.copy(CAM0); camera.lookAt(T0); camera.fov = 64;
     // Harish 11:29 UTC: from the kids, one smooth move up to the crack at the TOP CENTRE of their world (eased tilt + small push)
-    globalThis.ANIM = f => { const t = Math.min(1, f / 104), e = t * t * (3 - 2 * t), e2 = e * e * (3 - 2 * e);
-      camera.position.lerpVectors(CAM0, CAM_END, e); const tg = new THREE.Vector3().lerpVectors(T0, T_END, Math.pow(e, 1.35)); camera.lookAt(tg); camera.fov = 64 + 4 * e; camera.updateProjectionMatrix(); };
+    globalThis.ANIM = f => { const t = Math.min(1, f / 104), e = t, e2 = t;   // SensBlox motion: steady constant speed from the first frame, no ease-in/stop
+      camera.position.lerpVectors(CAM0, CAM_END, e); const tg = new THREE.Vector3().lerpVectors(T0, T_END, e); camera.lookAt(tg); camera.fov = 64 + 4 * e; camera.updateProjectionMatrix(); };
     globalThis.TOTAL = 105;
     flakes = snowFall(6000, [-16, 4, 0, 14, -12, 0]);
   }
