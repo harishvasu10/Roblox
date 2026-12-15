@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Short 05 - photoreal look test</title>
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+<script type="importmap">{ "imports": { "three": "../node_modules/three/build/three.module.js", "three/addons/": "../node_modules/three/examples/jsm/" } }</script>
+</head><body>
+<script type="module">
+// Short #5 "The Sky Shakes": photoreal look test like SensBlox (Harish 2026-12-15: "look at the surroundings, it just looks
+// like real life"). Real PBR snow/asphalt/wood/roof sets (Poly Haven), a 4K winter sunset sky, snow on every roof, warm
+// windows, grab handles on the walls (the town's rule), icicles, snowy pines, lamps, falling snow, the red car.
+// ?shot=street | sky | shelf   (stills: node render/stills.mjs web/short05_look.html OUT --frames 0 --query shot=street)
+import * as THREE from 'three';
+import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { W, H, loadCharacter, useSensFaces, CLIPS } from './lib/roblox.js';
+import { cinematicComposer, pbr } from './lib/look.js';
+import { matteDetail } from './short04/texture.js';
+const PI = Math.PI, q = new URLSearchParams(location.search), scale = parseFloat(q.get('scale') || '1'), SHOT = q.get('shot') || 'street';
+globalThis.TEXRES = '2k';
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W * scale, H * scale); renderer.setPixelRatio(1);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0; document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(40, W / H, 0.05, 2000);
+const std = (color, roughness = 0.85, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness, ...extra });
+const add = (g, geo, mat, pos = [0, 0, 0], rot = [0, 0, 0], { cast = true, receive = true } = {}) => { const m = new THREE.Mesh(geo, mat); m.position.set(...pos); m.rotation.set(...rot); m.castShadow = cast; m.receiveShadow = receive; g.add(m); return m; };
+const box = (g, s, p, mat, o) => add(g, new THREE.BoxGeometry(...s), mat, p, [0, 0, 0], o);
+const rbox = (g, s, p, mat, r = 0.06, o) => add(g, new RoundedBoxGeometry(...s, 3, r), mat, p, [0, 0, 0], o);
+const pmrem = new THREE.PMREMGenerator(renderer);
+const sky = async (f) => { const h = await new RGBELoader().loadAsync(new URL('../assets/hdri/' + f, location.href).href); h.mapping = THREE.EquirectangularReflectionMapping; return h; };
+await useSensFaces({ zoom: 1.35 });
+const cast = async (n, x, z, yaw, face, pose) => { const c = await loadCharacter(scene, n); matteDetail(c.root, { shade: 0.82 }); c.place(x, z, yaw);
+  c.applyPose(pose || CLIPS.idle(0.4)); c.setFace(face); c.root.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } }); return c; };
+
+// ---------- snow materials ----------
+const snowM = await pbr('snow_02', { repeat: [60, 60], color: 0xf4f7fb, normalScale: 0.8 });
+const snowRoof = await pbr('snow_02', { repeat: [4, 2], color: 0xf6f9fc, normalScale: 0.7 });
+function snowFall(n, box3) {          // soft round flakes around the camera
+  const g = new THREE.BufferGeometry(), p = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) { p[i * 3] = box3[0] + rnd() * (box3[1] - box3[0]); p[i * 3 + 1] = box3[2] + rnd() * (box3[3] - box3[2]); p[i * 3 + 2] = box3[4] + rnd() * (box3[5] - box3[4]); }
+  g.setAttribute('position', new THREE.BufferAttribute(p, 3));
+  const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); const gr = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.45, 'rgba(255,255,255,0.8)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64);
+  const m = new THREE.PointsMaterial({ size: 0.07, map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, color: 0xf2f6ff });
+  const pts = new THREE.Points(g, m); scene.add(pts); return pts;
+}
+
+// ---------- the snowy street ----------
+async function buildStreet() {
+  const g = new THREE.Group(); scene.add(g);
+  const ground = new THREE.PlaneGeometry(400, 400, 200, 200); ground.rotateX(-PI / 2);
+  const pa = ground.attributes.position;
+  for (let i = 0; i < pa.count; i++) { const x = pa.getX(i), z = pa.getZ(i), road = Math.abs(z) < 4.2 ? 0 : Math.min(1, (Math.abs(z) - 4.2) / 1.5);
+    pa.setY(i, road * (0.18 + 0.12 * Math.sin(x * 0.37 + z * 0.21) + 0.07 * Math.sin(x * 1.3 - z * 0.9))); }
+  ground.computeVertexNormals(); add(g, ground, snowM, [0, 0, 0], [0, 0, 0], { cast: false });
+  const road = await pbr('asphalt_snow', { repeat: [30, 1.2], normalScale: 0.9 });
+  add(g, new THREE.PlaneGeometry(400, 8.4), road, [0, 0.02, 0], [-PI / 2, 0, 0], { cast: false });
+  for (const s of [-1, 1]) add(g, new RoundedBoxGeometry(400, 0.5, 0.9, 2, 0.2), snowM, [0, 0.08, s * 4.35], [0, 0, 0], { cast: false });   // ploughed banks
+  const planks = await pbr('wood_planks_grey', { repeat: [2, 2] }), plaster = await pbr('painted_plaster_wall', { repeat: [2, 2] }), brick = await pbr('red_brick_03', { repeat: [3, 2] });
+  const roofM = await pbr('grey_roof_01', { repeat: [3, 2] });
+  const tints = [0xb7c6d6, 0xe3d3b4, 0xc7d2b8, 0xd8a996, 0xece5d2, 0xb4b0c8];
+  const winM = std(0xffc27a, 0.4, { emissive: 0xffb060, emissiveIntensity: 1.6 }), frameM = std(0xf2efe8, 0.6), metal = std(0x6c6f74, 0.35, { metalness: 0.8 });
+  const ice = new THREE.MeshPhysicalMaterial({ color: 0xdff1ff, roughness: 0.08, transmission: 0.6, thickness: 0.05, transparent: true, opacity: 0.85 });
+  function house(x, side, k) {
+    const w = 9 + rnd() * 2, d = 8, h = 5.6 + rnd() * 1.2, hg = new THREE.Group(); hg.position.set(x, 0, side * 13); hg.rotation.y = side > 0 ? PI : 0; g.add(hg);
+    const wm = [planks, plaster, brick][k % 3].clone(); wm.color = new THREE.Color(tints[k % tints.length]);
+    box(hg, [w, h, d], [0, h / 2, 0], wm);
+    const shp = new THREE.Shape(); shp.moveTo(-d / 2 - 0.6, 0); shp.lineTo(d / 2 + 0.6, 0); shp.lineTo(0, h * 0.45); shp.closePath();
+    const rg = new THREE.ExtrudeGeometry(shp, { depth: w + 1, bevelEnabled: false }); rg.translate(0, 0, -(w + 1) / 2); rg.rotateY(PI / 2);
+    add(hg, rg, roofM, [0, h, 0]);
+    const slope = Math.atan2(h * 0.45, d / 2 + 0.6), len = Math.hypot(h * 0.45, d / 2 + 0.6);
+    for (const s of [-1, 1]) {                       // thick rounded snow blanket on each roof slope, lip hanging over the eave
+      const sb = add(hg, new RoundedBoxGeometry(w + 1.3, 0.38, len + 0.25, 3, 0.17), snowRoof, [0, h + h * 0.225 + 0.2 * Math.cos(slope), s * (d / 4 + 0.3)], [s * slope, 0, 0]);
+      for (let i = 0; i < 9; i++) { const ix = -w / 2 + 0.4 + rnd() * (w - 0.8), L = 0.25 + rnd() * 0.55;   // icicles under the eave
+        add(hg, new THREE.ConeGeometry(0.045 + rnd() * 0.03, L, 6), ice, [ix, h - L / 2 - 0.02, s * (d / 2 + 0.62)], [PI, 0, 0], { cast: false }); }
+    }
+    box(hg, [0.9, 2.2, 0.9], [w * 0.28, h + 1.7, -d * 0.12], brick); rbox(hg, [1.1, 0.3, 1.1], [w * 0.28, h + 2.9, -d * 0.12], snowRoof, 0.12);
+    const fz = d / 2 + 0.02;
+    for (const [wx, wy] of [[-w * 0.28, h * 0.38], [w * 0.05, h * 0.72], [-w * 0.28, h * 0.72], [w * 0.36, h * 0.72]]) {   // lit windows + frames + sill snow
+      box(hg, [1.5, 1.6, 0.05], [wx, wy, fz], rnd() < 0.8 ? winM : std(0x1d2430, 0.3));
+      box(hg, [1.7, 0.12, 0.12], [wx, wy + 0.86, fz + 0.04], frameM); box(hg, [1.8, 0.14, 0.3], [wx, wy - 0.86, fz + 0.1], frameM);
+      box(hg, [0.08, 1.6, 0.08], [wx, wy, fz + 0.04], frameM); box(hg, [1.5, 0.08, 0.08], [wx, wy, fz + 0.04], frameM);
+      rbox(hg, [1.75, 0.12, 0.34], [wx, wy - 0.74, fz + 0.12], snowRoof, 0.05, { cast: false });
+    }
+    const dx = w * 0.2;
+    box(hg, [1.3, 2.5, 0.12], [dx, 1.25 + 0.3, fz], std([0x7a2a22, 0x2a3a52, 0x2f4a3a][k % 3], 0.5)); box(hg, [3, 0.3, 1.6], [dx, 0.15, fz + 0.8], snowM);
+    for (const [hx, hy] of [[-w * 0.45 + 0.6, 1.4], [dx - 1.1, 1.3], [dx + 1.1, 1.3], [w * 0.45 - 0.5, 1.4]]) {   // the town's rule: grab handles on every wall
+      box(hg, [0.08, 0.08, 0.14], [hx, hy - 0.3, fz + 0.07], metal); box(hg, [0.08, 0.08, 0.14], [hx, hy + 0.3, fz + 0.07], metal);
+      add(hg, new THREE.CylinderGeometry(0.035, 0.035, 0.68, 10), std(0xb83a2a, 0.4, { metalness: 0.3 }), [hx, hy, fz + 0.15]);
+    }
+    const pl = new THREE.PointLight(0xffb469, 6, 9, 2); pl.position.set(-w * 0.28, h * 0.38, fz + 1); hg.add(pl);
+  }
+  [-26, -13, 0, 13, 26, 39].forEach((x, i) => { house(x - 6, -1, i); house(x + 1, 1, i + 3); });
+  // snowy pines (dark needles + snow shelves)
+  const needle = std(0x1f3a2a, 0.9), snowy = std(0xeef3f8, 0.7);
+  for (let i = 0; i < 70; i++) { const s = rnd() < 0.5 ? -1 : 1, x = -60 + rnd() * 120, z = s * (20 + rnd() * 30), hh = 5 + rnd() * 5;
+    const t = new THREE.Group(); t.position.set(x, 0, z); g.add(t); add(t, new THREE.CylinderGeometry(0.15, 0.22, 1.2, 8), std(0x3b2a1e), [0, 0.6, 0]);
+    for (let k = 0; k < 4; k++) { const y = 1.2 + k * hh * 0.2, r = (1 - k * 0.2) * hh * 0.28; add(t, new THREE.ConeGeometry(r, hh * 0.35, 9), needle, [0, y + hh * 0.17, 0]);
+      add(t, new THREE.ConeGeometry(r * 0.86, hh * 0.12, 9), snowy, [0, y + hh * 0.3, 0], [0, 0.3, 0], { cast: false }); } }
+  for (const x of [-20, -2, 16, 34]) for (const s of [-1, 1]) {      // street lamps, warm and crisp
+    const lg = new THREE.Group(); lg.position.set(x + (s > 0 ? 8 : 0), 0, s * 5.2); g.add(lg);
+    add(lg, new THREE.CylinderGeometry(0.07, 0.1, 4.6, 10), std(0x22252a, 0.4, { metalness: 0.6 }), [0, 2.3, 0]);
+    box(lg, [0.5, 0.5, 0.5], [0, 4.75, 0], std(0xffd9a0, 0.3, { emissive: 0xffc070, emissiveIntensity: 2.2 })); rbox(lg, [0.7, 0.14, 0.7], [0, 5.07, 0], snowRoof, 0.06);
+    const L = new THREE.PointLight(0xffc88a, 18, 16, 2); L.position.set(0, 4.5, 0); lg.add(L);
+  }
+  // the red car (the one Mia's globe has a tiny copy of), snow on its roof
+  const cg = new THREE.Group(); cg.position.set(6.8, 0, 2.2); cg.rotation.y = -0.08; g.add(cg);
+  const red = new THREE.MeshPhysicalMaterial({ color: 0xa8151a, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.15 });
+  rbox(cg, [4.2, 0.9, 1.9], [0, 0.75, 0], red, 0.25); rbox(cg, [2.4, 0.8, 1.7], [-0.25, 1.5, 0], new THREE.MeshPhysicalMaterial({ color: 0x1a2430, roughness: 0.05, metalness: 0.2, clearcoat: 1 }), 0.2);
+  rbox(cg, [2.3, 0.22, 1.6], [-0.25, 1.98, 0], snowRoof, 0.1); rbox(cg, [1.0, 0.12, 1.7], [1.45, 1.25, 0], snowRoof, 0.05);
+  for (const [wx, wz] of [[-1.3, 0.95], [1.3, 0.95], [-1.3, -0.95], [1.3, -0.95]]) add(cg, new THREE.CylinderGeometry(0.42, 0.42, 0.3, 20), std(0x111111, 0.8), [wx, 0.42, wz], [PI / 2, 0, 0]);
+  for (const s of [-1, 1]) box(cg, [0.06, 0.18, 0.32], [2.1, 0.85, s * 0.65], std(0xfff4d8, 0.2, { emissive: 0xfff0c8, emissiveIntensity: 1.5 }));
+  return g;
+}
+
+// ---------- the giant's shelf of snow globes ----------
+function globe(k, { cracked = false, empty = false } = {}) {
+  const g = new THREE.Group(), base = add(g, new THREE.CylinderGeometry(0.19, 0.215, 0.08, 40), std([0x5a3820, 0x2d3a52, 0x6a2020, 0x3d3d3d][k % 4], 0.45), [0, 0.04, 0]);
+  add(g, new THREE.CylinderGeometry(0.185, 0.185, 0.02, 40), std(0xf2f6fb, 0.9), [0, 0.09, 0]);
+  if (!empty) { const cols = [0xc9b28a, 0x8fa6c4, 0xd9cfc0, 0xa45a48, 0xe3dcc8]; for (let i = 0; i < 6; i++) { const a = i / 6 * PI * 2 + k, h = 0.035 + rnd() * 0.02;
+      add(g, new THREE.BoxGeometry(0.04, h, 0.04), std(cols[(i + k) % 5], 0.8), [Math.cos(a) * 0.11, 0.1 + h / 2, Math.sin(a) * 0.11]);
+      add(g, new THREE.ConeGeometry(0.034, 0.03, 4), std(0x5a2a22), [Math.cos(a) * 0.11, 0.115 + h, Math.sin(a) * 0.11], [0, PI / 4, 0]);
+      const wl = add(g, new THREE.BoxGeometry(0.012, 0.01, 0.002), std(0xffc070, 0.4, { emissive: 0xffb050, emissiveIntensity: 2 }), [Math.cos(a) * 0.11, 0.105 + h * 0.5, Math.sin(a) * 0.11 + 0.021], [0, 0, 0], { cast: false }); }
+    add(g, new THREE.ConeGeometry(0.02, 0.08, 7), std(0x1f3a2a), [0.02, 0.135, -0.02]); }
+  const gl = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.03, transmission: 1, thickness: 0.02, ior: 1.45, transparent: true, specularIntensity: 1, envMapIntensity: 1.2 });
+  add(g, new THREE.SphereGeometry(0.2, 48, 32, 0, PI * 2, 0, PI * 0.64), gl, [0, 0.125, 0], [0, 0, 0], { cast: false });
+  if (cracked) { const c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d'); x.strokeStyle = 'rgba(255,255,255,0.95)'; x.lineWidth = 2.2;
+    for (let j = 0; j < 9; j++) { x.beginPath(); let px = 256, py = 230; x.moveTo(px, py); const a = j / 9 * PI * 2 + rnd(); for (let s = 0; s < 7; s++) { px += Math.cos(a + (rnd() - 0.5) * 0.9) * 26; py += Math.sin(a + (rnd() - 0.5) * 0.9) * 26; x.lineTo(px, py); } x.stroke(); }
+    add(g, new THREE.SphereGeometry(0.202, 48, 32, 0, PI * 2, 0, PI * 0.64), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false }), [0, 0.125, 0], [0, -0.4, 0], { cast: false }); }
+  return g;
+}
+async function buildShelf() {
+  const g = new THREE.Group(); scene.add(g);
+  const wood = await pbr('dark_planks', { repeat: [3, 0.4] }), wall = await pbr('beige_wall_001', { repeat: [4, 4], color: 0x9aa6b8 });
+  box(g, [12, 8, 0.2], [0, 3.5, -0.6], wall, { cast: false });
+  for (let r = 0; r < 4; r++) { const y = r * 0.62; rbox(g, [4.6, 0.06, 0.55], [0, y, -0.25], wood, 0.01); }
+  for (const s of [-1, 1]) rbox(g, [0.06, 2.4, 0.55], [s * 2.3, 0.9, -0.25], wood, 0.01);
+  let k = 0;
+  for (let r = 0; r < 4; r++) for (let i = 0; i < 9; i++) { const gg = globe(k, { cracked: (k % 7 === 3) || (k % 11 === 5), empty: k % 9 === 4 });
+    gg.position.set(-2.0 + i * 0.5 + (r % 2) * 0.05, r * 0.62 + 0.03, -0.25 + (rnd() - 0.5) * 0.06); gg.rotation.y = rnd() * PI; gg.scale.setScalar(0.92 + rnd() * 0.12); g.add(gg); k++; }
+  return g;
+}
+
+// ---------- shots ----------
+const sun = new THREE.DirectionalLight(0xffd2a0, 2.2); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); scene.add(sun, sun.target);
+const hemi = new THREE.HemisphereLight(0xbcd2ee, 0x8a8f99, 0.5); scene.add(hemi);
+let flakes = null;
+if (SHOT === 'street' || SHOT === 'sky') {
+  const s = await sky('kloofendal_48d_partly_cloudy_puresky_4k.hdr'); scene.background = s; scene.environment = pmrem.fromEquirectangular(s).texture; scene.backgroundIntensity = 0.9; scene.environmentIntensity = 0.6;
+  sun.intensity = 3.2; sun.color.setHex(0xffd6a8); hemi.intensity = 0.35;
+  scene.fog = new THREE.Fog(0xbfd0e2, 120, 480); renderer.toneMappingExposure = 0.82;
+  sun.position.set(70, 26, -45); sun.target.position.set(0, 0, 0); const sc = sun.shadow.camera; sc.left = sc.bottom = -45; sc.right = sc.top = 45; sc.far = 200;
+  await buildStreet();
+  if (SHOT === 'street') {
+    await cast('s5_jake', -6.2, 0.9, -PI / 2 + 0.25, 'awe_up', { ...CLIPS.idle(0.3), Head: [-0.45, 0.1, 0] });
+    await cast('s5_mia', -5.6, -0.4, -PI / 2 - 0.2, 'surprised_o', { ...CLIPS.idle(0.6), Head: [-0.5, 0, 0], RightArm: [-2.6, 0, 0.1] });
+    await cast('s5_mom', -4.6, 1.6, -PI / 2 + 0.4, 'gasp', { ...CLIPS.idle(0.9), Head: [-0.35, 0, 0] });
+    camera.position.set(-14.5, 1.5, 2.2); camera.lookAt(6, 3.4, -0.6); camera.fov = 50;
+    flakes = snowFall(9000, [-16, 4, 0, 10, -6, 6]);
+  } else {
+    // the sky is glass: looking up from the street, the "sky" is the inside of a huge glass dome (crack + frost words on it)
+    scene.backgroundIntensity = 0.75; renderer.toneMappingExposure = 0.8;
+    const c = document.createElement('canvas'); c.width = c.height = 2048; const x = c.getContext('2d');
+    x.strokeStyle = 'rgba(240,248,255,0.95)'; x.lineWidth = 4; for (let j = 0; j < 16; j++) { x.beginPath(); let px = 1024, py = 900; x.moveTo(px, py); const a = j / 16 * PI * 2;
+      for (let st = 0; st < 18; st++) { px += Math.cos(a + (rnd() - 0.5) * 0.8) * 36; py += Math.sin(a + (rnd() - 0.5) * 0.8) * 36; x.lineTo(px, py); } x.stroke(); }
+    x.lineWidth = 2; for (let r = 60; r < 420; r += 90) { x.beginPath(); for (let a = 0; a < PI * 2; a += 0.3) { const rr = r * (0.9 + rnd() * 0.2); x.lineTo(1024 + Math.cos(a) * rr, 900 + Math.sin(a) * rr); } x.closePath(); x.stroke(); }
+    x.font = 'bold 150px sans-serif'; x.fillStyle = 'rgba(245,250,255,0.85)'; x.textAlign = 'center'; x.fillText("DON'T LOOK UP", 1024, 1560);
+    const crack = new THREE.CanvasTexture(c); crack.colorSpace = THREE.SRGBColorSpace;
+    const crackM = new THREE.MeshBasicMaterial({ map: crack, transparent: true, depthWrite: false, fog: false });
+    const cp = new THREE.Mesh(new THREE.PlaneGeometry(70, 70), crackM); cp.position.set(-6, 62, -48); cp.lookAt(0, 0.3, 6); scene.add(cp);
+    const glow = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.22, depthWrite: false, fog: false, blending: THREE.AdditiveBlending });
+    for (const [r, tilt, yaw, op] of [[118, 0.9, 0.2, 0.25], [104, 1.05, -0.4, 0.16], [126, 0.75, 0.9, 0.12]]) {   // long curved reflections on the dome
+      const arc = new THREE.Mesh(new THREE.TorusGeometry(r, 0.5, 8, 160, PI * 0.55), glow.clone()); arc.material.opacity = op; arc.rotation.set(tilt, yaw, 0.6); arc.position.set(0, -30, -10); scene.add(arc); }
+    const frost = new THREE.Mesh(new THREE.SphereGeometry(140, 96, 48, 0, PI * 2, 0, PI * 0.5), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.BackSide, fog: false,
+      vertexShader: 'varying vec3 vN; varying vec3 vV; void main(){ vec4 w = modelMatrix * vec4(position,1.0); vN = normalize(mat3(modelMatrix) * normal); vV = normalize(cameraPosition - w.xyz); gl_Position = projectionMatrix * viewMatrix * w; }',
+      fragmentShader: 'varying vec3 vN; varying vec3 vV; void main(){ float f = pow(1.0 - abs(dot(vN, vV)), 2.0); gl_FragColor = vec4(0.82, 0.9, 1.0, 0.06 + f * 0.45); }' }));
+    frost.position.set(0, -40, 0); scene.add(frost);
+    await cast('s5_jake', 0.6, -1.2, PI * 0.08, 'terrified_tear', { ...CLIPS.idle(0.3), Head: [-0.55, 0, 0] });
+    await cast('s5_mia', 1.9, -1.6, -0.3, 'awe_up', { ...CLIPS.idle(0.7), Head: [-0.6, 0, 0], RightArm: [-2.7, 0, 0.1] });
+    camera.position.set(1.3, 0.8, 6.4); camera.lookAt(0.3, 4.8, -1.0); camera.fov = 64;
+    flakes = snowFall(6000, [-8, 8, 0, 14, -10, 6]);
+  }
+} else {
+  // the giant kid's bedroom shelf: hundreds of snow globes, some cracked, some empty (scaled down: one globe ~0.4 m)
+  scene.background = new THREE.Color(0x141820);
+  const s = await sky('evening_road_01_1k.hdr'); scene.environment = pmrem.fromEquirectangular(s).texture; scene.environmentIntensity = 0.35;
+  sun.color.setHex(0xffcf98); sun.intensity = 2.4; sun.position.set(-3, 4, 4); sun.target.position.set(0, 0.8, -0.3); const sc = sun.shadow.camera; sc.left = sc.bottom = -4; sc.right = sc.top = 4; sc.near = 0.5; sc.far = 20; sun.shadow.bias = -0.0005;
+  hemi.intensity = 0.25; const lamp = new THREE.PointLight(0xffb870, 6, 6, 2); lamp.position.set(1.8, 2.4, 1.2); scene.add(lamp);
+  await buildShelf();
+  camera.position.set(-1.6, 1.25, 2.9); camera.lookAt(0.35, 0.85, -0.3); camera.fov = 42;
+}
+camera.updateProjectionMatrix();
+if (flakes) {             // no giant out-of-focus flakes right on the lens: drop the ones within 3 m of the camera
+  const a = flakes.geometry.attributes.position, keep = [];
+  for (let i = 0; i < a.count; i++) { const dx = a.getX(i) - camera.position.x, dy = a.getY(i) - camera.position.y, dz = a.getZ(i) - camera.position.z; if (dx * dx + dy * dy + dz * dz > 9) keep.push(a.getX(i), a.getY(i), a.getZ(i)); }
+  flakes.geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(keep), 3)); flakes.material.size = 0.05;
+}
+const { composer, tick } = cinematicComposer(renderer, scene, camera, scale, { ao: true, dof: SHOT === 'shelf', bloom: 0, aperture: 0.0012, maxblur: 0.006,
+  grade: { contrast: 1.06, saturation: 1.04, shadowTint: [0.9, 0.97, 1.1], highTint: [1.07, 1.0, 0.9], vignette: 1.1, grain: 0.02 } });
+if (SHOT === 'shelf') composer.passes.find(p => p.uniforms && p.uniforms.focus) && (composer.passes.find(p => p.uniforms && p.uniforms.focus).uniforms.focus.value = 2.6);
+window.captureFrame = () => { tick(0); composer.render(); return renderer.domElement.toDataURL('image/png'); };
+window.TOTAL_FRAMES = 1; window.READY = true;
+</script></body></html>
