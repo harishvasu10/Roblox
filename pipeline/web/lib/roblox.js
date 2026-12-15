@@ -15,29 +15,33 @@ export const FACE = { neutral: 0, happy: 1, scared: 2, shocked: 3, asleep: 4, cr
   // second atlas (assets/faces2.png, call useFaceAtlas2() once before loading characters)
   grin: 8, stare: 9, giggle: 10, determined: 11, lost: 12, shivering: 13, scream: 14, hollow: 15,
   // third atlas (faces3_googly.png, tools/make_faces_talk.py): talking mouths + key-word expressions
-  talk_half: 16, talk_open: 17, worried: 18, worried_talk: 19, angry: 20, angry_talk: 21, hypnotized: 22, determined_talk: 23 };
+  talk_half: 16, talk_open: 17, worried: 18, worried_talk: 19, angry: 20, angry_talk: 21, hypnotized: 22, determined_talk: 23,
+  // atlases 4-5 (Sens only, tools/make_faces_sens2.py): SensBlox "A Stairway Rises" expressions
+  surprised_o: 24, laugh: 25, cry_open: 26, sad_tear: 27, content: 28, frown: 29, squint: 30, side_glance: 31,
+  laugh_wink: 32, smile_open: 33, awe_up: 34, sob: 35, terrified_tear: 36, gasp: 37, smirk: 38, hurt: 39 };
 // Mouth follows the voice: base expression + loudness 0..1 -> face name (only for the character saying the words)
 const TALK = { neutral: ['neutral', 'talk_half', 'talk_open'], worried: ['worried', 'worried_talk', 'worried_talk'], scared: ['worried', 'worried_talk', 'worried_talk'],
   angry: ['angry', 'angry_talk', 'angry_talk'], determined: ['determined', 'determined_talk', 'determined_talk'], happy: ['happy', 'talk_half', 'relieved'] };
 export function talkFace(base, level) { const t = TALK[base] || TALK.neutral; return level < 0.12 ? t[0] : level < 0.45 ? t[1] : t[2]; }
-let FACES2 = null, FACES1 = null, FACES3 = null;
+let FACES2 = null, FACES1 = null, FACES3 = null, FACES4 = null, FACES5 = null;
 // Competitor-style big round eyes (tools/make_faces_googly.py). Call once before loading characters.
 export async function useGooglyFaces() {
   const load = async (f) => { const t = await new THREE.TextureLoader().loadAsync(new URL('../../assets/' + f, import.meta.url).href);
     t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; return t; };
-  FACES1 = await load('faces_googly.png'); FACES2 = await load('faces2_googly.png'); FACES3 = await load('faces3_googly.png');
+  FACES4 = FACES5 = null; FACES1 = await load('faces_googly.png'); FACES2 = await load('faces2_googly.png'); FACES3 = await load('faces3_googly.png');
 }
 // SensBlox-style faces (tools/make_faces_sens.py): thin oval eyes, brows, small mouths. Same names as the googly set.
 export async function useSensFaces() {
   const load = async (f) => { const t = await new THREE.TextureLoader().loadAsync(new URL('../../assets/' + f, import.meta.url).href);
     t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; return t; };
   FACES1 = await load('faces_sens.png'); FACES2 = await load('faces2_sens.png'); FACES3 = await load('faces3_sens.png');
+  FACES4 = await load('faces4_sens.png'); FACES5 = await load('faces5_sens.png');
 }
 // Strong-emotion cast faces (tools/make_faces_emote.py, Short #4 v4.6): thick angled brows, lids, big mouths, tears; same 24 names
 export async function useEmoteFaces() {
   const load = async (f) => { const t = await new THREE.TextureLoader().loadAsync(new URL('../../assets/' + f, import.meta.url).href);
     t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; return t; };
-  FACES1 = await load('faces_emote.png'); FACES2 = await load('faces2_emote.png'); FACES3 = await load('faces3_emote.png');
+  FACES4 = FACES5 = null; FACES1 = await load('faces_emote.png'); FACES2 = await load('faces2_emote.png'); FACES3 = await load('faces3_emote.png');
 }
 export async function useFaceAtlas2() {
   FACES2 = await new THREE.TextureLoader().loadAsync(new URL('../../assets/faces2.png', import.meta.url).href);
@@ -152,6 +156,7 @@ export class Character {
       o.material = m; o.userData.maps = [m.map];
       if (FACES2) { const m2 = FACES2.clone(); m2.repeat.set(0.25, 0.5); o.userData.maps.push(m2); }
       if (FACES3) { const m3 = FACES3.clone(); m3.repeat.set(0.25, 0.5); o.userData.maps.push(m3); }
+      for (const F of [FACES4, FACES5]) if (F && o.userData.maps.length >= 3) { const m4 = F.clone(); m4.repeat.set(0.25, 0.5); o.userData.maps.push(m4); }
     });
     this.setFace('neutral');
   }

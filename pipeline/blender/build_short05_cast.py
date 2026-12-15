@@ -21,12 +21,17 @@ import build_short03_cast as c3     # noqa: E402
 import build_short04_cast as c4     # noqa: E402
 import s4_layers                    # noqa: E402
 import s4_zgear                     # noqa: E402
+import s5_hair                      # noqa: E402,F401  registers the new UGC hair styles
 
 P, BOOTS, S = c3.P, c3.BOOTS, bc.S
 HH = S
 FADE = lambda rgb, k=0.72, g=0.12: tuple(min(1, c * k + g) for c in rgb)   # noqa: E731  sun/frost-faded colour
 
 DAD = c4.LOOKS["s4_dad"]
+# Cast v2 (Harish 10:06 UTC): sculpted UGC hair for everyone (blender/s5_hair.py); the old shell hair is switched off.
+NEW_HAIR = dict(s3_hair=None, hair_style="none")
+HAIR = {"s5_jake": "jake_curls", "s5_mia": "mia_pigtails", "s5_mom": "mom_long", "s5_dad": "dad_neat",
+        "s5_dad_lost": "dad_neat", "s5_giant": "giant_bedhead"}
 LOOKS = {
     "s5_jake": dict(c4.LOOKS["s4_jake"]),
     "s5_mia": dict(c4.LOOKS["s4_mia"], earmuffs=(0.95, 0.45, 0.62)),
@@ -38,6 +43,15 @@ LOOKS = {
     "s5_giant": P(scale=0.86, shirt=(0.36, 0.52, 0.78), pants=(0.36, 0.52, 0.78), hair=(0.20, 0.13, 0.08),
                   s3_hair="shaggy", print="pajamas", shoes=((0.85, 0.82, 0.78), (0.85, 0.82, 0.78))),
 }
+for _n, _st in HAIR.items():
+    LOOKS[_n] = dict(LOOKS[_n], **NEW_HAIR, ugc_hair=_st)
+
+
+def bobbles(name, spec, root, coll):
+    """Mia's pink hair bobbles where the pigtails meet the head (old s3 hair drew them, the UGC hair does not)."""
+    m = bc.mat(f"{name}_bobble", spec["bobbles"], 0.5)
+    for s in (-1, 1):
+        c3.blob(f"Bobble{s}", (s * 0.27, 0.06, 0.47), (0.04, 0.04, 0.04), m, c3.child(root, "Head"), coll, segs=16, rings=10)
 
 
 def frost(name, root, coll):
@@ -65,6 +79,8 @@ def build(name, spec, coll):
     if spec.get("flower"):
         c4.flower_clip(name, spec, c3.child(root, "Head"), coll)
     s4_layers.add_layers(name, spec, root, coll)
+    if spec.get("bobbles") and spec.get("ugc_hair") == "mia_pigtails":
+        bobbles(name, spec, root, coll)
     if spec.get("lost"):                      # NOT add_gear: no zombie claw hands, just wear and frost
         s4_zgear.rips(name, spec, root, coll, seed=spec["rips"])
         s4_zgear.rags(name, spec, root, coll, seed=7)
