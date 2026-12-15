@@ -344,12 +344,12 @@ function camTimed(keys, t) { const ts = keys.map(k => k[0]); let x = 0; if (t <=
   const i = Math.min(n - 1, Math.floor(x)), fv = lerp(keys[i][3] ?? 45, keys[i + 1][3] ?? 45, x - i); camAt(P.getPoint(w), L.getPoint(w), fv); }
 // v11 (Harish F44: the C1->C2 cut was "too shaky"): C1 and C2 are now ONE smooth camera move, no cut and no whip:
 // the push in on the kid flows straight into the rising pull-back to the drone wide; the speed ramps up smoothly (4 -> ~9 m/s), never stops.
-function openCam(t, x, z) {
+function openCam(t, x, z) {   /* v12 (Harish 20:52 UTC: "the camera movement is good, but keep our character in the center"): same move, the aim never leaves the kid */
   const P = new THREE.CatmullRomCurve3([V(x + 1.0, 2.1, z + 9.0), V(x + 0.42, 1.42, z + 3.4), V(x + 3.6, 4.2, SZ + 1.5), V(x + 8.5, 17.5, SZ + 17)], false, 'centripetal');
-  const Lk = new THREE.CatmullRomCurve3([V(x, 1.15, z), V(x, 1.0, z), V(x - 2.0, 0.9, YARD + 0.2), V(x - 4.0, 0.0, YARD - 1)], false, 'centripetal');
+  const Lk = new THREE.CatmullRomCurve3([V(x, 1.15, z), V(x, 1.05, z), V(x, 0.95, z), V(x, 0.85, z)], false, 'centripetal');
   const L = P.getLength(), v0 = 4, ta = 1.1, tb = 2.0, T = 4.6, v1 = (L - v0 * ta - (tb - ta) * v0 / 2) / ((tb - ta) / 2 + (T - tb));
   const s = t < ta ? v0 * t : t < tb ? v0 * ta + v0 * (t - ta) + (v1 - v0) * (t - ta) * (t - ta) / (2 * (tb - ta)) : v0 * ta + (tb - ta) * (v0 + v1) / 2 + v1 * (t - tb);
-  const w = clamp01(s / L), fx = w * 3, i = Math.min(2, Math.floor(fx)), fs = [40, 42, 48, 52];
+  const w = clamp01(s / L), fx = w * 3, i = Math.min(2, Math.floor(fx)), fs = [40, 42, 46, 48];
   camAt(P.getPointAt(w), Lk.getPointAt(w), lerp(fs[i], fs[i + 1], fx - i));
   const k = clamp01((t - 1.2) / 1.0), kk = k * k * (3 - 2 * k);   /* the light eases from C1's key on the kid to C2's wide key, no pop */
   CL.aim([lerp(x, x - 2, kk), 1.3, lerp(z, YARD, kk)], { keyFrom: [lerp(1.2, 2, kk), lerp(1.0, 2.4, kk), lerp(2.2, 3, kk)], rimFrom: [lerp(-1, -1.5, kk), lerp(2, 2.6, kk), lerp(-2, -2.5, kk)], keyI: lerp(5, 8, kk), rimI: lerp(18, 10, kk), keyCol: 0xfff0e0 }); }
