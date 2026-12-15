@@ -38,7 +38,7 @@ export async function realSnow({ scale = 1.6, normal = 0.9, tint = 0xf7f9fc, spa
           diffuseColor.rgb *= mix(vec3(1.0), vec3(0.86, 0.9, 0.97), smoothstep(0.35, 0.9, d) * ${(0.55 * drift).toFixed(2)}); }`)
       .replace('#include <dithering_fragment>', `#include <dithering_fragment>
         { vec3 cell = floor(vSW * 140.0); float h = sh21(cell.xz + cell.y * 7.13);
-          float tw = step(0.9965, h) * smoothstep(0.2, 0.9, dot(normalize(vViewPosition), vec3(0.0, 0.0, 1.0)));
+          float tw = step(0.9965, h) * smoothstep(0.2, 0.9, dot(normalize(vViewPosition), vec3(0.0, 0.0, 1.0))) * smoothstep(9.0, 3.0, length(vViewPosition));   // no sub-pixel glints far away = no shimmer
           gl_FragColor.rgb += vec3(0.9, 0.95, 1.0) * tw * ${(1.2 * sparkle).toFixed(2)}; }`);
     // tbn is only declared for USE_TANGENT-less normal maps through this name in three r16x:
     sh.fragmentShader = sh.fragmentShader.replace('normal = normalize(tbn * mapN); }', 'normal = normalize(tbn * mapN); }');

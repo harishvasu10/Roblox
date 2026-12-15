@@ -26,7 +26,9 @@ function kit(ctx) {
   // falling (or rising) snow in a box: disp(t) = metres moved (negative = down)
   const flakes = (n, b, size = 0.05) => { ctx.FLAKES && (ctx.FLAKES.visible = false); const p = ctx.snowFall(n, b); p.material.size = size; p.frustumCulled = false;
     const a = p.geometry.attributes.position, y0 = Float32Array.from({ length: a.count }, (_, i) => a.getY(i)), x0 = Float32Array.from({ length: a.count }, (_, i) => a.getX(i)), H = b[3] - b[2];
-    p.at = (disp, drift = 0) => { for (let i = 0; i < a.count; i++) { let y = y0[i] + disp + Math.sin(i * 1.7 + disp * 0.9) * 0.05; y = b[2] + ((((y - b[2]) % H) + H) % H); a.setY(i, y); a.setX(i, x0[i] + drift * Math.sin(i * 0.37)); } a.needsUpdate = true; };
+    const C = ctx.camera.position;   // no flake within 2.5 m of the lens (they became big blurry blobs that popped frame to frame)
+    p.at = (disp, drift = 0) => { for (let i = 0; i < a.count; i++) { let y = y0[i] + disp + Math.sin(i * 1.7 + disp * 0.9) * 0.05; y = b[2] + ((((y - b[2]) % H) + H) % H); const x = x0[i] + drift * Math.sin(i * 0.37);
+      if ((x - C.x) ** 2 + (y - C.y) ** 2 + (a.getZ(i) - C.z) ** 2 < 6.25) y = -50; a.setY(i, y); a.setX(i, x); } a.needsUpdate = true; };
     return p; };
   return { V, path, flakes };
 }

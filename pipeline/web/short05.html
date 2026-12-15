@@ -75,7 +75,7 @@ async function buildStreet() {
     const yard = 0.22 + 0.12 * Math.sin(x * 0.37 + z * 0.21) + 0.07 * Math.sin(x * 1.3 - z * 0.9) + 0.05 * Math.sin(x * 3.1 + z * 2.3);
     pa.setY(i, az < 4.6 ? -0.08 : az < 6.2 ? 0.04 : Math.min(1, (az - 6.2) / 0.8) * yard + 0.06); }
   ground.computeVertexNormals(); add(g, ground, snowM, [0, 0, 0], [0, 0, 0], { cast: false });
-  const road = await pbr('asphalt_snow', { repeat: [30, 1.2], normalScale: 0.9 });
+  const road = await pbr('asphalt_snow', { repeat: [100, 2.2], normalScale: 0.6 }); road.map.anisotropy = road.normalMap.anisotropy = 16;   // true-scale tiles (was stretched 13 m), less shimmer
   add(g, new THREE.PlaneGeometry(400, 8.4), road, [0, 0.02, 0], [-PI / 2, 0, 0], { cast: false });
   // tyre tracks pressed into the light snow on the road (two darker wet ruts each way)
   for (const tz of [-2.9, -1.3, 1.3, 2.9]) add(g, new THREE.PlaneGeometry(400, 0.32), std(0x55595f, 0.35, { transparent: true, opacity: 0.45, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), [0, 0.035, tz], [-PI / 2, 0, 0], { cast: false });
@@ -120,8 +120,8 @@ async function buildStreet() {
   }
   // cast v3 street detail (Harish 10:37 UTC: "so many stuffs, not messy, every surface a texture"): porches, railings,
   // fences, wreaths, string lights, shutters, mailboxes, real props, sidewalks, snow resting on every up-facing surface
-  const side = await pbr('concrete_floor_worn_001', { repeat: [60, 1], color: 0xd8dde4 });
-  for (const sz of [-1, 1]) { add(g, new THREE.BoxGeometry(400, 0.2, 1.5), side, [0, 0.11, sz * 5.25], [0, 0, 0], { cast: false });   // a real raised sidewalk slab, not a decal
+  const side = await pbr('concrete_floor_worn_001', { repeat: [200, 0.75], color: 0xf2f4f7 });
+  for (const sz of [-1, 1]) { dustSnow(add(g, new THREE.BoxGeometry(400, 0.2, 1.5), side, [0, 0.11, sz * 5.25], [0, 0, 0], { cast: false }), 0.6);   // a light dusting of snow on the slab   // a real raised sidewalk slab, not a decal
     add(g, new RoundedBoxGeometry(400, 0.12, 0.35, 2, 0.05), snowM, [0, 0.24, sz * 5.95], [0, 0, 0], { cast: false }); }   // a shovelled snow ridge along its yard edge
   const picket = std(0xf3f0e8, 0.6), wreathM = std(0x2f5a32, 0.85), bowM = std(0xc0262d, 0.5), shut = [0x2f4a3a, 0x3a3f5c, 0x6a2a24];
   const bulbs = [0xff5a4a, 0x5ad06a, 0x4a8cff, 0xffd34a].map(c => std(c, 0.3, { emissive: c, emissiveIntensity: 1.8 }));
