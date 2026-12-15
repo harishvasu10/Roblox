@@ -38,7 +38,7 @@ const pmrem = new THREE.PMREMGenerator(renderer);
 const sky = async (f) => { const h = await new RGBELoader().loadAsync(new URL('../assets/hdri/' + f, location.href).href); h.mapping = THREE.EquirectangularReflectionMapping; return h; };
 await useSensFaces({ zoom: 1.65 });
 const CAST = {}; globalThis.CAST = CAST;
-const cast = async (n, x, z, yaw, face, pose, y = 0) => { const c = await loadCharacter(scene, n); CAST[n] = c; matteDetail(c.root, { shade: 0.82, plainSkin: true }); c.place(x, z, yaw, y);
+const cast = async (n, x, z, yaw, face, pose, y = 0) => { const c = await loadCharacter(scene, n); CAST[n] = c; matteDetail(c.root, { shade: 0.82, plainSkin: false }); c.place(x, z, yaw, y);
   c.applyPose(pose || CLIPS.idle(0.4)); c.setFace(face); c.root.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } }); return c; };
 
 // ---------- snow materials ----------
@@ -84,7 +84,7 @@ async function buildStreet() {
   const planks = await pbr('exterior_wall_cladding', { repeat: [3, 2] }), plaster = await pbr('exterior_wall_cladding', { repeat: [3, 2], normalScale: 1.3 }), brick = await pbr('exterior_wall_cladding_02', { repeat: [3, 2] });
   const found = await pbr('concrete_wall_004', { repeat: [6, 0.4] }), cornerM = std(0xf2efe8, 0.6);
   const roofM = await pbr('grey_roof_01', { repeat: [3, 2] });
-  const tints = [0xb7c6d6, 0xe3d3b4, 0xc7d2b8, 0xd8a996, 0xece5d2, 0xb4b0c8];
+  const tints = [0x6f9fd6, 0xf0c654, 0x7fc4a4, 0xe8876c, 0xf4efe4, 0xb79ad8];   // Harish (Short #6, 15:07 UTC): houses COLOURFUL and new, not old
   const winM = std(0xffc27a, 0.4, { emissive: 0xffb060, emissiveIntensity: 1.6 }), frameM = std(0xf2efe8, 0.6), metal = std(0x6c6f74, 0.35, { metalness: 0.8 });
   const ice = new THREE.MeshPhysicalMaterial({ color: 0xdff1ff, roughness: 0.08, transmission: 0.6, thickness: 0.05, transparent: true, opacity: 0.85 });
   function house(x, side, k) {
@@ -129,7 +129,7 @@ async function buildStreet() {
     const hg = new THREE.Group(); hg.position.set(x, 0, sd * 13.5); hg.rotation.y = sd > 0 ? PI : 0; g.add(hg); HX[x + ',' + sd] = hg;
     const fz = d / 2, dx = w * 0.2;
     // porch: deck, 4 posts, railing with balusters, small roof with snow, 3 steps
-    rbox(hg, [3.4, 0.3, 1.8], [dx, 0.15, fz + 0.9], std(0x8a6a4a, 0.7), 0.02);
+    dustSnow(rbox(hg, [3.4, 0.3, 1.8], [dx, 0.15, fz + 0.9], std(0x8a6a4a, 0.7), 0.02), 0.85);   // snow lying on the porch deck (no bare brown wedge)
     for (const px of [-1.6, 1.6]) for (const pz of [0.15, 1.7]) box(hg, [0.14, 2.6, 0.14], [dx + px, 1.6, fz + pz], picket);
     rbox(hg, [3.8, 0.16, 2.1], [dx, 2.95, fz + 0.95], std(0x5a3e2a, 0.7), 0.03); rbox(hg, [3.9, 0.2, 2.2], [dx, 3.12, fz + 0.95], snowRoof, 0.08);
     for (const sx of [-1, 1]) { box(hg, [0.08, 0.08, 1.6], [dx + sx * 1.6, 1.25, fz + 0.95], picket);
@@ -141,7 +141,7 @@ async function buildStreet() {
       const lp = new THREE.PointLight(0xffcf90, 2.2, 4, 2); lp.position.set(dx + 0.85, 2.0, fz + 0.5); hg.add(lp);
       for (let i = 0; i < 2; i++) box(hg, [0.07, 0.11, 0.012], [dx - 0.78 + i * 0.09, 2.15, fz + 0.03], std(0xb8913a, 0.3, { metalness: 1 })); }
     // string lights hanging along the front eave (small crisp bulbs, no glow)
-    for (let i = 0; i < 34; i++) { const t = i / 33, bx = -w / 2 + t * w; add(hg, new THREE.SphereGeometry(0.045, 8, 6), bulbs[i % 4], [bx, h - 0.22 - Math.abs(Math.sin(t * PI * 6)) * 0.18, fz + 0.66], [0, 0, 0], { cast: false }); }
+    // (string lights removed: Harish asked Short #6 to drop the Christmas decorations on the house sides)
     // shutters beside the windows
     for (const [wx, wy] of [[-w * 0.28, h * 0.38], [w * 0.05, h * 0.72], [-w * 0.28, h * 0.72], [w * 0.36, h * 0.72]]) for (const sx of [-1, 1])
       box(hg, [0.45, 1.7, 0.06], [wx + sx * 1.05, wy, fz + 0.05], std(shut[k % 3], 0.6));
@@ -659,7 +659,7 @@ if (SHOT === 'street' || SHOT === 'sky') {
     const wp = new THREE.PointLight(0xffc890, 30, 14, 2); wp.position.set(0, 5, -4); scene.add(wp); }
   if (V === 'town') {
     // inside, at street level: our house + the red car, and outside the glass Mia's giant face looking in (soft, out of focus)
-    const mia = await loadCharacter(scene, 's5_mia'); matteDetail(mia.root, { shade: 0.82, plainSkin: true }); mia.root.scale.setScalar(9); mia.applyPose(CLIPS.idle(0.3)); mia.setFace('smile_open');
+    const mia = await loadCharacter(scene, 's5_mia'); matteDetail(mia.root, { shade: 0.82, plainSkin: false }); mia.root.scale.setScalar(9); mia.applyPose(CLIPS.idle(0.3)); mia.setFace('smile_open');
     mia.root.updateMatrixWorld(true); let fm = null; mia.root.traverse(o => { if (o.isMesh && /^Face/.test(o.name)) fm = o; }); const fw = new THREE.Vector3(); fm.getWorldPosition(fw);
     mia.place(0.1 - fw.x, -4.6 - fw.z, 0, 1.75 - fw.y);
     const lamp = new THREE.SpotLight(0xffd2a0, 260, 30, 0.6, 0.7, 2); lamp.position.set(4, 7, -1); lamp.target.position.set(0.1, 1.75, -4.6); scene.add(lamp, lamp.target);
@@ -693,7 +693,7 @@ if (SHOT === 'street' || SHOT === 'sky') {
   add(scene, new THREE.PlaneGeometry(14, 8), floorM, [0, 0, 2], [-PI / 2, 0, 0], { cast: false });
   // the giant behind the glass, his creepy face drawn hi-res (assets/giant_creepy_hires.png) so it stays crisp this big
   const K = EYE === 'face' ? 24 : 48;
-  const giant = await loadCharacter(scene, 's5_giant'); matteDetail(giant.root, { shade: 0.82, plainSkin: true });
+  const giant = await loadCharacter(scene, 's5_giant'); matteDetail(giant.root, { shade: 0.82, plainSkin: false });
   giant.root.scale.setScalar(K); giant.applyPose(CLIPS.idle(0.2)); giant.setFace('creepy_in');
   const hiT = await new THREE.TextureLoader().loadAsync(new URL('../assets/giant_creepy_hires.png', location.href).href); hiT.colorSpace = THREE.SRGBColorSpace; hiT.anisotropy = 8; hiT.flipY = false;
   let faceM = null; giant.root.traverse(o => { if (o.isMesh && /^Face/.test(o.name)) faceM = o; });
@@ -755,7 +755,7 @@ if (flakes && false) {             // no giant out-of-focus flakes right on the 
   flakes.geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(keep), 3)); flakes.material.size = 0.05;
 }
 globalThis.FLAKES = flakes;
-const { composer, tick, focus, grade } = cinematicComposer(renderer, scene, camera, scale, { ao: true, dof: true, bloom: 0, aperture: 0.0009, maxblur: 0.005,
+const { composer, tick, focus, grade } = cinematicComposer(renderer, scene, camera, scale, { ao: true, dof: true, bloom: 0, aperture: 0.0024, maxblur: 0.012,   /* stronger SensBlox DOF, same as Short #6 v6 */
   grade: { contrast: 1.06, saturation: 1.04, shadowTint: [0.9, 0.97, 1.1], highTint: [1.07, 1.0, 0.9], vignette: 1.1, grain: 0.02 } });
 focus(globalThis.FOCUS || 4);
 globalThis.FILMCTX = { THREE, scene, camera, renderer, CAST, CLIPS, PI, focus, grade, add, box, rbox, std, snowRoof, snowM, globe, snowFall, HOUSES, HH, HG, HX, loadCharacter, matteDetail, cast, sun, hemi, CLIP, FLAKES: flakes };
