@@ -15,6 +15,8 @@ function blendPose(a, b, k) { const o = {}; for (const j of J) { const x = a[j] 
 // key-word pose holds: keys = [[t, pose], ...] sorted; 0.25 s blend into each new pose
 export function poseAt(keys, t) { let i = 0; while (i + 1 < keys.length && t >= keys[i + 1][0]) i++;
   if (i > 0) { const k = clamp01((t - keys[i][0]) / 0.25); if (k < 1) return blendPose(keys[i - 1][1], keys[i][1], k); } return keys[i][1]; }
+export const laughFace = (c, t, ph = 0) => c.setFace(((t * 4.6 + ph) % 1) < 0.55 ? 'laugh' : 'smile_open');
+export const laughBody = (p, t, ph = 0) => { const b = Math.abs(Math.sin(t * 10 + ph)), T = p.Torso || [0, 0, 0], H = p.Head || [0, 0, 0]; return { ...p, Torso: [T[0] - 0.05 * b, T[1], T[2]], Head: [H[0] - 0.12 * b, H[1], H[2]], bob: (p.bob || 0) - 0.025 * b }; };
 export function faceAt(keys, t) { let f = keys[0][1]; for (const [tt, ff] of keys) if (t >= tt) f = ff; return f; }
 
 function kit(ctx) {
@@ -53,7 +55,7 @@ export function hideNear(ctx, grp, x, z, r) { const c = new ctx.THREE.Vector3();
 export function hideFence(ctx, H, x0, x1) { const { THREE } = ctx, b = new THREE.Box3(); H.hx.updateMatrixWorld(true);
   H.hx.children.forEach(o => { if (!o.isMesh || o.position.z < 7.18 || o.position.z > 7.75) return;   /* fence line 7.26-7.3 + mailbox 7.6 */ b.setFromObject(o); if (b.max.x > x0 && b.min.x < x1) o.visible = false; }); }
 // the world shakes (story motion, not handheld wobble): a = 0..1 strength
-export function shakeCam(camera, a, t) { if (a <= 0) return; camera.position.x += a * 0.07 * (Math.sin(t * 31) + 0.6 * Math.sin(t * 53.7)); camera.position.y += a * 0.05 * Math.sin(t * 41.3 + 1); camera.rotateZ(a * 0.025 * Math.sin(t * 27.1)); }
+export function shakeCam(camera, a, t) { if (a <= 0) return; camera.position.x += a * 0.06 * (Math.sin(t * 11) + 0.5 * Math.sin(t * 17.3)); camera.position.y += a * 0.04 * Math.sin(t * 13.1 + 1); camera.rotateZ(a * 0.02 * Math.sin(t * 7.3)); }   /* a smooth sway, not a jitter */
 export const jolt = (t, tt, dur = 0.7) => { const k = t - tt; return k < 0 || k > dur ? 0 : Math.exp(-k * 5) * Math.abs(Math.sin(k * 40)) * 1.6; };
 // Harish 15:51: "our character is grabbing on the WHITE frame of the house, not that red one": Jake on the porch deck gripping the
 // front porch post (white), his left hand on it; the fence in front of the yard is hidden so nothing crosses the lens
@@ -163,7 +165,7 @@ CLIPS5[5] = async (ctx) => {
   clearAround(ctx, (xs[0] + jx) / 2, H.fz + 2.5, 7);
   const snow = K.flakes(7000, [xs[0] - 4, jx + 6, 0, 6, H.fz, H.fz + 8], 0.045);
   const cam = K.path([[xs[0] - 1.0, 1.45, H.fz + 2.2], [mx - 0.5, 1.55, H.fz + 4.0]], [[xs[0] + 1.4, 1.3, H.fz], [mx + 0.45, 1.15, H.fz + 0.5]]);
-  return (f, t) => { cam(S.u(t), 56); mia.setFace(faceAt(FM, t)); jake.setFace(faceAt(FJ, t)); jake.applyPose(poseAt(PJ, t)); snow.at(-0.9 * t); };
+  return (f, t) => { cam(S.u(t), 56); if (t >= wt('hold', 15)) laughFace(mia, t); else mia.setFace(faceAt(FM, t)); jake.setFace(faceAt(FJ, t)); jake.applyPose(poseAt(PJ, t)); snow.at(-0.9 * t); };
 };
 // C6 = shots 6-7 (18.3-23.8): flashback, cooler grade. Two years ago: the world upside down, Dad hangs UP from a wall handle;
 // on "enough" his hand slips and he falls up into the sky. Low camera, steady tilt up after him.
@@ -232,7 +234,7 @@ CLIPS5[11] = async (ctx) => {
   const cam = K.path([[1.55, 1.6, 1.4], [0.9, 1.6, 2.0], [0.0, 1.6, 2.2]], [[-0.1, 1.05, -1.1], [-0.1, 1.05, -1.1], [-0.15, 1.05, -1.1]]);
   return (f, t) => { cam(S.u(t), 54);
     const on = t > tS - 0.3 && t < tE ? 1 : 0, s = Math.sin(t * 2 * Math.PI * 3.2) * on;
-    fav.position.set(g0.x, g0.y + 0.05 * s, g0.z); mia.applyPose({ ...base, LeftArm: [-1.1 - 0.07 * s, 0, -0.2], RightArm: [-1.1 - 0.07 * s, 0, 0.2], Torso: [0.02 * s, 0, 0] }); mia.setFace(faceAt(F, t));
+    fav.position.set(g0.x, g0.y + 0.05 * s, g0.z); mia.applyPose({ ...base, LeftArm: [-1.1 - 0.07 * s, 0, -0.2], RightArm: [-1.1 - 0.07 * s, 0, 0.2], Torso: [0.02 * s, 0, 0] }); if (t >= wt('little', 39) && t < wt('says', 40)) laughFace(mia, t); else mia.setFace(faceAt(F, t));
     const k = Math.max(0, t - tS + 0.3); for (let i = 0; i < N; i++) { const a = i * 2.4 + k * (1.5 + (i % 7) * 0.2), r = 0.04 + (i % 13) * 0.011, fall = Math.max(0, t - tE) * 0.04;
       pp[i * 3] = Math.cos(a) * r; pp[i * 3 + 1] = Math.max(0.1, 0.13 + ((i * 0.37) % 0.18) + 0.03 * Math.sin(a * 1.3) - fall); pp[i * 3 + 2] = Math.sin(a) * r; } gg.attributes.position.needsUpdate = true; };
 };
@@ -309,7 +311,7 @@ CLIPS5[15] = async (ctx) => {
 };
 // the porch at night: Mom on the side railing, Jake on the door lever, Mia at the front post with her snow globe (shots 16-18)
 function porchNight(ctx) { const { CAST } = ctx, H = house(ctx, -6), { s5_jake: jake, s5_mia: mia, s5_mom: mom } = CAST; streetNight(ctx);
-  const dx = H.door, fz = H.fz; mom.place(dx - 0.62, fz + 0.95, 0, 0.3); jake.place(dx + 0.325 + 0.98, fz + 0.5, 0, 0.3); mia.place(dx + 1.6 - 0.93, fz + 1.72, 0, 0.3);
+  globalThis.FACEKEY.i = 2.2; const dx = H.door, fz = H.fz; mom.place(dx - 0.62, fz + 0.95, 0, 0.3); jake.place(dx + 0.325 + 0.98, fz + 0.5, 0, 0.3); mia.place(dx + 1.6 - 0.93, fz + 1.72, 0, 0.3);
   clearAround(ctx, dx, fz + 4, 5); hideFence(ctx, H, dx - 5, dx + 5);
   const gl = ctx.globe(99); gl.scale.setScalar(0.75); ctx.scene.add(gl);
   // a cool moon fill + the porch lantern keep the three faces readable at night (no black frames)
@@ -380,7 +382,7 @@ CLIPS5[18] = async (ctx) => {
 const PI = Math.PI;
 // C19 = shot 19 (66.3-68.5): "Past the rooftops. Past the clouds." From above: the two of them falling up at us, the night town shrinking, clouds rush past
 CLIPS5[19] = async (ctx) => {
-  const { THREE, CAST, camera, scene } = ctx, H = house(ctx, -6), { s5_jake: jake, s5_mia: mia, s5_mom: mom } = CAST; mom.root.visible = false; streetNight(ctx); scene.fog.far = 420;
+  const { THREE, CAST, camera, scene } = ctx, H = house(ctx, -6), { s5_jake: jake, s5_mia: mia, s5_mom: mom } = CAST; mom.root.visible = false; streetNight(ctx); scene.fog.far = 420; globalThis.FACEKEY.i = 2.2;
   const x0 = H.door + 0.6, z0 = H.fz + 3.0, MP = { Head: [-0.7, 0, 0], RightArm: [-2.8, 0, -0.2], LeftArm: [-2.5, 0, 0.35], LeftLeg: [0.25, 0, 0.08], RightLeg: [-0.25, 0, -0.1] };
   mia.applyPose(MP); mia.setFace('terrified_tear'); jake.applyPose({ Head: [-0.7, 0, 0], RightArm: [-PI + 0.05, 0, 0], LeftArm: [-0.6, 0, 0.7], LeftLeg: [0.2, 0, 0.1] }); jake.setFace('terrified_tear');
   // soft moonlit cloud puffs in a layer high above the town
@@ -434,9 +436,17 @@ function swapGlobe(ctx, R, x, row, opts) { const y = 0.985 + row * 0.62; let bes
   for (const o of shelfGlobes(R)) if (o.visible && Math.abs(o.position.y - y) < 0.04 && (!best || Math.abs(o.position.x - x) < Math.abs(best.position.x - x))) best = o;
   best.visible = false; if (!opts) return best; const n = ctx.globe(7, opts); n.position.copy(best.position); n.rotation.copy(best.rotation); n.scale.copy(best.scale); R.g.add(n); return n; }
 // C23 = shots 23-24 (75.8-83.3): one long steady dolly along his shelves: hundreds of towns, then cracked ones, then empty ones
+// v2 (Harish: quick transitions like SensBlox, no shot drags): split in two. C23 = "Every shelf ... Hundreds of them": a steady rise back to the whole wall of towns
 CLIPS5[23] = async (ctx) => {
   const { THREE } = ctx, K = kit(ctx), S = SEC(ctx), R = globalThis.BEDR; R.kid.root.visible = false; R.held.visible = false;
-  const x0 = -2.5, x1 = 1.7, at = (tt) => x0 + (x1 - x0) * S.u(tt) + 0.35;
+  const sh = new THREE.SpotLight(0xffd8b0, 14, 7, 0.9, 0.8, 2); sh.position.set(0.0, 3.3, 0.2); sh.target.position.set(0, 1.8, -2.7); ctx.scene.add(sh, sh.target);
+  const cam = K.path([[0.5, 1.55, -1.45], [1.0, 2.15, 1.7]], [[-0.3, 1.6, -2.7], [-0.15, 1.95, -2.7]]);
+  return (f, t) => { cam(S.u(t), 58); };
+};
+// C24 = "Each one with a tiny town inside. Some were cracked. Some were empty.": steady dolly along the rows, past cracked and empty globes
+CLIPS5[24] = async (ctx) => {
+  const { THREE } = ctx, K = kit(ctx), S = SEC(ctx), R = globalThis.BEDR; R.kid.root.visible = false; R.held.visible = false;
+  const x0 = -1.4, x1 = 1.7, at = (tt) => x0 + (x1 - x0) * S.u(tt) + 0.35;
   for (const r of [1, 2]) { swapGlobe(ctx, R, at(wt('cracked')), r, { cracked: true }); swapGlobe(ctx, R, at(wt('empty', 82)), r, { empty: true }); }
   const sh = new THREE.SpotLight(0xffd8b0, 14, 6, 0.9, 0.8, 2); sh.position.set(0.0, 3.2, -0.6); sh.target.position.set(0, 1.7, -2.7); ctx.scene.add(sh, sh.target);
   const cam = K.path([[x0, 1.95, -1.55], [x1, 1.82, -1.6]], [[x0 + 0.35, 1.8, -2.7], [x1 + 0.35, 1.75, -2.7]]);
@@ -468,7 +478,7 @@ CLIPS5[31] = async (ctx) => {
   return (f, t) => { cam(S.u(t), 60, S.u(t) < 0.5 ? 4.2 : 3.0); mia.setFace(faceAt(F, t)); };
 };
 // C32 = shot 32 (112.2-118.8): over Mia's shoulder: she breathes on the glass and wipes PLEASE STOP into the fog, letter by letter
-CLIPS5[32] = async (ctx) => {
+const C32 = async (ctx, side) => {
   const { THREE, CAST } = ctx, K = kit(ctx), S = SEC(ctx), E = globalThis.EYEP, jake = CAST.s5_jake, mia = CAST.s5_mia; jake.root.visible = false;
   E.giant.root.position.set(E.base.x - 0.55, E.base.y - 3.9, E.base.z);
   mia.place(-0.2, -1.0, PI); const tB = wt('breathed'), tW0 = wt('wrote', 115), tW1 = wt('please', 117) - 0.25;
@@ -487,11 +497,13 @@ CLIPS5[32] = async (ctx) => {
   const P = [[0, { Head: [-0.15, 0, 0], RightArm: [-0.3, 0, -0.1], LeftArm: [0, 0, 0.1] }], [tB, { Head: [0.05, 0, 0], Torso: [0.12, 0, 0], RightArm: [-0.3, 0, -0.1], LeftArm: [-0.6, 0, 0.3] }],
     [tW0 - 0.3, { Head: [0.05, 0, 0], Torso: [0.08, 0, 0], RightArm: [-1.55, 0, -0.35], LeftArm: [-0.6, 0, 0.3] }]];
   const F = [[0, 'frown'], [tB, 'content'], [tW0, 'frown']];
-  const cam = K.path([[-0.85, 2.1, 1.05], [-0.72, 2.0, 0.55]], [[0.35, 1.55, -1.6], [0.38, 1.6, -1.6]]);
-  return (f, t) => { cam(S.u(t), 54, 1.55); const fa = Math.min(1, Math.max(0, (t - tB) / 0.6)), p = Math.max(0, (t - tW0) / (tW1 - tW0)) * chars.length; draw(fa, p);
+  const cam = side ? K.path([[1.55, 1.75, -0.35], [1.25, 1.7, -0.6]], [[-0.1, 1.65, -1.35], [-0.05, 1.65, -1.4]])
+    : K.path([[-0.85, 2.1, 1.05], [-0.72, 2.0, 0.55]], [[0.35, 1.55, -1.6], [0.38, 1.6, -1.6]]);
+  return (f, t) => { cam(S.u(t), 54, side ? 1.45 : 1.55); const fa = Math.min(1, Math.max(0, (t - tB) / 0.6)), p = Math.max(0, (t - tW0) / (tW1 - tW0)) * chars.length; draw(fa, p);
     const pose = poseAt(P, t); if (t > tW0 && p < chars.length) { const o = chars[Math.min(chars.length - 1, Math.floor(p))]; pose.RightArm = [-1.75 + (o.y - 190) / 427 * 1.1, 0, -0.15 - (o.x + o.w / 2 - W / 2) / 427 * 0.9]; }
     mia.applyPose(pose); mia.setFace(faceAt(F, t)); };
 };
+CLIPS5[32] = (ctx) => C32(ctx, true); CLIPS5[322] = (ctx) => C32(ctx, false);
 // ---- Dad on the glass ----
 function dadScene(ctx) { const c = ctx.CAST; return { jake: c.s5_jake, dad: c.s5_dad_lost }; }
 // C27 = shot 27 (92.6-95.4): "That's when I heard someone whisper my name. It was Dad." Jake turns; steady pan from him to Dad curled on the glass
@@ -527,29 +539,37 @@ CLIPS5[30] = async (ctx) => {
   return (f, t) => { cam(S.u(t), 54); jake.setFace(faceAt(FJ, t)); dad.setFace(faceAt(FD, t)); };
 };
 // C33 = shot 33 (118.8-125.1): he reads it, his smile gets wider; he turns and puts our world back on his shelf, next to the cracked ones
-CLIPS5[33] = async (ctx) => {
+const C33 = async (ctx, near) => {
   const { THREE } = ctx, K = kit(ctx), S = SEC(ctx), R = globalThis.BEDR, kid = R.kid, held = R.held;
   const slot = swapGlobe(ctx, R, -0.61, 0, null); swapGlobe(ctx, R, -1.11, 0, { cracked: true }); swapGlobe(ctx, R, -0.11, 0, { cracked: true });
   const P0 = kid.root.position.clone(), y0 = 0.45, P1 = new THREE.Vector3(slot.position.x - 0.45, P0.y, slot.position.z + 0.7), tT0 = wt('put', 121.5), tT1 = wt('shelf', 122.5), hy = held.position.y;
   const F = [[0, 'squint'], [wt('wider'), 'creepy_in']];
   const PS = [[0, { Head: [0.4, -0.1, 0], LeftArm: [-1.05, 0, -0.18], RightArm: [-1.05, 0, 0.18] }], [wt('wider'), { Head: [0.15, -0.25, 0], LeftArm: [-1.05, 0, -0.18], RightArm: [-1.05, 0, 0.18] }],
     [tT1, { Head: [0.25, -0.3, 0], LeftArm: [-1.25, 0, -0.5], RightArm: [-1.25, 0, -0.3] }], [tT1 + 0.6, { Head: [0.15, 0, 0], LeftArm: [-0.1, 0, -0.05], RightArm: [-0.1, 0, 0.05] }]];
-  const cam = K.path([[1.9, 1.55, 0.7], [2.75, 1.85, 2.05]], [[-0.55, 1.35, -1.4], [-0.6, 1.15, -2.2]]);
+  const cam = near ? K.path([[0.75, 1.15, 0.75], [0.5, 1.25, 0.3]], [[-0.5, 1.55, -1.2], [-0.52, 1.6, -1.25]])
+    : K.path([[2.0, 1.6, 0.8], [1.35, 1.45, -0.7]], [[-0.55, 1.3, -1.5], [-0.62, 1.1, -2.5]]);
   return (f, t) => { cam(S.u(t), 54); const k = Math.min(1, Math.max(0, (t - tT0) / (tT1 - tT0))), yaw = y0 + (PI - y0) * k;
     kid.root.position.lerpVectors(P0, P1, k); kid.root.rotation.y = yaw; kid.applyPose(poseAt(PS, t)); kid.setFace(faceAt(F, t));
     const carry = new THREE.Vector3(kid.root.position.x + Math.sin(yaw) * 0.62, hy, kid.root.position.z + Math.cos(yaw) * 0.62); held.position.lerpVectors(carry, slot.position, k * k);
     held.rotation.y = 0.45 + yaw; };
 };
+CLIPS5[33] = (ctx) => C33(ctx, true); CLIPS5[332] = (ctx) => C33(ctx, false);
 // C34 = shot 34 (125.1-128.9): "The shake stopped. Dad came home." The four of them in one hug in our living room; warm steady arc
 CLIPS5[34] = async (ctx) => {
   const { CAST, CLIPS } = ctx, K = kit(ctx), S = SEC(ctx), { s5_jake: jake, s5_mia: mia, s5_mom: mom } = CAST;
-  const dad = await ctx.cast('s5_dad', 0.85, 0.15, PI, 'laugh', CLIPS.idle(0.3));
-  const st = (c, x, yaw, L, R) => { c.place(x, 0.15, yaw, 0); c.applyPose({ ...CLIPS.idle(0.3), LeftArm: [-0.15, 0, L], RightArm: [-0.15, 0, R] }); };
-  st(mom, -0.55, PI + 0.15, 0.1, -0.4); st(mia, 0.15, PI + 0.12, 0.25, -0.45); st(jake, 1.55, PI - 0.12, 0.45, -0.25); dad.applyPose({ ...CLIPS.idle(0.3), LeftArm: [-0.15, 0, 0.5], RightArm: [-0.15, 0, -0.5] });
-  const FA = [[0, 'content'], [wt('came', 126), 'laugh'], [wt('normal'), 'smile_open']], FJ = [[0, 'sad_tear'], [wt('home', 126.3), 'laugh'], [wt('normal'), 'content']];
-  mom.setFace('smile_open'); dad.setFace('laugh');
-  const cam = K.path([[-3.6, 2.0, 0.1], [-2.7, 1.95, -1.3], [-1.2, 1.95, -2.0]], [[0.55, 1.0, 0.15], [0.55, 1.0, 0.15], [0.55, 1.0, 0.15]]);
-  return (f, t) => { cam(S.u(t), 62); mia.setFace(faceAt(FA, t)); jake.setFace(faceAt(FJ, t)); };
+  // v2 (Harish on #6: everyone laughing, faces visible, mouths moving; v1 read as a line-up): the kids wrap their arms round Dad, Mom hugs him from behind
+  const dad = await ctx.cast('s5_dad', 0.55, 0.75, PI, 'laugh', CLIPS.idle(0.3));   /* v2b: family 0.4 m further from the fireplace so the camera can stand back */
+  jake.place(-0.08, 0.42, PI - 0.75, 0); mia.place(1.18, 0.42, PI + 0.75, 0); mom.place(0.0, 1.15, PI - 0.45, 0);
+  const PJ = { ...CLIPS.idle(0.3), Head: [0, -0.3, 0], LeftArm: [-1.25, 0, -0.25], RightArm: [-1.1, 0, 0.35] }, PA = { ...CLIPS.idle(0.3), Head: [0, 0.3, 0], LeftArm: [-1.1, 0, -0.35], RightArm: [-1.25, 0, 0.25] };
+  const PD = { ...CLIPS.idle(0.3), LeftArm: [-0.55, 0, 0.75], RightArm: [-0.55, 0, -0.75] }, PM = { ...CLIPS.idle(0.3), Head: [0, -0.25, 0], LeftArm: [-1.2, 0, -0.2], RightArm: [-1.0, 0, 0.45] };
+  { const { THREE } = ctx, keep = new Set([...Object.values(CAST), dad].map(c => c.root).filter(Boolean)), b = new THREE.Box3(), sz = new THREE.Vector3(); ctx.scene.updateMatrixWorld(true);
+    ctx.scene.traverse(o => { if (!o.isMesh || !o.visible) return; for (let q = o; q; q = q.parent) if (keep.has(q)) return; b.setFromObject(o); if (b.isEmpty()) return; b.getSize(sz);
+      if (/coffee_table/.test(o.name)) o.visible = false; }); }   /* v2b: the side table in front of the hug goes */
+  const tH = wt('came', 126);
+  const cam = K.path([[-0.6, 2.0, -2.05], [0.5, 1.9, -2.15], [1.25, 1.95, -2.05]], [[0.45, 1.0, 0.7], [0.45, 1.0, 0.7], [0.45, 1.0, 0.7]]);   /* v2b: camera stays in front of the fireplace (wall at z -3), wider lens so the whole family fits */
+  return (f, t) => { cam(S.u(t), 64); const L = t >= tH;
+    jake.applyPose(L ? laughBody(PJ, t, 0) : PJ); mia.applyPose(L ? laughBody(PA, t, 1.3) : PA); dad.applyPose(laughBody(PD, t, 2.1)); mom.applyPose(L ? laughBody(PM, t, 0.7) : PM);
+    laughFace(dad, t, 0.3); if (L) { laughFace(jake, t, 0); laughFace(mia, t, 0.5); laughFace(mom, t, 0.8); } else { jake.setFace('sad_tear'); mia.setFace('content'); mom.setFace('smile_open'); } };
 };
 // C35 = shot 35 (128.9-132.6): that night Mia picks up her globe to shake it... and stops
 CLIPS5[35] = async (ctx) => {
