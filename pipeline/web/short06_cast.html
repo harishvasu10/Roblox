@@ -8,6 +8,7 @@
 // ?part=faces renders only the expression row bigger.
 import * as THREE from 'three';
 import { loadCharacter, useSensFaces, CLIPS } from './lib/roblox.js';
+import { matteDetail } from './short04/texture.js';
 import { plasticize } from './lib/look.js';
 const q = new URLSearchParams(location.search), scale = parseFloat(q.get('scale') || '1');
 const hunch = { Torso: [0.28, 0, 0], Head: [-0.12, 0.25, 0.12], LeftArm: [-0.25, 0, 0.12], RightArm: [-0.2, 0, -0.1] };
@@ -30,7 +31,7 @@ const scene = new THREE.Scene(); scene.background = new THREE.Color(0x2b3442);
 scene.add(new THREE.HemisphereLight(0xb9d3ff, 0x5a5850, 1.15));
 const key = new THREE.DirectionalLight(0xffffff, 2.7); key.position.set(-3, 4, 3); scene.add(key);
 const rim = new THREE.DirectionalLight(0xdfe8ff, 2.0); rim.position.set(2, 3, -3); scene.add(rim);
-await useSensFaces();
+await useSensFaces({ zoom: 1.65 });
 // props: the empty gift box (open lid) and fire in Sam's hands
 function giftBox() { const g = new THREE.Group(); const red = new THREE.MeshStandardMaterial({ color: 0xb31b22, roughness: 0.5 }), gold = new THREE.MeshStandardMaterial({ color: 0xe0b040, roughness: 0.35, metalness: 0.6 });
   const inner = new THREE.MeshStandardMaterial({ color: 0x1a0d0a, roughness: 0.9, side: THREE.BackSide });
@@ -44,7 +45,7 @@ function flames() { const g = new THREE.Group();
     new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.85 })); m.position.set((Math.random() - 0.5) * 0.12, 0.08 + Math.random() * 0.06, (Math.random() - 0.5) * 0.12); m.rotation.z = (Math.random() - 0.5) * 0.4; g.add(m); }
   const l = new THREE.PointLight(0xff8a30, 1.5, 2.5); l.position.y = 0.1; g.add(l); return g; }
 const loaded = {};
-async function get(n, k) { const c = await loadCharacter(scene, n); plasticize(c.root); c.root.visible = false; return c; }
+async function get(n, k) { const c = await loadCharacter(scene, n); plasticize(c.root); if (n !== 's6_taker') matteDetail(c.root, { shade: 0.82, plainSkin: true }); c.root.visible = false; return c; }
 for (const o of cells) {
   o.c = await get(o.n); o.c.applyPose(o.pose || CLIPS.idle(0.3)); if (o.face) o.c.setFace(o.face);
   if (o.extra === 'jake') { o.buddy = await get('s6_jake'); o.buddy.applyPose(CLIPS.idle(0.3)); o.buddy.setFace('terrified_tear'); }
@@ -78,7 +79,7 @@ function draw() {
     g.fillStyle = 'rgba(0,0,0,0.55)'; g.fillRect((col * CW + 10) * scale, ((row + 1) * CH - 48) * scale, (CW - 20) * scale, 40 * scale);
     g.fillStyle = '#ffe600'; g.fillText(`${i + 1}. ${o.label}`, (col * CW + CW / 2) * scale, ((row + 1) * CH - 18) * scale); });
   g.fillStyle = '#fff'; g.font = `bold ${34 * scale}px sans-serif`;
-  g.fillText('Short #6 "The Gift Taker" cast v2: sculpted hair, SensBlox expressions, the Gift Taker', Wd * scale / 2, (Hd - 45) * scale);
+  g.fillText('Short #6 "The Gift Taker" cast v3: SensBlox tall heads, high hairline, round eyes, the Gift Taker', Wd * scale / 2, (Hd - 45) * scale);
   return ov.toDataURL('image/png');
 }
 window.captureFrame = () => draw(); window.TOTAL_FRAMES = 1; window.READY = true;

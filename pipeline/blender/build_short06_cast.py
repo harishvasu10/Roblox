@@ -21,6 +21,7 @@ import build_characters as bc       # noqa: E402
 import build_short03_cast as c3     # noqa: E402
 import build_short04_cast as c4     # noqa: E402
 import s4_layers                    # noqa: E402
+import s5_sens                      # noqa: E402  cast v3: SensBlox tall head, high hairline, soft body
 import s5_hair                      # noqa: E402,F401  Short #5 cast v2 sculpted hair (grooves on, jake_curls)
 
 P, BOOTS, S = c3.P, c3.BOOTS, bc.S
@@ -42,6 +43,11 @@ LOOKS = {
     "s6_kid_b": dict(c4.LOOKS["s4_kid2"], scarf=(0.45, 0.25, 0.65), mittens=(0.45, 0.25, 0.65)),
     "s6_taker": P(scale=1.42, skin=SOOT, shirt=SOOT, pants=SOOT, hair=SOOT, taker=True, shoes=(SOOT, SOOT)),
 }
+# cast v3 (Short #5 49c325f): pale matte skin like SensBlox, a hint of each kid's own tone (Sam stays warmer)
+PALE6 = {"s6_jake": s5_sens.PALE["s5_jake"], "s6_jake_pj": s5_sens.PALE["s5_jake"], "s6_sam": (0.86, 0.74, 0.62),
+         "s6_sam_pj": (0.86, 0.74, 0.62), "s6_tommy": (0.97, 0.90, 0.85), "s6_kid_a": (0.95, 0.91, 0.87), "s6_kid_b": (0.93, 0.90, 0.88)}
+for _n, _sk in PALE6.items():
+    LOOKS[_n] = dict(LOOKS[_n], skin=_sk)
 # cast v2 hair (shared with Short #5): sculpted UGC hair, old shell hair off
 HAIR = {"s6_jake": "jake_curls", "s6_jake_pj": "jake_curls", "s6_sam": "spiky_up", "s6_sam_pj": "spiky_up", "s6_tommy": "messy_top"}
 for _n, _st in HAIR.items():
@@ -160,6 +166,8 @@ def build(name, spec, coll):
                  loc=(0, 0, 0.335), bevel=0.03, coll=coll)
     if spec.get("taker"):
         taker(name, root, coll)
+    else:
+        s5_sens.sensify(name, root)
     return root
 
 

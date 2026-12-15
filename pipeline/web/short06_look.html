@@ -31,7 +31,7 @@ renderer.setSize(W * scale, H * scale); renderer.setPixelRatio(1);
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping; document.body.appendChild(renderer.domElement);
 const scene = new THREE.Scene(); const camera = new THREE.PerspectiveCamera(40, W / H, 0.05, 900);
-await useSensFaces();
+await useSensFaces({ zoom: 1.65 });
 const pmrem = new THREE.PMREMGenerator(renderer), SKY = {};
 for (const [k, f] of [['day', 'kloofendal_overcast_puresky_4k.hdr'], ['night', 'moonless_golf_1k.hdr']]) {
   const hdr = await new RGBELoader().loadAsync(new URL('../assets/hdri/' + f, location.href).href); hdr.mapping = THREE.EquirectangularReflectionMapping;
@@ -63,7 +63,7 @@ const SNOWST = snowfall(scene, { count: 9000, box: [-14, 14, 0, 10, SZ - 6, SZ +
 const streetBoxes = []; for (let i = -5; i <= 5; i++) { if (i === 1) continue; const b = gift(scene, i * 12 + 1.6, SZ - 12 + 3 + 1.1, { open: true, color: [0xc0262b, 0x2a6a3a, 0x2f5d9e][(i + 6) % 3] }); streetBoxes.push(b); }
 
 // ---------- cast ----------
-const load = async (n) => { const c = await loadCharacter(scene, n); plasticize(c.root); matteDetail(c.root, { shade: 0.86 }); c.root.visible = false; return c; };
+const load = async (n) => { const c = await loadCharacter(scene, n); plasticize(c.root); matteDetail(c.root, { shade: 0.82, plainSkin: true }); c.root.visible = false; return c; };
 const jake = await load('s6_jake'), jakePJ = await load('s6_jake_pj'), sam = await load('s6_sam'), samPJ = await load('s6_sam_pj'), tommy = await load('s6_tommy');
 const kidA = await load('s6_kid_a'), kidB = await load('s6_kid_b');
 const taker = await loadCharacter(scene, 's6_taker'); taker.root.visible = false;
