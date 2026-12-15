@@ -16,7 +16,7 @@ const useFont = () => {
   }, [handle]);
 };
 
-export const Captions = ({ words, endAt }) => {
+export const Captions = ({ words, endAt, y = Y }) => {
   useFont();
   const frame = useCurrentFrame();
   const { fps, height } = useVideoConfig();
@@ -34,7 +34,7 @@ export const Captions = ({ words, endAt }) => {
   return (
     <AbsoluteFill>
       <div style={{
-        position: 'absolute', left: 0, right: 0, top: height * Y, transform: `translateY(-50%) scale(${scale})`,
+        position: 'absolute', left: 0, right: 0, top: height * y, transform: `translateY(-50%) scale(${scale})`,
         textAlign: 'center', fontFamily: FONT, fontSize: SIZE, lineHeight: 1, color: colour || '#ffffff',
         WebkitTextStroke: `${SIZE * 0.22}px #000`, paintOrder: 'stroke fill',
         textShadow: '6px 10px 0 rgba(0,0,0,0.55)', whiteSpace: 'nowrap',
