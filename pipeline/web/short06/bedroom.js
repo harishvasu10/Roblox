@@ -53,7 +53,7 @@ export async function buildBedroom(scene) {
   for (let i = 0; i < 5; i++) box(bed, [0.05, 0.6, 0.05], [-BW / 2 + 0.12 + i * (BW - 0.24) / 4, 0.75, 0.1], dark);
   box(bed, [BW + 0.12, 0.06, 0.1], [0, 1.27, 0.05], dark);
   box(bed, [BW + 0.08, 0.12, BL], [0, 0.38, BL / 2 + 0.05], wood);
-  for (const [sx, sz] of [[-1, 0.1], [1, 0.1], [-1, BL], [1, BL]]) box(bed, [0.08, 0.38, 0.08], [sx * BW / 2, 0.19, sz], dark);
+  for (const [sx, sz] of [[-1, 0.13], [1, 0.13], [-1, BL - 0.03], [1, BL - 0.03]]) box(bed, [0.08, 0.335, 0.08], [sx * (BW / 2 - 0.03), 0.1675, sz], dark);   // v11 F3788: legs tucked 3 cm inside the frame (their faces were coplanar with it: the flicker where they join)
   box(bed, [BW + 0.12, 0.55, 0.06], [0, 0.42, BL + 0.06], wood);
   box(bed, [BW, 0.2, BL - 0.05], [0, 0.54, BL / 2 + 0.06], std(0xf2f0ea, 0.85));
   const duvet = box(bed, [BW + 0.06, 0.12, BL - 0.75], [0, 0.7, BL / 2 + 0.42], fabricMat(0x34558a));

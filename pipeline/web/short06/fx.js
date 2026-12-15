@@ -113,14 +113,14 @@ export function makeGift(scene, { w = 0.8, h = 0.5, d = 0.55, paper = 'red', wra
   add(body, new THREE.BoxGeometry(w - 2 * t - 0.002, t, d - 2 * t - 0.002), blueM, [0, t / 2, 0]);   // v10: floor inset between the walls (its edges were coplanar with the wall faces: the F1100 flicker line)
   for (const s of [-1, 1]) { add(body, new THREE.BoxGeometry(w, bh, t), blueM, [0, bh / 2, s * (d / 2 - t / 2)]); add(body, new THREE.BoxGeometry(t, bh, d), blueM, [s * (w / 2 - t / 2), bh / 2, 0]); }
   add(body, new THREE.BoxGeometry(w - 2 * t - 0.012, bh - 0.03, d - 2 * t - 0.012), velvet, [0, bh / 2 + 0.008, 0]);
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) add(body, new THREE.BoxGeometry(0.05, bh + 0.004, 0.05), goldM, [sx * (w / 2 - 0.02), bh / 2, sz * (d / 2 - 0.02)]);
-  for (const s of [-1, 1]) { add(body, new THREE.BoxGeometry(w + 0.006, 0.03, 0.035), goldM, [0, bh - 0.012, s * (d / 2 - 0.0145)]); add(body, new THREE.BoxGeometry(0.035, 0.03, d + 0.006), goldM, [s * (w / 2 - 0.0145), bh - 0.0115, 0]); }   // v10: rim tops 3 mm above the wall tops (no coplanar flicker), the two rim bars differ by 0.5 mm; v8: a gold rim FRAME (the old solid slab covered the opening)
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) add(body, new THREE.BoxGeometry(0.05, bh - 0.004, 0.05), goldM, [sx * (w / 2 - 0.02), (bh - 0.004) / 2, sz * (d / 2 - 0.02)]);   /* v11 F228: post tops sit 7 mm under the rim tops */
+  for (const s of [-1, 1]) { add(body, new THREE.BoxGeometry(w - 0.004, 0.03, 0.035), goldM, [0, bh - 0.012, s * (d / 2 - 0.0145)]); add(body, new THREE.BoxGeometry(0.035, 0.03, d + 0.002), goldM, [s * (w / 2 - 0.0145), bh - 0.0115, 0]); }   // v10: rim tops 3 mm above the wall tops (no coplanar flicker), the two rim bars differ by 0.5 mm; v8: a gold rim FRAME (the old solid slab covered the opening)
   // the lid on a hinge at the back top edge; gold rim + a satin bow
   const hinge = new THREE.Group(); hinge.position.set(0, bh, -d / 2 - 0.012); root.add(hinge);
   const lid = new THREE.Group(); lid.position.set(0, 0, d / 2 + 0.012); hinge.add(lid);
   add(lid, new THREE.BoxGeometry(w + 0.03, lh * 0.35, d + 0.03), blueM, [0, lh * 0.35 / 2 + 0.002, 0]);
-  for (const sz of [-1, 1]) add(lid, new THREE.BoxGeometry(w + 0.034, 0.028, 0.03), goldM, [0, 0.016, sz * (d / 2 + 0.002)]);
-  for (const sx of [-1, 1]) add(lid, new THREE.BoxGeometry(0.03, 0.028, d + 0.034), goldM, [sx * (w / 2 + 0.002), 0.016, 0]);
+  for (const sz of [-1, 1]) add(lid, new THREE.BoxGeometry(w + 0.004, 0.028, 0.03), goldM, [0, 0.016, sz * (d / 2 + 0.002)]);   /* v11 F228 (lid ends flickered): the corner bars no longer share end faces; each bar end tucks inside its neighbour */
+  for (const sx of [-1, 1]) add(lid, new THREE.BoxGeometry(0.03, 0.0285, d + 0.030), goldM, [sx * (w / 2 + 0.002), 0.016, 0]);
   add(lid, new THREE.BoxGeometry(w - 0.01, 0.004, d - 0.01), new THREE.MeshStandardMaterial({ map: woodInTex(), color: 0x6a4a34, roughness: 0.7 }), [0, -0.006, 0]);
   const bow = (par, y, m) => { const b = new THREE.Group(); b.position.y = y; par.add(b);
     for (const s of [-1, 1]) { const loop = add(b, new THREE.TorusGeometry(0.07 * w / 0.8, 0.022 * w / 0.8, 12, 24), m, [s * 0.075 * w / 0.8, 0.05 * w / 0.8, 0], [0, Math.PI / 2, 0]); loop.scale.set(1, 0.75, 1.6); loop.rotation.z = s * 0.5;
