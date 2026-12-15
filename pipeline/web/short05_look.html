@@ -286,6 +286,9 @@ async function buildBedroom() {
 const sun = new THREE.DirectionalLight(0xffd2a0, 2.2); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); scene.add(sun, sun.target);
 const hemi = new THREE.HemisphereLight(0xbcd2ee, 0x8a8f99, 0.5); scene.add(hemi);
 let flakes = null;
+const CAM0 = new THREE.Vector3(-4.6, 1.15, -0.4), T0 = new THREE.Vector3(-6.3, 3.3, -8.5);       // sky shot: start = the kids
+const CAM_END = new THREE.Vector3(-5.3, 1.5, -2.0), CRACK = new THREE.Vector3(-6.2, 42, -11);      // end = straight up at the crack
+const T_END = new THREE.Vector3(-6.2, 30, -14.5);   // aim a bit below it: the crack sits in the TOP CENTRE, roof edges framing the bottom
 if (SHOT === 'street' || SHOT === 'sky') {
   const s = await sky('kloofendal_48d_partly_cloudy_puresky_4k.hdr'); scene.background = s; scene.environment = pmrem.fromEquirectangular(s).texture; scene.backgroundIntensity = 0.9; scene.environmentIntensity = 0.6;
   sun.intensity = 3.2; sun.color.setHex(0xffd6a8); hemi.intensity = 0.35;
@@ -305,10 +308,10 @@ if (SHOT === 'street' || SHOT === 'sky') {
     x.strokeStyle = 'rgba(240,248,255,0.95)'; x.lineWidth = 4; for (let j = 0; j < 16; j++) { x.beginPath(); let px = 1024, py = 900; x.moveTo(px, py); const a = j / 16 * PI * 2;
       for (let st = 0; st < 18; st++) { px += Math.cos(a + (rnd() - 0.5) * 0.8) * 36; py += Math.sin(a + (rnd() - 0.5) * 0.8) * 36; x.lineTo(px, py); } x.stroke(); }
     x.lineWidth = 2; for (let r = 60; r < 420; r += 90) { x.beginPath(); for (let a = 0; a < PI * 2; a += 0.3) { const rr = r * (0.9 + rnd() * 0.2); x.lineTo(1024 + Math.cos(a) * rr, 900 + Math.sin(a) * rr); } x.closePath(); x.stroke(); }
-    x.font = 'bold 150px sans-serif'; x.fillStyle = 'rgba(245,250,255,0.85)'; x.textAlign = 'center'; x.fillText("DON'T LOOK UP", 1024, 1290);
+    x.font = 'bold 104px sans-serif'; x.fillStyle = 'rgba(245,250,255,0.85)'; x.textAlign = 'center'; x.fillText("DON'T LOOK UP", 1024, 1290);
     const crack = new THREE.CanvasTexture(c); crack.colorSpace = THREE.SRGBColorSpace;
     const crackM = new THREE.MeshBasicMaterial({ map: crack, transparent: true, depthWrite: false, fog: false });
-    const cp = new THREE.Mesh(new THREE.PlaneGeometry(70, 70), crackM); cp.position.set(-7, 27, -52); cp.lookAt(-5, 1.2, 1.5); scene.add(cp);
+    const cp = new THREE.Mesh(new THREE.PlaneGeometry(56, 56), crackM); cp.position.copy(CRACK); cp.lookAt(CAM_END); scene.add(cp);
     const glow = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.22, depthWrite: false, fog: false, blending: THREE.AdditiveBlending });
     for (const [r, tilt, yaw, op] of [[118, 0.9, 0.2, 0.25], [104, 1.05, -0.4, 0.16], [126, 0.75, 0.9, 0.12]]) {   // long curved reflections on the dome
       const arc = new THREE.Mesh(new THREE.TorusGeometry(r, 0.5, 8, 160, PI * 0.55), glow.clone()); arc.material.opacity = op; arc.rotation.set(tilt, yaw, 0.6); arc.position.set(0, -30, -10); scene.add(arc); }
@@ -319,7 +322,11 @@ if (SHOT === 'street' || SHOT === 'sky') {
     // the kids on the sidewalk in front of the decorated houses, looking UP at the cracked glass sky
     await cast('s5_jake', -6.1, -4.9, 0.45, 'terrified_tear', { ...CLIPS.idle(0.3), Head: [-0.7, 0, 0] }, 0.2);
     await cast('s5_mia', -4.75, -5.3, 0.1, 'awe_up', { ...CLIPS.idle(0.7), Head: [-0.55, 0, 0], RightArm: [-2.7, 0, 0.1] }, 0.2);
-    camera.position.set(-4.6, 1.15, -0.4); camera.lookAt(-6.3, 3.3, -8.5); camera.fov = 64;
+    camera.position.copy(CAM0); camera.lookAt(T0); camera.fov = 64;
+    // Harish 11:29 UTC: from the kids, one smooth move up to the crack at the TOP CENTRE of their world (eased tilt + small push)
+    globalThis.ANIM = f => { const t = Math.min(1, f / 104), e = t * t * (3 - 2 * t), e2 = e * e * (3 - 2 * e);
+      camera.position.lerpVectors(CAM0, CAM_END, e); const tg = new THREE.Vector3().lerpVectors(T0, T_END, Math.pow(e, 1.35)); camera.lookAt(tg); camera.fov = 64 + 4 * e; camera.updateProjectionMatrix(); };
+    globalThis.TOTAL = 105;
     flakes = snowFall(6000, [-16, 4, 0, 14, -12, 0]);
   }
 } else {
@@ -365,6 +372,6 @@ if (flakes) {             // no giant out-of-focus flakes right on the lens: dro
 const { composer, tick } = cinematicComposer(renderer, scene, camera, scale, { ao: true, dof: SHOT === 'shelf', bloom: 0, aperture: 0.0009, maxblur: 0.005,
   grade: { contrast: 1.06, saturation: 1.04, shadowTint: [0.9, 0.97, 1.1], highTint: [1.07, 1.0, 0.9], vignette: 1.1, grain: 0.02 } });
 if (SHOT === 'shelf') composer.passes.find(p => p.uniforms && p.uniforms.focus) && (composer.passes.find(p => p.uniforms && p.uniforms.focus).uniforms.focus.value = globalThis.FOCUS || 2.6);
-window.captureFrame = () => { tick(0); composer.render(); return renderer.domElement.toDataURL('image/png'); };
-window.TOTAL_FRAMES = 1; window.READY = true;
+window.captureFrame = (f = 0) => { if (globalThis.ANIM) globalThis.ANIM(f); tick(f / 30); composer.render(); return renderer.domElement.toDataURL('image/png'); };
+window.TOTAL_FRAMES = globalThis.TOTAL || 1; window.READY = true;
 </script></body></html>
