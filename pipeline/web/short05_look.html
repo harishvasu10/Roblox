@@ -346,6 +346,51 @@ if (SHOT === 'street' || SHOT === 'sky') {
     globalThis.TOTAL = 105;
     flakes = snowFall(6000, [-16, 4, 0, 14, -12, 0]);
   }
+} else if (SHOT === 'eye') {
+  // Shot 26 (Harish 12:02 UTC: make BOTH looks): ?eye=face = the giant's whole face pressed to the glass,
+  // ?eye=eye = one huge eye filling the glass. The kids stand on the frosted glass, seen over their shoulders.
+  const EYE = q.get('eye') || 'face';
+  scene.background = new THREE.Color(0x24170f);
+  const ev = await sky('evening_road_01_1k.hdr'); scene.environment = pmrem.fromEquirectangular(ev).texture; scene.environmentIntensity = 0.35;
+  renderer.toneMappingExposure = 1.15; hemi.color.setHex(0xffe0c0); hemi.groundColor.setHex(0x30261e); hemi.intensity = 0.35;
+  // the glass: frosted floor the kids stand on + the huge pane between them and the giant (fresnel sheen, frost creeping in from the edges, a crack)
+  const frostC = document.createElement('canvas'); frostC.width = frostC.height = 2048; const fx = frostC.getContext('2d');
+  for (let i = 0; i < 90000; i++) { const x0 = rnd() * 2048, y0 = rnd() * 2048, edge = Math.min(x0, 2048 - x0, y0, 2048 - y0) / 1024;
+    if (rnd() > Math.pow(1 - edge, 7)) continue; const a = rnd() * PI, L = 1 + rnd() * 3;
+    fx.strokeStyle = `rgba(235,245,255,${0.2 + rnd() * 0.5})`; fx.lineWidth = 0.8 + rnd(); fx.beginPath(); fx.moveTo(x0 - Math.cos(a) * L, y0 - Math.sin(a) * L); fx.lineTo(x0 + Math.cos(a) * L, y0 + Math.sin(a) * L); fx.stroke(); }
+  fx.strokeStyle = 'rgba(240,248,255,0.75)'; fx.lineWidth = 2; for (let j = 0; j < 7; j++) { fx.beginPath(); let px = 1520, py = 520; fx.moveTo(px, py); const a = j / 7 * PI * 2;
+    for (let k = 0; k < 9; k++) { px += Math.cos(a + (rnd() - 0.5)) * 22; py += Math.sin(a + (rnd() - 0.5)) * 22; fx.lineTo(px, py); } fx.stroke(); }
+  const frostT = new THREE.CanvasTexture(frostC); frostT.colorSpace = THREE.SRGBColorSpace;
+  const pane = add(scene, new THREE.PlaneGeometry(14, 14), new THREE.MeshBasicMaterial({ map: frostT, transparent: true, depthWrite: false }), [0, 5, -1.6], [0, 0, 0], { cast: false, receive: false });
+  const sheen = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), new THREE.ShaderMaterial({ transparent: true, depthWrite: false,
+    vertexShader: 'varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+    fragmentShader: 'varying vec2 vU; void main(){ float b = smoothstep(0.08, 0.0, abs(vU.x - vU.y * 0.55 - 0.2)) * 0.22 + smoothstep(0.05, 0.0, abs(vU.x - vU.y * 0.55 - 0.32)) * 0.12; gl_FragColor = vec4(1.0, 1.0, 1.0, b); }' }));
+  sheen.position.set(0, 5, -1.58); scene.add(sheen);
+  const floorM = new THREE.MeshPhysicalMaterial({ color: 0xdfe9f4, roughness: 0.25, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.1, map: frostT });
+  add(scene, new THREE.PlaneGeometry(14, 8), floorM, [0, 0, 2], [-PI / 2, 0, 0], { cast: false });
+  // the giant behind the glass, his creepy face drawn hi-res (assets/giant_creepy_hires.png) so it stays crisp this big
+  const K = EYE === 'face' ? 24 : 48;
+  const giant = await loadCharacter(scene, 's5_giant'); matteDetail(giant.root, { shade: 0.82, plainSkin: true });
+  giant.root.scale.setScalar(K); giant.applyPose(CLIPS.idle(0.2)); giant.setFace('creepy_in');
+  const hiT = await new THREE.TextureLoader().loadAsync(new URL('../assets/giant_creepy_hires.png', location.href).href); hiT.colorSpace = THREE.SRGBColorSpace; hiT.anisotropy = 8; hiT.flipY = false;
+  let faceM = null; giant.root.traverse(o => { if (o.isMesh && /^Face/.test(o.name)) faceM = o; });
+  const hiM = new THREE.MeshBasicMaterial({ map: hiT, transparent: true, toneMapped: true });
+  if (faceM) { faceM.material = hiM; faceM.material.needsUpdate = true; }
+  giant.root.updateMatrixWorld(true);
+  const fw = new THREE.Vector3(); faceM.getWorldPosition(fw);                       // face centre at scale K (character at origin)
+  // place him so his face (or his left eye) sits right behind the glass, centred in frame, eyes about 1/3 down
+  const eyeOff = EYE === 'eye' ? new THREE.Vector3(-0.087 * K * 0.95, 0.03 * K, 0) : new THREE.Vector3(0, 0, 0);
+  const want = EYE === 'face' ? new THREE.Vector3(0.2, 6.2, -9) : new THREE.Vector3(0.3, 5.6, -7.5);
+  giant.place(want.x - fw.x - eyeOff.x, want.z - fw.z, 0, want.y - fw.y - eyeOff.y);
+  // warm lamp on his face from his room + cold light through the glass on the kids
+  const keyG = new THREE.SpotLight(0xffc890, 900, 80, 0.6, 0.6, 2); keyG.position.set(-14, 22, -2); keyG.target.position.copy(want); scene.add(keyG, keyG.target);
+  const coolK = new THREE.SpotLight(0xb0c8ff, 40, 12, 0.6, 0.7, 2); coolK.position.set(1.5, 5, -1.2); coolK.target.position.set(0, 1, 0.4); coolK.castShadow = true; scene.add(coolK, coolK.target);
+  const rimK = new THREE.SpotLight(0xffd0a0, 25, 10, 0.5, 0.8, 2); rimK.position.set(-2.5, 3.5, -1.4); rimK.target.position.set(0, 1.4, 0.5); scene.add(rimK, rimK.target);
+  // the kids pressed back from the glass, looking up at him
+  await cast('s5_jake', -0.55, 0.6, PI - 0.25, 'terrified_tear', { ...CLIPS.idle(0.3), Head: [-0.45, 0, 0], LeftArm: [-0.5, 0, -0.3] });
+  await cast('s5_mia', 0.5, 0.85, PI + 0.3, 'gasp', { ...CLIPS.idle(0.6), Head: [-0.5, 0, 0], RightArm: [-0.9, 0, 0.3] });
+  camera.position.set(1.3, 1.9, 6.6); camera.lookAt(0.1, EYE === 'face' ? 4.0 : 3.8, -8); camera.fov = 62;
+  globalThis.FOCUS = 6.3;
 } else {
   // the giant kid's bedroom at night: warm lamps inside, cold moonlight through the snowy window, his shelf of towns
   scene.background = new THREE.Color(0x16223a);   // deep blue snowy night outside the window
@@ -386,9 +431,9 @@ if (flakes) {             // no giant out-of-focus flakes right on the lens: dro
   for (let i = 0; i < a.count; i++) { const dx = a.getX(i) - camera.position.x, dy = a.getY(i) - camera.position.y, dz = a.getZ(i) - camera.position.z; if (dx * dx + dy * dy + dz * dz > 9) keep.push(a.getX(i), a.getY(i), a.getZ(i)); }
   flakes.geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(keep), 3)); flakes.material.size = 0.05;
 }
-const { composer, tick } = cinematicComposer(renderer, scene, camera, scale, { ao: true, dof: SHOT === 'shelf', bloom: 0, aperture: 0.0009, maxblur: 0.005,
+const { composer, tick } = cinematicComposer(renderer, scene, camera, scale, { ao: true, dof: SHOT === 'shelf' || SHOT === 'eye', bloom: 0, aperture: 0.0009, maxblur: 0.005,
   grade: { contrast: 1.06, saturation: 1.04, shadowTint: [0.9, 0.97, 1.1], highTint: [1.07, 1.0, 0.9], vignette: 1.1, grain: 0.02 } });
-if (SHOT === 'shelf') composer.passes.find(p => p.uniforms && p.uniforms.focus) && (composer.passes.find(p => p.uniforms && p.uniforms.focus).uniforms.focus.value = globalThis.FOCUS || 2.6);
+if (SHOT === 'shelf' || SHOT === 'eye') composer.passes.find(p => p.uniforms && p.uniforms.focus) && (composer.passes.find(p => p.uniforms && p.uniforms.focus).uniforms.focus.value = globalThis.FOCUS || 2.6);
 window.captureFrame = (f = 0) => { if (globalThis.ANIM) globalThis.ANIM(f); tick(f / 30); composer.render(); return renderer.domElement.toDataURL('image/png'); };
 window.TOTAL_FRAMES = globalThis.TOTAL || 1; window.READY = true;
 </script></body></html>
