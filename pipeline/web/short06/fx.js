@@ -1,6 +1,12 @@
 // Short #6 realism kit (Harish v2 notes, 2026-12-15): shader fire, the special gift box with real paper tearing,
 // the Gift Taker's cracked-charcoal skin, a real starry night sky (equirect, moves with the camera), detailed snowy roofs.
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+// Poly Haven models (assets/ph/<name>/<name>.gltf, tools/get_polyhaven_model.py): one load per name, a fresh clone per call
+const _ph = {};
+export async function loadPH(name, scale = 1) { if (!_ph[name]) _ph[name] = await new GLTFLoader().loadAsync(new URL(`../assets/ph/${name}/${name}.gltf`, location.href).href);
+  const o = _ph[name].scene.clone(true); o.scale.setScalar(scale); o.traverse(m => { if (m.isMesh) { m.castShadow = m.receiveShadow = true; } }); return o; }
 
 const rndS = (i, k) => { const s = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return s - Math.floor(s); };
 function canvasTex(w, h, draw, srgb = true) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
@@ -93,7 +99,7 @@ export function makeGift(scene, { w = 0.8, h = 0.5, d = 0.55, paper = 'red', wra
   const pt = paperTex(paper), paperM = new THREE.MeshStandardMaterial({ map: pt, roughness: 0.32, metalness: 0.18 });
   const satin = new THREE.MeshStandardMaterial({ color: 0xe6b84a, roughness: 0.28, metalness: 0.55 });
   const blueM = new THREE.MeshStandardMaterial({ map: filigreeTex(), roughness: 0.45, metalness: 0.12 }), goldM = new THREE.MeshStandardMaterial({ color: 0xd8a83a, roughness: 0.25, metalness: 0.85 });
-  const velvet = new THREE.MeshStandardMaterial({ color: 0x2a0a14, roughness: 1, side: THREE.BackSide });
+  const velvet = new THREE.MeshStandardMaterial({ map: filigreeTex(), roughness: 0.45, metalness: 0.12, side: THREE.BackSide });   // inside = the same blue filigree as the lid
   const add = (par, geo, m, pos, rot) => { const o = new THREE.Mesh(geo, m); o.position.set(...pos); if (rot) o.rotation.set(...rot); o.castShadow = o.receiveShadow = true; par.add(o); return o; };
   const bh = h * 0.8, lh = h * 0.22, t = 0.022;
   // the box body (open top), corner caps
@@ -109,7 +115,7 @@ export function makeGift(scene, { w = 0.8, h = 0.5, d = 0.55, paper = 'red', wra
   add(lid, new THREE.BoxGeometry(w + 0.03, lh * 0.35, d + 0.03), blueM, [0, lh * 0.35 / 2 + 0.002, 0]);
   for (const sz of [-1, 1]) add(lid, new THREE.BoxGeometry(w + 0.034, 0.028, 0.03), goldM, [0, 0.016, sz * (d / 2 + 0.002)]);
   for (const sx of [-1, 1]) add(lid, new THREE.BoxGeometry(0.03, 0.028, d + 0.034), goldM, [sx * (w / 2 + 0.002), 0.016, 0]);
-  add(lid, new THREE.BoxGeometry(w - 0.01, 0.004, d - 0.01), new THREE.MeshStandardMaterial({ color: 0x3a0c18, roughness: 1 }), [0, -0.006, 0]);
+  add(lid, new THREE.BoxGeometry(w - 0.01, 0.004, d - 0.01), new THREE.MeshStandardMaterial({ map: filigreeTex(), roughness: 0.5 }), [0, -0.006, 0]);
   const bow = (par, y, m) => { const b = new THREE.Group(); b.position.y = y; par.add(b);
     for (const s of [-1, 1]) { const loop = add(b, new THREE.TorusGeometry(0.07 * w / 0.8, 0.022 * w / 0.8, 12, 24), m, [s * 0.075 * w / 0.8, 0.05 * w / 0.8, 0], [0, Math.PI / 2, 0]); loop.scale.set(1, 0.75, 1.6); loop.rotation.z = s * 0.5;
       const tail = add(b, new THREE.BoxGeometry(0.05 * w / 0.8, 0.008, 0.16 * w / 0.8), m, [s * 0.05 * w / 0.8, 0.004, 0.1 * w / 0.8], [0, s * 0.5, 0]); }
@@ -123,7 +129,7 @@ export function makeGift(scene, { w = 0.8, h = 0.5, d = 0.55, paper = 'red', wra
   bow(wrap, H2, satin);
   wrap.visible = wrapped;
   // magic inside
-  const fire = makeFire({ w: w * 0.8, h: h * 1.7, kind: magic, layers: 4, embers: 34, light: 3.0, lightDist: 3.2 }); fire.position.y = t + 0.02; root.add(fire);   // the fire burns INSIDE the hollow box
+  const fire = makeFire({ w: w * 0.85, h: h * 2.1, kind: magic, layers: 5, embers: 40, light: 3.0, lightDist: 3.2 }); fire.position.y = t + 0.01; root.add(fire);   // the fire burns INSIDE the hollow box
   // torn paper pieces (world space): bent paper with the same print, tumble off and settle on the floor
   const pieces = []; for (let i = 0; i < 14; i++) { const pw = 0.14 + rndS(i, 1) * 0.16, ph = 0.1 + rndS(i, 2) * 0.12;
     const m = new THREE.MeshStandardMaterial({ map: pt.clone(), roughness: 0.35, metalness: 0.15, side: THREE.DoubleSide }); m.map.needsUpdate = true; m.map.repeat.set(pw / W2 * 0.8, ph / H2 * 0.8); m.map.offset.set(rndS(i, 3), rndS(i, 4));
@@ -237,4 +243,32 @@ export function roofDetail(ST, snowM) {
       const cap = new THREE.Mesh(new THREE.CapsuleGeometry(0.3, 0.12, 4, 10), snowM); cap.rotation.z = Math.PI / 2; cap.scale.set(0.45, 1.05, 1.2); cap.position.set(ch.position.x, ch.position.y + 0.94, ch.position.z); hg.add(cap);
       const flue = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.25, 14, 1, true), new THREE.MeshStandardMaterial({ color: 0x4a3a32, roughness: 0.8, side: THREE.DoubleSide })); flue.position.set(ch.position.x, ch.position.y + 1.05, ch.position.z); hg.add(flue); } });
   return n;
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// BLACK MERCURY (Harish 2026-12-15): the Gift Taker is made of a black, glossy, liquid-metal substance. It rains from the
+// clouds in many drops that swirl and stream down into the chimney; the same material covers his whole body.
+export function mercuryMat() {
+  const bump = canvasTex(512, 512, (c, w, h) => { c.fillStyle = '#808080'; c.fillRect(0, 0, w, h);
+    for (let i = 0; i < 260; i++) { const x = rndS(i, 1) * w, y = rndS(i, 2) * h, r = 8 + rndS(i, 3) * 40, g = c.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, 'rgba(255,255,255,0.35)'); g.addColorStop(1, 'rgba(128,128,128,0)'); c.fillStyle = g; c.fillRect(x - r, y - r, 2 * r, 2 * r); } }, false);
+  bump.wrapS = bump.wrapT = THREE.RepeatWrapping;
+  return new THREE.MeshPhysicalMaterial({ color: 0x050506, metalness: 0.92, roughness: 0.07, clearcoat: 1, clearcoatRoughness: 0.04, bumpMap: bump, bumpScale: 0.6, envMapIntensity: 3.2 });
+}
+export function mercurySkin(root) { const m = mercuryMat();
+  root.traverse(o => { if (!o.isMesh || !o.material) return; const mm = o.material, lum = mm.color ? (mm.color.r + mm.color.g + mm.color.b) / 3 : 1;
+    if (/Mask|Bell|Claw|Eye|Face/i.test(o.name) || (mm.metalness > 0.5 && mm !== m && lum > 0.2) || lum > 0.2) return; o.material = m; }); return m; }
+// n glossy drops streaming from the sky down to `to` (world), swirling into a funnel; update(t, k)
+export function mercuryRain(scene, { n = 420, size = 0.05 } = {}) {
+  const geo = new THREE.SphereGeometry(1, 12, 10), mat = mercuryMat(); mat.bumpMap = null;
+  const im = new THREE.InstancedMesh(geo, mat, n); im.frustumCulled = false; im.visible = false; im.castShadow = false; scene.add(im);
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), sc = new THREE.Vector3(), p2 = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), dir = new THREE.Vector3();
+  const pos = (i, s, to, H, R) => { const a0 = rndS(i, 1) * 6.283, r0 = R * (0.35 + rndS(i, 2) * 0.65), e = Math.pow(1 - s, 1.6);
+    const a = a0 + s * (2.2 + rndS(i, 3) * 1.5); return new THREE.Vector3(to.x + Math.cos(a) * r0 * e, to.y + H * Math.pow(1 - s, 1.15) + (rndS(i, 4) - 0.5) * 0.6 * e, to.z + Math.sin(a) * r0 * e); };
+  im.update = (t, to, { k = 1, H = 14, R = 7, speed = 0.32 } = {}) => { im.visible = k > 0.01; if (!im.visible) return;
+    for (let i = 0; i < n; i++) { const s = (rndS(i, 5) + t * speed * (0.7 + rndS(i, 6) * 0.6)) % 1, live = rndS(i, 7) < k;
+      p.copy(pos(i, s, to, H, R)); p2.copy(pos(i, Math.min(0.999, s + 0.01), to, H, R)); dir.subVectors(p2, p).normalize(); q.setFromUnitVectors(up, dir);
+      const z = live ? size * (0.6 + rndS(i, 8) * 0.9) * (s > 0.97 ? (1 - s) / 0.03 : 1) : 0; sc.set(z, z * (1.5 + 1.2 * s), z); m4.compose(p, q, sc); im.setMatrixAt(i, m4); }
+    im.instanceMatrix.needsUpdate = true; };
+  return im;
 }

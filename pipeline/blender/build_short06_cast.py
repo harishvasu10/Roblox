@@ -49,7 +49,8 @@ PALE6 = {"s6_jake": s5_sens.PALE["s5_jake"], "s6_jake_pj": s5_sens.PALE["s5_jake
 for _n, _sk in PALE6.items():
     LOOKS[_n] = dict(LOOKS[_n], skin=_sk)
 # cast v2 hair (shared with Short #5): sculpted UGC hair, old shell hair off
-HAIR = {"s6_jake": "jake_curls", "s6_jake_pj": "jake_curls", "s6_sam": "spiky_up", "s6_sam_pj": "spiky_up", "s6_tommy": "messy_top"}
+HAIR = {"s6_jake": "jake_curls", "s6_jake_pj": "jake_curls", "s6_sam": "spiky_up", "s6_sam_pj": "spiky_up", "s6_tommy": "messy_top",
+        "s6_kid_b": "mia_pigtails"}   # v5: kid B gets the sculpted pigtails that hug the head (old shell pigtails floated)
 for _n, _st in HAIR.items():
     LOOKS[_n] = dict(LOOKS[_n], s3_hair=None, hair_style="none", ugc_hair=_st)
 

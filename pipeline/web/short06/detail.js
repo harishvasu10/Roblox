@@ -10,13 +10,22 @@ const mesh = (g, geo, mat, pos, { rot = [0, 0, 0], scl = [1, 1, 1], cast = true 
 // ---------- canvas textures ----------
 function noiseFill(c, w, h, amt) { const id = c.getImageData(0, 0, w, h); for (let k = 0; k < id.data.length; k += 4) { const n = (Math.random() - 0.5) * amt; id.data[k] += n; id.data[k + 1] += n; id.data[k + 2] += n; } c.putImageData(id, 0, 0); }
 export function wallpaperTex() {
-  const t = canvasTex(512, 512, (c, w, h) => { c.fillStyle = '#d9ccb0'; c.fillRect(0, 0, w, h);
-    for (let x = 0; x < w; x += 64) { c.fillStyle = 'rgba(120,140,100,0.20)'; c.fillRect(x, 0, 22, h); }
-    c.fillStyle = 'rgba(150,60,50,0.25)';
-    for (let y = 32; y < h; y += 128) for (let x = 43; x < w; x += 64) { c.beginPath(); c.ellipse(x, y + ((x / 64) % 2) * 64, 9, 16, 0, 0, Math.PI * 2); c.fill();
-      c.fillStyle = 'rgba(80,110,70,0.3)'; c.fillRect(x - 1, y + 14 + ((x / 64) % 2) * 64, 2, 16); c.fillStyle = 'rgba(150,60,50,0.25)'; }
-    noiseFill(c, w, h, 14); });
-  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(5, 2.2); return t;
+  // v5 (Harish "make the wallpapers feel real"): printed damask paper, soft stripes, paper fibre, faint roll seams
+  const t = canvasTex(1024, 1024, (c, w, h) => { c.fillStyle = '#d8cbb0'; c.fillRect(0, 0, w, h);
+    for (let x = 0; x < w; x += 256) { c.fillStyle = 'rgba(160,140,105,0.10)'; c.fillRect(x + 6, 0, 10, h); c.fillRect(x + 240, 0, 10, h); }
+    const med = (x, y, s) => { c.save(); c.translate(x, y); c.scale(s, s);
+      for (const m of [1, -1]) { c.save(); c.scale(m, 1); c.beginPath(); c.moveTo(0, -70); c.bezierCurveTo(30, -60, 42, -30, 20, -12); c.bezierCurveTo(50, -10, 58, 22, 30, 34);
+        c.bezierCurveTo(22, 52, 8, 60, 0, 78); c.lineTo(0, -70); c.fill(); c.restore(); }
+      c.globalCompositeOperation = 'destination-out'; c.beginPath(); c.ellipse(0, 6, 9, 22, 0, 0, 7); c.fill();
+      for (const m of [1, -1]) { c.beginPath(); c.ellipse(m * 18, -28, 5, 11, m * 0.5, 0, 7); c.fill(); c.beginPath(); c.ellipse(m * 22, 22, 5, 10, -m * 0.4, 0, 7); c.fill(); }
+      c.restore(); };
+    c.fillStyle = 'rgba(146,104,74,0.28)';
+    for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) med(128 + k * 256 + (r % 2) * 128 - (r % 2 && k === 3 ? 1024 : 0), 128 + r * 256, 1.25);
+    c.fillStyle = 'rgba(146,104,74,0.28)'; for (let r = 0; r < 4; r++) med(-128 + 1024, 128 + r * 256 + ((r % 2) ? 0 : 1e4), 1.25);
+    c.fillStyle = 'rgba(120,90,60,0.16)'; for (let r = 0; r < 8; r++) for (let k = 0; k < 8; k++) { c.beginPath(); c.arc(k * 128 + 64 * (r % 2), r * 128 + 64, 5, 0, 7); c.fill(); }
+    for (let i = 0; i < 60000; i++) { const v = Math.random(); c.fillStyle = `rgba(${v > 0.5 ? '255,250,235' : '70,55,40'},${0.025 + Math.random() * 0.04})`; c.fillRect(Math.random() * w, Math.random() * h, 1 + Math.random() * 3, 1); }
+    c.fillStyle = 'rgba(90,70,50,0.10)'; c.fillRect(0, 0, 2, h); });
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2.5, 1.1); t.userData.wallpaper = true; return t;
 }
 export function knitTex(col = '#a8322a', col2 = '#efe6d2') {
   const t = canvasTex(256, 256, (c, w, h) => { c.fillStyle = col; c.fillRect(0, 0, w, h);
@@ -55,7 +64,7 @@ export function plant(g, x, y, z, s = 1, { pot = 0x9a5a3a, leaf = 0x2f5a2a } = {
 function poinsettia(g, x, y, z) { mesh(g, new THREE.CylinderGeometry(0.08, 0.06, 0.12, 14), std(0xd4a640, 0.3, { metalness: 0.6 }), [x, y + 0.06, z]);
   const red = std(0xb8121c, 0.65, { side: THREE.DoubleSide }); for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2 + rnd() * 0.3; mesh(g, new THREE.SphereGeometry(0.05, 8, 6), red, [x + Math.cos(a) * 0.08, y + 0.15 + rnd() * 0.04, z + Math.sin(a) * 0.08], { scl: [1.7, 0.22, 0.75], rot: [0, -a, 0.3] }); }
   mesh(g, new THREE.SphereGeometry(0.02, 8, 6), std(0xe8c050, 0.5), [x, y + 0.18, z]); }
-function garlandAlong(g, a, b, { sag = 0.18, n = 40, lights = true, berries = true } = {}) {
+export function garlandAlong(g, a, b, { sag = 0.18, n = 40, lights = true, berries = true } = {}) {
   const green = [std(0x1f4a2a, 0.9), std(0x2a5c34, 0.88), std(0x173d22, 0.9), std(0x355f2c, 0.9)], geo = new THREE.ConeGeometry(0.022, 0.12, 5); const out = [];
   for (let i = 0; i <= n; i++) { const t = i / n, p = new THREE.Vector3().lerpVectors(a, b, t); p.y -= sag * 4 * t * (1 - t);
     for (let k = 0; k < 7; k++) mesh(g, geo, pick(green), [p.x + (rnd() - 0.5) * 0.08, p.y + (rnd() - 0.5) * 0.07, p.z + (rnd() - 0.5) * 0.07], { rot: [rnd() * 6, rnd() * 6, rnd() * 6], cast: false });   // pine-needle sprigs
@@ -189,7 +198,7 @@ export function dressStreet(ST, scene, SZ) {
   const houses = []; g.children.forEach(o => { if (o.isGroup && o.children.length > 40) houses.push(o); });
   const cane = canvasTex(64, 256, (c, w, h) => { c.fillStyle = '#f4f2ee'; c.fillRect(0, 0, w, h); c.fillStyle = '#c0141c'; for (let y = -64; y < h; y += 40) { c.beginPath(); c.moveTo(0, y); c.lineTo(w, y + 32); c.lineTo(w, y + 52); c.lineTo(0, y + 20); c.fill(); } });
   cane.wrapS = cane.wrapT = THREE.RepeatWrapping; const caneM = new THREE.MeshStandardMaterial({ map: cane, roughness: 0.4 });
-  const reinM = new THREE.MeshBasicMaterial({ color: 0xfff2d0 });
+  const reinM = new THREE.MeshBasicMaterial({ color: 0xfff2d0 }), wireM = new THREE.MeshStandardMaterial({ color: 0x1c2a1c, roughness: 0.6 });
   houses.forEach((hg, hi) => {
     const box3 = new THREE.Box3().setFromObject(hg); const hw = (box3.max.x - box3.min.x), front = 3;
     // icicles: a row of thin cones under the front eave
@@ -204,7 +213,13 @@ export function dressStreet(ST, scene, SZ) {
       const seg = (a, b) => { const d = new THREE.Vector3().subVectors(b, a); const m = mesh(r, new THREE.CylinderGeometry(0.012, 0.012, d.length(), 5), reinM, [(a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2], { cast: false }); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); };
       const V = (x, y, z = 0) => new THREE.Vector3(x, y, z); [[V(-0.4, 0.75), V(0.35, 0.75)], [V(-0.4, 0.75), V(-0.4, 0)], [V(0.3, 0.75), V(0.3, 0)], [V(0.35, 0.75), V(0.5, 1.15)], [V(0.5, 1.15), V(0.72, 1.1)], [V(0.5, 1.15), V(0.45, 1.45)], [V(0.45, 1.45), V(0.6, 1.6)], [V(0.45, 1.45), V(0.32, 1.62)], [V(-0.4, 0.75), V(-0.55, 0.9)]].forEach(([a, b]) => seg(a, b)); }
     // a lit garland on the fence + snow piles along it
-    for (let k = 0; k < 18; k++) mesh(hg, new THREE.SphereGeometry(0.035, 6, 5), new THREE.MeshBasicMaterial({ color: [0xff3b30, 0x34c759, 0xffcc00, 0x0a84ff][k % 4] }), [-3.9 + k * 0.45, 0.92, front + 3.62], { cast: false });
+    // v5 (Harish): real string lights on a sagging dark-green wire from post to post, none across the gate opening
+    for (const [xa, xb] of [[-3.9, 0.55], [2.65, 3.9]]) { const n = Math.round((xb - xa) / 0.3), pts = [];
+      for (let k = 0; k <= 40; k++) { const u = k / 40, seg = (u * n) % 1; pts.push(new THREE.Vector3(xa + (xb - xa) * u, 0.95 - 0.07 * Math.sin(seg * Math.PI), front + 3.6)); }
+      mesh(hg, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 160, 0.006, 5), wireM, [0, 0, 0], { cast: false });
+      for (let k = 0; k < n; k++) { const x = xa + (xb - xa) * (k + 0.5) / n, y = 0.95 - 0.07, col = [0xff3b30, 0x34c759, 0xffcc00, 0x0a84ff][(k + hi) % 4];
+        mesh(hg, new THREE.CylinderGeometry(0.011, 0.011, 0.03, 8), wireM, [x, y - 0.015, front + 3.6], { cast: false });
+        mesh(hg, new THREE.SphereGeometry(0.022, 10, 8), new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.9, roughness: 0.2 }), [x, y - 0.055, front + 3.6], { scl: [1, 1.45, 1], cast: false }); } }
     for (let k = 0; k < 6; k++) mesh(hg, new THREE.SphereGeometry(0.4 + rnd() * 0.3, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), snowM, [-4 + rnd() * 8, 0, front + 3.3 + rnd() * 0.5], { scl: [1.4, 0.45, 0.8], cast: false });
   });
   // footprint trail in the snow along the sidewalk (shallow darker ovals raised 2 cm: no z-fight)

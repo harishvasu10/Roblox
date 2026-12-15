@@ -12,7 +12,7 @@ export async function buildBedroom(scene) {
   const g = new THREE.Group(); g.name = 'bedroom'; g.position.x = BX; scene.add(g);
   const W = 4.8, D = 4.4, H = 3.0, FR = 5;
   const floor = await pbr('wood_floor', { repeat: [3, 3] });
-  const wp = new THREE.MeshStandardMaterial({ map: wallpaperTex(), roughness: 0.9, color: 0xc8d4e8 }); wp.map = wp.map.clone(); wp.map.repeat.set(3, 1.6); wp.map.needsUpdate = true;
+  const wp = new THREE.MeshStandardMaterial({ map: wallpaperTex(), roughness: 0.9, color: 0xc8d4e8 }); wp.map = wp.map.clone(); wp.map.repeat.set(1.7, 0.95); wp.map.needsUpdate = true;
   const trim = std(0xf2ede2, 0.5), wood = std(0x6a4a30, 0.55), dark = std(0x3a2a1e, 0.6);
   const fl = new THREE.Mesh(new THREE.PlaneGeometry(W, D + FR), floor); fl.rotation.x = -Math.PI / 2; fl.position.z = FR / 2; fl.receiveShadow = true; g.add(fl);
   box(g, [W, 0.1, D + FR], [0, H + 0.05, FR / 2], std(0xeef0f4, 0.9), { cast: false });
