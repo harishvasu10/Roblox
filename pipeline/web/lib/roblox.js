@@ -28,10 +28,12 @@ let FACES2 = null, FACES1 = null, FACES3 = null, FACES4 = null, FACES5 = null;
 export async function useGooglyFaces() {
   const load = async (f) => { const t = await new THREE.TextureLoader().loadAsync(new URL('../../assets/' + f, import.meta.url).href);
     t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; return t; };
-  FACES4 = FACES5 = null; FACES1 = await load('faces_googly.png'); FACES2 = await load('faces2_googly.png'); FACES3 = await load('faces3_googly.png');
+  FACES4 = FACES5 = null; FACE_ZOOM = 1; FACES1 = await load('faces_googly.png'); FACES2 = await load('faces2_googly.png'); FACES3 = await load('faces3_googly.png');
 }
 // SensBlox-style faces (tools/make_faces_sens.py): thin oval eyes, brows, small mouths. Same names as the googly set.
-export async function useSensFaces() {
+export let FACE_ZOOM = 1;   // >1 draws the face features bigger on the head (SensBlox-size faces), Short #5: 1.35
+export async function useSensFaces({ zoom = 1 } = {}) {
+  FACE_ZOOM = zoom;
   const load = async (f) => { const t = await new THREE.TextureLoader().loadAsync(new URL('../../assets/' + f, import.meta.url).href);
     t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; return t; };
   FACES1 = await load('faces_sens.png'); FACES2 = await load('faces2_sens.png'); FACES3 = await load('faces3_sens.png');
@@ -41,7 +43,7 @@ export async function useSensFaces() {
 export async function useEmoteFaces() {
   const load = async (f) => { const t = await new THREE.TextureLoader().loadAsync(new URL('../../assets/' + f, import.meta.url).href);
     t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; return t; };
-  FACES4 = FACES5 = null; FACES1 = await load('faces_emote.png'); FACES2 = await load('faces2_emote.png'); FACES3 = await load('faces3_emote.png');
+  FACES4 = FACES5 = null; FACE_ZOOM = 1; FACES1 = await load('faces_emote.png'); FACES2 = await load('faces2_emote.png'); FACES3 = await load('faces3_emote.png');
 }
 export async function useFaceAtlas2() {
   FACES2 = await new THREE.TextureLoader().loadAsync(new URL('../../assets/faces2.png', import.meta.url).href);
@@ -168,7 +170,8 @@ export class Character {
     for (const o of this.faceMeshes) {
       const want = Math.floor(c / 8), atlas = o.userData.maps[want] ? want : 0, cc = c % 8;
       if (o.material.map !== o.userData.maps[atlas]) o.material.map = o.userData.maps[atlas];
-      o.material.map.offset.set((cc % 4) * 0.25, Math.floor(cc / 4) * 0.5);
+      const z = FACE_ZOOM; o.material.map.repeat.set(0.25 / z, 0.5 / z);
+      o.material.map.offset.set((cc % 4) * 0.25 + 0.25 * (0.5 - 0.5 / z), Math.floor(cc / 4) * 0.5 + 0.5 * (235 / 512 - 0.5 / z));
       o.material.map.needsUpdate = true;
       if (glow) { o.material.emissiveMap = o.material.map; o.material.emissive = new THREE.Color(0xffffff); o.material.emissiveIntensity = glow; }
       else { o.material.emissiveIntensity = 0; }

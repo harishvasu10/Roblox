@@ -7,7 +7,7 @@
 // Cast sheet for Short #5 "The Sky Shakes": the family in winter, Dad after two years on the glass, the giant kid.
 import * as THREE from 'three';
 import { loadCharacter, useSensFaces, CLIPS } from './lib/roblox.js';
-import { plasticize } from './lib/look.js';
+import { matteDetail } from './short04/texture.js';
 const q = new URLSearchParams(location.search), scale = parseFloat(q.get('scale') || '1');
 const holdGlobe = { Torso: [0.05, 0, 0], Head: [0.18, 0, 0], LeftArm: [-1.05, 0, -0.18], RightArm: [-1.05, 0, 0.18] };
 const LIST = [['s5_jake', 'Jake (narrator)', 'neutral'], ['s5_mia', 'Mia, little sister', 'happy'], ['s5_mom', 'Mom', 'neutral'], ['s5_dad', 'Dad (before he fell)', 'neutral'],
@@ -19,7 +19,7 @@ const scene = new THREE.Scene(); scene.background = new THREE.Color(0x2b3442);
 scene.add(new THREE.HemisphereLight(0xb9d3ff, 0x5a5850, 1.15));
 const key = new THREE.DirectionalLight(0xffffff, 2.7); key.position.set(-3, 4, 3); scene.add(key);
 const rim = new THREE.DirectionalLight(0xdfe8ff, 2.0); rim.position.set(2, 3, -3); scene.add(rim);
-await useSensFaces();
+await useSensFaces({ zoom: 1.35 });
 // a snow globe the giant kid holds (glass dome, snow, a tiny town with a red car, wooden base)
 function snowGlobe() {
   const g = new THREE.Group();
@@ -34,7 +34,7 @@ function snowGlobe() {
   return g;
 }
 const chars = [];
-for (const [n, label, face, back, pose] of LIST) { const c = await loadCharacter(scene, n); plasticize(c.root); c.root.visible = false;
+for (const [n, label, face, back, pose] of LIST) { const c = await loadCharacter(scene, n); matteDetail(c.root, { shade: 0.82 }); c.root.visible = false;
   c.applyPose(pose || CLIPS.idle(0.3)); c.setFace(face);
   let globe = null; if (pose === holdGlobe) { globe = snowGlobe(); globe.scale.setScalar(1.0); scene.add(globe); globe.visible = false; }
   chars.push({ c, label, back, globe }); }
@@ -60,7 +60,7 @@ function draw() {
     g.fillStyle = 'rgba(0,0,0,0.55)'; g.fillRect((col * CW + 10) * scale, ((row + 1) * CH - 48) * scale, (CW - 20) * scale, 40 * scale);
     g.fillStyle = '#ffe600'; g.fillText(`${i + 1}. ${o.label}`, (col * CW + CW / 2) * scale, ((row + 1) * CH - 18) * scale); });
   g.fillStyle = '#fff'; g.font = `bold ${34 * scale}px sans-serif`;
-  g.fillText('Short #5 "The Sky Shakes" cast: same family as Short #4, winter pieces, lost Dad, giant kid', Wd * scale / 2, (Hd - 45) * scale);
+  g.fillText('Short #5 "The Sky Shakes" cast v2: new hair, bigger SensBlox faces, matte fabric', Wd * scale / 2, (Hd - 45) * scale);
   return ov.toDataURL('image/png');
 }
 window.captureFrame = () => draw(); window.TOTAL_FRAMES = 1; window.READY = true;
