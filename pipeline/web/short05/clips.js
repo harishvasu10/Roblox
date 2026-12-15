@@ -49,24 +49,55 @@ export function clearAround(ctx, x, z, r) { const { THREE } = ctx, b = new THREE
 // hide single meshes of a house's extras group (fence pickets, mailbox...) whose centre is within r of (x, z), world space
 export function hideNear(ctx, grp, x, z, r) { const c = new ctx.THREE.Vector3(); grp.updateMatrixWorld(true);
   grp.children.forEach(o => { if (!o.isMesh) return; o.getWorldPosition(c); if (Math.hypot(c.x - x, c.z - z) < r) o.visible = false; }); }
-function jakeAtWall(ctx) { const H = house(ctx, -6), jake = ctx.CAST.s5_jake; ctx.CAST.s5_mia.root.visible = false; ctx.CAST.s5_mom.root.visible = false;
-  const jx = H.endR - 1.08, jz = H.fz + 0.38; jake.place(jx, jz, 0, 0.0); clearAround(ctx, jx, jz + 2, 4.5); hideNear(ctx, H.hx, jx + 0.4, H.fz + 3.5, 1.6); return { H, jake, jx, jz }; }
+// hide one house's front picket fence (pickets, rails, snow caps) between world x0..x1, so a camera in the yard sees the porch
+export function hideFence(ctx, H, x0, x1) { const { THREE } = ctx, b = new THREE.Box3(); H.hx.updateMatrixWorld(true);
+  H.hx.children.forEach(o => { if (!o.isMesh || o.position.z < 7.18 || o.position.z > 7.75) return;   /* fence line 7.26-7.3 + mailbox 7.6 */ b.setFromObject(o); if (b.max.x > x0 && b.min.x < x1) o.visible = false; }); }
+// the world shakes (story motion, not handheld wobble): a = 0..1 strength
+export function shakeCam(camera, a, t) { if (a <= 0) return; camera.position.x += a * 0.07 * (Math.sin(t * 31) + 0.6 * Math.sin(t * 53.7)); camera.position.y += a * 0.05 * Math.sin(t * 41.3 + 1); camera.rotateZ(a * 0.025 * Math.sin(t * 27.1)); }
+export const jolt = (t, tt, dur = 0.7) => { const k = t - tt; return k < 0 || k > dur ? 0 : Math.exp(-k * 5) * Math.abs(Math.sin(k * 40)) * 1.6; };
+// Harish 15:51: "our character is grabbing on the WHITE frame of the house, not that red one": Jake on the porch deck gripping the
+// front porch post (white), his left hand on it; the fence in front of the yard is hidden so nothing crosses the lens
+function porchGrip(ctx) { const H = house(ctx, -6), jake = ctx.CAST.s5_jake; ctx.CAST.s5_mia.root.visible = false; ctx.CAST.s5_mom.root.visible = false;
+  const px = H.door + 1.6, pz = H.fz + 1.72, jx = px - 0.93, jz = pz; jake.place(jx, jz, 0, 0.3); clearAround(ctx, jx, jz + 2.5, 4.5); hideFence(ctx, H, jx - 3, jx + 3); return { H, jake, jx, jz, px, pz }; }
 const HOLD = { Torso: [0, 0, 0], Head: [0, -0.15, 0], LeftArm: [0, 0, 1.18], RightArm: [0.05, 0, -0.1], LeftLeg: [0, 0, 0.04], RightLeg: [0, 0, -0.04] };
 const BRACE = { Torso: [-0.06, 0, -0.05], Head: [-0.25, 0.1, -0.05], LeftArm: [0, 0, 1.18], RightArm: [0.25, 0, -0.35], LeftLeg: [0, 0, 0.04], RightLeg: [0, 0, -0.12] };
-// C1 = shot 1 (0-3.8): slow steady pull-back on Jake as he grabs on
+// camera aim that turns at a CONSTANT angular speed from dir a to dir b (a plain look-point path tilts fast near the lens)
+function aimLerp(THREE, a, b, u) { const ya = Math.atan2(a.x, a.z), pa = Math.asin(a.y / a.length()), yb = Math.atan2(b.x, b.z), pb = Math.asin(b.y / b.length());
+  let dy = yb - ya; if (dy > Math.PI) dy -= 2 * Math.PI; if (dy < -Math.PI) dy += 2 * Math.PI; const y = ya + dy * u, p = pa + (pb - pa) * u;
+  return new THREE.Vector3(Math.sin(y) * Math.cos(p), Math.sin(p), Math.cos(y) * Math.cos(p)); }
+// C1 = shot 1 (0-2.5) REDO (Harish 15:51): show Jake FIRST, then the camera goes backwards and up and tilts to the sky as it
+// starts to shake (the approved cracked-glass sky). On "shake" the whole world shakes.
 CLIPS5[1] = async (ctx) => {
-  const K = kit(ctx), S = SEC(ctx), { jake, jx, jz } = jakeAtWall(ctx);
-  const P = [[0, HOLD], [wt('grab'), BRACE]];
-  const F = [[0, 'side_glance'], [wt('shake'), 'squint'], [wt('grab'), 'frown']];
-  const snow = K.flakes(9000, [jx - 12, jx + 12, 0, 9, jz - 4, jz + 12], 0.05);
-  // Harish 14:04: not so tight; like SensBlox the hero stands IN the world (whole body, house + snow around), steady pull-back
-  const cam = K.path([[jx + 0.35, 1.55, jz + 4.2], [jx + 0.75, 1.75, jz + 5.6]], [[jx - 0.15, 1.12, jz], [jx - 0.2, 1.1, jz]]);
-  return (f, t) => { const u = S.u(t); cam(u, 52); jake.applyPose(poseAt(P, t)); jake.setFace(faceAt(F, t)); snow.at(-0.9 * t); };
+  const { THREE, CAST, camera } = ctx, K = kit(ctx), P = globalThis.SKYP, jake = CAST.s5_jake; CAST.s5_mia.root.visible = false;
+  const J = new THREE.Vector3(-6.1, 0.2, -4.9); jake.place(J.x, J.z, 0.45, 0.2);
+  const PJ = [[0, { ...HOLD, LeftArm: [0.05, 0, 0.12], Head: [0, 0, 0] }], [wt('sky'), { ...HOLD, LeftArm: [0.05, 0, 0.12], Head: [-0.55, 0, 0] }], [wt('shake'), { ...BRACE, LeftArm: [0.2, 0, 0.5], Head: [-0.6, 0, 0] }]];
+  const F = [[0, 'side_glance'], [wt('sky'), 'awe_up'], [wt('shake'), 'terrified_tear']];
+  const snow = K.flakes(7000, [-16, 4, 0, 14, -12, 2], 0.05);
+  const f0 = new THREE.Vector3(Math.sin(0.45), 0, Math.cos(0.45));
+  const C0 = J.clone().addScaledVector(f0, 3.4).setY(1.5), C1 = J.clone().addScaledVector(f0, 4.0).setY(1.55), C2 = new THREE.Vector3(-4.5, 2.5, 0.4);
+  const head = new THREE.Vector3(J.x, 1.0, J.z), tA = wt('sky') - 0.1, t1 = ctx.CLIP.t1, dA = head.clone().sub(C1).normalize(), dB = P.T_END.clone().sub(C2).normalize();
+  return (f, t) => { // beat 1 (to "sky"): slow steady pull-back on Jake; beat 2: back + up, tilting to the crack at constant speed
+    if (t < tA) { camera.position.lerpVectors(C0, C1, t / tA); camera.lookAt(head); }
+    else { const u = (t - tA) / (t1 - tA); camera.position.lerpVectors(C1, C2, u); camera.lookAt(camera.position.clone().add(aimLerp(THREE, dA, dB, u))); }
+    camera.fov = 56; camera.updateProjectionMatrix(); ctx.focus(t < tA + 0.4 ? camera.position.distanceTo(head) : 30);
+    const a = Math.max(0, Math.min(1, (t - wt('shake')) / 0.2)); shakeCam(camera, a * 0.9, t);
+    jake.applyPose(poseAt(PJ, t)); jake.setFace(faceAt(F, t)); snow.at(-0.9 * t + a * (t - 2) * 3); };
+};
+// C101 = shot 1b (2.5-3.8): "you grab onto something": Jake grips the white porch post; the shake is on, snow jumps off the porch roof
+CLIPS5[101] = async (ctx) => {
+  const { THREE, camera } = ctx, K = kit(ctx), S = SEC(ctx), { H, jake, jx, jz, px } = porchGrip(ctx);
+  const P = [[0, { ...BRACE, LeftArm: [0.25, 0, 1.0], RightArm: [-0.6, 0, -0.5] }], [wt('grab') + 0.1, { ...BRACE, LeftArm: [0, 0, 1.12], RightArm: [0.3, 0, -0.35] }]];
+  const F = [[0, 'gasp'], [wt('grab') + 0.1, 'frown']];
+  // a soft cool fill from the street side on his face (the porch light is now up high and behind him)
+  const fill = new THREE.SpotLight(0xdfe8ff, 6, 9, 0.5, 0.9, 2); fill.position.set(jx + 1.5, 2.1, jz + 4.5); fill.target.position.set(jx, 1.4, jz); ctx.scene.add(fill, fill.target);
+  const snow = K.flakes(7000, [jx - 7, jx + 7, 0, 7, jz - 2, jz + 8], 0.045);
+  const cam = K.path([[jx + 0.75, 1.75, jz + 4.6], [jx + 0.7, 1.68, jz + 3.7]], [[jx + 0.45, 1.3, jz], [jx + 0.45, 1.3, jz]]);
+  return (f, t) => { cam(S.u(t), 54); shakeCam(camera, 0.8, t); jake.applyPose(poseAt(P, t)); jake.setFace(faceAt(F, t)); snow.at(-0.9 * t + (t - 2) * 2.2); };
 };
 // C2 = shot 2 (3.8-7.0): steady crane up and back into a drone wide; the world tilts and the snow lifts off the roofs
 CLIPS5[2] = async (ctx) => {
-  const { THREE } = ctx, K = kit(ctx), S = SEC(ctx), { jake, jx, jz } = jakeAtWall(ctx);
-  jake.applyPose(BRACE); const F = [[0, 'gasp'], [wt('upside'), 'terrified_tear']];
+  const { THREE } = ctx, K = kit(ctx), S = SEC(ctx), { jake, jx, jz } = porchGrip(ctx);
+  jake.applyPose({ ...BRACE, LeftArm: [0, 0, 1.12], RightArm: [0.3, 0, -0.35] }); const F = [[0, 'gasp'], [wt('upside'), 'terrified_tear']];
   const snow = K.flakes(14000, [-40, 30, 0, 40, -30, 30], 0.06);
   // Harish 14:04: the drone wide looks DOWN THE STREET: road in the centre, houses on both sides
   const cam = K.path([[jx + 0.8, 3.2, jz + 5.8], [jx + 7, 8, -0.8], [jx + 16, 12.5, 0]], [[jx - 0.2, 1.3, jz], [jx - 8, 1.0, -2.0], [jx - 34, 1.0, 0]]);
@@ -214,4 +245,331 @@ CLIPS5[12] = async (ctx) => {
   const F = [[0, 'frown'], [wt('weird', 42), 'squint']];
   const cam = K.path([[-1.25, 1.62, -1.95], [-1.1, 1.6, -1.7]], [[1.6, 1.4, 1.5], [1.65, 1.4, 1.55]]);
   return (f, t) => { cam(S.u(t), 50); jake.setFace(faceAt(F, t)); };
+};
+
+// ===== part 2 (43.8 - 68.5 s): the street gets worse, the biggest shake, we fall into the sky =====
+const hideKids = (ctx) => { for (const n of ['s5_jake', 's5_mia', 's5_mom']) ctx.CAST[n] && (ctx.CAST[n].root.visible = false); };
+// rock every house a little (the town shakes): a = 0..1
+function rockHouses(ctx, a, t) { for (const [x, sd] of ctx.HOUSES) { const k = x * 0.37 + sd, r = a * 0.018 * Math.sin(t * 9 + k); ctx.HG[x + ',' + sd].rotation.z = r; ctx.HX[x + ',' + sd].rotation.z = r; } }
+// dusk: low orange sun, the sky dimmed, windows and lamps glowing
+function streetDusk(ctx) { const { scene, sun, hemi, renderer } = ctx; scene.backgroundIntensity = 0.42; scene.environmentIntensity = 0.32; sun.color.setHex(0xff9a5c); sun.intensity = 1.5;
+  hemi.intensity = 0.25; hemi.color.setHex(0x8a90c0); renderer.toneMappingExposure = 0.95; scene.fog.color.setHex(0x6a6a88); }
+// night: dark starry sky with a moon, cold moonlight, lit windows, porch and street lamps
+function streetNight(ctx) { const { THREE, scene, sun, hemi, renderer } = ctx;
+  const c = document.createElement('canvas'); c.width = 4096; c.height = 2048; const x = c.getContext('2d'); const g = x.createLinearGradient(0, 0, 0, 1024);
+  g.addColorStop(0, '#04070f'); g.addColorStop(0.75, '#0c1426'); g.addColorStop(1, '#1b2540'); x.fillStyle = g; x.fillRect(0, 0, 4096, 1024); x.fillStyle = '#1b2540'; x.fillRect(0, 1024, 4096, 1024);
+  let sd = 11; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 5200; i++) { const px = r() * 4096, py = Math.pow(r(), 1.4) * 900, b = r(); x.fillStyle = `rgba(${220 + b * 35},${225 + b * 30},255,${0.25 + b * 0.75})`; const s = b > 0.97 ? 2.6 : b > 0.85 ? 1.7 : 1.1; x.fillRect(px, py, s, s); }
+  const mg = x.createRadialGradient(1300, 330, 0, 1300, 330, 46); mg.addColorStop(0, '#fbfbf4'); mg.addColorStop(0.85, '#e9ebe6'); mg.addColorStop(1, 'rgba(233,235,230,0)'); x.fillStyle = mg; x.beginPath(); x.arc(1300, 330, 46, 0, 7); x.fill();
+  const t = new THREE.CanvasTexture(c); t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace; scene.background = t; scene.backgroundIntensity = 1;
+  scene.environmentIntensity = 0.1; sun.color.setHex(0x9fb6ff); sun.intensity = 0.7; hemi.intensity = 0.16; hemi.color.setHex(0x6a7fae); hemi.groundColor.setHex(0x1a1f2a);
+  renderer.toneMappingExposure = 1.1; scene.fog.color.setHex(0x0f1626); scene.fog.near = 50; scene.fog.far = 300; }
+// snow puffing off the roofs (a burst after each jolt), fades as it rises
+function roofPuff(ctx, n = 1600) { const { THREE } = ctx, g = new THREE.BufferGeometry(), p = new Float32Array(n * 3), B = [];
+  for (let i = 0; i < n; i++) { const hs = ctx.HOUSES[i % ctx.HOUSES.length]; B.push([hs[0] + (Math.random() - 0.5) * hs[3], ctx.HH[hs[0] + ',' + hs[1]] + 1.2 + Math.random() * 1.4, hs[1] * 13.5 + (Math.random() - 0.5) * 8, 0.5 + Math.random()]); }
+  g.setAttribute('position', new THREE.BufferAttribute(p, 3)); const m = new THREE.PointsMaterial({ color: 0xf4f7ff, size: 0.12, transparent: true, depthWrite: false, opacity: 0 }); const pts = new THREE.Points(g, m); pts.frustumCulled = false; ctx.scene.add(pts);
+  pts.at = (k) => { m.opacity = k < 0 ? 0 : Math.max(0, 0.9 - k * 0.6); for (let i = 0; i < n; i++) { const b = B[i], e = Math.max(0, k); p[i * 3] = b[0] + Math.sin(i) * e * 0.8; p[i * 3 + 1] = b[1] + e * b[3] * 1.2; p[i * 3 + 2] = b[2] + Math.cos(i) * e * 0.8; } g.attributes.position.needsUpdate = true; };
+  return pts; }
+// C13 = shot 13 (43.8-47.7): day, drone down the street; the town jolts on "Every day" and harder on "twice"
+CLIPS5[13] = async (ctx) => {
+  const { camera } = ctx, K = kit(ctx), S = SEC(ctx); hideKids(ctx); globalThis.CAR.visible = true;
+  const snow = K.flakes(16000, [-60, 40, 0, 30, -25, 25], 0.06), tA = wt('every', 45.5), tB = wt('twice', 46), pA = roofPuff(ctx), pB = roofPuff(ctx);
+  const cam = K.path([[30, 13, 3.5], [6, 11.5, 2.5]], [[-20, 0.5, -0.5], [-44, 0.5, -0.5]]);
+  return (f, t) => { cam(S.u(t), 54); const a = jolt(t, tA) * 0.6 + jolt(t, tB); shakeCam(camera, a, t); rockHouses(ctx, a * 0.7, t); pA.at(t - tA); pB.at(t - tB); snow.at(-0.9 * t); };
+};
+// C14 = shots 14 (47.7-53.2): dusk; a slow steady push on one of the empty houses: every light on, nobody inside, a sled left in the snow
+function interiorTex(THREE, k) { const c = document.createElement('canvas'); c.width = 256; c.height = 272; const x = c.getContext('2d');
+  const g = x.createLinearGradient(0, 0, 0, 272); g.addColorStop(0, ['#f6d6a0', '#f2c890', '#f7dcb0'][k % 3]); g.addColorStop(1, '#c8955a'); x.fillStyle = g; x.fillRect(0, 0, 256, 272);
+  x.fillStyle = 'rgba(120,80,50,0.55)'; x.fillRect(0, 200, 256, 72);                                   // floor
+  if (k % 3 === 0) { x.fillStyle = '#7a5a48'; x.fillRect(30, 150, 120, 60); x.fillRect(30, 120, 22, 90); x.fillRect(128, 120, 22, 90); }   // empty armchair
+  if (k % 3 === 1) { x.fillStyle = '#5a4030'; x.fillRect(60, 170, 140, 14); x.fillRect(70, 184, 10, 30); x.fillRect(180, 184, 10, 30); x.fillStyle = '#e8e0d0'; x.fillRect(110, 150, 30, 20); }   // a table, a mug
+  if (k % 3 === 2) { x.fillStyle = '#2a2a30'; x.fillRect(70, 110, 120, 70); x.fillStyle = '#8fb8e8'; x.fillRect(76, 116, 108, 58); }   // a TV left on
+  x.fillStyle = '#fff4d8'; x.beginPath(); x.moveTo(205, 60); x.lineTo(240, 60); x.lineTo(232, 90); x.lineTo(213, 90); x.fill(); x.fillStyle = '#4a3a2a'; x.fillRect(220, 90, 5, 110);   // floor lamp
+  x.fillStyle = 'rgba(255,255,255,0.18)'; x.fillRect(0, 0, 26, 272); x.fillRect(230, 0, 26, 272);   // curtains
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return new THREE.MeshStandardMaterial({ color: 0xffffff, map: t, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 1.1, roughness: 0.4 }); }
+CLIPS5[14] = async (ctx) => {
+  const { THREE } = ctx, K = kit(ctx), S = SEC(ctx), H = house(ctx, 20); hideKids(ctx); streetDusk(ctx);
+  let k = 0; H.hg.traverse(o => { if (o.isMesh && o.geometry.parameters && o.geometry.parameters.width === 1.5 && o.geometry.parameters.height === 1.6) o.material = interiorTex(THREE, k++); });
+  // the front door left open a crack is not possible on the solid wall: instead a kid's red sled abandoned in the untouched snow of the yard
+  const sled = new THREE.Group(); sled.position.set(H.x - 2.2, 0.32, H.fz + 2.4); sled.rotation.y = 0.5; ctx.scene.add(sled);
+  ctx.rbox(sled, [1.0, 0.08, 0.5], [0, 0, 0], ctx.std(0xc0262d, 0.4), 0.04); ctx.rbox(sled, [0.12, 0.16, 0.5], [0.48, 0.06, 0], ctx.std(0xc0262d, 0.4), 0.05);
+  ctx.rbox(sled, [0.9, 0.03, 0.4], [-0.04, 0.06, 0], ctx.snowRoof, 0.015);
+  clearAround(ctx, H.x, H.fz + 6, 9);
+  const snow = K.flakes(9000, [H.x - 10, H.x + 10, 0, 9, H.fz, H.fz + 14], 0.05);
+  const cam = K.path([[H.x + 1.6, 1.7, H.fz + 11.5], [H.x + 1.0, 1.95, H.fz + 8.2]], [[H.x - 0.2, 2.6, H.fz], [H.x - 0.4, 2.7, H.fz]]);
+  return (f, t) => { cam(S.u(t), 52); snow.at(-0.7 * t); };
+};
+// C15 = shot 15 (53.2-56.1): night. A steady crane up over our street; on "shake" the biggest shake ever: houses rock, snow lifts off the ground
+CLIPS5[15] = async (ctx) => {
+  const { camera } = ctx, K = kit(ctx), S = SEC(ctx); hideKids(ctx); streetNight(ctx);
+  const tS = wt('shake', 54), snow = K.flakes(16000, [-40, 25, 0, 30, -22, 22], 0.06), pA = roofPuff(ctx, 2400);
+  const cam = K.path([[4, 1.7, 3.0], [8, 7.5, 4.2]], [[-12, 2.6, -4], [-26, 2.0, -1]]);
+  return (f, t) => { cam(S.u(t), 58); const a = t < tS ? 0 : Math.min(1, (t - tS) / 0.25) * (0.8 + 0.2 * Math.sin(t * 3)); shakeCam(camera, a, t); rockHouses(ctx, a, t); pA.at((t - tS) * 0.8);
+    snow.at(-0.9 * t + Math.max(0, t - tS) * 3.2); };
+};
+// the porch at night: Mom on the side railing, Jake on the door lever, Mia at the front post with her snow globe (shots 16-18)
+function porchNight(ctx) { const { CAST } = ctx, H = house(ctx, -6), { s5_jake: jake, s5_mia: mia, s5_mom: mom } = CAST; streetNight(ctx);
+  const dx = H.door, fz = H.fz; mom.place(dx - 0.62, fz + 0.95, 0, 0.3); jake.place(dx + 0.325 + 0.98, fz + 0.5, 0, 0.3); mia.place(dx + 1.6 - 0.93, fz + 1.72, 0, 0.3);
+  clearAround(ctx, dx, fz + 4, 5); hideFence(ctx, H, dx - 5, dx + 5);
+  const gl = ctx.globe(99); gl.scale.setScalar(0.75); ctx.scene.add(gl);
+  // a cool moon fill + the porch lantern keep the three faces readable at night (no black frames)
+  const { THREE } = ctx, fill = new THREE.SpotLight(0xc8d6ff, 9, 12, 0.6, 0.9, 2); fill.position.set(dx + 1.5, 2.6, fz + 6); fill.target.position.set(dx + 0.2, 1.3, fz + 1); ctx.scene.add(fill, fill.target);
+  return { H, dx, fz, jake, mia, mom, gl }; }
+const V3 = (THREE, x, y, z) => new THREE.Vector3(x, y, z);
+function holdGlobe(ctx, mia, gl, out = 0) { mia.root.updateMatrixWorld(true); const h = mia.p.RightArm.localToWorld(V3(ctx.THREE, 0, -0.66, 0.05)); gl.position.set(h.x, h.y - 0.16 + out, h.z); }
+const MIA_POST = { Torso: [0, 0, 0], Head: [-0.1, 0, 0], LeftArm: [0, 0, 1.12], RightArm: [-0.75, 0, -0.1], LeftLeg: [0, 0, 0.05], RightLeg: [0, 0, -0.05] };
+// C16 = shot 16 (56.1-59.9): "The ground tilted. Mom grabbed the railing. I grabbed the door." Steady track from Mom to Jake, the frame tilts
+CLIPS5[16] = async (ctx) => {
+  const { THREE, camera } = ctx, K = kit(ctx), S = SEC(ctx), { dx, fz, jake, mia, mom, gl } = porchNight(ctx);
+  const tT = wt('tilted'), tM = wt('grabbed', 57), tJ = wt('grabbed', 58.5);
+  const flail = { Torso: [0.08, 0, 0], Head: [-0.2, 0, 0], LeftArm: [-0.6, 0, 0.9], RightArm: [-0.6, 0, -0.9] };
+  const PM = [[0, flail], [tM, { Torso: [0, 0, -0.05], Head: [-0.1, 0.3, 0], RightArm: [0, 0, -1.0], LeftArm: [-0.5, 0, 0.5], LeftLeg: [0, 0, 0.1], RightLeg: [0, 0, -0.05] }]];
+  const PJ = [[0, flail], [tJ, { Torso: [0, 0, 0.05], Head: [-0.1, -0.3, 0], RightArm: [0, 0, -1.22], LeftArm: [-0.4, 0, 0.6], LeftLeg: [0, 0, 0.05], RightLeg: [0, 0, -0.1] }]];
+  mia.applyPose(MIA_POST); mia.setFace('terrified_tear');
+  const FM = [[0, 'gasp'], [tM, 'frown']], FJ = [[0, 'squint'], [tT, 'terrified_tear'], [tJ, 'frown']];
+  const snow = K.flakes(9000, [dx - 9, dx + 9, 0, 8, fz - 2, fz + 10], 0.045);
+  const cam = K.path([[dx - 0.9, 1.75, fz + 5.2], [dx + 1.1, 1.75, fz + 5.0]], [[dx - 0.6, 1.3, fz + 1], [dx + 0.9, 1.3, fz + 0.9]]);
+  return (f, t) => { const roll = Math.max(0, t - tT) * 0.1; cam(S.u(t), 56, null, roll); shakeCam(camera, 0.55, t);
+    mom.applyPose(poseAt(PM, t)); jake.applyPose(poseAt(PJ, t)); mom.setFace(faceAt(FM, t)); jake.setFace(faceAt(FJ, t)); holdGlobe(ctx, mia, gl); snow.at(-0.6 * t + (t - 56) * 1.5); };
+};
+// Mia's flight: she lets go on "let" and drifts out from under the porch roof, then falls up faster (shared by C17 + C18)
+const miaRise = (t, tL, tC, tB) => { if (t < tL) return [0, 0]; const s = t - tL, dz = Math.min(s, 1.2) * 0.8; let dy = 1.2 * Math.pow(Math.min(t, tC) - tL, 1.6);
+  if (t > tC) dy += (t - tC) * 0.45; if (t > tB) dy += 2.6 * (t - tB) * (t - tB); return [dy, dz]; };
+// C17 = shot 17 (59.9-62.9): "But Mia was reaching for her snow globe, and she let go." The globe floats up out of her hand; she reaches; she lets go
+CLIPS5[17] = async (ctx) => {
+  const { THREE, camera } = ctx, K = kit(ctx), S = SEC(ctx), { dx, fz, jake, mia, mom, gl } = porchNight(ctx);
+  mom.applyPose({ Torso: [0, 0, -0.05], Head: [-0.1, 0.3, 0], RightArm: [0, 0, -1.0], LeftArm: [-0.5, 0, 0.5] }); mom.setFace('terrified_tear');
+  jake.applyPose({ Head: [-0.2, -0.4, 0], RightArm: [0, 0, -1.22], LeftArm: [-0.4, 0, 0.6] }); jake.setFace('frown');
+  const tR = wt('reaching'), tL = wt('let', 62), m0 = mia.root.position.clone();
+  const PA = [[0, MIA_POST], [tR, { ...MIA_POST, Head: [-0.5, 0, 0], RightArm: [-2.6, 0, -0.15] }], [tL, { ...MIA_POST, Head: [-0.6, 0, 0], RightArm: [-2.8, 0, -0.2], LeftArm: [-2.2, 0, 0.4], LeftLeg: [0.3, 0, 0.1], RightLeg: [-0.2, 0, -0.1] }]];
+  const FA = [[0, 'terrified_tear'], [tR, 'gasp'], [tL, 'cry_open']];
+  const snow = K.flakes(9000, [dx - 9, dx + 9, 0, 9, fz - 2, fz + 10], 0.045);
+  let g0 = null;
+  const cam = K.path([[dx + 0.75, 1.55, fz + 5.4], [dx + 0.7, 1.85, fz + 4.6]], [[dx + 0.65, 1.45, fz + 1.72], [dx + 0.65, 2.0, fz + 1.9]]);
+  return (f, t) => { cam(S.u(t), 56, null, 0.38); shakeCam(camera, 0.5, t);
+    const [dy, dz] = miaRise(t, tL, 99, 99); mia.root.position.set(m0.x, m0.y + dy, m0.z + dz); mia.root.rotation.x = -Math.min(0.25, dy * 0.2);
+    mia.applyPose(poseAt(PA, t)); mia.setFace(faceAt(FA, t));
+    if (t < tR - 0.4) holdGlobe(ctx, mia, gl); else { if (!g0) g0 = gl.position.clone(); const e = t - tR + 0.4; gl.position.set(g0.x - e * 0.05, g0.y + 0.55 * e * e + 0.3 * e, g0.z + e * 0.25); gl.rotation.z = e * 0.6; }
+    snow.at(-0.6 * t + (t - 56) * 1.5); };
+};
+// C18 = shot 18 (62.9-66.3): "I jumped and caught her ankle, and we both fell into the sky." Low in the yard looking up; we rise with them
+CLIPS5[18] = async (ctx) => {
+  const { THREE, camera } = ctx, K = kit(ctx), S = SEC(ctx), { dx, fz, jake, mia, mom, gl } = porchNight(ctx); gl.visible = false;
+  mom.applyPose({ Torso: [0, 0, -0.05], Head: [-0.5, 0.3, 0], RightArm: [0, 0, -1.0], LeftArm: [-2.4, 0, 0.3] }); mom.setFace('cry_open');
+  const tL = wt('let', 62), tJ = wt('jumped'), tC = wt('caught'), tB = wt('both', 64.5), m0 = mia.root.position.clone(), j0 = jake.root.position.clone();
+  const MP = { Torso: [0, 0, 0], Head: [-0.6, 0, 0], RightArm: [-2.8, 0, -0.2], LeftArm: [-2.5, 0, 0.35], LeftLeg: [0.25, 0, 0.08], RightLeg: [-0.25, 0, -0.1] };
+  const JP = [[0, { Torso: [0.15, 0, 0], Head: [-0.6, 0, 0], RightArm: [0, 0, -1.22], LeftArm: [-1.2, 0, 0.3], LeftLeg: [-0.3, 0, 0], RightLeg: [-0.3, 0, 0] }],
+    [tJ, { Torso: [-0.1, 0, 0], Head: [-0.6, 0, 0], RightArm: [-2.9, 0, -0.1], LeftArm: [-2.7, 0, 0.2], LeftLeg: [0.3, 0, 0], RightLeg: [-0.2, 0, 0] }],
+    [tC, { Torso: [0, 0, 0], Head: [-0.5, 0, 0], RightArm: [-PI + 0.05, 0, 0], LeftArm: [-0.6, 0, 0.7], LeftLeg: [0.2, 0, 0.1], RightLeg: [-0.15, 0, -0.1] }]];
+  const FJ = [[0, 'terrified_tear'], [tJ, 'frown'], [tC, 'gasp'], [tB, 'terrified_tear']], FA = [[0, 'cry_open'], [tC, 'surprised_o'], [tB, 'terrified_tear']];
+  const snow = K.flakes(9000, [dx - 9, dx + 9, 0, 14, fz - 2, fz + 12], 0.045);
+  const ank = new THREE.Vector3(), hand = new THREE.Vector3(), mid = new THREE.Vector3(), cp = K.path([[dx + 0.9, 1.0, fz + 7.4], [dx + 0.9, 3.6, fz + 8.6]], [[dx, 0, fz], [dx, 0, fz]]);
+  let jStart = null;
+  // a cold moon key that follows the two of them up into the dark (never black frames)
+  const fol = new THREE.SpotLight(0xc8d6ff, 40, 16, 0.5, 0.8, 2); ctx.scene.add(fol, fol.target);
+  return (f, t) => { cp(S.u(t), 58); shakeCam(camera, 0.4, t);
+    const [dy, dz] = miaRise(t, tL, tC, tB); mia.root.position.set(m0.x, m0.y + dy, m0.z + dz); mia.root.rotation.x = -0.25; mia.applyPose(MP); mia.setFace(faceAt(FA, t));
+    jake.applyPose(poseAt(JP, t)); jake.setFace(faceAt(FJ, t)); mia.root.updateMatrixWorld(true); mia.p.LeftLeg.localToWorld(ank.set(0, -0.6, 0));
+    if (t < tJ) jake.root.position.copy(j0);
+    else { jake.root.position.set(0, 0, 0); jake.root.updateMatrixWorld(true); jake.p.RightArm.localToWorld(hand.set(0, -0.64, 0)); const want = ank.clone().sub(hand);
+      if (t < tC) { const u = (t - tJ) / (tC - tJ); jStart = jStart || j0.clone(); jake.root.position.lerpVectors(jStart, want, u); jake.root.position.y += Math.sin(u * PI) * 0.5; }
+      else jake.root.position.copy(want); }
+    mid.addVectors(mia.root.position, jake.root.position).multiplyScalar(0.5); mid.y += 0.9; fol.position.set(mid.x + 1.5, mid.y + 2.5, mid.z + 5); fol.target.position.copy(mid); camera.lookAt(mid.x, Math.max(1.4, mid.y), mid.z); ctx.focus(camera.position.distanceTo(mid));
+    snow.at(-0.4 * t + (t - 56) * 1.5); };
+};
+const PI = Math.PI;
+// C19 = shot 19 (66.3-68.5): "Past the rooftops. Past the clouds." From above: the two of them falling up at us, the night town shrinking, clouds rush past
+CLIPS5[19] = async (ctx) => {
+  const { THREE, CAST, camera, scene } = ctx, H = house(ctx, -6), { s5_jake: jake, s5_mia: mia, s5_mom: mom } = CAST; mom.root.visible = false; streetNight(ctx); scene.fog.far = 420;
+  const x0 = H.door + 0.6, z0 = H.fz + 3.0, MP = { Head: [-0.7, 0, 0], RightArm: [-2.8, 0, -0.2], LeftArm: [-2.5, 0, 0.35], LeftLeg: [0.25, 0, 0.08], RightLeg: [-0.25, 0, -0.1] };
+  mia.applyPose(MP); mia.setFace('terrified_tear'); jake.applyPose({ Head: [-0.7, 0, 0], RightArm: [-PI + 0.05, 0, 0], LeftArm: [-0.6, 0, 0.7], LeftLeg: [0.2, 0, 0.1] }); jake.setFace('terrified_tear');
+  // soft moonlit cloud puffs in a layer high above the town
+  const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
+  for (let i = 0; i < 26; i++) { const px = 30 + Math.random() * 68, py = 34 + Math.random() * 60, r = 18 + Math.random() * 26, g = x.createRadialGradient(px, py, 0, px, py, r); g.addColorStop(0, 'rgba(255,255,255,0.35)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); }
+  const ct = new THREE.CanvasTexture(c), cm = new THREE.SpriteMaterial({ map: ct, color: 0x5d6a86, transparent: true, depthWrite: false, fog: false, opacity: 0.8 });
+  for (let i = 0; i < 45; i++) { const s = new THREE.Sprite(cm); const sz = 14 + Math.random() * 18; s.scale.set(sz, sz * 0.7, 1); s.position.set(x0 + (Math.random() - 0.5) * 70, 42 + Math.random() * 14, z0 + (Math.random() - 0.5) * 70); scene.add(s); }
+  const tC = wt('clouds', 67), Y = (t) => 9 + 24 * (t - 66.3) + 6 * (t - 66.3) * (t - 66.3), ank = new THREE.Vector3(), hand = new THREE.Vector3();
+  const fol = new THREE.SpotLight(0xc8d6ff, 50, 20, 0.5, 0.8, 2); scene.add(fol, fol.target);
+  return (f, t) => { const y = Y(t); mia.place(x0, z0, 0.3, y); fol.position.set(x0 + 2, y + 5, z0 + 3); fol.target.position.set(x0, y, z0); mia.root.rotation.x = -0.25; mia.root.updateMatrixWorld(true); mia.p.LeftLeg.localToWorld(ank.set(0, -0.6, 0));
+    jake.place(0, 0, 0.1, 0); jake.root.updateMatrixWorld(true); jake.p.RightArm.localToWorld(hand.set(0, -0.64, 0)); jake.root.position.copy(ank.sub(hand));
+    const cy = y + 6.2 - (t - 66.3) * 0.6; camera.position.set(x0 + 1.4, cy, z0 + 2.6); camera.up.set(0, 1, 0); camera.lookAt(x0, y - 3.5, z0 - 0.5); camera.fov = 62; camera.updateProjectionMatrix();
+    ctx.focus(camera.position.distanceTo(mia.root.position) - 0.5); };
+};
+
+// ===== part 3 (68.5 - 141.1 s): the glass sky, the giant's room, Dad, PLEASE STOP, home, the ending =====
+// a white flash in front of the lens (hides the cut where we hit the glass)
+function flashPlane(ctx) { const { THREE, camera, scene } = ctx, m = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthTest: false, depthWrite: false, toneMapped: false });
+  const p = new THREE.Mesh(new THREE.PlaneGeometry(6, 6), m); p.position.set(0, 0, -0.3); p.renderOrder = 999; camera.add(p); scene.add(camera); return m; }
+// lie a character on the glass, face up; heading = which way the head points
+function lie(c, x, z, heading, y = 0.17) { c.root.rotation.order = 'YXZ'; c.root.position.set(x, y, z); c.root.rotation.set(-PI / 2, heading, 0); }
+// C20 = shot 20 (68.5-70.9): "And we hit something hard. It was glass." We slam onto the glass (white flash), they lie hurt on the frost
+CLIPS5[20] = async (ctx) => {
+  const { CAST, camera } = ctx, K = kit(ctx), S = SEC(ctx), jake = CAST.s5_jake, mia = CAST.s5_mia, fl = flashPlane(ctx), tH = wt('hit', 68.5);
+  const F = [[0, 'hurt'], [wt('glass', 70), 'gasp']], PJ = [[0, { Head: [0, 0, 0], LeftArm: [0, 0, 0.5], RightArm: [0, 0, -0.6], LeftLeg: [0, 0, 0.15] }], [wt('glass', 70), { Head: [0.55, 0, 0], LeftArm: [0, 0, 0.5], RightArm: [0, 0, -0.6], LeftLeg: [0, 0, 0.15] }]];
+  mia.applyPose({ Head: [0, 0.3, 0], LeftArm: [-0.4, 0, 0.6], RightArm: [0, 0, -0.4], RightLeg: [0.3, 0, -0.1] }); mia.setFace('cry_open');
+  const cam = K.path([[0.9, 3.6, 3.7], [0.75, 3.0, 3.1]], [[0.3, 0.1, 0.9], [0.3, 0.15, 0.9]]);
+  return (f, t) => { cam(S.u(t), 56); const d = Math.max(0, tH - t) * 6; lie(jake, -0.35, 1.45, 0.4, 0.17 + d); lie(mia, 0.95, 0.75, -0.5, 0.17 + d);
+    jake.applyPose(poseAt(PJ, t)); jake.setFace(faceAt(F, t)); fl.opacity = t < tH ? 0 : Math.max(0, 1 - (t - tH) / 0.45); };
+};
+const SIT = { Head: [-0.5, 0, 0], LeftArm: [0.55, 0, 0.25], RightArm: [0.55, 0, -0.25], LeftLeg: [-PI / 2, 0, 0.05], RightLeg: [-PI / 2, 0, -0.05] };
+// C21 = shot 21 (70.9-72.7): "The sky was made of glass." Low skim over the frost to the two of them sitting up, staring up
+CLIPS5[21] = async (ctx) => {
+  const { CAST } = ctx, K = kit(ctx), S = SEC(ctx), jake = CAST.s5_jake, mia = CAST.s5_mia;
+  jake.place(-0.25, 1.4, PI + 0.3, -0.6); mia.place(0.85, 1.05, PI - 0.3, -0.6); jake.applyPose(SIT); mia.applyPose({ ...SIT, Head: [-0.6, 0, 0] });
+  const FJ = [[0, 'awe_up'], [wt('glass', 71.5), 'gasp']], FA = [[0, 'surprised_o']];
+  const cam = K.path([[4.6, 0.6, 1.3], [3.6, 0.72, 1.3]], [[0.3, 0.6, 1.2], [0.3, 0.7, 1.2]]);
+  return (f, t) => { cam(S.u(t), 54); jake.setFace(faceAt(FJ, t)); mia.setFace(faceAt(FA, t)); };
+};
+// C22 = shot 22 (72.7-75.8): "on the other side, there was a bedroom. A giant one." Behind them, rise and tilt up to his room through the glass
+CLIPS5[22] = async (ctx) => {
+  const { THREE, CAST, camera } = ctx, jake = CAST.s5_jake, mia = CAST.s5_mia, S = SEC(ctx);
+  const FJ = [[0, 'awe_up'], [wt('giant', 74.5), 'terrified_tear']], FA = [[0, 'awe_up'], [wt('giant', 74.5), 'gasp']];
+  const C0 = new THREE.Vector3(0.75, 1.05, 4.0), C1 = new THREE.Vector3(1.0, 1.55, 6.3), dA = new THREE.Vector3(0.4, 1.25, 1.3).sub(C0).normalize(), dB = new THREE.Vector3(0.45, 6.0, -16).sub(C1).normalize();
+  return (f, t) => { const u = S.u(t); camera.position.lerpVectors(C0, C1, u); camera.lookAt(camera.position.clone().add(aimLerp(THREE, dA, dB, u))); camera.fov = 58 + 6 * u; camera.updateProjectionMatrix();
+    ctx.focus(u < 0.4 ? 3.2 : 5.2); jake.setFace(faceAt(FJ, t)); mia.setFace(faceAt(FA, t)); };
+};
+// ---- the giant's bedroom (normal scale: the globes are snow globes, he is a kid) ----
+function shelfGlobes(R) { return R.g.children.filter(o => o.isGroup && o.children.length > 3 && o.position.z < -2.3 && o.position.z > -3.0); }
+function swapGlobe(ctx, R, x, row, opts) { const y = 0.985 + row * 0.62; let best = null;
+  for (const o of shelfGlobes(R)) if (o.visible && Math.abs(o.position.y - y) < 0.04 && (!best || Math.abs(o.position.x - x) < Math.abs(best.position.x - x))) best = o;
+  best.visible = false; if (!opts) return best; const n = ctx.globe(7, opts); n.position.copy(best.position); n.rotation.copy(best.rotation); n.scale.copy(best.scale); R.g.add(n); return n; }
+// C23 = shots 23-24 (75.8-83.3): one long steady dolly along his shelves: hundreds of towns, then cracked ones, then empty ones
+CLIPS5[23] = async (ctx) => {
+  const { THREE } = ctx, K = kit(ctx), S = SEC(ctx), R = globalThis.BEDR; R.kid.root.visible = false; R.held.visible = false;
+  const x0 = -2.5, x1 = 1.7, at = (tt) => x0 + (x1 - x0) * S.u(tt) + 0.35;
+  for (const r of [1, 2]) { swapGlobe(ctx, R, at(wt('cracked')), r, { cracked: true }); swapGlobe(ctx, R, at(wt('empty', 82)), r, { empty: true }); }
+  const sh = new THREE.SpotLight(0xffd8b0, 14, 6, 0.9, 0.8, 2); sh.position.set(0.0, 3.2, -0.6); sh.target.position.set(0, 1.7, -2.7); ctx.scene.add(sh, sh.target);
+  const cam = K.path([[x0, 1.95, -1.55], [x1, 1.82, -1.6]], [[x0 + 0.35, 1.8, -2.7], [x1 + 0.35, 1.75, -2.7]]);
+  return (f, t) => { cam(S.u(t), 56); };
+};
+// C25 = shot 25 (83.3-88.2): low angle up at the giant kid holding our town; "Shaking it. And smiling."
+CLIPS5[25] = async (ctx) => {
+  const K = kit(ctx), S = SEC(ctx), R = globalThis.BEDR, kid = R.kid, h0 = R.held.position.clone(), tS = wt('shaking'), tE = wt('smiling') - 0.1;
+  const base = { Torso: [0.05, 0, 0], Head: [0.12, -0.15, 0], LeftArm: [-1.05, 0, -0.18], RightArm: [-1.05, 0, 0.18] }, F = [[0, 'smirk'], [wt('smiling'), 'creepy_in']];
+  const cam = K.path([[1.7, 0.75, 1.7], [1.15, 0.85, 0.95]], [[-0.45, 1.55, -1.05], [-0.48, 1.5, -1.1]]);
+  return (f, t) => { cam(S.u(t), 54); const s = t > tS && t < tE ? Math.sin((t - tS) * 2 * PI * 4.5) : 0;
+    R.held.position.set(h0.x + 0.05 * s, h0.y + 0.03 * Math.abs(s), h0.z); kid.applyPose({ ...base, LeftArm: [-1.05 - 0.06 * s, 0, -0.18], RightArm: [-1.05 - 0.06 * s, 0, 0.18], Torso: [0.05, 0, 0.03 * s] }); kid.setFace(faceAt(F, t)); };
+};
+// ---- the eye at the glass ----
+// C26 = shot 26 (88.2-92.6): "Then he stopped. And a huge eye came right up to the glass. Looking for us." (option B: one huge eye)
+CLIPS5[26] = async (ctx) => {
+  const { CAST } = ctx, K = kit(ctx), S = SEC(ctx), E = globalThis.EYEP, jake = CAST.s5_jake, mia = CAST.s5_mia, tE = wt('eye', 89), tG = wt('glass', 90.5), tL = wt('looking', 91);
+  const FJ = [[0, 'squint'], [tE, 'terrified_tear']], FA = [[0, 'side_glance'], [tE, 'gasp']];
+  const cam = K.path([[1.3, 1.9, 6.6], [1.05, 1.82, 5.7]], [[0.1, 3.8, -8], [0.1, 3.7, -8]]);
+  return (f, t) => { cam(S.u(t), 62, 6.0); const k = Math.min(1, Math.max(0, (t - ctx.CLIP.t0) / (tG - ctx.CLIP.t0)));
+    E.giant.root.position.set(E.base.x - Math.max(0, t - tL) * 0.9, E.base.y, E.base.z - 30 * (1 - k)); jake.setFace(faceAt(FJ, t)); mia.setFace(faceAt(FA, t)); };
+};
+// C31 = shot 31 (108.1-112.2): "But the eye was already on Mia." From the side: Mia small below, the eye right on her; push in
+CLIPS5[31] = async (ctx) => {
+  const { CAST } = ctx, K = kit(ctx), S = SEC(ctx), E = globalThis.EYEP, jake = CAST.s5_jake, mia = CAST.s5_mia;
+  E.giant.root.position.set(E.base.x + 0.2, E.base.y - 2.2, E.base.z); jake.setFace('terrified_tear');
+  const F = [[0, 'gasp'], [wt('only', 110.5), 'frown']];
+  const cam = K.path([[0.95, 1.75, 4.9], [0.75, 1.65, 3.6]], [[0.45, 2.7, -5], [0.45, 2.6, -5]]);
+  return (f, t) => { cam(S.u(t), 60, S.u(t) < 0.5 ? 4.2 : 3.0); mia.setFace(faceAt(F, t)); };
+};
+// C32 = shot 32 (112.2-118.8): over Mia's shoulder: she breathes on the glass and wipes PLEASE STOP into the fog, letter by letter
+CLIPS5[32] = async (ctx) => {
+  const { THREE, CAST } = ctx, K = kit(ctx), S = SEC(ctx), E = globalThis.EYEP, jake = CAST.s5_jake, mia = CAST.s5_mia; jake.root.visible = false;
+  E.giant.root.position.set(E.base.x - 0.55, E.base.y - 3.9, E.base.z);
+  mia.place(-0.2, -1.0, PI); const tB = wt('breathed'), tW0 = wt('wrote', 115), tW1 = wt('please', 117) - 0.25;
+  const W = 512, Hh = 384, c = document.createElement('canvas'); c.width = W; c.height = Hh; const x = c.getContext('2d'), tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  const fog = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.9), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false })); fog.position.set(0.42, 1.72, -1.555); ctx.scene.add(fog);
+  const lines = [['PLEASE', 140], ['STOP', 235]]; x.font = '900 74px Arial Black, Arial, sans-serif'; x.textBaseline = 'middle';
+  const chars = []; for (const [w, y] of lines) { let cx = W / 2 - x.measureText(w).width / 2; for (const ch of w) { const cw = x.measureText(ch).width; chars.push({ ch, x: cx, y, w: cw }); cx += cw + 4; } }
+  let last = -1;
+  const draw = (fogA, p) => { const key = Math.round(fogA * 50) * 1000 + Math.round(p * 20); if (key === last) return; last = key; x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, W, Hh);
+    const g = x.createRadialGradient(W / 2, Hh / 2, 20, W / 2, Hh / 2, 250); g.addColorStop(0, `rgba(226,236,248,${0.72 * fogA})`); g.addColorStop(0.7, `rgba(226,236,248,${0.5 * fogA})`); g.addColorStop(1, 'rgba(226,236,248,0)'); x.fillStyle = g; x.fillRect(0, 0, W, Hh);
+    for (let i = 0; i < 260; i++) { const px = (i * 97.3) % W, py = (i * 57.1) % Hh; x.fillStyle = `rgba(255,255,255,${0.25 * fogA})`; x.beginPath(); x.arc(px, py, 1.2 + (i % 3), 0, 7); x.fill(); }   // tiny droplets
+    x.globalCompositeOperation = 'destination-out'; x.fillStyle = 'rgba(0,0,0,0.92)';
+    chars.forEach((o, i) => { const k = Math.min(1, Math.max(0, p - i)); if (k <= 0) return; x.save(); x.beginPath(); x.rect(o.x - 4, o.y - 50, (o.w + 8) * k, 100); x.clip(); x.fillText(o.ch, o.x, o.y);
+      x.fillRect(o.x + o.w * 0.4, o.y + 30, 5, 10 + (i % 3) * 9); x.restore(); });                      // a drip under some letters
+    x.globalCompositeOperation = 'source-over'; tex.needsUpdate = true; };
+  const P = [[0, { Head: [-0.15, 0, 0], RightArm: [-0.3, 0, -0.1], LeftArm: [0, 0, 0.1] }], [tB, { Head: [0.05, 0, 0], Torso: [0.12, 0, 0], RightArm: [-0.3, 0, -0.1], LeftArm: [-0.6, 0, 0.3] }],
+    [tW0 - 0.3, { Head: [0.05, 0, 0], Torso: [0.08, 0, 0], RightArm: [-1.55, 0, -0.35], LeftArm: [-0.6, 0, 0.3] }]];
+  const F = [[0, 'frown'], [tB, 'content'], [tW0, 'frown']];
+  const cam = K.path([[-0.85, 2.1, 1.05], [-0.72, 2.0, 0.55]], [[0.35, 1.55, -1.6], [0.38, 1.6, -1.6]]);
+  return (f, t) => { cam(S.u(t), 54, 1.55); const fa = Math.min(1, Math.max(0, (t - tB) / 0.6)), p = Math.max(0, (t - tW0) / (tW1 - tW0)) * chars.length; draw(fa, p);
+    const pose = poseAt(P, t); if (t > tW0 && p < chars.length) { const o = chars[Math.min(chars.length - 1, Math.floor(p))]; pose.RightArm = [-1.75 + (o.y - 190) / 427 * 1.1, 0, -0.15 - (o.x + o.w / 2 - W / 2) / 427 * 0.9]; }
+    mia.applyPose(pose); mia.setFace(faceAt(F, t)); };
+};
+// ---- Dad on the glass ----
+function dadScene(ctx) { const c = ctx.CAST; return { jake: c.s5_jake, dad: c.s5_dad_lost }; }
+// C27 = shot 27 (92.6-95.4): "That's when I heard someone whisper my name. It was Dad." Jake turns; steady pan from him to Dad curled on the glass
+CLIPS5[27] = async (ctx) => {
+  const { THREE, camera } = ctx, S = SEC(ctx), { jake, dad } = dadScene(ctx), tW = wt('whisper'), tD = wt('dad', 94.5);
+  const mia = await ctx.cast('s5_mia', -1.65, 1.75, PI - 0.6, 'gasp', { ...ctx.CLIPS.idle(0.6), Head: [-0.1, 0, 0] });
+  const FJ = [[0, 'side_glance'], [tW, 'surprised_o'], [tD, 'sad_tear']], FD = [[0, 'shivering'], [wt('name', 93.8), 'sad_tear']];
+  const C0 = new THREE.Vector3(-0.15, 1.5, 3.5), C1 = new THREE.Vector3(1.5, 2.3, 3.6), dA = new THREE.Vector3(-0.9, 1.2, 1.1).sub(C0).normalize(), dB = new THREE.Vector3(0.2, 0.6, -0.4).sub(C1).normalize();
+  return (f, t) => { const u = S.u(t); camera.position.lerpVectors(C0, C1, u); camera.lookAt(camera.position.clone().add(aimLerp(THREE, dA, dB, u))); camera.fov = 56; camera.updateProjectionMatrix(); ctx.focus(u < 0.5 ? 2.7 : 3.6);
+    const k = Math.min(1, Math.max(0, (t - tW) / 0.4)); jake.root.rotation.y = 0.6 + (PI - 1.2) * k; jake.setFace(faceAt(FJ, t)); dad.setFace(faceAt(FD, t)); };
+};
+// C28 = shot 28 (95.4-101.0): a slow steady arc round Dad: two years on the glass, writing in the frost
+CLIPS5[28] = async (ctx) => {
+  const K = kit(ctx), S = SEC(ctx), { jake, dad } = dadScene(ctx); jake.place(-0.5, 1.0, PI - 0.6); jake.setFace('sad_tear');
+  const cx = 0.35, cz = -0.4, pts = [1.35, 0.75, 0.15].map(a => [cx + Math.sin(a) * 3.3, 2.0, cz + Math.cos(a) * 3.3]), F = [[0, 'sad_tear'], [wt('help', 100.5), 'hurt']];
+  const cam = K.path(pts, [[cx, 0.55, cz], [cx, 0.55, cz], [cx, 0.55, cz]]);
+  return (f, t) => { cam(S.u(t), 54); dad.setFace(faceAt(F, t)); };
+};
+// C29 = shot 29 (101.0-103.8): "Warnings. Don't look up. Don't let him see you." Steady track down over the words scraped in the frost
+CLIPS5[29] = async (ctx) => {
+  const K = kit(ctx), S = SEC(ctx), G = globalThis.GLASS;
+  G.frostWords(["DON'T LOOK UP"], 550, 380, 52); G.frostWords(["DON'T LET", 'HIM SEE YOU'], 550, 520, 52); G.frostT.needsUpdate = true;
+  const X = 550 / 2048 * 12 - 6, Z = (py) => py / 2048 * 12 - 6;
+  const cam = K.path([[X, 3.3, Z(380) + 2.0], [X, 3.3, Z(585) + 2.0]], [[X, 0, Z(380)], [X, 0, Z(585)]]);
+  return (f, t) => { cam(S.u(t), 50); };
+};
+// C30 = shot 30 (103.8-108.1): two-shot, Jake bent close to Dad: "He keeps the ones he sees... that's what the empty houses are."
+CLIPS5[30] = async (ctx) => {
+  const K = kit(ctx), S = SEC(ctx), { jake, dad } = dadScene(ctx);
+  jake.place(-0.3, 0.45, 2.55); jake.applyPose({ Torso: [0.25, 0, 0], Head: [0.2, 0, 0], LeftArm: [-0.5, 0, 0.1], RightArm: [-0.3, 0, -0.1] });
+  const FJ = [[0, 'squint'], [wt('keeps'), 'gasp'], [wt('empty', 106.5), 'terrified_tear']], FD = [[0, 'hurt'], [wt('whispered'), 'sad_tear']];
+  const cam = K.path([[2.7, 1.75, 2.5], [2.3, 1.65, 2.0]], [[0.0, 0.8, 0.1], [0.02, 0.8, 0.1]]);
+  return (f, t) => { cam(S.u(t), 54); jake.setFace(faceAt(FJ, t)); dad.setFace(faceAt(FD, t)); };
+};
+// C33 = shot 33 (118.8-125.1): he reads it, his smile gets wider; he turns and puts our world back on his shelf, next to the cracked ones
+CLIPS5[33] = async (ctx) => {
+  const { THREE } = ctx, K = kit(ctx), S = SEC(ctx), R = globalThis.BEDR, kid = R.kid, held = R.held;
+  const slot = swapGlobe(ctx, R, -0.61, 0, null); swapGlobe(ctx, R, -1.11, 0, { cracked: true }); swapGlobe(ctx, R, -0.11, 0, { cracked: true });
+  const P0 = kid.root.position.clone(), y0 = 0.45, P1 = new THREE.Vector3(slot.position.x - 0.45, P0.y, slot.position.z + 0.7), tT0 = wt('put', 121.5), tT1 = wt('shelf', 122.5), hy = held.position.y;
+  const F = [[0, 'squint'], [wt('wider'), 'creepy_in']];
+  const PS = [[0, { Head: [0.4, -0.1, 0], LeftArm: [-1.05, 0, -0.18], RightArm: [-1.05, 0, 0.18] }], [wt('wider'), { Head: [0.15, -0.25, 0], LeftArm: [-1.05, 0, -0.18], RightArm: [-1.05, 0, 0.18] }],
+    [tT1, { Head: [0.25, -0.3, 0], LeftArm: [-1.25, 0, -0.5], RightArm: [-1.25, 0, -0.3] }], [tT1 + 0.6, { Head: [0.15, 0, 0], LeftArm: [-0.1, 0, -0.05], RightArm: [-0.1, 0, 0.05] }]];
+  const cam = K.path([[1.9, 1.55, 0.7], [2.75, 1.85, 2.05]], [[-0.55, 1.35, -1.4], [-0.6, 1.15, -2.2]]);
+  return (f, t) => { cam(S.u(t), 54); const k = Math.min(1, Math.max(0, (t - tT0) / (tT1 - tT0))), yaw = y0 + (PI - y0) * k;
+    kid.root.position.lerpVectors(P0, P1, k); kid.root.rotation.y = yaw; kid.applyPose(poseAt(PS, t)); kid.setFace(faceAt(F, t));
+    const carry = new THREE.Vector3(kid.root.position.x + Math.sin(yaw) * 0.62, hy, kid.root.position.z + Math.cos(yaw) * 0.62); held.position.lerpVectors(carry, slot.position, k * k);
+    held.rotation.y = 0.45 + yaw; };
+};
+// C34 = shot 34 (125.1-128.9): "The shake stopped. Dad came home." The four of them in one hug in our living room; warm steady arc
+CLIPS5[34] = async (ctx) => {
+  const { CAST, CLIPS } = ctx, K = kit(ctx), S = SEC(ctx), { s5_jake: jake, s5_mia: mia, s5_mom: mom } = CAST;
+  const dad = await ctx.cast('s5_dad', 0.85, 0.15, PI, 'laugh', CLIPS.idle(0.3));
+  const st = (c, x, yaw, L, R) => { c.place(x, 0.15, yaw, 0); c.applyPose({ ...CLIPS.idle(0.3), LeftArm: [-0.15, 0, L], RightArm: [-0.15, 0, R] }); };
+  st(mom, -0.55, PI + 0.15, 0.1, -0.4); st(mia, 0.15, PI + 0.12, 0.25, -0.45); st(jake, 1.55, PI - 0.12, 0.45, -0.25); dad.applyPose({ ...CLIPS.idle(0.3), LeftArm: [-0.15, 0, 0.5], RightArm: [-0.15, 0, -0.5] });
+  const FA = [[0, 'content'], [wt('came', 126), 'laugh'], [wt('normal'), 'smile_open']], FJ = [[0, 'sad_tear'], [wt('home', 126.3), 'laugh'], [wt('normal'), 'content']];
+  mom.setFace('smile_open'); dad.setFace('laugh');
+  const cam = K.path([[-3.6, 2.0, 0.1], [-2.7, 1.95, -1.3], [-1.2, 1.95, -2.0]], [[0.55, 1.0, 0.15], [0.55, 1.0, 0.15], [0.55, 1.0, 0.15]]);
+  return (f, t) => { cam(S.u(t), 62); mia.setFace(faceAt(FA, t)); jake.setFace(faceAt(FJ, t)); };
+};
+// C35 = shot 35 (128.9-132.6): that night Mia picks up her globe to shake it... and stops
+CLIPS5[35] = async (ctx) => {
+  const K = kit(ctx), S = SEC(ctx), mia = ctx.CAST.s5_mia, fav = globalThis.MIAR.fav, g0 = fav.position.clone(); miaNight(ctx);
+  const tP = wt('picked'), tS = wt('shake', 131), tX = wt('stopped', 132), F = [[0, 'content'], [tP, 'smile_open'], [tX, 'surprised_o']];
+  const cam = K.path([[1.45, 2.1, 1.35], [1.0, 2.0, 0.7]], [[-0.05, 1.25, -0.8], [-0.05, 1.25, -0.8]]);
+  return (f, t) => { cam(S.u(t), 56); const k = Math.min(1, Math.max(0, (t - tP) / 0.8)), s = t > tS && t < tX ? Math.sin((t - tS) * 2 * PI * 3.2) : 0, a = -0.75 - 0.6 * k - 0.07 * s;
+    fav.position.set(g0.x, g0.y - 0.18 + 0.2 * k + 0.04 * s, g0.z); mia.applyPose({ Head: [t > tX ? 0.35 : 0.1, 0, 0], LeftArm: [a * 0.8, 0, -0.2], RightArm: [a * 0.8, 0, 0.2] }); mia.setFace(faceAt(F, t)); };
+};
+// C36 = shot 36 (132.6-137.9): her globe, a steady push in until the tiny frost letters read: PLEASE STOP
+CLIPS5[36] = async (ctx) => {
+  const K = kit(ctx), S = SEC(ctx);
+  const cam = K.path([[0.0, 1.1, 4.4], [0.0, 1.35, 3.25]], [[0.0, 0.85, 0.0], [0.0, 1.3, 1.2]]);
+  return (f, t) => { cam(S.u(t), 46); };
+};
+// C37 = shot 37 (137.9-141.1): the approved crane up from the kids to the crack in the glass sky; on "shake" it starts again. Cut on "again".
+CLIPS5[37] = async (ctx) => {
+  const { THREE, CAST, camera } = ctx, K = kit(ctx), S = SEC(ctx), P = globalThis.SKYP, tS = wt('shake', 140);
+  const FJ = [[0, 'terrified_tear']], FA = [[0, 'awe_up'], [tS, 'gasp']], snow = K.flakes(7000, [-16, 4, 0, 14, -12, 2], 0.05);
+  const dA = P.T0.clone().sub(P.CAM0).normalize(), dB = P.T_END.clone().sub(P.CAM_END).normalize();
+  return (f, t) => { const u = S.u(t); camera.position.lerpVectors(P.CAM0, P.CAM_END, u); camera.lookAt(camera.position.clone().add(aimLerp(THREE, dA, dB, u))); camera.fov = 64 + 4 * u; camera.updateProjectionMatrix();
+    ctx.focus(u < 0.3 ? 2.0 : 30); const a = Math.min(1, Math.max(0, (t - tS) / 0.2)); shakeCam(camera, a, t); CAST.s5_jake.setFace(faceAt(FJ, t)); CAST.s5_mia.setFace(faceAt(FA, t)); snow.at(-0.9 * t + a * (t - tS) * 3); };
 };

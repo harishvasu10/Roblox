@@ -20,10 +20,15 @@ import { realSnow, dustSnow, grabBar, frontDoor, interiorDoor, firTree } from '.
 const PI = Math.PI, q = new URLSearchParams(location.search), scale = parseFloat(q.get('scale') || '1'), N5 = +(q.get('n') || 1);
 globalThis.TEXRES = '2k';
 // clip -> place (one place built per page load) and its time span in the voice (seconds)
-const PLAN = { 1: ['street', 0.0, 3.8], 2: ['street', 3.8, 7.0], 3: ['street', 7.0, 11.0], 4: ['street', 11.0, 13.4], 5: ['street', 13.4, 18.3], 6: ['street', 18.3, 23.8],
-  7: ['living', 23.8, 27.0], 8: ['mia', 27.0, 30.2], 9: ['mia', 30.2, 32.5], 10: ['globe', 32.5, 36.0], 11: ['mia', 36.0, 41.3], 12: ['mia', 41.3, 43.8] };
+const PLAN = { 1: ['sky', 0.0, 2.5], 101: ['street', 2.5, 3.8], 2: ['street', 3.8, 7.0], 3: ['street', 7.0, 11.0], 4: ['street', 11.0, 13.4], 5: ['street', 13.4, 18.3], 6: ['street', 18.3, 23.8],
+  7: ['living', 23.8, 27.0], 8: ['mia', 27.0, 30.2], 9: ['mia', 30.2, 32.5], 10: ['globe', 32.5, 36.0], 11: ['mia', 36.0, 41.3], 12: ['mia', 41.3, 43.8],
+  // part 2+3 (shot plan shots 13-37)
+  13: ['street', 43.8, 47.7], 14: ['street', 47.7, 53.2], 15: ['street', 53.2, 56.1], 16: ['street', 56.1, 59.9], 17: ['street', 59.9, 62.9], 18: ['street', 62.9, 66.3], 19: ['street', 66.3, 68.5],
+  20: ['glass', 68.5, 70.9], 21: ['glass', 70.9, 72.7], 22: ['glass', 72.7, 75.8], 23: ['bedroom', 75.8, 83.3], 25: ['bedroom', 83.3, 88.2], 26: ['eye', 88.2, 92.6],
+  27: ['glass', 92.6, 95.4], 28: ['glass', 95.4, 101.0], 29: ['glass', 101.0, 103.8], 30: ['glass', 103.8, 108.1], 31: ['eye', 108.1, 112.2], 32: ['eye', 112.2, 118.8],
+  33: ['bedroom', 118.8, 125.1], 34: ['living', 125.1, 128.9], 35: ['mia', 128.9, 132.6], 36: ['globe', 132.6, 137.9], 37: ['sky', 137.9, 141.1] };
 const [SHOT, T0C, T1C] = PLAN[N5]; globalThis.CLIP = { n: N5, t0: T0C, t1: T1C, frames: Math.round((T1C - T0C) * 30) };
-const VARIANT = { 10: 'inside' }[N5] || '';
+const VARIANT = { 10: 'inside', 20: 'room', 21: 'room', 22: 'room', 27: 'dad', 28: 'dad', 29: 'dad', 30: 'dad', 26: 'eye', 31: 'eye', 32: 'eye', 36: 'stop' }[N5] || '';
 let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
 renderer.setSize(W * scale, H * scale); renderer.setPixelRatio(1);
@@ -136,9 +141,10 @@ async function buildStreet() {
       for (let i = 0; i < 9; i++) box(hg, [0.04, 0.85, 0.04], [dx + sx * 1.6, 0.75, fz + 0.2 + i * 0.18], picket); }
     for (let i = 0; i < 3; i++) rbox(hg, [1.4, 0.12, 0.35], [dx, 0.06 + i * 0.1, fz + 2.0 + (2 - i) * 0.3], snowM, 0.03);
     // (no wreath: Harish said the rings looked unreal) a black porch wall lantern beside the door, lit, and brass house numbers
-    { const lm = std(0x1a1a1c, 0.5, { metalness: 0.6 }); box(hg, [0.12, 0.2, 0.05], [dx + 0.85, 2.0, fz + 0.03], lm); rbox(hg, [0.2, 0.32, 0.2], [dx + 0.85, 2.05, fz + 0.16], std(0xfff0d0, 0.2, { emissive: 0xffd9a0, emissiveIntensity: 1.2, transparent: true, opacity: 0.9 }), 0.02);
-      rbox(hg, [0.24, 0.05, 0.24], [dx + 0.85, 2.23, fz + 0.16], lm, 0.015); rbox(hg, [0.22, 0.04, 0.22], [dx + 0.85, 1.88, fz + 0.16], lm, 0.015);
-      const lp = new THREE.PointLight(0xffcf90, 2.2, 4, 2); lp.position.set(dx + 0.85, 2.0, fz + 0.5); hg.add(lp);
+    { const lm = std(0x1a1a1c, 0.5, { metalness: 0.6 }); const LY = 0.45;   /* Harish 15:51: lantern a little higher, so the light no longer sits at Jake's face */
+      box(hg, [0.12, 0.2, 0.05], [dx + 0.85, 2.0 + LY, fz + 0.03], lm); rbox(hg, [0.2, 0.32, 0.2], [dx + 0.85, 2.05 + LY, fz + 0.16], std(0xfff0d0, 0.2, { emissive: 0xffd9a0, emissiveIntensity: 1.2, transparent: true, opacity: 0.9 }), 0.02);
+      rbox(hg, [0.24, 0.05, 0.24], [dx + 0.85, 2.23 + LY, fz + 0.16], lm, 0.015); rbox(hg, [0.22, 0.04, 0.22], [dx + 0.85, 1.88 + LY, fz + 0.16], lm, 0.015);
+      const lp = new THREE.PointLight(0xffcf90, 2.2, 4, 2); lp.position.set(dx + 0.85, 2.0 + LY, fz + 0.5); hg.add(lp);
       for (let i = 0; i < 2; i++) box(hg, [0.07, 0.11, 0.012], [dx - 0.78 + i * 0.09, 2.15, fz + 0.03], std(0xb8913a, 0.3, { metalness: 1 })); }
     // string lights hanging along the front eave (small crisp bulbs, no glow)
     // (string lights removed: Harish asked Short #6 to drop the Christmas decorations on the house sides)
@@ -427,12 +433,14 @@ const hemi = new THREE.HemisphereLight(0xbcd2ee, 0x8a8f99, 0.5); scene.add(hemi)
 let flakes = null;
 const CAM0 = new THREE.Vector3(-4.6, 1.15, -0.4), T0 = new THREE.Vector3(-6.3, 3.3, -8.5);       // sky shot: start = the kids
 const CAM_END = new THREE.Vector3(-5.3, 1.5, -2.0), CRACK = new THREE.Vector3(-6.2, 42, -11);      // end = straight up at the crack
-const T_END = new THREE.Vector3(-6.2, 30, -14.5);   // aim a bit below it: the crack sits in the TOP CENTRE, roof edges framing the bottom
+const T_END = new THREE.Vector3(-6.2, 30, -14.5);
+globalThis.SKYP = { CAM0, T0, CAM_END, T_END, CRACK };   // aim a bit below it: the crack sits in the TOP CENTRE, roof edges framing the bottom
 if (SHOT === 'street' || SHOT === 'sky') {
   const s = await sky('kloofendal_48d_partly_cloudy_puresky_4k.hdr'); scene.background = s; scene.environment = pmrem.fromEquirectangular(s).texture; scene.backgroundIntensity = 0.9; scene.environmentIntensity = 0.6;
   sun.intensity = 3.2; sun.color.setHex(0xffd6a8); hemi.intensity = 0.35;
   scene.fog = new THREE.Fog(0xbfd0e2, 120, 480); renderer.toneMappingExposure = 0.9;
-  sun.position.set(45, 30, 70);   // low warm sun from the street side: our (south-row) house fronts are sunlit like SensBlox, not backlit sun.target.position.set(0, 0, 0); const sc = sun.shadow.camera; sc.left = sc.bottom = -45; sc.right = sc.top = 45; sc.far = 200;
+  sun.position.set(45, 30, 70);   /* low warm sun from the street side: our (south-row) house fronts are sunlit like SensBlox, not backlit */
+  sun.target.position.set(0, 0, 0); { const sc = sun.shadow.camera; sc.left = sc.bottom = -45; sc.right = sc.top = 45; sc.far = 200; } sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02;   /* (the old // comment had swallowed this line: shadows only reached 5 m) */
   await buildStreet();
   if (SHOT === 'street') {
     await cast('s5_jake', -5.9, -5.0, 0.3, 'awe_up', { ...CLIPS.idle(0.3), Head: [-0.35, 0.1, 0] }, 0.2);
@@ -516,7 +524,7 @@ if (SHOT === 'street' || SHOT === 'sky') {
 } else if (SHOT === 'glass') {
   // Shots 21-33: WE are inside the giant kid's globe. The kids stand on the glass; through it, his bedroom is enormous.
   // ?v=room = the reveal (shelves of towns, him holding our globe), ?v=dad = Dad curled on the glass, his frost warnings round him.
-  const V = q.get('v') || 'room', S = 40;
+  const V = VARIANT || q.get('v') || 'room', S = 40;
   scene.background = new THREE.Color(0x1a1410);
   const ev = await sky('evening_road_01_1k.hdr'); scene.environment = pmrem.fromEquirectangular(ev).texture; scene.environmentIntensity = 0.35;
   renderer.toneMappingExposure = 1.2; hemi.color.setHex(0xffe2c0); hemi.groundColor.setHex(0x3a2e24); hemi.intensity = 0.5;
@@ -557,8 +565,9 @@ if (SHOT === 'street' || SHOT === 'sky') {
     for (let i = 0; i < 420000; i++) { const x0 = (rnd() * 2048) | 0, y0 = (rnd() * 2048) | 0; if (md[(y0 * 2048 + x0) * 4] < 128) continue;
       const a = rnd() * PI, L = 1.5 + rnd() * 3.5; fx.strokeStyle = `rgba(238,247,255,${0.45 + rnd() * 0.5})`; fx.lineWidth = 1.2 + rnd() * 1.4;
       fx.beginPath(); fx.moveTo(x0 - Math.cos(a) * L, y0 - Math.sin(a) * L); fx.lineTo(x0 + Math.cos(a) * L, y0 + Math.sin(a) * L); fx.stroke(); } };
+  globalThis.GLASS = { frostWords, fx, frostC, S, W, kid, HG };
   if (V === 'dad') { frostWords(["DON'T LOOK UP"], 1000, 760, 120); frostWords(["DON'T LET", 'HIM SEE YOU'], 1100, 1170, 150); frostWords(["DON'T LOOK UP"], 700, 1560, 80); frostWords(["DON'T LOOK UP"], 1400, 1720, 70); }
-  const frostT = new THREE.CanvasTexture(frostC); frostT.colorSpace = THREE.SRGBColorSpace; frostT.anisotropy = 8;
+  const frostT = new THREE.CanvasTexture(frostC); frostT.colorSpace = THREE.SRGBColorSpace; frostT.anisotropy = 8; globalThis.GLASS.frostT = frostT;
   const floorM = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.18, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.08, map: frostT, transparent: true, opacity: 1, depthWrite: false, envMapIntensity: 1.5 });
   add(scene, new THREE.PlaneGeometry(12, 12), floorM, [0, 0, 0], [-PI / 2, 0, 0], { cast: false, receive: true });
   // the curved glass wall around us: a fresnel sheen (edges bright, centre clear) + long highlights
@@ -570,7 +579,7 @@ if (SHOT === 'street' || SHOT === 'sky') {
   for (const [r, tilt, yaw] of [[GR * 0.97, 1.0, 0.5], [GR * 0.95, 1.2, -0.3]]) { const arc = new THREE.Mesh(new THREE.TorusGeometry(r, 0.03, 6, 120, PI * 0.35), glint); arc.rotation.set(tilt, yaw, 0.4); arc.position.copy(shell.position); scene.add(arc); }
   // light on the kids from his room + a cool fill from below (the snow inside our globe)
   const kk = new THREE.SpotLight(0xffd2a0, 30, 12, 0.6, 0.8, 2); kk.position.set(-1.5, 4, -3); kk.castShadow = true; kk.shadow.mapSize.set(2048, 2048); kk.shadow.bias = -0.0006; scene.add(kk, kk.target);
-  const fill = new THREE.SpotLight(0xb8ccff, 10, 10, 0.8, 0.8, 2); fill.position.set(2, 3.5, 3); scene.add(fill, fill.target);
+  const fill = new THREE.SpotLight(0xb8ccff, 10, 10, 0.8, 0.8, 2); fill.position.set(2, 3.5, 3); scene.add(fill, fill.target); Object.assign(globalThis.GLASS, { kk, fill });
   if (V === 'room') {
     // look out past the kids at him and his shelves of towns (we are the globe in his hands, so look back toward his face and the shelf)
     await cast('s5_jake', -0.05, 1.2, PI + 0.35, 'terrified_tear', { ...CLIPS.idle(0.3), Head: [-0.3, 0, 0] });
@@ -672,7 +681,7 @@ if (SHOT === 'street' || SHOT === 'sky') {
 } else if (SHOT === 'eye') {
   // Shot 26 (Harish 12:02 UTC: make BOTH looks): ?eye=face = the giant's whole face pressed to the glass,
   // ?eye=eye = one huge eye filling the glass. The kids stand on the frosted glass, seen over their shoulders.
-  const EYE = q.get('eye') || 'face';
+  const EYE = VARIANT || q.get('eye') || 'face';
   scene.background = new THREE.Color(0x24170f);
   const ev = await sky('evening_road_01_1k.hdr'); scene.environment = pmrem.fromEquirectangular(ev).texture; scene.environmentIntensity = 0.35;
   renderer.toneMappingExposure = 1.15; hemi.color.setHex(0xffe0c0); hemi.groundColor.setHex(0x30261e); hemi.intensity = 0.35;
@@ -705,6 +714,7 @@ if (SHOT === 'street' || SHOT === 'sky') {
   const eyeOff = EYE === 'eye' ? new THREE.Vector3(-0.087 * K * 0.95, 0.03 * K, 0) : new THREE.Vector3(0, 0, 0);
   const want = EYE === 'face' ? new THREE.Vector3(0.2, 6.2, -9) : new THREE.Vector3(0.3, 5.6, -7.5);
   giant.place(want.x - fw.x - eyeOff.x, want.z - fw.z, 0, want.y - fw.y - eyeOff.y);
+  globalThis.EYEP = { giant, want, base: giant.root.position.clone(), pane, sheen, frostT };
   // warm lamp on his face from his room + cold light through the glass on the kids
   const keyG = new THREE.SpotLight(0xffc890, 900, 80, 0.6, 0.6, 2); keyG.position.set(-14, 22, -2); keyG.target.position.copy(want); scene.add(keyG, keyG.target);
   const coolK = new THREE.SpotLight(0xb0c8ff, 40, 12, 0.6, 0.7, 2); coolK.position.set(1.5, 5, -1.2); coolK.target.position.set(0, 1, 0.4); coolK.castShadow = true; scene.add(coolK, coolK.target);
@@ -736,6 +746,7 @@ if (SHOT === 'street' || SHOT === 'sky') {
   const held = globe(5); held.scale.setScalar(1.05); held.rotation.y = 0.45;
   held.position.set(-0.55 + Math.sin(0.45) * 0.62, kh * 0.36, -1.25 + Math.cos(0.45) * 0.62); scene.add(held);
   dustMotes(scene, { count: 70, box: [-2.2, 1.0, 1.2, 3.2, -2.6, 0.2], color: 0xffd9a0, size: 0.007 }).update(1.3);
+  globalThis.BEDR = { ...R, kid, held, kh, key, rim };
   flakes = null;
   // outside the window: moonlit snowy yard, a fence and the neighbours' lit windows, falling snow
   add(scene, new THREE.PlaneGeometry(60, 60), std(0x9fb2d4, 0.9), [-34, 0.2, 0], [-PI / 2, 0, 0], { cast: false });
