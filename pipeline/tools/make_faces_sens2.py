@@ -15,7 +15,7 @@ import make_faces_googly as g
 INK, WHITE, TEAR, TONGUE, BLUSH = g.INK, g.WHITE, g.TEAR, g.TONGUE, g.BLUSH
 TEAR_EDGE = (60, 140, 210, 255)
 EY, GAP = g.EY, g.GAP
-RX, RY = g.R * 0.78, g.R
+RX, RY = g.R * 0.96, g.R * 0.92          # cast v3 (Harish 10:43): round eyes like SensBlox
 LW = 9                                    # thin brow/mouth line like theirs
 
 
@@ -33,6 +33,7 @@ class C(g.Cell):
 
     def eye(self, sx, look=(0, 0), pupil=15, ry=RY, rx=RX, lid=None):
         cx = 256 + sx * GAP
+        pupil = pupil * 0.8                # small dot pupils
         self.d.ellipse(self.box(cx - rx, EY - ry, cx + rx, EY + ry), fill=WHITE, outline=INK, width=g.s(g.OUTL))
         room_x, room_y = rx - g.OUTL - pupil - 3, ry - g.OUTL - pupil - 3
         px, py = cx + look[0] * room_x, EY + look[1] * room_y

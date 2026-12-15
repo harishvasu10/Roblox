@@ -23,9 +23,9 @@ const scene = new THREE.Scene(); scene.background = new THREE.Color(0x8fa9c4);
 scene.add(new THREE.HemisphereLight(0xdfeaff, 0x6a6258, 1.25));
 const key = new THREE.DirectionalLight(0xfff1dc, 2.6); key.position.set(-2.5, 4, 3); scene.add(key);
 const rim = new THREE.DirectionalLight(0xdfe8ff, 1.6); rim.position.set(2, 3, -3); scene.add(rim);
-await useSensFaces({ zoom: 1.35 });
+await useSensFaces({ zoom: 1.65 });
 const cache = {};
-for (const [n] of cells) if (!cache[n]) { const c = await loadCharacter(scene, n); matteDetail(c.root, { shade: 0.82 }); c.root.visible = false; cache[n] = c; }
+for (const [n] of cells) if (!cache[n]) { const c = await loadCharacter(scene, n); matteDetail(c.root, { shade: 0.82, plainSkin: true }); c.root.visible = false; cache[n] = c; }
 const cam = new THREE.PerspectiveCamera(22, CW / CH, 0.05, 50);
 const ov = document.createElement('canvas'); ov.width = Wd * scale; ov.height = Hd * scale; const g = ov.getContext('2d');
 function draw() {
@@ -49,7 +49,7 @@ function draw() {
     g.fillStyle = '#ffe600'; g.fillText(`${i + 1}. ${label}`, (col * CW + CW / 2) * scale, ((row + 1) * CH - 17) * scale); });
   g.fillStyle = '#111'; g.fillRect(0, (Hd - 90) * scale, Wd * scale, 90 * scale);
   g.fillStyle = '#fff'; g.font = `bold ${30 * scale}px sans-serif`;
-  g.fillText(part === 'hair' ? 'Cast v2: new sculpted hair for the whole family (front + back)' : 'Jake acting the SensBlox expressions (face changes on key words)', Wd * scale / 2, (Hd - 36) * scale);
+  g.fillText(part === 'hair' ? 'Cast v3: SensBlox tall heads + high hairline (front + back)' : 'Jake acting the SensBlox expressions (face changes on key words)', Wd * scale / 2, (Hd - 36) * scale);
   return ov.toDataURL('image/png');
 }
 window.captureFrame = () => draw(); window.TOTAL_FRAMES = 1; window.READY = true;

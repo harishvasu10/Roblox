@@ -28,8 +28,8 @@ const box = (g, s, p, mat, o) => add(g, new THREE.BoxGeometry(...s), mat, p, [0,
 const rbox = (g, s, p, mat, r = 0.06, o) => add(g, new RoundedBoxGeometry(...s, 3, r), mat, p, [0, 0, 0], o);
 const pmrem = new THREE.PMREMGenerator(renderer);
 const sky = async (f) => { const h = await new RGBELoader().loadAsync(new URL('../assets/hdri/' + f, location.href).href); h.mapping = THREE.EquirectangularReflectionMapping; return h; };
-await useSensFaces({ zoom: 1.35 });
-const cast = async (n, x, z, yaw, face, pose) => { const c = await loadCharacter(scene, n); matteDetail(c.root, { shade: 0.82 }); c.place(x, z, yaw);
+await useSensFaces({ zoom: 1.65 });
+const cast = async (n, x, z, yaw, face, pose) => { const c = await loadCharacter(scene, n); matteDetail(c.root, { shade: 0.82, plainSkin: true }); c.place(x, z, yaw);
   c.applyPose(pose || CLIPS.idle(0.4)); c.setFace(face); c.root.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } }); return c; };
 
 // ---------- snow materials ----------

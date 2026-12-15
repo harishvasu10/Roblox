@@ -44,12 +44,12 @@ const skin = (z) => canvasTex('skin' + z, (g, n) => {
 const kindOf = (name) => /hair|bun|lock|tuft|curl|pony|mohawk|fringe/i.test(name) ? 'hair' : /skin|head|hand|rip(?!dirt)/i.test(name) ? 'skin' : 'cloth';
 
 // matte + detail on every non-face mesh; `shade` darkens the main cast a touch (Harish: too bright)
-export function matteDetail(root, { zombie = false, shade = 1, roughness = 0.82 } = {}) {
+export function matteDetail(root, { zombie = false, shade = 1, roughness = 0.82, plainSkin = false } = {}) {
   root.traverse(o => {
     if (!o.isMesh || !o.material || o.material.map) return;                 // face decals keep their maps
     const m = o.material, nm = (m.name || '') + ' ' + (o.name || ''), k = kindOf(nm);
-    const map = k === 'hair' ? hair() : k === 'skin' ? skin(zombie) : cloth(zombie);
-    const col = m.color.clone().multiplyScalar(shade);
+    const map = k === 'hair' ? hair() : k === 'skin' ? (plainSkin ? null : skin(zombie)) : cloth(zombie);   // plainSkin: smooth SensBlox skin
+    const col = m.color.clone().multiplyScalar(k === 'skin' && plainSkin ? 1 : shade);
     if (zombie && k === 'cloth') { const l = col.r * 0.3 + col.g * 0.55 + col.b * 0.15; col.lerp(new THREE.Color(l, l, l * 0.95), 0.3).lerp(new THREE.Color(0.56, 0.56, 0.54), 0.15); }   // v5: faded, dusty and LIGHT (Harish refs 2026-12-14)
     o.material = new THREE.MeshStandardMaterial({ color: col, map, roughness: k === 'hair' ? 0.6 : roughness, metalness: 0,
       emissive: m.emissive, emissiveIntensity: m.emissiveIntensity });
