@@ -87,11 +87,13 @@ CLIPS5[1] = async (ctx) => {
   const f0 = new THREE.Vector3(Math.sin(0.45), 0, Math.cos(0.45));
   const C0 = J.clone().addScaledVector(f0, 3.4).setY(1.5), C1 = J.clone().addScaledVector(f0, 4.0).setY(1.55), C2 = new THREE.Vector3(-4.5, 2.5, 0.4);
   const head = new THREE.Vector3(J.x, 1.0, J.z), tA = wt('sky') - 0.1, t1 = ctx.CLIP.t1, dA = head.clone().sub(C1).normalize(), dB = P.T_END.clone().sub(C2).normalize();
+  /* v4 (Harish: 'show the sky around F51, don't take too long, till 101 F2, show the sky shaking'): the tilt reaches the cracked sky by F51 and the sky shakes from there to the cut */
+  const tS = Math.max(tA + 0.4, ctx.CLIP.t0 + 51 / 30), tShake = Math.min(wt('shake'), tS);
   return (f, t) => { // beat 1 (to "sky"): slow steady pull-back on Jake; beat 2: back + up, tilting to the crack at constant speed
     if (t < tA) { camera.position.lerpVectors(C0, C1, t / tA); camera.lookAt(head); }
-    else { const u = (t - tA) / (t1 - tA); camera.position.lerpVectors(C1, C2, u); camera.lookAt(camera.position.clone().add(aimLerp(THREE, dA, dB, u))); }
+    else { const u = Math.min(1, (t - tA) / (tS - tA)); camera.position.lerpVectors(C1, C2, u); camera.lookAt(camera.position.clone().add(aimLerp(THREE, dA, dB, u))); }
     camera.fov = 56; camera.updateProjectionMatrix(); ctx.focus(t < tA + 0.4 ? camera.position.distanceTo(head) : 30);
-    const a = Math.max(0, Math.min(1, (t - wt('shake')) / 0.2)); shakeCam(camera, a * 0.9, t);
+    const a = Math.max(0, Math.min(1, (t - tShake) / 0.2)); shakeCam(camera, a * 1.1, t);
     jake.applyPose(poseAt(PJ, t)); jake.setFace(faceAt(F, t)); snow.at(-0.9 * t + a * (t - 2) * 3); };
 };
 // C101 = shot 1b (2.5-3.8): "you grab onto something": Jake grips the white porch post; the shake is on, snow jumps off the porch roof
@@ -138,6 +140,23 @@ CLIPS5[3] = async (ctx) => {
   const camP = K.path([[c0.x - 9.5, 1.7, 0.6], [c0.x - 8.0, 1.85, 0.7]], [[c0.x + 30, 1.4, 0.6], [c0.x + 30, 1.4, 0.7]]);
   const tgt = new THREE.Vector3(), snowAim = new THREE.Vector3(c0.x, 1.3, c0.z - 4.6);
   globalThis.STREET.scale.z = 0.86;   /* v3 check: houses nearer on both sides of the lane, as in clip 13 */
+  /* v4 (Harish clip 3 F94: the snow on the car must act naturally): each snow slab on the car breaks up at its own moment as the car
+     tilts: it first slides/falls off the car (a downward kick + the car's own motion), then the upside-down gravity takes over and the
+     clumps and powder accelerate UP past the car, tumbling and spreading. Car pose is analytic, so any frame renders the same. */
+  const slabs = []; car.traverse(o => { if (o.userData.snowSlab) slabs.push(o); });
+  const carAt = (tt, M) => { const d = Math.max(0, tt - tRoll), o = new THREE.Object3D(); o.position.set(c0.x + d * 0.15, c0.y + 0.9 * Math.pow(d, 1.6), c0.z + d * 0.1); o.rotation.set(r0.x + d * 0.3, r0.y + d * 0.12, r0.z + d * 0.4); o.scale.copy(car.scale); o.updateMatrix(); car.parent.updateMatrixWorld(true); return M.multiplyMatrices(car.parent.matrixWorld, o.matrix); };
+  const SP = [], rr = (() => { let sd = 42; return () => (sd = (sd * 16807) % 2147483647) / 2147483647; })();
+  slabs.forEach((m, si) => { const { size, pos } = m.userData.snowSlab, tr = tRoll + 0.15 + si * 0.18; m.userData.tr = tr;
+    for (let i = 0; i < 260; i++) SP.push({ si, tr: tr + rr() * 0.35, lp: new THREE.Vector3(pos[0] + (rr() - 0.5) * size[0], pos[1] + size[1] / 2 + rr() * 0.04, pos[2] + (rr() - 0.5) * size[2]),
+      v: new THREE.Vector3((rr() - 0.5) * 0.7, -0.9 - rr() * 0.9, (rr() - 0.5) * 0.7), g: 2.6 + rr() * 1.6, big: i < 70 }); });
+  const mkPts = (n, sz) => { const gq = new THREE.BufferGeometry(); gq.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); const pm = new THREE.Points(gq, snow.material.clone()); pm.material.size = sz; pm.frustumCulled = false; ctx.scene.add(pm); return pm; };
+  const big = SP.filter(o => o.big), fine = SP.filter(o => !o.big), PB = mkPts(big.length, 0.13), PF = mkPts(fine.length, 0.05), M4 = new THREE.Matrix4(), W = new THREE.Vector3(), V1 = new THREE.Vector3(), V0 = new THREE.Vector3();
+  const slabSnow = tt => { slabs.forEach(m => { m.visible = tt < m.userData.tr; });
+    for (const [L, P] of [[big, PB], [fine, PF]]) { const arr = P.geometry.attributes.position.array;
+      L.forEach((o, i) => { if (tt < o.tr) { W.set(0, -999, 0); } else { const dt = tt - o.tr;
+          carAt(o.tr, M4); W.copy(o.lp).applyMatrix4(M4); carAt(o.tr + 0.05, M4); V1.copy(o.lp).applyMatrix4(M4); V0.subVectors(V1, W).multiplyScalar(20);   /* the car's own velocity at release */
+          W.addScaledVector(V0, dt * 0.8).addScaledVector(o.v, dt); W.y += 0.5 * o.g * dt * dt; W.x += Math.sin(dt * 3 + i) * 0.05 * dt; W.z += Math.cos(dt * 2.4 + i) * 0.05 * dt; }
+        arr[i * 3] = W.x; arr[i * 3 + 1] = W.y; arr[i * 3 + 2] = W.z; }); P.geometry.attributes.position.needsUpdate = true; } };
   return (f, t) => { const u = S.u(t);
     const k = Math.max(0, t - wt('houses') - 0.1); tips.forEach(o => o.g.forEach(g => { g.rotation.x = o.a * Math.min(1, k / 2.5); }));
     const d = Math.max(0, t - tRoll); car.position.set(c0.x + d * 0.15, c0.y + 0.9 * Math.pow(d, 1.6), c0.z + d * 0.1); car.rotation.set(r0.x + d * 0.3, r0.y + d * 0.12, r0.z + d * 0.4);
@@ -147,7 +166,7 @@ CLIPS5[3] = async (ctx) => {
     camera.fov = 58; camera.updateProjectionMatrix(); ctx.focus(camera.position.distanceTo(car.position));
     snow.at(-0.9 * (t - 7) + Math.max(0, t - tUp + 0.4) * 2.2 * Math.min(1, Math.max(0, t - tUp + 0.4)));
     const e = Math.max(0, t - tUp + 0.3); for (let i = 0; i < N; i++) { const b = B[i]; pp[i * 3] = b[0] + Math.sin(i + e) * 0.08; pp[i * 3 + 1] = 0.08 + Math.max(0, e - b[2] * 0.4) * b[3] * 1.1; pp[i * 3 + 2] = b[1]; }
-    gg.attributes.position.needsUpdate = true; };
+    gg.attributes.position.needsUpdate = true; slabSnow(t); };
 };
 // C4 = shot 4 (11.0-13.4): the family on their porch, backs to the wall, holding the handles; steady push-in
 CLIPS5[4] = async (ctx) => {
@@ -182,15 +201,31 @@ CLIPS5[5] = async (ctx) => {
   // v3 (Harish clip 5 F135: 'the camera should rise up for a top view and come down'): from F95 a fast crane straight up over the two
   // of them to a top view, then back down to eye level by the end of the clip
   const mp = mia.root.position.clone(), up = new ctx.THREE.Vector3();
+  /* v4 (Harish clip 5 F75: 'she should walk and grab the handles'): Mia side-steps along the wall from handle to handle: her hand lets go,
+     reaches to the next bar and closes on it, then her body steps over under it (small step bob, legs alternate). The arm angle is solved
+     every frame so the hand is ON the bar whenever it holds one. Ends on the last bar at 'hold', as before. */
+  const BW = xs.slice(-4), MBASE = { Torso: [0, 0, -0.06], Head: [-0.1, -0.2, 0], RightArm: [0.05, 0, -0.12] }, tA5 = ctx.CLIP.t0 + 0.25, tB5 = wt('hold', 15) - 0.15;
+  const GT = new ctx.THREE.Vector3(), HP = new ctx.THREE.Vector3(), myY = mia.root.position.y, myZ = mia.root.position.z, sm = v => v * v * (3 - 2 * v);
+  const miaWalk = tt => { const nb = BW.length; let bx, tx, ty = HY - 0.06, step = 0;
+    if (tt <= tA5) { bx = BW[0]; tx = BW[0]; } else if (tt >= tB5) { bx = BW[nb - 1]; tx = BW[nb - 1]; }
+    else { const g = (tt - tA5) / (tB5 - tA5) * (nb - 1), i = Math.min(nb - 2, Math.floor(g)), s2 = g - i;
+      if (s2 < 0.32) { const r = s2 / 0.32; bx = BW[i]; tx = BW[i] + (BW[i + 1] - BW[i]) * sm(r); ty += 0.14 * Math.sin(PI * r); }
+      else { const r = (s2 - 0.32) / 0.68; bx = BW[i] + (BW[i + 1] - BW[i]) * sm(r); tx = BW[i + 1]; step = Math.sin(PI * r); } }
+    mia.root.position.set(bx - 0.62, myY + 0.035 * step, myZ); GT.set(tx, ty, H.fz + 0.08);
+    let best = null, bd = 1e9; for (let a2 = -0.2; a2 <= 1.7; a2 += 0.03) { const P = { ...MBASE, LeftArm: [0, 0, a2], LeftLeg: [0, 0, 0.05 + 0.22 * step], RightLeg: [0, 0, -0.05 - 0.12 * step] }; mia.applyPose(P); mia.root.updateMatrixWorld(true);
+      mia.p.LeftArm.localToWorld(HP.set(0, -0.62, 0)); const d = HP.distanceTo(GT); if (d < bd) { bd = d; best = P; } }
+    mia.applyPose(best); };
   /* v3 check: anything standing between the top-view lens and the two kids (porch post, sill) steps aside while we are up there */
   const OCC = []; { const T = ctx.THREE, mxs = (mia.root.position.x + jake.root.position.x) / 2, U = new T.Vector3(mxs, 10.5, mp.z + 3.2), R = new T.Raycaster(), d = new T.Vector3();
     ctx.scene.updateMatrixWorld(true); const isChar = o => { for (let q = o; q; q = q.parent) if (q === mia.root || q === jake.root) return true; return false; };
     for (const c of [mia, jake]) for (const pn of ['Head', 'Torso', 'LeftLeg', 'RightArm', 'LeftArm']) { const w = new T.Vector3(); c.p[pn].getWorldPosition(w); d.subVectors(w, U); const L = d.length(); R.set(U, d.normalize()); R.far = L - 0.35;
       for (const h of R.intersectObjects(ctx.scene.children, true)) if (h.object.isMesh && h.object.visible && !isChar(h.object) && !OCC.includes(h.object)) OCC.push(h.object); } }
-  return (f, t) => { cam(S.u(t), 56); if (f >= 95) { const k1 = Math.min(1, (f - 95) / 25), k2 = Math.max(0, Math.min(1, (f - 122) / 24)), e1 = k1 * k1 * (3 - 2 * k1), e2 = k2 * k2 * (3 - 2 * k2), a = e1 * (1 - e2);
+  return (f, t) => { cam(S.u(t), 56); miaWalk(t); { const c = ctx.camera, mxx = mia.root.position.x; c.position.set(mxx + 0.75 + 0.2 * S.u(t), 1.5, H.fz + 3.8 - 0.3 * S.u(t)); c.lookAt(mxx + 0.32, 1.05, H.fz + 0.3); }   /* v4: we travel with her */
+    if (f >= 95) { const k1 = Math.min(1, (f - 95) / 25), k2 = Math.max(0, Math.min(1, (f - 122) / 24)), e1 = k1 * k1 * (3 - 2 * k1), e2 = k2 * k2 * (3 - 2 * k2), a = e1 * (1 - e2);
       const c = ctx.camera, mx2 = (mia.root.position.x + jake.root.position.x) / 2; up.set(mx2, 10.5, mp.z + 3.2); c.position.lerp(up, a); c.position.y = Math.max(c.position.y, 1.2);
       c.lookAt(mx2, 1.0 - a * 0.6, mp.z + 0.45 + a * 0.3); }
     for (const o of OCC) o.visible = !(f >= 100 && f <= 142);
+    miaWalk(t);
     if (t >= wt('hold', 15)) laughFace(mia, t); else mia.setFace(faceAt(FM, t)); jake.setFace(faceAt(FJ, t)); jake.applyPose(poseAt(PJ, t)); snow.at(-0.9 * t); };
 };
 // C6 = shots 6-7 (18.3-23.8): flashback, cooler grade. Two years ago: the world upside down, Dad hangs UP from a wall handle;
@@ -341,8 +376,10 @@ CLIPS5[14] = async (ctx) => {
   ctx.rbox(sled, [0.9, 0.03, 0.4], [-0.04, 0.06, 0], ctx.snowRoof, 0.015);
   clearAround(ctx, H.x, H.fz + 6, 9);
   const snow = K.flakes(9000, [H.x - 10, H.x + 10, 0, 9, H.fz, H.fz + 14], 0.05);
-  const cam = K.path([[H.x + 1.6, 1.7, H.fz + 11.5], [H.x + 1.0, 1.95, H.fz + 8.2]], [[H.x - 0.2, 2.6, H.fz], [H.x - 0.4, 2.7, H.fz]]);
-  return (f, t) => { cam(S.u(t), 52); snow.at(-0.7 * t); };
+  /* v4 (Harish: 'clip 14 shows just the house for a long time'): one faster wide->close move: from down the empty street (other lit houses),
+     across the yard past the abandoned sled, right up to a lit window of the empty room */
+  const cam = K.path([[H.x + 8.5, 2.6, H.fz + 15], [H.x + 3.0, 2.0, H.fz + 8.5], [H.x + 0.4, 2.2, H.fz + 5.0]], [[H.x - 4, 2.0, H.fz - 2], [H.x - 1.2, 1.6, H.fz + 1.5], [H.x - 0.9, 2.1, H.fz]]);
+  return (f, t) => { cam(S.u(t) * 0.78, 54); snow.at(-0.7 * t); };
 };
 // C15 = shot 15 (53.2-56.1): night. A steady crane up over our street; on "shake" the biggest shake ever: houses rock, snow lifts off the ground
 CLIPS5[15] = async (ctx) => {
@@ -389,7 +426,7 @@ CLIPS5[17] = async (ctx) => {
   mom.applyPose({ Torso: [0, 0, -0.05], Head: [-0.1, 0.3, 0], RightArm: [0, 0, -1.0], LeftArm: [-0.5, 0, 0.5] }); mom.setFace('terrified_tear');
   jake.applyPose({ Head: [-0.2, -0.4, 0], RightArm: [0, 0, -1.22], LeftArm: [-0.4, 0, 0.6] }); jake.setFace('frown');
   const tR = wt('reaching'), tL = wt('let', 62), m0 = mia.root.position.clone();
-  const PA = [[0, MIA_POST], [tR, { ...MIA_POST, Head: [-0.5, 0, 0], RightArm: [-2.6, 0, -0.15] }], [tL, { ...MIA_POST, Head: [-0.6, 0, 0], RightArm: [-2.8, 0, -0.2], LeftArm: [-2.2, 0, 0.4], LeftLeg: [0.3, 0, 0.1], RightLeg: [-0.2, 0, -0.1] }]];
+  const PA = [[0, MIA_POST], [tR, { ...MIA_POST, Head: [-0.5, 0, 0], RightArm: [-2.75, 0, -0.04] }], [tL, { ...MIA_POST, Head: [-0.6, 0, 0], RightArm: [-2.9, 0, -0.04], LeftArm: [-2.6, 0, 0.06], LeftLeg: [0.3, 0, 0.1], RightLeg: [-0.2, 0, -0.1] }]];
   const FA = [[0, 'terrified_tear'], [tR, 'gasp'], [tL, 'cry_open']];
   const snow = K.flakes(9000, [dx - 9, dx + 9, 0, 9, fz - 2, fz + 10], 0.045);
   let g0 = null;
@@ -415,12 +452,13 @@ CLIPS5[18] = async (ctx) => {
   let jStart = null;
   // a cold moon key that follows the two of them up into the dark (never black frames)
   const fol = new THREE.SpotLight(0xc8d6ff, 40, 16, 0.5, 0.8, 2); ctx.scene.add(fol, fol.target);
+  j0.x += 1.25;   /* v4 (Harish clip 18 F15): he starts clear of the white post, so it is never in front of / through his body */
   return (f, t) => { cp(S.u(t), 58); shakeCam(camera, 0.4, t);
     const [dy, dz] = miaRise(t, tL, tC, tB); mia.root.position.set(m0.x, m0.y + dy, m0.z + dz); mia.root.rotation.x = -0.25; mia.applyPose(MP); mia.setFace(faceAt(FA, t));
     jake.applyPose(poseAt(JP, t)); jake.setFace(faceAt(FJ, t)); mia.root.updateMatrixWorld(true); mia.p.LeftLeg.localToWorld(ank.set(0, -0.6, 0));
     if (t < tJ) jake.root.position.copy(j0);
     else { jake.root.position.set(0, 0, 0); jake.root.updateMatrixWorld(true); jake.p.RightArm.localToWorld(hand.set(0, -0.64, 0)); const want = ank.clone().sub(hand);
-      if (t < tC) { const u = (t - tJ) / (tC - tJ); jStart = jStart || j0.clone(); const ux = Math.sqrt(u), uz = Math.pow(u, 1.8);   /* v3: sideways first, out from under the porch after = never through the post */
+      if (t < tC) { const u = (t - tJ) / (tC - tJ); jStart = jStart || j0.clone(); const ux = Math.pow(u, 1.8), uz = Math.sqrt(u);   /* v4: he starts right of the post, so out toward us first, across in front of the post after */   /* v3: sideways first, out from under the porch after = never through the post */
         jake.root.position.set(jStart.x + (want.x - jStart.x) * ux, jStart.y + (want.y - jStart.y) * u + Math.sin(u * PI) * 0.5, jStart.z + (want.z - jStart.z) * uz); }
       else jake.root.position.copy(want); }
     mid.addVectors(mia.root.position, jake.root.position).multiplyScalar(0.5); mid.y += 0.9; fol.position.set(mid.x + 1.5, mid.y + 2.5, mid.z + 5); fol.target.position.copy(mid); camera.lookAt(mid.x, Math.max(1.4, mid.y), mid.z); ctx.focus(camera.position.distanceTo(mid));
@@ -502,19 +540,24 @@ CLIPS5[24] = async (ctx) => {
 // C25 = shot 25 (83.3-88.2): low angle up at the giant kid holding our town; "Shaking it. And smiling."
 CLIPS5[25] = async (ctx) => {
   const K = kit(ctx), S = SEC(ctx), R = globalThis.BEDR, kid = R.kid, h0 = R.held.position.clone(), tS = wt('shaking'), tE = wt('smiling') - 0.1;
-  const base = { Torso: [0.05, 0, 0], Head: [0.12, -0.15, 0], LeftArm: [-1.05, 0, -0.18], RightArm: [-1.05, 0, 0.18] }, F = [[0, 'smirk'], [wt('smiling'), 'creepy_in']];
+  const base = { Torso: [0.05, 0, 0], Head: [0.12, -0.15, 0], LeftArm: [-1.05, 0, -0.18], RightArm: [-1.05, 0, 0.18] }, F = [[0, 'smile_open'], [tS, 'laugh'], [wt('smiling'), 'creepy_in']];   /* v4: he reacts: eager grin, laughs while shaking it, then the creepy smile */
+  const HL = new ctx.THREE.Vector3(), HR = new ctx.THREE.Vector3();
   const cam = K.path([[1.7, 0.75, 1.7], [1.15, 0.85, 0.95]], [[-0.45, 1.55, -1.05], [-0.48, 1.5, -1.1]]);
   return (f, t) => { cam(S.u(t), 54); const s = t > tS && t < tE ? Math.sin((t - tS) * 2 * PI * 4.5) : 0;
-    R.held.position.set(h0.x + 0.05 * s, h0.y + 0.03 * Math.abs(s), h0.z); kid.applyPose({ ...base, LeftArm: [-1.05 - 0.06 * s, 0, -0.18], RightArm: [-1.05 - 0.06 * s, 0, 0.18], Torso: [0.05, 0, 0.03 * s] }); kid.setFace(faceAt(F, t)); };
+    R.held.position.set(h0.x + 0.05 * s, h0.y + 0.03 * Math.abs(s), h0.z); kid.applyPose({ ...base, Head: [0.12 + (t > tS && t < tE ? 0.08 : 0), -0.15 + 0.05 * s, 0], LeftArm: [-1.05 - 0.06 * s, 0, -0.18], RightArm: [-1.05 - 0.06 * s, 0, 0.18], Torso: [0.05, 0, 0.03 * s] }); kid.setFace(faceAt(F, t));
+    /* v4 (Harish clip 25: 'he is not holding the globe'): the globe sits between his two hands every frame */
+    kid.root.updateMatrixWorld(true); kid.p.LeftArm.localToWorld(HL.set(0, -0.62, 0)); kid.p.RightArm.localToWorld(HR.set(0, -0.62, 0)); HL.add(HR).multiplyScalar(0.5);
+    if (R.held.parent) { R.held.parent.updateMatrixWorld(true); R.held.parent.worldToLocal(HL); } R.held.position.copy(HL); R.held.position.y -= 0.04; };
 };
 // ---- the eye at the glass ----
 // C26 = shot 26 (88.2-92.6): "Then he stopped. And a huge eye came right up to the glass. Looking for us." (option B: one huge eye)
 CLIPS5[26] = async (ctx) => {
   const { CAST } = ctx, K = kit(ctx), S = SEC(ctx), E = globalThis.EYEP, jake = CAST.s5_jake, mia = CAST.s5_mia, tE = wt('eye', 89), tG = wt('glass', 90.5), tL = wt('looking', 91);
   const FJ = [[0, 'squint'], [tE, 'terrified_tear']], FA = [[0, 'side_glance'], [tE, 'gasp']];
-  const cam = K.path([[1.3, 1.9, 6.6], [1.05, 1.82, 5.7]], [[0.1, 3.8, -8], [0.1, 3.7, -8]]);
+  const cam = K.path([[1.3, 1.9, 6.6], [1.05, 1.82, 5.7]], [[0.1, 3.8, -8], [0.1, 3.7, -8]]), blink = eyeLid(ctx, new ctx.THREE.Vector3(0, 0, 0));
   return (f, t) => { cam(S.u(t), 62, 6.0); const k = Math.min(1, Math.max(0, (t - ctx.CLIP.t0) / (tG - ctx.CLIP.t0)));
-    E.giant.root.position.set(E.base.x - Math.max(0, t - tL) * 0.9, E.base.y, E.base.z - 30 * (1 - k)); jake.setFace(faceAt(FJ, t)); mia.setFace(faceAt(FA, t)); };
+    E.giant.root.position.set(E.base.x - Math.max(0, t - tL) * 0.9, E.base.y, E.base.z - 30 * (1 - k)); jake.setFace(faceAt(FJ, t)); mia.setFace(faceAt(FA, t));
+    blink(f, [48, 100]); };   /* v4: two short blinks (Harish clip 26 F48) */
 };
 // C31 = shot 31 (108.1-112.2): "But the eye was already on Mia." From the side: Mia small below, the eye right on her; push in
 // v3 (Harish clip 31 F113: "make the giant's eye blink, realistic short blinks"): an upper eyelid in his skin colour slides down over the
@@ -527,8 +570,11 @@ function eyeLid(ctx, off, R = 3.12) { const { THREE } = ctx, E = globalThis.EYEP
       vec3 c = skin * (0.86 + 0.14 * smoothstep(edge, edge + 0.25, y)) * (1.0 - 0.18 * smoothstep(0.25, 0.5, r));
       float le = max(edge, 0.36 + 0.5 * q.x * q.x); c = mix(vec3(0.08, 0.05, 0.04), c, smoothstep(0.0, 0.03, abs(y - le) - 0.006 * smoothstep(0.85, 1.0, b)) );
       gl_FragColor = vec4(c, smoothstep(0.5, 0.48, r)); }` });
-  const lid = new THREE.Mesh(new THREE.PlaneGeometry(R * 2, R * 2), m); lid.position.copy(E.want).add(off); lid.position.x += 0.47; lid.position.y += 0.1; lid.position.z += 0.35; lid.renderOrder = 5; ctx.scene.add(lid);
-  return (f, frames) => { let b = 0; for (const fb of frames) { const d = f - fb; if (d >= 0 && d < 7) b = Math.max(b, d < 3 ? (d + 1) / 3 : 1 - (d - 2) / 4); } m.uniforms.b.value = Math.max(0, Math.min(1, b)); lid.visible = b > 0.001; }; }
+  const lid = new THREE.Mesh(new THREE.PlaneGeometry(R * 2, R * 2), m); lid.position.copy(E.want).add(off); lid.position.x += 0.47; lid.position.y += 0.1; lid.position.z += 0.35; lid.renderOrder = 5;
+  /* v4: the lids ride on the giant (follow him when he moves) and BOTH eyes blink: the second lid mirrors the first across his head centre */
+  const G = E.giant.root, keep = G.position.clone(); G.position.copy(E.base).add(off); G.updateMatrixWorld(true); const hc = new THREE.Vector3(); E.giant.p.Head.getWorldPosition(hc);
+  const lid2 = lid.clone(); lid2.position.x = 2 * hc.x - lid.position.x; ctx.scene.add(lid, lid2); G.attach(lid); G.attach(lid2); G.position.copy(keep); G.updateMatrixWorld(true);
+  return (f, frames) => { let b = 0; for (const fb of frames) { const d = f - fb; if (d >= 0 && d < 7) b = Math.max(b, d < 3 ? (d + 1) / 3 : 1 - (d - 2) / 4); } m.uniforms.b.value = Math.max(0, Math.min(1, b)); lid.visible = lid2.visible = b > 0.001; }; }
 CLIPS5[31] = async (ctx) => {
   const { CAST } = ctx, K = kit(ctx), S = SEC(ctx), E = globalThis.EYEP, jake = CAST.s5_jake, mia = CAST.s5_mia;
   E.giant.root.position.set(E.base.x + 0.2, E.base.y - 2.2, E.base.z); jake.setFace('terrified_tear');
@@ -544,7 +590,9 @@ const C32 = async (ctx, side) => {
   mia.place(-0.2, -1.0, PI); const tB = wt('breathed'), tW0 = wt('wrote', 115), tW1 = wt('please', 117) - 0.25;
   const W = 512, Hh = 384, c = document.createElement('canvas'); c.width = W; c.height = Hh; const x = c.getContext('2d'), tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
   const fog = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.9), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false })); fog.position.set(0.42, 1.72, -1.555); ctx.scene.add(fog);
-  const lines = [['PLEASE', 140], ['STOP', 235]]; x.font = '900 74px Arial Black, Arial, sans-serif'; x.textBaseline = 'middle';
+  /* v4 (Harish clip 322 F102: 'give a handwriting font'): finger-written letters in the fog = Caveat (OFL handwriting font), bold, slightly uneven */
+  if (!globalThis.CAVEAT) { const ff = new FontFace('Caveat', `url(${new URL('../assets/fonts/Caveat.ttf', location.href).href})`, { weight: '400 700' }); await ff.load(); document.fonts.add(ff); globalThis.CAVEAT = 1; }
+  const lines = [['PLEASE', 138], ['STOP', 238]]; x.font = '700 112px Caveat'; x.textBaseline = 'middle';
   const chars = []; for (const [w, y] of lines) { let cx = W / 2 - x.measureText(w).width / 2; for (const ch of w) { const cw = x.measureText(ch).width; chars.push({ ch, x: cx, y, w: cw }); cx += cw + 4; } }
   let last = -1;
   const draw = (fogA, p) => { const key = Math.round(fogA * 50) * 1000 + Math.round(p * 20); if (key === last) return; last = key; x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, W, Hh);
@@ -622,16 +670,23 @@ CLIPS5[34] = async (ctx) => {
   // going past through everyone"): the camera now looks ACROSS the room's long side (4.5 m back), the family stands in one open arc
   // with a real gap between every body: Mom | Dad | Jake, Mia in front between Mom and Dad. Arms reach to the next one's side, never into him.
   const dad = await ctx.cast('s5_dad', 0.85, 0.1, -PI / 2, 'laugh', CLIPS.idle(0.3));
-  mom.place(0.95, -0.92, -PI / 2 + 0.45, 0); jake.place(0.6, 1.08, -PI / 2 - 0.5, 0); mia.place(0.05, -0.38, -PI / 2 + 0.3, 0);
-  const PD = { ...CLIPS.idle(0.3), LeftArm: [-0.35, 0, 0.55], RightArm: [-0.35, 0, -0.55] };
-  const PM = { ...CLIPS.idle(0.3), Head: [0, 0.2, 0], LeftArm: [0.05, 0, 0.12], RightArm: [-0.85, 0, -0.35] };
-  const PJ = { ...CLIPS.idle(0.3), Head: [0, -0.2, 0], LeftArm: [-0.85, 0, 0.35], RightArm: [0.05, 0, -0.12] };
-  const PA = { ...CLIPS.idle(0.3), Head: [-0.25, 0.25, 0], LeftArm: [-2.95, 0, -0.3], RightArm: [-2.95, 0, 0.3] };   /* both arms up, cheering */
+  /* v4 (Harish clip 34 F62: bodies still pass through each other): one open row with clear gaps, Mia a step in FRONT between Mom and Dad,
+     arms kept at their own sides (no reaching across anyone). Dad re-placed below. */
+  mom.place(0.9, -0.78, -PI / 2 + 0.3, 0); jake.place(0.9, 0.78, -PI / 2 - 0.3, 0); mia.place(0.4, -0.15, -PI / 2, 0); dad.root.position.set(1.3, dad.root.position.y, 0.05);   /* a compact open arc: every pair >= 0.8 m apart */
+  const PD = { ...CLIPS.idle(0.3), LeftArm: [-0.3, 0, 0.25], RightArm: [-0.3, 0, -0.25] };
+  const PM = { ...CLIPS.idle(0.3), Head: [0, 0.2, 0], LeftArm: [0.05, 0, 0.18], RightArm: [-0.3, 0, -0.25] };
+  const PJ = { ...CLIPS.idle(0.3), Head: [0, -0.2, 0], LeftArm: [-0.3, 0, 0.25], RightArm: [0.05, 0, -0.18] };
+  const PA = { ...CLIPS.idle(0.3), Head: [-0.25, 0.25, 0], LeftArm: [-0.2, 0, -0.55], RightArm: [-0.2, 0, 0.55] };   /* happy, arms out a little at her sides */
   for (const o of ctx.scene.children) o.traverse && o.traverse(m => { if (m.isMesh && /coffee_table/.test(m.name)) m.visible = false; });
   const tH = wt('came', 126);
   const cam = K.path([[-3.55, 1.95, -0.55], [-3.6, 1.9, 0.1], [-3.5, 1.95, 0.65]], [[0.6, 1.05, 0.05], [0.6, 1.05, 0.05], [0.6, 1.05, 0.05]]);
   const soft = (P, t, ph) => { const o = laughBody(P, t, ph); return o; };
+  /* v4 (Harish: '140-degree camera rotation from right to left on clip 34 from F84'): a fast constant-speed orbit around the family,
+     tightening its radius so it stays inside the room (front wall z 3.0, fireplace wall z -3) */
+  const OC = new THREE.Vector3(0.85, 1.0, 0.0), a0 = Math.atan2(0.6, -4.4);
   return (f, t) => { cam(S.u(t), 62); const L = t >= tH;
+    if (f >= 84) { const u = Math.min(1, (f - 84) / 29), a = a0 - u * 140 * PI / 180, r = 2.6 + (Math.hypot(4.4, 0.6) - 2.6) * Math.pow(1 - u, 3), c = ctx.camera;
+      c.position.set(OC.x + r * Math.cos(a), 1.95 + 0.6 * Math.sin(PI * u), OC.z + r * Math.sin(a)); c.lookAt(OC); }
     jake.applyPose(L ? soft(PJ, t, 0) : PJ); mia.applyPose(L ? soft(PA, t, 1.3) : PA); dad.applyPose(soft(PD, t, 2.1)); mom.applyPose(L ? soft(PM, t, 0.7) : PM);
     laughFace(dad, t, 0.3); if (L) { laughFace(jake, t, 0); laughFace(mia, t, 0.5); laughFace(mom, t, 0.8); } else { jake.setFace('sad_tear'); mia.setFace('content'); mom.setFace('smile_open'); } };
 };

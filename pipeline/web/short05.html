@@ -113,16 +113,26 @@ function sedan(cg) {
   // raked windshield, roof, rear window, trunk), dark tinted glass hugging the cabin, tyres + alloy rims in black arches, lights, grille,
   // mirrors, door seams + handles, plates, snow on the roof and hood. Long axis = x, nose at +x (as before).
   const red = new THREE.MeshPhysicalMaterial({ color: 0x9e1218, roughness: 0.28, clearcoat: 1, clearcoatRoughness: 0.08, metalness: 0.15 });
-  const prof = [[-2.2, 0.32], [-2.27, 0.55], [-2.24, 0.86], [-2.05, 0.98], [-1.35, 1.02], [-0.95, 1.42], [-0.6, 1.52], [0.35, 1.53], [0.6, 1.47], [1.15, 1.04], [1.95, 0.94], [2.22, 0.82], [2.3, 0.55], [2.22, 0.32]];
+  const prof = [[-2.2, 0.32], [-2.27, 0.55], [-2.24, 0.86], [-2.05, 0.98], [-1.35, 1.02], [1.15, 1.04], [1.95, 0.94], [2.22, 0.82], [2.3, 0.55], [2.22, 0.32]];
   const bodyS = new THREE.Shape(); prof.forEach(([x, y], i) => i ? bodyS.lineTo(x, y) : bodyS.moveTo(x, y));
   /* v3 check: real wheel arches cut into the sills (the wheels sat outside a flat slab and read as stuck-on discs) */
   const AR = 0.43, aa = Math.asin(-0.04 / AR); for (const wx of [1.42, -1.38]) { bodyS.lineTo(wx + AR * Math.cos(aa), 0.32); bodyS.absarc(wx, 0.36, AR, aa, PI - aa, false); }
   bodyS.closePath();
   const bg = new THREE.ExtrudeGeometry(bodyS, { depth: 1.7, bevelEnabled: true, bevelThickness: 0.09, bevelSize: 0.06, bevelSegments: 4, curveSegments: 6 }); bg.translate(0, 0, -0.85); add(cg, bg, red);
-  const glassM = new THREE.MeshPhysicalMaterial({ color: 0x0e141c, roughness: 0.04, metalness: 0.3, clearcoat: 1, envMapIntensity: 1.4 });
+  /* v4 (Harish clip 3 F61 'where is the glass'): the cabin was buried inside the body slab. Now the body stops at the beltline and the cabin is
+     real tinted see-through glass on pillars, with seats, headrests, dash and wheel inside */
+  const glassM = new THREE.MeshPhysicalMaterial({ color: 0x3a4652, roughness: 0.03, metalness: 0.0, clearcoat: 1, clearcoatRoughness: 0.02, envMapIntensity: 1.6, transparent: true, opacity: 0.6, depthWrite: false, side: THREE.DoubleSide });
+  { const seatM = std(0x2a2b2e, 0.85), dashM = std(0x1d1e20, 0.7);
+    for (const sz of [-0.42, 0.42]) { rbox(cg, [0.5, 0.14, 0.5], [0.05, 0.92, sz], seatM, 0.05); rbox(cg, [0.12, 0.62, 0.48], [-0.22, 1.18, sz], seatM, 0.05).rotation.z = 0.18; rbox(cg, [0.12, 0.16, 0.26], [-0.28, 1.55, sz], seatM, 0.05).rotation.z = 0.18; }
+    rbox(cg, [0.5, 0.14, 1.5], [-0.95, 0.92, 0], seatM, 0.05); rbox(cg, [0.14, 0.55, 1.5], [-1.2, 1.17, 0], seatM, 0.05).rotation.z = 0.25;   /* rear bench */
+    rbox(cg, [0.45, 0.22, 1.6], [0.95, 1.08, 0], dashM, 0.06);
+    const sw = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.025, 8, 24), dashM); sw.position.set(0.62, 1.2, 0.42); sw.rotation.set(0, PI / 2, 0.45); cg.add(sw); }
   const gs = new THREE.Shape(); [[-1.3, 1.06], [-0.92, 1.45], [-0.6, 1.55], [0.35, 1.56], [0.62, 1.5], [1.12, 1.07]].forEach(([x, y], i) => i ? gs.lineTo(x, y) : gs.moveTo(x, y)); gs.closePath();
   const gg2 = new THREE.ExtrudeGeometry(gs, { depth: 1.62, bevelEnabled: true, bevelThickness: 0.11, bevelSize: 0.03, bevelSegments: 2 }); gg2.translate(0, 0, -0.81); add(cg, gg2, glassM, [0, 0, 0], [0, 0, 0], { cast: false });
   rbox(cg, [1.55, 0.05, 1.75], [-0.13, 1.6, 0], red, 0.02);   /* roof panel over the glass */
+  for (const sd of [-1, 1]) for (const [x0, y0, x1, y1] of [[1.13, 1.06, 0.62, 1.53], [-1.31, 1.05, -0.92, 1.5]]) {   /* A and C pillars at the sides only */
+    const L = Math.hypot(x1 - x0, y1 - y0), pm = box(cg, [L, 0.08, 0.05], [(x0 + x1) / 2, (y0 + y1) / 2, sd * 0.84], red, { cast: false }); pm.rotation.z = Math.atan2(y1 - y0, x1 - x0); }
+  for (const sd of [-1, 1]) box(cg, [2.4, 0.05, 0.06], [-0.1, 1.05, sd * 0.86], red, { cast: false });   /* window sill */
   for (const sd of [-1, 1]) { box(cg, [0.06, 0.48, 0.02], [-0.18, 1.27, sd * 0.97], red, { cast: false });   /* B pillar */
     box(cg, [0.012, 0.55, 0.006], [-0.15, 0.68, sd * 0.97], std(0x3a0808, 0.6), { cast: false }); box(cg, [0.012, 0.55, 0.006], [0.95, 0.72, sd * 0.97], std(0x3a0808, 0.6), { cast: false });   /* door seams */
     for (const hx of [0.55, -0.55]) rbox(cg, [0.2, 0.04, 0.03], [hx, 0.92, sd * 0.975], std(0xc8ccd0, 0.25, { metalness: 0.9 }), 0.012);   /* handles */
@@ -142,7 +152,7 @@ function sedan(cg) {
   for (const sd of [-1, 1]) { rbox(cg, [0.07, 0.12, 0.42], [2.28, 0.74, sd * 0.66], std(0xfff4d8, 0.15, { emissive: 0xfff0c8, emissiveIntensity: 1.5 }), 0.03);
     rbox(cg, [0.07, 0.13, 0.4], [-2.26, 0.8, sd * 0.68], std(0xb01010, 0.3, { emissive: 0x900808, emissiveIntensity: 0.9 }), 0.03); }
   for (const px of [2.38, -2.37]) box(cg, [0.01, 0.12, 0.42], [px, 0.42, 0], std(0xf4f4ee, 0.5), { cast: false });   /* plates */
-  rbox(cg, [1.45, 0.14, 1.72], [-0.13, 1.68, 0], snowRoof, 0.07); rbox(cg, [0.72, 0.08, 1.6], [1.6, 1.02, 0], snowRoof, 0.04); rbox(cg, [0.55, 0.07, 1.6], [-1.7, 1.06, 0], snowRoof, 0.03);
+  for (const [sz, sp] of [[[1.45, 0.14, 1.72], [-0.13, 1.68, 0]], [[0.72, 0.08, 1.6], [1.6, 1.02, 0]], [[0.55, 0.07, 1.6], [-1.7, 1.06, 0]]]) { const m = rbox(cg, sz, sp, snowRoof, 0.04); m.userData.snowSlab = { size: sz, pos: sp }; }   /* tagged: clip 3 breaks them up */
   return cg; }
 const HOUSES = [], HH = {}, HG = {}, HX = {};
 // ---------- the snowy street ----------
@@ -610,29 +620,45 @@ if (SHOT === 'street' || SHOT === 'sky') {
     const CX = 2048, CY = 1800, line = (pts, w0, w1) => { for (const [col, dw, ox, oy] of [['rgba(16,26,44,0.72)', 1.6, 2.4, 2.0], ['rgba(248,251,255,0.96)', 0, 0, 0], ['rgba(255,255,255,0.55)', -0.6, -1.4, -1.0]]) {
         x.strokeStyle = col; for (let i = 1; i < pts.length; i++) { const k = i / pts.length; x.lineWidth = Math.max(0.6, w0 + (w1 - w0) * k + dw); x.beginPath(); x.moveTo(pts[i - 1][0] + ox, pts[i - 1][1] + oy); x.lineTo(pts[i][0] + ox, pts[i][1] + oy); x.stroke(); } } };
     const walk = (px, py, a, L, step, jit) => { const P = [[px, py]]; let d = 0; while (d < L) { a += (rnd() - 0.5) * jit; px += Math.cos(a) * step * (0.6 + rnd() * 0.8); py += Math.sin(a) * step * (0.6 + rnd() * 0.8); d += step; P.push([px, py]); } return P; };
-    const RAD = [];
-    for (let j = 0; j < 26; j++) { const a = j / 26 * PI * 2 + (rnd() - 0.5) * 0.18, L = 700 + rnd() * 1300; RAD.push(walk(CX + Math.cos(a) * 40, CY + Math.sin(a) * 40, a, L, 26, 0.22)); }
-    /* v2b: every wedge between two radials is its own shard and catches the light differently (light / dark tints), like a real smashed pane */
-    for (let j = 0; j < 26; j++) { const A = RAD[j], B = RAD[(j + 1) % 26], m = Math.min(A.length, B.length, 14 + ((rnd() * 24) | 0)), lite = rnd() < 0.5, al = 0.05 + rnd() * 0.1;
-      const g = x.createRadialGradient(CX, CY, 30, CX, CY, m * 26); g.addColorStop(0, lite ? `rgba(240,247,255,${al + 0.06})` : `rgba(24,36,60,${al + 0.05})`); g.addColorStop(1, lite ? 'rgba(240,247,255,0)' : 'rgba(24,36,60,0)');
-      x.fillStyle = g; x.beginPath(); x.moveTo(CX, CY); for (let i = 0; i < m; i++) x.lineTo(...A[i]); for (let i = m - 1; i >= 0; i--) x.lineTo(...B[i]); x.closePath(); x.fill(); }
-    for (let j = 0; j < 26; j++) { const P = RAD[j], a = Math.atan2(P[1][1] - P[0][1], P[1][0] - P[0][0]); line(P, 6.5, 1.0);
-      for (let k = 0; k < 3; k++) { if (rnd() < 0.55) { const i0 = 3 + ((rnd() * (P.length - 4)) | 0), q = P[i0], b = a + (rnd() < 0.5 ? 1 : -1) * (0.35 + rnd() * 0.5), B = walk(q[0], q[1], b, 120 + rnd() * 420 * (1 - i0 / P.length), 20, 0.3); line(B, 2.6, 0.6);
-          for (let h = 0; h < 2; h++) if (rnd() < 0.5) { const r2 = B[(rnd() * B.length) | 0]; line(walk(r2[0], r2[1], b + (rnd() - 0.5) * 2, 40 + rnd() * 90, 10, 0.5), 1.1, 0.5); } } } }
-    // spider-web rings: slightly sagging segments joining neighbouring radials at similar distances (fewer further out)
-    for (const R of [120, 230, 370, 540, 760, 1000]) for (let j = 0; j < RAD.length; j++) { if (rnd() > 1.05 - R / 1300) continue;
-      const A = RAD[j], Bp = RAD[(j + 1) % RAD.length], ia = Math.min(A.length - 1, Math.round(R / 26)), ib = Math.min(Bp.length - 1, Math.round(R * (0.9 + rnd() * 0.2) / 26));
-      const p0 = A[ia], p1 = Bp[ib], mx = (p0[0] + p1[0]) / 2, my = (p0[1] + p1[1]) / 2, sag = 0.06 + rnd() * 0.08, P = [];
-      for (let k = 0; k <= 8; k++) { const t = k / 8, bx = p0[0] + (p1[0] - p0[0]) * t, by = p0[1] + (p1[1] - p0[1]) * t, s4 = Math.sin(t * PI) * sag; P.push([bx + (bx - CX) * -s4 * 0.3 + (rnd() - 0.5) * 5, by + (by - CY) * -s4 * 0.3 + (rnd() - 0.5) * 5]); }
-      line(P, 2.4 - R / 800, 1.6 - R / 900);
-      if (R < 600 && rnd() < 0.6) { x.fillStyle = `rgba(235,244,255,${0.04 + rnd() * 0.1})`; x.beginPath(); x.moveTo(CX, CY); x.lineTo(...p0); P.forEach(q => x.lineTo(...q)); x.closePath(); x.fill(); } }   // chipped facets catch the light
+    /* v4 (Harish 21:46 UTC clips 1 + 37: 'that looks like a spider web, it should look like a fracture of glass on top of round glass'):
+       NO web rings. A real fractured pane: 11 long, nearly straight radial cracks that fork at shallow angles, a few straight cross
+       cracks cutting the wedges into big irregular SHARDS, each shard tilted a little so it reflects differently (light / dark facets,
+       a bright glint along one edge), small chips at the impact. The patch is curved like the inside of the dome (see cp below). */
+    const RAD = [], NR = 11;
+    for (let j = 0; j < NR; j++) { const a = j / NR * PI * 2 + (rnd() - 0.5) * 0.35, L = 1000 + rnd() * 1000; RAD.push(walk(CX + Math.cos(a) * 30, CY + Math.sin(a) * 30, a, L, 40, 0.07)); }
+    const CR = [];   /* per wedge: sorted cross cracks [[pA, pB, iA, iB]] */
+    for (let j = 0; j < NR; j++) { const A = RAD[j], B = RAD[(j + 1) % NR], n = 1 + ((rnd() * 2.6) | 0), L = [];
+      for (let k = 0; k < n; k++) { const r = 180 + rnd() * 1100, ia = Math.min(A.length - 1, Math.round(r / 40)), ib = Math.min(B.length - 1, Math.round(r * (0.7 + rnd() * 0.6) / 40)); L.push([ia, ib]); }
+      L.sort((u, v) => u[0] + u[1] - v[0] - v[1]); CR.push(L); }
+    // shard facets: between consecutive cross cracks inside each wedge
+    for (let j = 0; j < NR; j++) { const A = RAD[j], B = RAD[(j + 1) % NR], L = [[0, 0], ...CR[j], [A.length - 1, B.length - 1]];
+      for (let k = 0; k + 1 < L.length; k++) { const [a0, b0] = L[k], [a1, b1] = L[k + 1]; if (a1 <= a0 && b1 <= b0) continue;
+        const poly = []; for (let i = a0; i <= a1; i++) poly.push(A[i]); for (let i = b1; i >= b0; i--) poly.push(B[i]);
+        const lite = rnd() < 0.55, al = 0.05 + rnd() * 0.13, ang = rnd() * PI * 2, cx = poly.reduce((s2, q2) => s2 + q2[0], 0) / poly.length, cy = poly.reduce((s2, q2) => s2 + q2[1], 0) / poly.length;
+        const g = x.createLinearGradient(cx - Math.cos(ang) * 300, cy - Math.sin(ang) * 300, cx + Math.cos(ang) * 300, cy + Math.sin(ang) * 300);
+        if (lite) { g.addColorStop(0, `rgba(250,252,255,${al + 0.08})`); g.addColorStop(0.5, `rgba(235,244,255,${al * 0.4})`); g.addColorStop(1, 'rgba(235,244,255,0)'); }
+        else { g.addColorStop(0, `rgba(20,34,58,${al})`); g.addColorStop(1, `rgba(20,34,58,${al * 0.25})`); }
+        x.fillStyle = g; x.beginPath(); x.moveTo(...poly[0]); poly.forEach(q2 => x.lineTo(...q2)); x.closePath(); x.fill();
+        // a thin bright glint hugging one edge of the shard (the tilted edge catching the sky)
+        x.strokeStyle = `rgba(255,255,255,${0.25 + rnd() * 0.35})`; x.lineWidth = 3 + rnd() * 4; x.beginPath(); const E = rnd() < 0.5 ? A.slice(a0, a1 + 1) : B.slice(b0, b1 + 1);
+        E.forEach((q2, i) => { const px = q2[0] + (cx - q2[0]) * 0.012, py = q2[1] + (cy - q2[1]) * 0.012; i ? x.lineTo(px, py) : x.moveTo(px, py); }); x.stroke(); } }
+    // the crack lines themselves: dark refraction edge + bright core
+    for (let j = 0; j < NR; j++) { const P = RAD[j], a = Math.atan2(P[1][1] - P[0][1], P[1][0] - P[0][0]); line(P, 7.5, 1.4);
+      if (rnd() < 0.7) { const i0 = 6 + ((rnd() * (P.length - 10)) | 0), q = P[i0], b = a + (rnd() < 0.5 ? 1 : -1) * (0.18 + rnd() * 0.3); line(walk(q[0], q[1], b, 300 + rnd() * 600, 40, 0.08), 3.2, 1.0); } }
+    for (let j = 0; j < NR; j++) { const A = RAD[j], B = RAD[(j + 1) % NR];
+      for (const [ia, ib] of CR[j]) { const p0 = A[ia], p1 = B[ib], P = []; for (let k = 0; k <= 6; k++) { const t2 = k / 6; P.push([p0[0] + (p1[0] - p0[0]) * t2 + (k % 6 ? (rnd() - 0.5) * 14 : 0), p0[1] + (p1[1] - p0[1]) * t2 + (k % 6 ? (rnd() - 0.5) * 14 : 0)]); } line(P, 3.4, 2.4); } }
+    // chips flaked off along the radials near the impact (tiny bright triangles)
+    for (let i = 0; i < 160; i++) { const P = RAD[(rnd() * NR) | 0], q = P[Math.min(P.length - 1, (Math.pow(rnd(), 2) * 12) | 0)], a = rnd() * PI * 2, s3 = 6 + rnd() * 18;
+      x.fillStyle = `rgba(248,252,255,${0.35 + rnd() * 0.4})`; x.beginPath(); x.moveTo(q[0], q[1]); x.lineTo(q[0] + Math.cos(a) * s3, q[1] + Math.sin(a) * s3); x.lineTo(q[0] + Math.cos(a + 0.7) * s3 * 0.7, q[1] + Math.sin(a + 0.7) * s3 * 0.7); x.closePath(); x.fill(); }
     { const g = x.createRadialGradient(CX, CY, 0, CX, CY, 95); g.addColorStop(0, 'rgba(14,22,38,0.6)'); g.addColorStop(0.55, 'rgba(14,22,38,0.25)'); g.addColorStop(1, 'rgba(14,22,38,0)'); x.fillStyle = g; x.fillRect(CX - 95, CY - 95, 190, 190); }   /* a dark crushed hole at the impact, no glow */
     // the crushed impact point: dense tiny fractures and flakes
     for (let i = 0; i < 900; i++) { const a = rnd() * PI * 2, r = Math.pow(rnd(), 1.6) * 110, px = CX + Math.cos(a) * r, py = CY + Math.sin(a) * r, b = rnd() * PI, L = 4 + rnd() * 16;
       x.strokeStyle = `rgba(250,252,255,${0.4 + rnd() * 0.5})`; x.lineWidth = 0.8 + rnd() * 1.6; x.beginPath(); x.moveTo(px - Math.cos(b) * L, py - Math.sin(b) * L); x.lineTo(px + Math.cos(b) * L, py + Math.sin(b) * L); x.stroke(); }
     const crack = new THREE.CanvasTexture(c); crack.colorSpace = THREE.SRGBColorSpace; crack.anisotropy = 8;
     const crackM = new THREE.MeshBasicMaterial({ map: crack, transparent: true, depthWrite: false, fog: false });
-    const cp = new THREE.Mesh(new THREE.PlaneGeometry(56, 56), crackM); cp.position.copy(CRACK); cp.lookAt(CAM_END); scene.add(cp);
+    /* v4: the crack lies ON the round dome: the patch is bent into a sphere cap (edges curve down toward us), so the fracture follows the glass */
+    const cpg = new THREE.PlaneGeometry(56, 56, 80, 80), cpa = cpg.attributes.position; for (let i = 0; i < cpa.count; i++) { const px = cpa.getX(i), py = cpa.getY(i); cpa.setZ(i, (px * px + py * py) / (2 * 34)); }
+    const cp = new THREE.Mesh(cpg, crackM); cp.position.copy(CRACK); cp.lookAt(CAM_END); scene.add(cp);
     const glow = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.22, depthWrite: false, fog: false, blending: THREE.AdditiveBlending });
     for (const [r, tilt, yaw, op] of [[118, 0.9, 0.2, 0.07]]) {   /* v3: one faint reflection only (the arcs made the sky look painted) */   // long curved reflections on the dome
       const arc = new THREE.Mesh(new THREE.TorusGeometry(r, 0.5, 8, 160, PI * 0.55), glow.clone()); arc.material.opacity = op; arc.rotation.set(tilt, yaw, 0.6); arc.position.set(0, -30, -10); scene.add(arc); }
@@ -775,6 +801,7 @@ if (SHOT === 'street' || SHOT === 'sky') {
   const road = await pbr('asphalt_snow', { repeat: [42, 4.5], normalScale: 0.5 }); add(scene, new THREE.PlaneGeometry(GR * 1.9, 0.42), road, [0, 0.07, 0.15], [-PI / 2, 0, 0], { cast: false });
   for (let i = -6; i <= 6; i++) add(scene, new THREE.PlaneGeometry(0.1, 0.02), std(0xf0e6c0, 0.5), [i * 0.28, 0.075, 0.15], [-PI / 2, 0, 0], { cast: false });
   const roofM = await pbr('grey_roof_01', { repeat: [0.6, 0.4], color: 0x8a7a70 }), winM = std(0xffc070, 0.4, { emissive: 0xffb050, emissiveIntensity: 2.2 });   /* v3: real roof tiles */
+  const icyM = new THREE.MeshPhysicalMaterial({ color: 0xe8f2ff, roughness: 0.08, transmission: 0.0, transparent: true, opacity: 0.85, clearcoat: 1 });
   let MINIK = 0; const SHUT = [0x2e3f55, 0x3d5a3e, 0x6a2a24], brickM = await pbr('red_brick_03', { repeat: [0.5, 0.4], color: 0xc89a88 }).catch(() => std(0x8a4a3a, 0.85));
   const house = (x, z, w, h, d, col, ry = 0) => { const hg = new THREE.Group(); hg.position.set(x, 0.05, z); hg.rotation.y = ry; scene.add(hg);
     const wm = sidingT.clone(); wm.color = new THREE.Color(col); box(hg, [w, h, d], [0, h / 2, 0], wm);
@@ -790,6 +817,7 @@ if (SHOT === 'street' || SHOT === 'sky') {
     { const fd = frontDoor({ color: col === 0xe8876c ? 0x2a3a52 : 0x7a2a22 }); fd.scale.setScalar(h * 0.42 / 2.2); fd.position.set(0, 0, d / 2 + 0.002); hg.add(fd); }
     for (const cx of [-1, 1]) for (const cz of [-1, 1]) box(hg, [0.012, h, 0.012], [cx * (w / 2 + 0.002), h / 2, cz * (d / 2 + 0.002)], trimM, { cast: false });
     add(hg, new THREE.BoxGeometry(w * 0.1, h * 0.3, d * 0.1), brickM, [w * 0.3, h + rh * 0.6, -d * 0.12]);   // chimney (brick)
+    for (const sz of [-1, 1]) for (let k = 0; k < 14; k++) { const L = h * (0.03 + 0.07 * ((k * 37 % 11) / 11)); add(hg, new THREE.ConeGeometry(h * 0.008, L, 5), icyM, [(-0.5 + (k + 0.5) / 14) * w * 1.05, h - L / 2 + 0.004, sz * (d / 2 + 0.03)], [PI, 0, 0], { cast: false }); }   /* v4: icicles along both eaves */
     box(hg, [w + 0.012, h * 0.08, d + 0.012], [0, h * 0.04, 0], brickM, { cast: false });   /* brick foundation */
     { const pr = h * 0.42, px = 0, pz = d / 2 + h * 0.13; rbox(hg, [w * 0.34, 0.012, h * 0.27], [px, pr + 0.02, pz - h * 0.01], trimM, 0.004); rbox(hg, [w * 0.36, 0.014, h * 0.28], [px, pr + 0.032, pz - h * 0.01], miniRoof, 0.006);   /* porch roof + snow */
       for (const sx of [-1, 1]) box(hg, [0.01, pr, 0.01], [px + sx * w * 0.15, pr / 2, pz + h * 0.1], trimM);   /* porch posts */
@@ -815,7 +843,8 @@ if (SHOT === 'street' || SHOT === 'sky') {
     side: THREE.DoubleSide, fragmentShader: 'varying vec3 vN; varying vec3 vV; void main(){ float f = pow(1.0 - abs(dot(vN, vV)), 3.0); gl_FragColor = vec4(1.0, 0.97, 0.94, f * 0.32); }' })); scene.add(shine);
   // PLEASE STOP: tiny frost letters on the inside of the glass, facing Mia (v=stop)
   if (V === 'stop') { const c = document.createElement('canvas'); c.width = 2048; c.height = 1024; const x = c.getContext('2d'); const m = document.createElement('canvas'); m.width = 2048; m.height = 1024; const mx = m.getContext('2d');
-    mx.font = '900 190px Arial Black, Arial, sans-serif'; mx.textAlign = 'center'; mx.textBaseline = 'middle'; mx.fillStyle = '#fff';
+    { const ff = new FontFace('Caveat', `url(${new URL('../assets/fonts/Caveat.ttf', location.href).href})`, { weight: '400 700' }); await ff.load(); document.fonts.add(ff); }   /* v4: the same handwriting as clip 32b */
+    mx.font = '700 250px Caveat'; mx.textAlign = 'center'; mx.textBaseline = 'middle'; mx.fillStyle = '#fff';
     for (const [w, yy] of [['PLEASE', 400], ['STOP', 620]]) { let x0 = 1024 - mx.measureText(w).width / 2 - 10; for (const ch of w) { const cw = mx.measureText(ch).width; mx.save(); mx.translate(x0 + cw / 2, yy + (rnd() - 0.5) * 18); mx.rotate((rnd() - 0.5) * 0.12); mx.fillText(ch, 0, 0); mx.restore(); x0 += cw + 8; } }
     const md = mx.getImageData(0, 0, 2048, 1024).data; x.lineCap = 'round';
     for (let i = 0; i < 300000; i++) { const px = (rnd() * 2048) | 0, py = (rnd() * 1024) | 0; if (md[(py * 2048 + px) * 4] < 128) continue; const a = rnd() * PI, L = 2 + rnd() * (rnd() < 0.15 ? 14 : 5);
