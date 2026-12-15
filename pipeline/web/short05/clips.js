@@ -2,6 +2,7 @@
 // CLIPS5[n](ctx) builds what the clip needs on top of its place (web/short05.html) and returns ANIM(f, t) (t = voice seconds).
 // SensBlox motion rules (sensblox_motion.md): every camera move runs at CONSTANT speed from frame 0 (arc-length paths, no ease,
 // no wobble); characters hold a pose and change face/body only on key words (0.25 s blend). Safe zones: eyes ~1/3 down.
+import { grabBar } from './real.js';
 const WORDS = await (await fetch(new URL('short05_words.json', location.href))).json();
 const clean = (w) => w.toLowerCase().replace(/[^a-z']/g, '');
 // time of a word: wt('shake', 11) = start of the first "shake" at or after 11 s
@@ -32,9 +33,7 @@ function kit(ctx) {
 const SEC = (ctx) => ({ u: (t) => (t - ctx.CLIP.t0) / (ctx.CLIP.t1 - ctx.CLIP.t0) });
 
 // a red wall handle in the street's world space (the town rule), for extra handles a shot needs
-function handleAt(ctx, x, y, z, ry = 0) { const { THREE, std, box, add } = ctx; const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry; ctx.scene.add(g);
-  const mt = std(0x6c6f74, 0.35, { metalness: 0.8 }); box(g, [0.08, 0.08, 0.14], [0, -0.3, 0.07], mt); box(g, [0.08, 0.08, 0.14], [0, 0.3, 0.07], mt);
-  add(g, new THREE.CylinderGeometry(0.035, 0.035, 0.68, 10), std(0xb83a2a, 0.4, { metalness: 0.3 }), [0, 0, 0.15]); return g; }
+function handleAt(ctx, x, y, z, ry = 0) { const g = grabBar({ len: 0.6, snowM: ctx.snowRoof }); g.rotation.set(0, ry, Math.PI / 2); g.position.set(x, y, z - 0.02); ctx.scene.add(g); return g; }
 // the house record for (x, side): world front-wall z, door x, end-handle xs
 function house(ctx, x, side = -1) { const r = ctx.HOUSES.find(h => h[0] === x && h[1] === side), w = r[3], h = ctx.HH[x + ',' + side], fz = side * 13.5 + side * -1 * 4.02;
   return { x, w, h, fz, door: x + w * 0.2 * (side < 0 ? 1 : -1), endL: x - w * 0.45 + 0.6, endR: x + w * 0.45 - 0.5, hg: ctx.HG[x + ',' + side], hx: ctx.HX[x + ',' + side] }; }
@@ -43,10 +42,13 @@ function house(ctx, x, side = -1) { const r = ctx.HOUSES.find(h => h[0] === x &&
 // Jake backed against his house wall, his left hand out on the red end handle (the town rule)
 // hide the small street props (shrubs, bins, lamps...) standing within r of (x, z) so nothing blocks a shot
 export function clearAround(ctx, x, z, r) { const { THREE } = ctx, b = new THREE.Box3(), c = new THREE.Vector3(), s = new THREE.Vector3();
-  globalThis.STREET.children.forEach(o => { if (!o.isGroup && !o.isObject3D) return; if (o.isLight) return; b.setFromObject(o); if (b.isEmpty()) return; b.getSize(s); if (s.x > 5 || s.z > 5) return; b.getCenter(c);
+  globalThis.STREET.children.forEach(o => { if (!o.isGroup && !o.isObject3D) return; if (o.isLight) return; b.setFromObject(o); if (b.isEmpty()) return; b.getSize(s); if ((s.x > 5 || s.z > 5) && !o.userData.fir) return; b.getCenter(c);
     if (Math.hypot(c.x - x, c.z - z) < r) o.visible = false; }); }
+// hide single meshes of a house's extras group (fence pickets, mailbox...) whose centre is within r of (x, z), world space
+export function hideNear(ctx, grp, x, z, r) { const c = new ctx.THREE.Vector3(); grp.updateMatrixWorld(true);
+  grp.children.forEach(o => { if (!o.isMesh) return; o.getWorldPosition(c); if (Math.hypot(c.x - x, c.z - z) < r) o.visible = false; }); }
 function jakeAtWall(ctx) { const H = house(ctx, -6), jake = ctx.CAST.s5_jake; ctx.CAST.s5_mia.root.visible = false; ctx.CAST.s5_mom.root.visible = false;
-  const jx = H.endR - 1.08, jz = H.fz + 0.38; jake.place(jx, jz, 0, 0.0); clearAround(ctx, jx, jz + 2, 4.5); return { H, jake, jx, jz }; }
+  const jx = H.endR - 1.08, jz = H.fz + 0.38; jake.place(jx, jz, 0, 0.0); clearAround(ctx, jx, jz + 2, 4.5); hideNear(ctx, H.hx, jx + 0.4, H.fz + 3.5, 1.6); return { H, jake, jx, jz }; }
 const HOLD = { Torso: [0, 0, 0], Head: [0, -0.15, 0], LeftArm: [0, 0, 1.18], RightArm: [0.05, 0, -0.1], LeftLeg: [0, 0, 0.04], RightLeg: [0, 0, -0.04] };
 const BRACE = { Torso: [-0.06, 0, -0.05], Head: [-0.25, 0.1, -0.05], LeftArm: [0, 0, 1.18], RightArm: [0.25, 0, -0.35], LeftLeg: [0, 0, 0.04], RightLeg: [0, 0, -0.12] };
 // C1 = shot 1 (0-3.8): slow steady pull-back on Jake as he grabs on
@@ -55,36 +57,51 @@ CLIPS5[1] = async (ctx) => {
   const P = [[0, HOLD], [wt('grab'), BRACE]];
   const F = [[0, 'side_glance'], [wt('shake'), 'squint'], [wt('grab'), 'frown']];
   const snow = K.flakes(9000, [jx - 12, jx + 12, 0, 9, jz - 4, jz + 12], 0.05);
-  const cam = K.path([[jx + 0.15, 1.5, jz + 2.3], [jx + 0.45, 1.75, jz + 4.1]], [[jx - 0.05, 1.3, jz], [jx - 0.1, 1.28, jz]]);
-  return (f, t) => { const u = S.u(t); cam(u, 56); jake.applyPose(poseAt(P, t)); jake.setFace(faceAt(F, t)); snow.at(-0.9 * t); };
+  // Harish 14:04: not so tight; like SensBlox the hero stands IN the world (whole body, house + snow around), steady pull-back
+  const cam = K.path([[jx + 0.35, 1.55, jz + 4.2], [jx + 0.75, 1.75, jz + 5.6]], [[jx - 0.15, 1.12, jz], [jx - 0.2, 1.1, jz]]);
+  return (f, t) => { const u = S.u(t); cam(u, 52); jake.applyPose(poseAt(P, t)); jake.setFace(faceAt(F, t)); snow.at(-0.9 * t); };
 };
 // C2 = shot 2 (3.8-7.0): steady crane up and back into a drone wide; the world tilts and the snow lifts off the roofs
 CLIPS5[2] = async (ctx) => {
   const { THREE } = ctx, K = kit(ctx), S = SEC(ctx), { jake, jx, jz } = jakeAtWall(ctx);
   jake.applyPose(BRACE); const F = [[0, 'gasp'], [wt('upside'), 'terrified_tear']];
   const snow = K.flakes(14000, [-40, 30, 0, 40, -30, 30], 0.06);
-  const cam = K.path([[jx + 0.6, 3.4, jz + 5.5], [jx + 2.5, 14, jz + 18], [jx + 4, 30, jz + 28]], [[jx - 0.2, 1.3, jz], [jx - 0.6, 0.6, jz - 3], [jx - 1, 0, jz - 8]]);
+  // Harish 14:04: the drone wide looks DOWN THE STREET: road in the centre, houses on both sides
+  const cam = K.path([[jx + 0.8, 3.2, jz + 5.8], [jx + 7, 8, -0.8], [jx + 16, 12.5, 0]], [[jx - 0.2, 1.3, jz], [jx - 8, 1.0, -2.0], [jx - 34, 1.0, 0]]);
   const N = 2500, g = new THREE.BufferGeometry(), p = new Float32Array(N * 3), base = [];
   for (let i = 0; i < N; i++) { const hs = ctx.HOUSES[i % ctx.HOUSES.length], hx = hs[0] + (Math.random() - 0.5) * hs[3], hz = hs[1] * 13.5 + (Math.random() - 0.5) * 8, hy = ctx.HH[hs[0] + ',' + hs[1]] + 1.6 + Math.random() * 0.8; base.push([hx, hy, hz, 0.5 + Math.random()]); }
   g.setAttribute('position', new THREE.BufferAttribute(p, 3)); const roofSnow = new THREE.Points(g, snow.material.clone()); roofSnow.material.size = 0.14; roofSnow.frustumCulled = false; ctx.scene.add(roofSnow);
   const t0 = ctx.CLIP.t0;
-  return (f, t) => { const u = S.u(t), k = t - t0; cam(u, 58 + 6 * u, null, k * 0.04); jake.setFace(faceAt(F, t)); snow.at(-0.9 * t + k * 2.4);
+  return (f, t) => { const u = S.u(t), k = t - t0; cam(u, 58 + 4 * u, null, k * 0.04); jake.setFace(faceAt(F, t)); snow.at(-0.9 * t + k * 2.4);
     for (let i = 0; i < N; i++) { const b = base[i]; p[i * 3] = b[0] + Math.sin(i) * k * 0.3; p[i * 3 + 1] = b[1] + k * b[3] * 1.4; p[i * 3 + 2] = b[2] + Math.cos(i) * k * 0.3; }
     g.attributes.position.needsUpdate = true; };
 };
-// C3 = shot 3 (7.0-11.0): low steady dolly along the road; houses tip, our red car rolls up into the clouds, the snow falls up
+// C3 = shot 3 (7.0-11.0): Harish 14:04: our red car CENTRED and in focus as it lifts off and rolls up; on "the snow falls up"
+// a small zoom in and the focus moves to the snow lifting off the road right in front of us. Houses tip behind.
 CLIPS5[3] = async (ctx) => {
-  const { THREE, CAST } = ctx, K = kit(ctx), S = SEC(ctx), car = globalThis.CAR;
+  const { THREE, CAST, camera } = ctx, K = kit(ctx), S = SEC(ctx), car = globalThis.CAR;
   for (const n of ['s5_jake', 's5_mia', 's5_mom']) CAST[n].root.visible = false;
-  clearAround(ctx, 2, -5.5, 3);
   const tips = [[1, 1, 0.07], [14, 1, -0.05], [-12, 1, 0.04], [7, -1, -0.04]].map(([x, sd, a]) => ({ g: [ctx.HG[x + ',' + sd], ctx.HX[x + ',' + sd]], a }));
-  const snow = K.flakes(12000, [-14, 20, 0, 14, -8, 12], 0.05);
   const c0 = car.position.clone(), r0 = car.rotation.clone(), tRoll = wt('roll'), tUp = wt('falls');
-  const cam = K.path([[-0.5, 1.25, -1.8], [2.2, 1.5, -2.2], [4.0, 1.7, -2.4]], [[6.8, 1.2, 4.5], [7.0, 3.5, 4.0], [7.2, 8.5, 3.5]]);
-  return (f, t) => { const u = S.u(t); cam(u, 60);
+  const snow = K.flakes(9000, [c0.x - 14, c0.x + 14, 0, 14, c0.z - 10, c0.z + 12], 0.05);
+  // snow lifting off the road near the lens (the hero of the second beat): big soft flakes rising from the ground
+  const N = 900, gg = new THREE.BufferGeometry(), pp = new Float32Array(N * 3), B = [];
+  for (let i = 0; i < N; i++) B.push([c0.x - 2.2 + Math.random() * 4.4, -2.6 + Math.random() * 3.0 + c0.z - 3.4, Math.random() * 1.2, 0.6 + Math.random() * 0.9]);
+  gg.setAttribute('position', new THREE.BufferAttribute(pp, 3)); const lift = new THREE.Points(gg, snow.material.clone()); lift.material.size = 0.035; lift.frustumCulled = false; ctx.scene.add(lift);
+  const camP = K.path([[c0.x - 0.3, 1.0, c0.z - 9.0], [c0.x - 0.15, 1.1, c0.z - 7.8]], [[c0.x, 1.0, c0.z], [c0.x, 1.0, c0.z]]);
+  const tgt = new THREE.Vector3(), snowAim = new THREE.Vector3(c0.x, 1.3, c0.z - 4.6);
+  return (f, t) => { const u = S.u(t);
     const k = Math.max(0, t - wt('houses') - 0.1); tips.forEach(o => o.g.forEach(g => { g.rotation.x = o.a * Math.min(1, k / 2.5); }));
-    const d = Math.max(0, t - tRoll); car.position.set(c0.x + d * 0.4, c0.y + 1.25 * Math.pow(d, 1.7), c0.z + d * 0.2); car.rotation.set(r0.x + d * 0.35, r0.y + d * 0.15, r0.z + d * 0.5);
-    snow.at(-0.9 * (t - 7) + Math.max(0, t - tUp + 0.6) * 2.0 * Math.min(1, Math.max(0, t - tUp + 0.6))); };
+    const d = Math.max(0, t - tRoll); car.position.set(c0.x + d * 0.15, c0.y + 0.9 * Math.pow(d, 1.6), c0.z + d * 0.1); car.rotation.set(r0.x + d * 0.3, r0.y + d * 0.12, r0.z + d * 0.4);
+    camP(u, 50);
+    // beat 1: the car stays dead centre (we tilt up with it at the same steady rate); beat 2: tilt down a little to the lifting snow
+    const m = Math.min(1, Math.max(0, (t - tUp + 0.15) / 0.6));
+    tgt.set(c0.x, 1.0 + (car.position.y - c0.y) * 0.95, c0.z).lerp(snowAim, m); camera.lookAt(tgt);
+    camera.fov = 50 - 9 * Math.min(1, Math.max(0, t - tUp + 0.15) / 1.4); camera.updateProjectionMatrix();
+    ctx.focus(m < 0.5 ? camera.position.distanceTo(car.position) : camera.position.distanceTo(snowAim));
+    snow.at(-0.9 * (t - 7) + Math.max(0, t - tUp + 0.4) * 2.2 * Math.min(1, Math.max(0, t - tUp + 0.4)));
+    const e = Math.max(0, t - tUp + 0.3); for (let i = 0; i < N; i++) { const b = B[i]; pp[i * 3] = b[0] + Math.sin(i + e) * 0.08; pp[i * 3 + 1] = 0.08 + Math.max(0, e - b[2] * 0.4) * b[3] * 1.1; pp[i * 3 + 2] = b[1]; }
+    gg.attributes.position.needsUpdate = true; };
 };
 // C4 = shot 4 (11.0-13.4): the family on their porch, backs to the wall, holding the handles; steady push-in
 CLIPS5[4] = async (ctx) => {
@@ -98,19 +115,21 @@ CLIPS5[4] = async (ctx) => {
   clearAround(ctx, H.door, H.fz + 4, 4);
   const snow = K.flakes(7000, [H.door - 8, H.door + 8, 0, 6, H.fz, H.fz + 9], 0.045);
   const cam = K.path([[H.door + 0.2, 1.8, H.fz + 4.9], [H.door + 0.1, 1.72, H.fz + 3.7]], [[H.door, 1.5, hz], [H.door, 1.48, hz]]);
-  return (f, t) => { cam(S.u(t), 54); jake.setFace(faceAt(FJ, t)); mom.setFace(faceAt(FM, t)); mia.setFace(faceAt(FA, t)); snow.at(-0.9 * t); };
+  return (f, t) => { cam(S.u(t), 58); jake.setFace(faceAt(FJ, t)); mom.setFace(faceAt(FM, t)); mia.setFace(faceAt(FA, t)); snow.at(-0.9 * t); };
 };
-// C5 = shot 5 (13.4-18.3): steady track along a wall lined with red handles, ending on Mia hanging from one (learns to hold on first)
+// C5 = shot 5 (13.4-18.3): steady track along a wall lined with steel grab bars, ending on Mia hanging from one (learns to hold on first)
+// Harish 14:04 fixes: real handles, nothing through the kids or the house (row ends well before the porch; Jake stands clear of it)
 CLIPS5[5] = async (ctx) => {
   const { CAST } = ctx, K = kit(ctx), S = SEC(ctx), H = house(ctx, 7), { s5_jake: jake, s5_mia: mia } = CAST; CAST.s5_mom.root.visible = false;
-  const xs = []; for (let x = H.x - H.w / 2 + 0.5; x < H.door - 1.5; x += 0.85) { xs.push(x); handleAt(ctx, x, 1.0, H.fz); }
-  const mx = xs[xs.length - 1], jx = mx + 1.15;
-  mia.place(mx, H.fz + 0.42, 0, 0.22); mia.applyPose({ Torso: [0, 0, 0], Head: [-0.15, 0, 0], LeftArm: [1.25, 0, 0.12], RightArm: [1.25, 0, -0.12], LeftLeg: [-0.3, 0, 0.06], RightLeg: [0.25, 0, -0.06] });
-  jake.place(jx, H.fz + 0.9, -0.5, 0); const PJ = [[0, { Head: [0, 0.4, 0], LeftArm: [-0.4, 0, 0.1], RightArm: [-0.9, 0, -0.2] }], [wt('hold', 15), { Head: [0, 0.5, 0], LeftArm: [-0.4, 0, 0.1], RightArm: [-1.5, 0, -0.35] }]];
+  const HY = 0.95, xs = []; for (let x = H.endL + 0.8; x < H.door - 3.0; x += 0.85) { xs.push(x); handleAt(ctx, x, HY, H.fz); }
+  const mx = xs[xs.length - 1], jx = mx + 0.95;
+  // Mia, back to the wall, reaches out sideways and grips the grab bar beside her (like Jake in C1), feet on the snow
+  mia.place(mx - 0.5, H.fz + 0.36, 0, 0); mia.applyPose({ Torso: [0, 0, -0.06], Head: [-0.1, 0.15, 0], LeftArm: [0, 0, 1.05], RightArm: [0.05, 0, -0.12], LeftLeg: [0, 0, 0.05], RightLeg: [0, 0, -0.05] });
+  jake.place(jx, H.fz + 1.0, -0.5, 0); const PJ = [[0, { Head: [0, 0.4, 0], LeftArm: [-0.4, 0, 0.1], RightArm: [-0.9, 0, -0.2] }], [wt('hold', 15), { Head: [0, 0.5, 0], LeftArm: [-0.4, 0, 0.1], RightArm: [-1.5, 0, -0.35] }]];
   const FM = [[0, 'smile_open'], [wt('hold', 15), 'laugh']], FJ = [[0, 'content'], [wt('walk', 15), 'smile_open']];
   clearAround(ctx, (xs[0] + jx) / 2, H.fz + 2.5, 7);
   const snow = K.flakes(7000, [xs[0] - 4, jx + 6, 0, 6, H.fz, H.fz + 8], 0.045);
-  const cam = K.path([[xs[0] - 0.6, 1.25, H.fz + 1.6], [mx - 0.6, 1.45, H.fz + 3.3]], [[xs[0] + 1.6, 1.05, H.fz], [mx + 0.55, 1.2, H.fz + 0.5]]);
+  const cam = K.path([[xs[0] - 1.0, 1.45, H.fz + 2.2], [mx - 0.5, 1.55, H.fz + 4.0]], [[xs[0] + 1.4, 1.3, H.fz], [mx + 0.45, 1.15, H.fz + 0.5]]);
   return (f, t) => { cam(S.u(t), 56); mia.setFace(faceAt(FM, t)); jake.setFace(faceAt(FJ, t)); jake.applyPose(poseAt(PJ, t)); snow.at(-0.9 * t); };
 };
 // C6 = shots 6-7 (18.3-23.8): flashback, cooler grade. Two years ago: the world upside down, Dad hangs UP from a wall handle;
@@ -120,19 +139,22 @@ CLIPS5[6] = async (ctx) => {
   for (const n of ['s5_jake', 's5_mia', 's5_mom']) CAST[n].root.visible = false;
   grade.uniforms.saturation.value = 0.55; grade.uniforms.shadowTint.value.set(0.85, 0.95, 1.18); grade.uniforms.highTint.value.set(0.95, 1.0, 1.08);
   const dad = await ctx.cast('s5_dad', 0, 0, 0, 'shocked', {});
-  const hx = H.endL, hy = 1.4, hz = H.fz + 0.15; handleAt(ctx, hx, hy, H.fz);
+  const hx = H.endL, hy = 1.4, hz = H.fz + 0.07;   // the house's own end grab bar (no second copy on top of it = no flicker)
   const hang = { Torso: [0, 0, 0], Head: [0.35, 0, 0], RightArm: [PI - 0.05, 0, 0.05], LeftArm: [0.3, 0, 0.5], LeftLeg: [0.15, 0, 0.1], RightLeg: [-0.1, 0, -0.1] };
   const flail = { Torso: [0.1, 0, 0], Head: [0.5, 0, 0], RightArm: [PI - 0.6, 0, 0.5], LeftArm: [PI - 0.7, 0, -0.5], LeftLeg: [0.4, 0, 0.2], RightLeg: [-0.3, 0, -0.2] };
   const tSlip = wt('enough'), hand = new THREE.Vector3();
   dad.root.rotation.set(0, 0, PI); dad.root.position.set(hx, 3.6, hz + 0.3); dad.applyPose(hang); dad.root.updateMatrixWorld(true);
-  dad.p.RightArm.localToWorld(hand.set(0, -0.62, 0.02)); const P0 = dad.root.position.clone().add(new THREE.Vector3(hx, hy, hz + 0.1).sub(hand));
+  dad.p.RightArm.localToWorld(hand.set(0, -0.62, 0.02)); const P0 = dad.root.position.clone().add(new THREE.Vector3(hx, hy, hz).sub(hand));
   const PD = [[0, hang], [tSlip, flail]], FD = [[0, 'frown'], [wt('hold', 19), 'gasp'], [tSlip, 'terrified_tear']];
   clearAround(ctx, hx, H.fz + 3, 5);
   const snow = K.flakes(9000, [hx - 10, hx + 10, 0, 40, H.fz - 2, H.fz + 12], 0.05);
-  const camP = K.path([[hx + 0.9, 0.55, H.fz + 3.0], [hx + 1.1, 0.5, H.fz + 3.2]], [[hx, 2.4, hz], [hx, 2.4, hz]]);
+  // Harish 14:04: Dad CENTRED, from a wide long shot pushing in to a close shot; after the slip we tilt up with him, still centred
+  const cx = P0.x, camP = K.path([[cx, 1.3, H.fz + 9.0], [cx, 1.55, H.fz + 5.2], [cx, 1.7, H.fz + 3.4]], [[cx, 2.2, hz], [cx, 2.3, hz], [cx, 2.4, hz]]);
+  const ctr = new THREE.Vector3(), tSlipU = (tSlip - ctx.CLIP.t0) / (ctx.CLIP.t1 - ctx.CLIP.t0);
   return (f, t) => { const d = Math.max(0, t - tSlip), y = 3.2 * d * d * 0.5 + 0.8 * d;
     dad.root.position.set(P0.x + d * 0.3, P0.y + y, P0.z + d * 0.2); dad.root.rotation.set(d * 0.25, 0, PI + d * 0.2); dad.applyPose(poseAt(PD, t)); dad.setFace(faceAt(FD, t));
-    camP(S.u(t), 62); const tg = new THREE.Vector3(hx - 0.15, 2.4 + (P0.y + y - 2.4 - (P0.y - 2.4)) * 0.85 + S.u(t) * 1.2, hz); ctx.camera.lookAt(tg); ctx.focus(ctx.camera.position.distanceTo(dad.root.position));
+    camP(Math.min(S.u(t), tSlipU), 46); dad.root.updateMatrixWorld(true); new THREE.Box3().setFromObject(dad.p.Torso).getCenter(ctr);
+    ctr.x = cx + (ctr.x - cx) * 0.5; ctx.camera.lookAt(ctr.x, ctr.y - 0.25 * Math.min(1, d), ctr.z); ctx.focus(ctx.camera.position.distanceTo(ctr));
     snow.at(1.2 * (t - 18.3)); };
 };
 // C7 = shot 8 (23.8-27.0): our living room, a slow steady arc round the three of us on the couch
@@ -153,7 +175,8 @@ CLIPS5[8] = async (ctx) => {
 CLIPS5[9] = async (ctx) => {
   const { THREE, CAST } = ctx, K = kit(ctx), S = SEC(ctx), mia = CAST.s5_mia, g = globalThis.MIAR.fav.position, c = [g.x, g.y + 0.14, g.z];
   const F = [[0, 'smile_open']]; mia.setFace('smile_open');
-  const cam = K.path([[g.x + 0.9, g.y + 0.62, g.z + 1.55], [g.x + 0.22, g.y + 0.26, g.z + 0.5]], [[g.x - 0.25, g.y + 0.45, g.z - 0.4], c]);
+  // end on the globe from slightly above (her face stays out of a giant close-up, Harish's rule)
+  const cam = K.path([[g.x + 0.9, g.y + 0.62, g.z + 1.55], [g.x + 0.28, g.y + 0.5, g.z + 0.62]], [[g.x - 0.25, g.y + 0.45, g.z - 0.4], [g.x, g.y + 0.08, g.z]]);
   return (f, t) => { cam(S.u(t), 56); mia.setFace(faceAt(F, t)); };
 };
 // C10 = shot 10b (32.5-36.0): inside the globe: the tiny town, push in to the tiny red car outside our tiny house

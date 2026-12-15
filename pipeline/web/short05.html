@@ -16,6 +16,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { W, H, loadCharacter, useSensFaces, CLIPS } from './lib/roblox.js';
 import { cinematicComposer, pbr, dustMotes } from './lib/look.js';
 import { matteDetail } from './short04/texture.js';
+import { realSnow, dustSnow, grabBar, frontDoor, interiorDoor, firTree } from './short05/real.js';
 const PI = Math.PI, q = new URLSearchParams(location.search), scale = parseFloat(q.get('scale') || '1'), N5 = +(q.get('n') || 1);
 globalThis.TEXRES = '2k';
 // clip -> place (one place built per page load) and its time span in the voice (seconds)
@@ -28,7 +29,7 @@ const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffe
 renderer.setSize(W * scale, H * scale); renderer.setPixelRatio(1);
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0; document.body.appendChild(renderer.domElement);
-const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(40, W / H, 0.05, 2000);
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(40, W / H, 0.1, 900);   // tighter near/far = no depth fighting on the far street (Harish: ground flicker)
 const std = (color, roughness = 0.85, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness, ...extra });
 const add = (g, geo, mat, pos = [0, 0, 0], rot = [0, 0, 0], { cast = true, receive = true } = {}) => { const m = new THREE.Mesh(geo, mat); m.position.set(...pos); m.rotation.set(...rot); m.castShadow = cast; m.receiveShadow = receive; g.add(m); return m; };
 const box = (g, s, p, mat, o) => add(g, new THREE.BoxGeometry(...s), mat, p, [0, 0, 0], o);
@@ -41,8 +42,9 @@ const cast = async (n, x, z, yaw, face, pose, y = 0) => { const c = await loadCh
   c.applyPose(pose || CLIPS.idle(0.4)); c.setFace(face); c.root.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } }); return c; };
 
 // ---------- snow materials ----------
-const snowM = await pbr('snow_02', { repeat: [60, 60], color: 0xf4f7fb, normalScale: 0.8 });
-const snowRoof = await pbr('snow_02', { repeat: [4, 2], color: 0xf6f9fc, normalScale: 0.7 });
+// REAL fresh snow (Harish 14:04: "real snow, not dirt"): white powder, fine grain, soft drifts, sparkles (short05/real.js)
+const snowM = await realSnow({ scale: 1.6 });
+const snowRoof = await realSnow({ scale: 1.2, normal: 0.7, drift: 0.6, key: 'roof' });
 function snowFall(n, box3) {          // soft round flakes around the camera
   const g = new THREE.BufferGeometry(), p = new Float32Array(n * 3);
   for (let i = 0; i < n; i++) { p[i * 3] = box3[0] + rnd() * (box3[1] - box3[0]); p[i * 3 + 1] = box3[2] + rnd() * (box3[3] - box3[2]); p[i * 3 + 2] = box3[4] + rnd() * (box3[5] - box3[4]); }
@@ -69,21 +71,28 @@ async function buildStreet() {
   const g = new THREE.Group(); scene.add(g);
   const ground = new THREE.PlaneGeometry(400, 400, 200, 200); ground.rotateX(-PI / 2);
   const pa = ground.attributes.position;
-  for (let i = 0; i < pa.count; i++) { const x = pa.getX(i), z = pa.getZ(i), road = Math.abs(z) < 4.2 ? 0 : Math.min(1, (Math.abs(z) - 4.2) / 1.5);
-    pa.setY(i, road * (0.18 + 0.12 * Math.sin(x * 0.37 + z * 0.21) + 0.07 * Math.sin(x * 1.3 - z * 0.9))); }
+  for (let i = 0; i < pa.count; i++) { const x = pa.getX(i), z = pa.getZ(i), az = Math.abs(z);   // no surface within 6 cm of another (flicker fix)
+    const yard = 0.22 + 0.12 * Math.sin(x * 0.37 + z * 0.21) + 0.07 * Math.sin(x * 1.3 - z * 0.9) + 0.05 * Math.sin(x * 3.1 + z * 2.3);
+    pa.setY(i, az < 4.6 ? -0.08 : az < 6.2 ? 0.04 : Math.min(1, (az - 6.2) / 0.8) * yard + 0.06); }
   ground.computeVertexNormals(); add(g, ground, snowM, [0, 0, 0], [0, 0, 0], { cast: false });
   const road = await pbr('asphalt_snow', { repeat: [30, 1.2], normalScale: 0.9 });
   add(g, new THREE.PlaneGeometry(400, 8.4), road, [0, 0.02, 0], [-PI / 2, 0, 0], { cast: false });
+  // tyre tracks pressed into the light snow on the road (two darker wet ruts each way)
+  for (const tz of [-2.9, -1.3, 1.3, 2.9]) add(g, new THREE.PlaneGeometry(400, 0.32), std(0x55595f, 0.35, { transparent: true, opacity: 0.45, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), [0, 0.035, tz], [-PI / 2, 0, 0], { cast: false });
   for (const s of [-1, 1]) add(g, new RoundedBoxGeometry(400, 0.5, 0.9, 2, 0.2), snowM, [0, 0.08, s * 4.35], [0, 0, 0], { cast: false });   // ploughed banks
-  const planks = await pbr('wood_planks_grey', { repeat: [2, 2] }), plaster = await pbr('painted_plaster_wall', { repeat: [2, 2] }), brick = await pbr('red_brick_03', { repeat: [3, 2] });
+  // ordinary US suburb walls: painted lap siding (2 tints of real cladding) and real brick; stone foundation band; white corner boards
+  const planks = await pbr('exterior_wall_cladding', { repeat: [3, 2] }), plaster = await pbr('exterior_wall_cladding', { repeat: [3, 2], normalScale: 1.3 }), brick = await pbr('exterior_wall_cladding_02', { repeat: [3, 2] });
+  const found = await pbr('concrete_wall_004', { repeat: [6, 0.4] }), cornerM = std(0xf2efe8, 0.6);
   const roofM = await pbr('grey_roof_01', { repeat: [3, 2] });
   const tints = [0xb7c6d6, 0xe3d3b4, 0xc7d2b8, 0xd8a996, 0xece5d2, 0xb4b0c8];
   const winM = std(0xffc27a, 0.4, { emissive: 0xffb060, emissiveIntensity: 1.6 }), frameM = std(0xf2efe8, 0.6), metal = std(0x6c6f74, 0.35, { metalness: 0.8 });
   const ice = new THREE.MeshPhysicalMaterial({ color: 0xdff1ff, roughness: 0.08, transmission: 0.6, thickness: 0.05, transparent: true, opacity: 0.85 });
   function house(x, side, k) {
     const w = 9 + rnd() * 2, d = 8, h = 5.6 + rnd() * 1.2; HOUSES.push([x, side, k, w]); HH[x + ',' + side] = h; const hg = new THREE.Group(); hg.position.set(x, 0, side * 13.5); hg.rotation.y = side > 0 ? PI : 0; g.add(hg); HG[x + ',' + side] = hg;
-    const wm = [planks, plaster, brick][k % 3].clone(); wm.color = new THREE.Color(tints[k % tints.length]);
+    const wm = [planks, plaster, brick][k % 3].clone(); wm.color = new THREE.Color(k % 3 === 2 ? 0xffffff : tints[k % tints.length]);
     box(hg, [w, h, d], [0, h / 2, 0], wm);
+    box(hg, [w + 0.08, 0.45, d + 0.08], [0, 0.2, 0], found);   // foundation
+    for (const cx of [-1, 1]) for (const cz of [-1, 1]) box(hg, [0.16, h - 0.4, 0.16], [cx * (w / 2 + 0.03), h / 2 + 0.2, cz * (d / 2 + 0.03)], cornerM);
     const shp = new THREE.Shape(); shp.moveTo(-d / 2 - 0.6, 0); shp.lineTo(d / 2 + 0.6, 0); shp.lineTo(0, h * 0.45); shp.closePath();
     const rg = new THREE.ExtrudeGeometry(shp, { depth: w + 1, bevelEnabled: false }); rg.translate(0, 0, -(w + 1) / 2); rg.rotateY(PI / 2);
     add(hg, rg, roofM, [0, h, 0]);
@@ -102,17 +111,18 @@ async function buildStreet() {
       rbox(hg, [1.75, 0.12, 0.34], [wx, wy - 0.74, fz + 0.12], snowRoof, 0.05, { cast: false });
     }
     const dx = w * 0.2;
-    box(hg, [1.3, 2.5, 0.12], [dx, 1.25 + 0.3, fz], std([0x7a2a22, 0x2a3a52, 0x2f4a3a][k % 3], 0.5)); box(hg, [3, 0.3, 1.6], [dx, 0.15, fz + 0.8], snowM);
-    for (const [hx, hy] of [[-w * 0.45 + 0.6, 1.4], [dx - 1.1, 1.3], [dx + 1.1, 1.3], [w * 0.45 - 0.5, 1.4]]) {   // the town's rule: grab handles on every wall
-      box(hg, [0.08, 0.08, 0.14], [hx, hy - 0.3, fz + 0.07], metal); box(hg, [0.08, 0.08, 0.14], [hx, hy + 0.3, fz + 0.07], metal);
-      add(hg, new THREE.CylinderGeometry(0.035, 0.035, 0.68, 10), std(0xb83a2a, 0.4, { metalness: 0.3 }), [hx, hy, fz + 0.15]);
+    // a modern ordinary front door (Harish: not antique), standing on the porch deck (y 0.3); the old step box sat in the deck = flicker
+    const fd = frontDoor({ color: [0x7a2a22, 0x2a3a52, 0x2f4a3a][k % 3] }); fd.position.set(dx, 0.3, fz - 0.02); hg.add(fd);
+    for (const [hx, hy] of [[-w * 0.45 + 0.6, 1.4], [dx - 1.1, 1.3], [dx + 1.1, 1.3], [w * 0.45 - 0.5, 1.4]]) {   // the town's rule: real steel grab bars on every wall
+      const gb = grabBar({ len: 0.6, snowM: snowRoof }); gb.rotation.z = PI / 2; gb.position.set(hx, hy, fz - 0.02); hg.add(gb);
     }
     const pl = new THREE.PointLight(0xffb469, 6, 9, 2); pl.position.set(-w * 0.28, h * 0.38, fz + 1); hg.add(pl);
   }
   // cast v3 street detail (Harish 10:37 UTC: "so many stuffs, not messy, every surface a texture"): porches, railings,
   // fences, wreaths, string lights, shutters, mailboxes, real props, sidewalks, snow resting on every up-facing surface
   const side = await pbr('concrete_floor_worn_001', { repeat: [60, 1], color: 0xd8dde4 });
-  for (const sz of [-1, 1]) add(g, new THREE.PlaneGeometry(400, 1.5), side, [0, 0.21, sz * 5.25], [-PI / 2, 0, 0], { cast: false });
+  for (const sz of [-1, 1]) { add(g, new THREE.BoxGeometry(400, 0.2, 1.5), side, [0, 0.11, sz * 5.25], [0, 0, 0], { cast: false });   // a real raised sidewalk slab, not a decal
+    add(g, new RoundedBoxGeometry(400, 0.12, 0.35, 2, 0.05), snowM, [0, 0.24, sz * 5.95], [0, 0, 0], { cast: false }); }   // a shovelled snow ridge along its yard edge
   const picket = std(0xf3f0e8, 0.6), wreathM = std(0x2f5a32, 0.85), bowM = std(0xc0262d, 0.5), shut = [0x2f4a3a, 0x3a3f5c, 0x6a2a24];
   const bulbs = [0xff5a4a, 0x5ad06a, 0x4a8cff, 0xffd34a].map(c => std(c, 0.3, { emissive: c, emissiveIntensity: 1.8 }));
   function extras(x, sd, k, w, h, d) {
@@ -125,10 +135,11 @@ async function buildStreet() {
     for (const sx of [-1, 1]) { box(hg, [0.08, 0.08, 1.6], [dx + sx * 1.6, 1.25, fz + 0.95], picket);
       for (let i = 0; i < 9; i++) box(hg, [0.04, 0.85, 0.04], [dx + sx * 1.6, 0.75, fz + 0.2 + i * 0.18], picket); }
     for (let i = 0; i < 3; i++) rbox(hg, [1.4, 0.12, 0.35], [dx, 0.06 + i * 0.1, fz + 2.0 + (2 - i) * 0.3], snowM, 0.03);
-    // wreath on the door + a bow
-    const wr = add(hg, new THREE.TorusGeometry(0.26, 0.08, 10, 28), wreathM, [dx, 2.0, fz + 0.14]);
-    add(hg, new THREE.SphereGeometry(0.07, 10, 8), bowM, [dx, 1.75, fz + 0.2]);
-    for (let i = 0; i < 8; i++) { const a = i / 8 * PI * 2; add(hg, new THREE.SphereGeometry(0.03, 8, 6), bowM, [dx + Math.cos(a) * 0.26, 2.0 + Math.sin(a) * 0.26, fz + 0.22], [0, 0, 0], { cast: false }); }
+    // (no wreath: Harish said the rings looked unreal) a black porch wall lantern beside the door, lit, and brass house numbers
+    { const lm = std(0x1a1a1c, 0.5, { metalness: 0.6 }); box(hg, [0.12, 0.2, 0.05], [dx + 0.85, 2.0, fz + 0.03], lm); rbox(hg, [0.2, 0.32, 0.2], [dx + 0.85, 2.05, fz + 0.16], std(0xfff0d0, 0.2, { emissive: 0xffd9a0, emissiveIntensity: 1.2, transparent: true, opacity: 0.9 }), 0.02);
+      rbox(hg, [0.24, 0.05, 0.24], [dx + 0.85, 2.23, fz + 0.16], lm, 0.015); rbox(hg, [0.22, 0.04, 0.22], [dx + 0.85, 1.88, fz + 0.16], lm, 0.015);
+      const lp = new THREE.PointLight(0xffcf90, 2.2, 4, 2); lp.position.set(dx + 0.85, 2.0, fz + 0.5); hg.add(lp);
+      for (let i = 0; i < 2; i++) box(hg, [0.07, 0.11, 0.012], [dx - 0.78 + i * 0.09, 2.15, fz + 0.03], std(0xb8913a, 0.3, { metalness: 1 })); }
     // string lights hanging along the front eave (small crisp bulbs, no glow)
     for (let i = 0; i < 34; i++) { const t = i / 33, bx = -w / 2 + t * w; add(hg, new THREE.SphereGeometry(0.045, 8, 6), bulbs[i % 4], [bx, h - 0.22 - Math.abs(Math.sin(t * PI * 6)) * 0.18, fz + 0.66], [0, 0, 0], { cast: false }); }
     // shutters beside the windows
@@ -146,7 +157,7 @@ async function buildStreet() {
       add(hg, new THREE.ConeGeometry(0.04, 0.2, 8), std(0xe0701a), [-w * 0.3, 1.52, fz + 2.45], [PI / 2, 0, 0]);
       add(hg, new THREE.TorusGeometry(0.2, 0.05, 8, 20), bowM, [-w * 0.3, 1.3, fz + 2.2], [PI / 2, 0, 0]); }
   }
-  [-26, -13, 0, 13, 26, 39].forEach((x, i) => { house(x - 6, -1, i); house(x + 1, 1, i + 3); });
+  [-78, -65, -52, -39, -26, -13, 0, 13, 26, 39, 52].forEach((x, i) => { house(x - 6, -1, i + 2); house(x + 1, 1, i + 5); });   // a long street both ways (drone wide down the street)
   for (const [x, sd, k, w] of HOUSES) extras(x, sd, k, w, HH[x + ',' + sd], 8);
   // real CC0 props along the sidewalks, all wearing snow
   const P = async (n, x, z, o = {}) => snowify(await prop(g, n, [x, 0.2, z], { s: 1.1, ...o }));
@@ -157,7 +168,11 @@ async function buildStreet() {
   await P('utility_box_01', -16.5, 6.3, { ry: PI }); await P('wooden_barrels_01', 12, -6.4); await P('wooden_crate_01', 12.9, -6.3, { ry: 0.3 });
   await P('garden_gnome', -12.2, -8.4, { ry: 0.6 });
   for (const [x, sd] of [[-15, -1], [-3, -1], [8, -1], [-10, 1], [3, 1], [15, 1]]) await P('shrub_02', x, sd * 8.6, { s: 0.75, ry: x });
-  for (const [x, sd] of [[-19, -1], [10, -1], [-6, 1], [20, 1]]) await P('fir_sapling_medium', x, sd * 9.2, { s: 0.55, ry: x * 0.3 });
+  // (saplings were at |z| 9.2 = inside the house walls: Harish saw branches through the house) -> real snowy firs in the gaps BETWEEN houses
+  for (const [x, sd] of [[-19, -1], [10, -1], [-6, 1], [20, 1]]) (await P('fir_sapling_medium', x, sd * 7.4, { s: 0.45, ry: x * 0.3 })).userData.fir = true;
+  for (let i = 0; i < HOUSES.length; i++) { const [hx, sd, k, w] = HOUSES[i]; const gx = hx + (sd < 0 ? 1 : -1) * (w / 2 + 1.25);
+    if (HOUSES.some(([ox, os, , ow]) => os === sd && Math.abs(ox - gx) < ow / 2 + 0.9)) continue;
+    const ft = await firTree(0.55 + (i % 3) * 0.08, { mini: true }); ft.position.set(gx, 0.15, sd * (12.5 + (i % 2) * 2)); ft.rotation.y = i * 1.3; ft.userData.fir = true; g.add(ft); }
   // the red car (the one Mia's globe has a tiny copy of), snow on its roof
   const cg = new THREE.Group(); cg.position.set(6.8, 0, 2.2); cg.rotation.y = -0.08; g.add(cg);
   const red = new THREE.MeshPhysicalMaterial({ color: 0xa8151a, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.15 });
@@ -209,22 +224,37 @@ async function prop(g, n, [x, y, z], { s = PS, ry = 0, rx = 0 } = {}) {
 }
 
 
+// a framed photo/print on a wall (the Poly Haven frames rendered black): thin frame + white mat + a painted canvas picture
+function photoFrame(g, [x, y, z], ry, w, h, kind = 0, frameC = 0x222222) {
+  const c = document.createElement('canvas'); c.width = 256; c.height = Math.round(256 * h / w); const k = c.getContext('2d'), H2 = c.height;
+  const sky = k.createLinearGradient(0, 0, 0, H2); sky.addColorStop(0, ['#8fb4dc', '#f2c79a', '#b9d4ec', '#d8a6b8'][kind % 4]); sky.addColorStop(1, ['#e8eef6', '#f7e6cf', '#eef4fa', '#f4e2e8'][kind % 4]); k.fillStyle = sky; k.fillRect(0, 0, 256, H2);
+  k.fillStyle = ['#5f7d52', '#d9a35a', '#f4f6fa', '#7a8fb0'][kind % 4]; k.beginPath(); k.moveTo(0, H2 * 0.7); for (let i = 0; i <= 8; i++) k.lineTo(i * 32, H2 * (0.6 + 0.1 * Math.sin(i * 1.7 + kind))); k.lineTo(256, H2); k.lineTo(0, H2); k.fill();
+  if (kind % 2 === 0) { k.fillStyle = '#f2f2f2'; for (let i = 0; i < 3; i++) { k.fillRect(70 + i * 45, H2 * 0.45, 24, H2 * 0.18); k.fillStyle = ['#c0392b', '#2c5f8a', '#e0b030'][i]; k.fillRect(70 + i * 45, H2 * 0.38, 24, H2 * 0.09); k.fillStyle = '#f2f2f2'; } }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  const fg = new THREE.Group(); fg.position.set(x, y, z); fg.rotation.y = ry; g.add(fg);
+  box(fg, [w + 0.06, h + 0.06, 0.025], [0, 0, 0.0125], std(frameC, 0.5)); box(fg, [w, h, 0.004], [0, 0, 0.027], std(0xf8f6f0, 0.9));
+  add(fg, new THREE.PlaneGeometry(w * 0.8, h * 0.8), new THREE.MeshStandardMaterial({ map: t, roughness: 0.6 }), [0, 0, 0.031], [0, 0, 0], { cast: false });
+  return fg;
+}
 // ---------- a cosy room shell (shared by the living room and Mia's room): plank floor, plaster + wainscot, beams, window ----------
 async function roomShell(g, { RW = 4.2, RB = -3.0, RF = 4.5, CH = 3.5, wall = 0x8fa596, wains = 0xe9e2d4, beams = true, win = [-2.0, 0.2], front = false } = {}) {
-  const floor = await pbr('plank_flooring_02', { repeat: [5, 5] });
+  // Harish 14:04: "realistic, not luxury": an ordinary modern house = laminate floor, painted drywall, white baseboards, flat ceiling
+  const floor = await pbr('laminate_floor', { repeat: [RW / 1.2, (RF - RB) / 1.2] });
   add(g, new THREE.PlaneGeometry(RW * 2, RF - RB), floor, [0, 0, (RF + RB) / 2], [-PI / 2, 0, 0], { cast: false });
-  const pl = await pbr('painted_plaster_wall', { repeat: [4, 2], color: wall }), wn = await pbr('white_planks_clean', { repeat: [6, 1], color: wains }), trim = std(0xe8e0cf, 0.55);
+  const pl = await pbr('beige_wall_002', { repeat: [3, 1.6], color: wall, normalScale: 0.6 }); pl.map = null;   // paint colour + real drywall texture (the map is a dark tan)
+  const wn = pl, trim = std(0xf2f0ea, 0.5);
   const W = (w, h, pos, ry) => add(g, new THREE.PlaneGeometry(w, h), pl, pos, [0, ry, 0], { cast: false });
   const [WZ0, WZ1] = win, WY0 = 1.15, WY1 = 2.75;
   W(RW * 2, CH - 1.05, [0, 1.05 + (CH - 1.05) / 2, RB], 0); W(RF - RB, CH - 1.05, [RW, 1.05 + (CH - 1.05) / 2, (RF + RB) / 2], -PI / 2);
   W(WZ0 - RB, CH - 1.05, [-RW, 1.05 + (CH - 1.05) / 2, (RB + WZ0) / 2], PI / 2); W(RF - WZ1, CH - 1.05, [-RW, 1.05 + (CH - 1.05) / 2, (WZ1 + RF) / 2], PI / 2);
   W(WZ1 - WZ0, CH - WY1, [-RW, (WY1 + CH) / 2, (WZ0 + WZ1) / 2], PI / 2); W(WZ1 - WZ0, WY0 - 1.05, [-RW, (WY0 + 1.05) / 2, (WZ0 + WZ1) / 2], PI / 2);
-  if (front) { W(RW * 2, CH - 1.05, [0, 1.05 + (CH - 1.05) / 2, RF], PI); add(g, new THREE.PlaneGeometry(RW * 2, 1.05), wn, [0, 0.525, RF - 0.01], [0, PI, 0], { cast: false }); box(g, [RW * 2, 0.07, 0.06], [0, 1.07, RF - 0.03], trim); }
-  for (const [w, pos, ry] of [[RW * 2, [0, 0.525, RB + 0.01], 0], [RF - RB, [RW - 0.01, 0.525, (RF + RB) / 2], -PI / 2], [RF - RB, [-RW + 0.01, 0.525, (RF + RB) / 2], PI / 2]]) add(g, new THREE.PlaneGeometry(w, 1.05), wn, pos, [0, ry, 0], { cast: false });
-  box(g, [RW * 2, 0.07, 0.06], [0, 1.07, RB + 0.03], trim); box(g, [0.06, 0.07, RF - RB], [RW - 0.03, 1.07, (RF + RB) / 2], trim); box(g, [0.06, 0.07, RF - RB], [-RW + 0.03, 1.07, (RF + RB) / 2], trim);
-  const ceilM = await pbr('wood_planks_grey', { repeat: [3, 4], color: 0xb8a690 }); ceilM.emissive = new THREE.Color(0x3a2c20); ceilM.emissiveMap = ceilM.map;   // lamp-lit ceiling, never a black void
+  if (front) { W(RW * 2, CH - 1.05, [0, 1.05 + (CH - 1.05) / 2, RF], PI); add(g, new THREE.PlaneGeometry(RW * 2, 1.05), wn, [0, 0.525, RF], [0, PI, 0], { cast: false }); box(g, [RW * 2, 0.1, 0.03], [0, 0.05, RF - 0.015], trim); }
+  for (const [w, pos, ry] of [[RW * 2, [0, 0.525, RB + 0.01], 0], [RF - RB, [RW - 0.01, 0.525, (RF + RB) / 2], -PI / 2], [RF - RB, [-RW + 0.01, 0.525, (RF + RB) / 2], PI / 2]]) add(g, new THREE.PlaneGeometry(w, 1.05), wn, pos.map((v, i) => i === 1 ? v : v), [0, ry, 0], { cast: false });
+  // white baseboards (no chair rail, no wainscot planks)
+  box(g, [RW * 2, 0.1, 0.03], [0, 0.05, RB + 0.015], trim); box(g, [0.03, 0.1, RF - RB], [RW - 0.015, 0.05, (RF + RB) / 2], trim); box(g, [0.03, 0.1, RF - RB], [-RW + 0.015, 0.05, (RF + RB) / 2], trim);
+  const ceilM = await pbr('beige_wall_002', { repeat: [3, 3], color: 0xf4f1ea, normalScale: 0.4 }); ceilM.map = null; ceilM.emissive = new THREE.Color(0x2e2a26);   // flat painted ceiling, lamp-lit, never a black void
   add(g, new THREE.PlaneGeometry(RW * 2, RF - RB), ceilM, [0, CH, (RF + RB) / 2], [PI / 2, 0, 0], { cast: false, receive: false });
-  if (beams) { const bm = await pbr('rough_wood', { repeat: [4, 0.3], color: 0xa07850 }); for (let z = RB + 0.5; z < RF; z += 1.15) box(g, [RW * 2, 0.24, 0.2], [0, CH - 0.12, z], bm); }
+  if (beams && false) { const bm = await pbr('rough_wood', { repeat: [4, 0.3], color: 0xa07850 }); for (let z = RB + 0.5; z < RF; z += 1.15) box(g, [RW * 2, 0.24, 0.2], [0, CH - 0.12, z], bm); }
   const wcx = (WZ0 + WZ1) / 2, fm = std(0xefe9dc, 0.5);
   box(g, [0.16, 0.1, WZ1 - WZ0 + 0.2], [-RW + 0.02, WY1 + 0.05, wcx], fm); box(g, [0.3, 0.07, WZ1 - WZ0 + 0.3], [-RW + 0.1, WY0 - 0.03, wcx], fm);
   for (const z of [WZ0, WZ1, wcx]) box(g, [0.08, WY1 - WY0, 0.07], [-RW, (WY0 + WY1) / 2, z], fm); box(g, [0.08, 0.06, WZ1 - WZ0], [-RW, (WY0 + WY1) / 2, wcx], fm);
@@ -232,9 +262,8 @@ async function roomShell(g, { RW = 4.2, RB = -3.0, RF = 4.5, CH = 3.5, wall = 0x
   const cm = await pbr('fabric_pattern_07', { repeat: [1.2, 2.2], color: 0xc9b9a0 });
   for (const [z0, z1] of [[WZ0 - 0.55, WZ0 + 0.1], [WZ1 - 0.1, WZ1 + 0.55]]) { const cg = new THREE.PlaneGeometry(z1 - z0, WY1 - WY0 + 0.75, 40, 1), pa = cg.attributes.position; for (let i = 0; i < pa.count; i++) pa.setZ(i, Math.sin(pa.getX(i) * 26) * 0.035); cg.computeVertexNormals(); add(g, cg, cm, [-RW + 0.09, (WY0 + WY1) / 2 + 0.25, (z0 + z1) / 2], [0, PI / 2, 0]); }
   // the town's rule: red grab handles on every wall (indoors too)
-  const hm = std(0xb83a2a, 0.4, { metalness: 0.3 }), mt = std(0x6c6f74, 0.35, { metalness: 0.8 });
   const handle = (x, y, z, ry) => { const hg = new THREE.Group(); hg.position.set(x, y, z); hg.rotation.y = ry; g.add(hg);
-    box(hg, [0.07, 0.07, 0.12], [0, -0.3, 0.06], mt); box(hg, [0.07, 0.07, 0.12], [0, 0.3, 0.06], mt); add(hg, new THREE.CylinderGeometry(0.03, 0.03, 0.66, 10), hm, [0, 0, 0.13]); };
+    const gb = grabBar({ len: 0.6, snow: false }); gb.rotation.z = PI / 2; hg.add(gb); };
   return { RW, RB, RF, CH, WZ0, WZ1, WY0, WY1, handle };
 }
 
@@ -254,13 +283,16 @@ async function buildLiving() {
   // stockings
   for (let i = 0; i < 4; i++) { const sx = -0.15 + i * 0.5; rbox(g, [0.18, 0.4, 0.06], [sx, 1.35, R.RB + 0.74], std([0xc0262d, 0x2f5a32, 0xc0262d, 0x2a3a5a][i], 0.8), 0.04); rbox(g, [0.2, 0.08, 0.07], [sx, 1.55, R.RB + 0.74], std(0xf3f0e8, 0.9), 0.03); }
   // Dad's empty armchair kept by the fire, couch facing the fire, coffee table, rug, lamp, tree
-  const rug = await pbr('fabric_pattern_07', { repeat: [2, 1.5], color: 0xc9a07a }); rbox(g, [3.2, 0.012, 2.4], [0.4, 0.006, 0.0], rug, 0.005, { cast: false });
+  const rug = await pbr('knitted_fleece', { repeat: [3, 2.2], color: 0x9a9690 }); rbox(g, [3.2, 0.014, 2.4], [0.4, 0.007, 0.4], rug, 0.005, { cast: false });   // plain grey modern rug
   globalThis.SOFA = await prop(g, 'Sofa_01', [0.6, 0, 2.15], { ry: PI, s: PS * 1.55 }); { const b = new THREE.Box3().setFromObject(SOFA); console.log('SOFA', JSON.stringify(b.min), JSON.stringify(b.max)); }
-  await prop(g, 'ArmChair_01', [2.9, 0, -0.6], { ry: -PI / 2 - 0.5 }); await prop(g, 'coffee_table_round_01', [0.9, 0, 0.75]);
-  await prop(g, 'side_table_01', [2.3, 0, 2.3]); await prop(g, 'vintage_oil_lamp', [2.3, 0.55, 2.3]);
-  await prop(g, 'vintage_grandfather_clock_01', [3.7, 0, R.RB + 0.35], { ry: 0 }); await prop(g, 'potted_plant_04', [-3.6, 0, -2.5]);
-  await prop(g, 'wooden_bookshelf_worn', [-2.3, 0, R.RB + 0.35]); for (let r = 0; r < 4; r++) await prop(g, 'book_encyclopedia_set_01', [-2.3 + (r % 2 ? 0.1 : -0.1), 0.05 + r * 0.52, R.RB + 0.36], { s: PS * 0.95 });
-  await prop(g, 'fancy_picture_frame_01', [2.6, 2.3, R.RB + 0.03]); await prop(g, 'fancy_picture_frame_01', [0.6, 2.25, R.RF - 0.05], { ry: PI }); await prop(g, 'hanging_picture_frame_02', [-1.3, 2.2, R.RF - 0.05], { ry: PI }); await prop(g, 'wall_clock', [-0.9, 2.6, R.RB + 0.03]);
+  await prop(g, 'ArmChair_01', [2.9, 0, -0.6], { ry: -PI / 2 - 0.5 }); await prop(g, 'modern_coffee_table_01', [0.9, 0.014, 0.75]);
+  await prop(g, 'side_table_01', [2.3, 0, 2.3]); await prop(g, 'desk_lamp_arm_01', [2.3, 0.55, 2.3], { ry: PI });
+  await prop(g, 'potted_plant_04', [-3.6, 0, -2.5]); await prop(g, 'potted_plant_01', [2.75, 0, 2.55]);
+  // TV wall unit on the back wall, family photo frames + a plain wall clock over the couch (ordinary, not antique)
+  await prop(g, 'modern_wooden_cabinet', [-2.3, 0, R.RB + 0.3]); await prop(g, 'television_02', [-2.3, 0.62, R.RB + 0.3], { s: 1.1 });
+  photoFrame(g, [-0.05, 2.0, R.RF], PI, 0.42, 0.55, 0); photoFrame(g, [0.6, 2.12, R.RF], PI, 0.6, 0.42, 1, 0xf2efe8); photoFrame(g, [1.25, 1.98, R.RF], PI, 0.42, 0.55, 2);
+  await prop(g, 'wall_clock', [-0.85, 2.35, R.RF - 0.03], { ry: PI }); photoFrame(g, [2.6, 2.1, R.RB], 0, 0.7, 0.5, 3);
+  { const lamp = await prop(g, 'modern_ceiling_lamp_01', [1.2, 0, -0.9], { s: 0.7 }); const lb = new THREE.Box3().setFromObject(lamp); lamp.position.y += R.CH - lb.max.y; }
   // Christmas tree in the corner with crisp coloured bulbs
   const TX = -3.1, TZ = 2.3; const tree = await prop(g, 'fir_sapling_medium', [TX, 0, TZ], { s: 0.3 });
   const tb = new THREE.Box3().setFromObject(tree);
@@ -275,13 +307,16 @@ async function buildLiving() {
 async function buildMia() {
   const g = new THREE.Group(); scene.add(g);
   const R = await roomShell(g, { wall: 0xb8a6c8, wains: 0xf0e8f0, beams: false, front: true, RF: 3.2 });
-  { const dm = await pbr('dark_planks', { repeat: [1, 2], color: 0xe8d8c8 }), tr = std(0xf2ece2, 0.5);           // her bedroom door, open a crack, on the front wall
-    rbox(g, [0.95, 2.15, 0.06], [1.75, 1.075, R.RF - 0.05], dm, 0.01); for (const [w, h, x, y] of [[0.1, 2.3, 1.22, 1.15], [0.1, 2.3, 2.28, 1.15], [1.16, 0.1, 1.75, 2.28]]) box(g, [w, h, 0.1], [x, y, R.RF - 0.05], tr);
-    add(g, new THREE.SphereGeometry(0.035, 12, 8), std(0xc9a050, 0.3, { metalness: 0.9 }), [1.4, 1.0, R.RF - 0.1]); }
-  await prop(g, 'old_bed_frame', [3.55, 0, -1.25]);
-  const fleece = await pbr('knitted_fleece', { repeat: [2, 2], color: 0xf2b8c8 }); rbox(g, [1.12, 0.16, 2.2], [3.55, +(q.get('by') || 0.62), -1.15], fleece, 0.07);
-  await prop(g, 'throw_pillows_01', [3.55, +(q.get('by') || 0.62) + 0.08, -2.1], { s: PS * 0.8 });
-  const ns = await prop(g, 'painted_wooden_nightstand', [2.45, 0, -2.6]); const nb = new THREE.Box3().setFromObject(ns); await prop(g, 'vintage_oil_lamp', [2.45, nb.max.y, -2.6]);
+  // Harish 14:04: the old plank door looked antique -> an ordinary white 2-panel interior door with a satin knob (short05/real.js)
+  { const d = interiorDoor({ w: 0.86, h: 2.05 }); d.position.set(1.75, 0, R.RF); d.rotation.y = PI; g.add(d); }
+  // an ordinary kid's bed: white wooden frame + headboard, mattress, pink fleece duvet with a soft fold, pillows
+  { const BX = 3.4, BZ = -1.15, wm = std(0xf1ede6, 0.55), mat = std(0xf6f4f0, 0.8);
+    rbox(g, [1.2, 0.3, 2.2], [BX, 0.2, BZ], wm, 0.03); rbox(g, [1.2, 0.95, 0.08], [BX, 0.55, BZ - 1.12], wm, 0.03); rbox(g, [1.2, 0.5, 0.06], [BX, 0.3, BZ + 1.12], wm, 0.02);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(g, [0.07, 0.1, 0.07], [BX + sx * 0.55, 0.05, BZ + sz * 1.05], wm);
+    rbox(g, [1.08, 0.2, 2.08], [BX, 0.45, BZ], mat, 0.06);
+    const fleece = await pbr('knitted_fleece', { repeat: [2, 2], color: 0xf2b8c8 }); rbox(g, [1.16, 0.09, 1.55], [BX, 0.58, BZ + 0.3], fleece, 0.04); rbox(g, [1.16, 0.11, 0.22], [BX, 0.6, BZ - 0.42], fleece, 0.05);
+    for (const px of [-0.25, 0.25]) rbox(g, [0.48, 0.13, 0.32], [BX + px, 0.62, BZ - 0.85], mat, 0.06); }
+  const ns = await prop(g, 'painted_wooden_nightstand', [2.45, 0, -2.6]); const nb = new THREE.Box3().setFromObject(ns); await prop(g, 'desk_lamp_arm_01', [2.45, nb.max.y, -2.6], { ry: -0.6 });
   // HER globe shelf: 3 rows x 5 globes on the back wall, the favourite (red car) on the middle row
   const wood = await pbr('dark_planks', { repeat: [2, 0.3], color: 0xf0d8c0 });
   const SX = -0.6, SZ = R.RB + 0.25;
@@ -293,7 +328,12 @@ async function buildMia() {
   for (let i = 0; i < 22; i++) { const t = i / 21; add(g, new THREE.SphereGeometry(0.02, 8, 6), fairy, [SX - 1.3 + t * 2.6, 2.85 - Math.sin(t * PI * 2.5) * 0.06, SZ + 0.24], [0, 0, 0], { cast: false }); }
   await prop(g, 'WoodenTable_01', [-2.9, 0, -1.4], { s: PS * 0.75, ry: PI / 2 });
   await prop(g, 'rubber_duck_toy', [-3.2, 0, 1.4], { s: PS * 0.7 }); await prop(g, 'wicker_basket_01', [-3.4, 0, -2.4]); await prop(g, 'potted_plant_02', [1.6, 0, R.RB + 0.3]);
-  await prop(g, 'hanging_picture_frame_02', [1.4, 2.4, R.RB + 0.03]);
+  photoFrame(g, [1.4, 2.3, R.RB], 0, 0.5, 0.38, 1, 0xf2efe8);
+  // the wall behind the doorway is not bare: light switch, her pictures, a coat hook with her pink coat and backpack
+  { box(g, [0.08, 0.12, 0.012], [1.18, 1.2, R.RF - 0.006], std(0xf6f4ef, 0.4)); box(g, [0.015, 0.035, 0.01], [1.18, 1.2, R.RF - 0.014], std(0xe8e6e0, 0.4));
+    photoFrame(g, [0.55, 1.95, R.RF], PI, 0.4, 0.52, 2, 0xf2efe8); photoFrame(g, [-0.2, 2.05, R.RF], PI, 0.55, 0.4, 3, 0xd68aa8); photoFrame(g, [2.68, 2.05, R.RF], PI, 0.36, 0.48, 0, 0xf2efe8);
+    const hk = std(0xc8c6c0, 0.3, { metalness: 1 }); for (const hx of [2.55, 2.8]) box(g, [0.03, 0.03, 0.08], [hx, 1.6, R.RF - 0.04], hk);
+    rbox(g, [0.3, 0.6, 0.14], [2.55, 1.3, R.RF - 0.1], std(0xe98aa8, 0.85), 0.06); rbox(g, [0.28, 0.34, 0.15], [2.82, 1.4, R.RF - 0.1], std(0x5a7ac8, 0.7), 0.05); }
   const rug = await pbr('knitted_fleece', { repeat: [2, 2], color: 0xe8c8d8 }); rbox(g, [2.2, 0.012, 1.8], [0.1, 0.006, -0.8], rug, 0.005, { cast: false });
   for (const [x, z, ry] of [[1.8, R.RB + 0.02, 0], [R.RW - 0.02, 2.0, -PI / 2]]) R.handle(x, 1.4, z, ry);
   return { ...R, SX, SZ, fav };
@@ -391,8 +431,8 @@ const T_END = new THREE.Vector3(-6.2, 30, -14.5);   // aim a bit below it: the c
 if (SHOT === 'street' || SHOT === 'sky') {
   const s = await sky('kloofendal_48d_partly_cloudy_puresky_4k.hdr'); scene.background = s; scene.environment = pmrem.fromEquirectangular(s).texture; scene.backgroundIntensity = 0.9; scene.environmentIntensity = 0.6;
   sun.intensity = 3.2; sun.color.setHex(0xffd6a8); hemi.intensity = 0.35;
-  scene.fog = new THREE.Fog(0xbfd0e2, 120, 480); renderer.toneMappingExposure = 0.82;
-  sun.position.set(70, 26, -45); sun.target.position.set(0, 0, 0); const sc = sun.shadow.camera; sc.left = sc.bottom = -45; sc.right = sc.top = 45; sc.far = 200;
+  scene.fog = new THREE.Fog(0xbfd0e2, 120, 480); renderer.toneMappingExposure = 0.9;
+  sun.position.set(45, 30, 70);   // low warm sun from the street side: our (south-row) house fronts are sunlit like SensBlox, not backlit sun.target.position.set(0, 0, 0); const sc = sun.shadow.camera; sc.left = sc.bottom = -45; sc.right = sc.top = 45; sc.far = 200;
   await buildStreet();
   if (SHOT === 'street') {
     await cast('s5_jake', -5.9, -5.0, 0.3, 'awe_up', { ...CLIPS.idle(0.3), Head: [-0.35, 0.1, 0] }, 0.2);
@@ -560,21 +600,27 @@ if (SHOT === 'street' || SHOT === 'sky') {
   add(scene, new THREE.CylinderGeometry(GR * 1.02, GR * 1.12, 0.7, 96), wood, [0, -0.35, 0]);
   add(scene, new THREE.TorusGeometry(GR * 1.02, 0.035, 12, 120), std(0xc9a050, 0.3, { metalness: 0.9 }), [0, 0.0, 0], [PI / 2, 0, 0]);
   add(scene, new THREE.PlaneGeometry(30, 30), await pbr('dark_planks', { repeat: [6, 6], color: 0xd8b8a0 }), [0, -0.7, 0], [-PI / 2, 0, 0], { cast: false });
+  // Harish 14:04 "make the snow realistic": real powder at the globe's scale + a real miniature town (siding, doors, trees)
+  const miniSnow = await realSnow({ scale: 0.22, normal: 1.0, key: 'mini' }), miniRoof = await realSnow({ scale: 0.15, normal: 0.8, drift: 0.4, key: 'miniroof' });
+  const sidingT = await pbr('exterior_wall_cladding', { repeat: [1.2, 1.2] }), trimM = std(0xf2efe8, 0.6);
   // snow ground (gentle mounds) + the tiny town: our street, our house with the red car, lamps, trees
   { const sg = new THREE.CircleGeometry(GR * 0.99, 96, 0, PI * 2); const pa = sg.attributes.position; for (let i = 0; i < pa.count; i++) { const x = pa.getX(i), y = pa.getY(i); pa.setZ(i, 0.04 * Math.sin(x * 3.1) * Math.cos(y * 2.7)); } sg.computeVertexNormals();
-    add(scene, sg, snowM, [0, 0.065, 0], [-PI / 2, 0, 0], { cast: false }); }
+    add(scene, sg, miniSnow, [0, 0.065, 0], [-PI / 2, 0, 0], { cast: false }); }
   const road = std(0x6a6e78, 0.6); add(scene, new THREE.PlaneGeometry(GR * 1.9, 0.42), road, [0, 0.07, 0.15], [-PI / 2, 0, 0], { cast: false });
   for (let i = -6; i <= 6; i++) add(scene, new THREE.PlaneGeometry(0.1, 0.02), std(0xf0e6c0, 0.5), [i * 0.28, 0.075, 0.15], [-PI / 2, 0, 0], { cast: false });
   const roofM = std(0x5a2a22, 0.7), winM = std(0xffc070, 0.4, { emissive: 0xffb050, emissiveIntensity: 2.2 });
   const house = (x, z, w, h, d, col, ry = 0) => { const hg = new THREE.Group(); hg.position.set(x, 0.05, z); hg.rotation.y = ry; scene.add(hg);
-    rbox(hg, [w, h, d], [0, h / 2, 0], std(col, 0.8), 0.01);
+    const wm = sidingT.clone(); wm.color = new THREE.Color(col); box(hg, [w, h, d], [0, h / 2, 0], wm);
     const rh = d * 0.42, sl = Math.hypot(d / 2 + 0.03, rh), ang = Math.atan2(rh, d / 2 + 0.03);
     for (const sd of [-1, 1]) { rbox(hg, [w * 1.1, 0.03, sl], [0, h + rh / 2, sd * (d / 4 + 0.008)], roofM, 0.008).rotation.x = sd * ang;
-      rbox(hg, [w * 1.12, 0.035, sl * 0.96], [0, h + rh / 2 + 0.025, sd * (d / 4 + 0.012)], snowRoof, 0.012).rotation.x = sd * ang; }
+      rbox(hg, [w * 1.12, 0.035, sl * 0.96], [0, h + rh / 2 + 0.025, sd * (d / 4 + 0.012)], miniRoof, 0.012).rotation.x = sd * ang; }
     const gs = new THREE.Shape(); gs.moveTo(-d / 2, 0); gs.lineTo(d / 2, 0); gs.lineTo(0, rh); gs.closePath();
     for (const sx of [-1, 1]) add(hg, new THREE.ShapeGeometry(gs), std(col, 0.8, { side: THREE.DoubleSide }), [sx * w / 2, h, 0], [0, PI / 2, 0]);
-    for (const sz of [-1, 1]) for (const sx of [-0.28, 0.28]) box(hg, [w * 0.18, h * 0.24, 0.006], [sx * w, h * 0.58, sz * (d / 2 + 0.003)], winM, { cast: false });
-    box(hg, [w * 0.2, h * 0.42, 0.008], [0, h * 0.21, d / 2 + 0.004], std(0x3a2418, 0.6), { cast: false });
+    for (const sz of [-1, 1]) for (const sx of [-0.28, 0.28]) { box(hg, [w * 0.18, h * 0.24, 0.006], [sx * w, h * 0.58, sz * (d / 2 + 0.003)], winM, { cast: false });
+      box(hg, [w * 0.22, 0.008, 0.012], [sx * w, h * 0.58 + h * 0.125, sz * (d / 2 + 0.006)], trimM, { cast: false }); box(hg, [w * 0.24, 0.01, 0.02], [sx * w, h * 0.58 - h * 0.125, sz * (d / 2 + 0.01)], trimM, { cast: false });
+      box(hg, [0.005, h * 0.24, 0.008], [sx * w, h * 0.58, sz * (d / 2 + 0.007)], trimM, { cast: false }); box(hg, [w * 0.18, 0.005, 0.008], [sx * w, h * 0.58, sz * (d / 2 + 0.007)], trimM, { cast: false }); }
+    { const fd = frontDoor({ color: col === 0xa45a48 ? 0x2a3a52 : 0x7a2a22 }); fd.scale.setScalar(h * 0.42 / 2.2); fd.position.set(0, 0, d / 2 + 0.002); hg.add(fd); }
+    for (const cx of [-1, 1]) for (const cz of [-1, 1]) box(hg, [0.012, h, 0.012], [cx * (w / 2 + 0.002), h / 2, cz * (d / 2 + 0.002)], trimM, { cast: false });
     add(hg, new THREE.BoxGeometry(w * 0.1, h * 0.3, d * 0.1), std(0x8a5a48, 0.8), [w * 0.3, h + rh * 0.6, -d * 0.12]);   // chimney
     return hg; };
   const H = [[-1.25, -0.55, 0.42, 0.36, 0.38, 0xc9b28a], [-0.6, -0.65, 0.48, 0.42, 0.4, 0x8fa6c4], [0.15, -0.62, 0.5, 0.4, 0.42, 0xd9cfc0], [0.85, -0.58, 0.44, 0.38, 0.4, 0xa45a48], [1.45, -0.3, 0.36, 0.32, 0.34, 0xe3dcc8],
@@ -588,8 +634,8 @@ if (SHOT === 'street' || SHOT === 'sky') {
   rbox(car, [0.25, 0.012, 0.11], [0, 0.13, 0], snowRoof, 0.005);
   for (const [x, z] of [[-1.6, 0.4], [-0.95, -0.2], [0.55, -0.2], [1.6, 0.45], [-0.3, 0.45]]) { add(scene, new THREE.CylinderGeometry(0.008, 0.01, 0.3, 8), std(0x2a2a2a, 0.4, { metalness: 0.6 }), [x, 0.2, z]);
     add(scene, new THREE.SphereGeometry(0.025, 12, 8), std(0xffe0a0, 0.3, { emissive: 0xffc070, emissiveIntensity: 2.5 }), [x, 0.36, z], [0, 0, 0], { cast: false }); }
-  for (let i = 0; i < 14; i++) { const a = rnd() * PI * 2, r = 1.55 + rnd() * 0.45, th = 0.18 + rnd() * 0.16; add(scene, new THREE.ConeGeometry(th * 0.38, th, 10), std(0x1f3a2a, 0.85), [Math.cos(a) * r, 0.05 + th / 2, Math.sin(a) * r]);
-    add(scene, new THREE.ConeGeometry(th * 0.3, th * 0.3, 10), snowRoof, [Math.cos(a) * r, 0.05 + th * 0.9, Math.sin(a) * r]); }
+  for (let i = 0; i < 10; i++) { const a = rnd() * PI * 2, r = 1.5 + rnd() * 0.5, th = 0.22 + rnd() * 0.18;   // real miniature firs with snow on the boughs
+    const ft = await firTree(th / 11, { mini: true }); ft.position.set(Math.cos(a) * r, 0.06, Math.sin(a) * r); ft.rotation.y = a * 3; scene.add(ft); }
   // snow suspended in the water + the glass dome
   { const fl = snowFall(700, [-1.5, 1.5, 0.12, 1.9, -1.5, 1.5]); fl.material.size = 0.028; }      // snow suspended in the water
   const glass = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.03, transparent: true, opacity: 0.06, clearcoat: 1, clearcoatRoughness: 0.02, specularIntensity: 1, envMapIntensity: 0.7, depthWrite: false });

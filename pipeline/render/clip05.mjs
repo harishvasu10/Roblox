@@ -1,4 +1,4 @@
-// Render one clip of the Short #5 film page as JPEG frames: node render/clip05.mjs N OUTDIR [--scale 0.4] [--from 0] [--to END] [--every 1]
+// Render one clip of the Short #5 film page as JPEG frames: node render/clip05.mjs N OUTDIR [--scale 0.4] [--from 0] [--to END] [--every 1] [--frames 0,15,88]
 import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
 import { createServer } from 'node:http';
@@ -25,7 +25,8 @@ const total = await page.evaluate(() => window.TOTAL_FRAMES);
 const from = parseInt(opt('--from', '0')), to = Math.min(total, parseInt(opt('--to', String(total))));
 await mkdir(outDir, { recursive: true });
 const t0 = Date.now();
-for (let f = from; f < to; f += every) {
+const list = opt('--frames', '') ? opt('--frames').split(',').map(Number) : null;
+for (const f of list || Array.from({ length: Math.ceil((to - from) / every) }, (_, i) => from + i * every)) {
   const data = await page.evaluate((f) => window.captureFrame(f, true), f);
   await writeFile(join(outDir, `f_${String(f).padStart(4, '0')}.jpg`), Buffer.from(data.split(',')[1], 'base64'));
 }
