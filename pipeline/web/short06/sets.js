@@ -139,7 +139,7 @@ export async function buildLivingRoom(scene, { W = 8, D = 6, H = 3.6 } = {}) {
   const paint = canvasTex(512, 360, (c, w, h) => { const gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#2a3b5a'); gr.addColorStop(1, '#c9d4e2'); c.fillStyle = gr; c.fillRect(0, 0, w, h);
     c.fillStyle = '#1b2a22'; for (let i = 0; i < 9; i++) { const x = 30 + i * 55; c.beginPath(); c.moveTo(x, 300); c.lineTo(x + 28, 140 + (i % 3) * 30); c.lineTo(x + 56, 300); c.fill(); }
     c.fillStyle = '#eef2f7'; c.fillRect(0, 300, w, 60); });
-  const pic = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.85), new THREE.MeshStandardMaterial({ map: paint, roughness: 0.7 })); pic.position.set(0, 2.55, 0.415); fire.add(pic);
+  const pic = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.85), new THREE.MeshStandardMaterial({ map: paint, roughness: 0.7 })); pic.position.set(0, 2.55, 0.432); fire.add(pic);
   box(fire, [1.32, 0.97, 0.05], [0, 2.55, 0.39], std(0x6a4a24, 0.4, { metalness: 0.5 }));
   // tree + gifts (back right corner)
   const tree = christmasTree(g, 2.55, -1.95);

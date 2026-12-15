@@ -36,18 +36,18 @@ void main(){
   #include <colorspace_fragment>
 }`;
 const FIRE_COLS = { fire: [0xfff4d6, 0xffa12a, 0xb8280a], gold: [0xfffbea, 0xffd66a, 0xd98a1a], blue: [0xe8f4ff, 0x7ab8ff, 0x2a4ac8] };
-export function makeFire({ w = 0.4, h = 0.6, layers = 3, kind = 'fire', embers = 24, light = 2.2, lightDist = 3.5 } = {}) {
+export function makeFire({ w = 0.4, h = 0.6, layers = 3, kind = 'fire', embers = 24, light = 2.2, lightDist = 3.5, opacity = 1 } = {}) {
   const g = new THREE.Group(), cols = FIRE_COLS[kind] || FIRE_COLS.fire, planes = [];
   for (let i = 0; i < layers; i++) {
     const s = i === 0 ? 1 : 0.55 + 0.35 * rndS(i, 9), m = new THREE.ShaderMaterial({ vertexShader: FIRE_VS, fragmentShader: FIRE_FS, transparent: true, depthWrite: false, side: THREE.DoubleSide,
-      uniforms: { uTime: { value: 0 }, uSeed: { value: i * 3.7 + 1.3 }, uK: { value: 1 }, uOpacity: { value: i === 0 ? 0.92 : 1 },
+      uniforms: { uTime: { value: 0 }, uSeed: { value: i * 3.7 + 1.3 }, uK: { value: 1 }, uOpacity: { value: (i === 0 ? 0.92 : 1) * opacity },
         uCore: { value: new THREE.Color(cols[0]) }, uMid: { value: new THREE.Color(cols[1]) }, uEdge: { value: new THREE.Color(cols[2]) } } });
     const geo = new THREE.PlaneGeometry(w * s, h * s); geo.translate(0, h * s / 2, 0);
     const p = new THREE.Mesh(geo, m); p.position.set((rndS(i, 3) - 0.5) * w * 0.35, 0, (rndS(i, 4) - 0.5) * w * 0.2); p.renderOrder = 5 + i; p.frustumCulled = false; g.add(p); planes.push(p); }
   const eg = new THREE.BufferGeometry(); eg.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(embers * 3), 3));
-  const em = new THREE.Points(eg, new THREE.PointsMaterial({ color: kind === 'gold' ? 0xffe08a : 0xffa040, size: 0.012 * Math.max(1, w / 0.3), transparent: true, opacity: 0.9, depthWrite: false }));
+  const em = new THREE.Points(eg, new THREE.PointsMaterial({ color: kind === 'gold' ? 0xffe08a : kind === 'blue' ? 0x9ad0ff : 0xffa040, size: 0.012 * Math.max(1, w / 0.3), transparent: true, opacity: 0.9, depthWrite: false }));
   em.frustumCulled = false; g.add(em);
-  const L = new THREE.PointLight(kind === 'gold' ? 0xffc860 : 0xff8a30, 0, lightDist, 1.6); L.position.y = h * 0.35; g.add(L);
+  const L = new THREE.PointLight(kind === 'gold' ? 0xffc860 : kind === 'blue' ? 0x6aa8ff : 0xff8a30, 0, lightDist, 1.6); L.position.y = h * 0.35; g.add(L);
   const _q = new THREE.Quaternion(), _p = new THREE.Vector3(), _c = new THREE.Vector3(), _e = new THREE.Euler();
   g.userData.light = L;
   g.update = (t, camera, k = 1) => {
@@ -58,7 +58,7 @@ export function makeFire({ w = 0.4, h = 0.6, layers = 3, kind = 'fire', embers =
     const a = em.geometry.attributes.position; for (let i = 0; i < a.count; i++) { const s = (rndS(i, 1) + t * (0.5 + rndS(i, 2) * 0.6)) % 1;
       a.setXYZ(i, (rndS(i, 3) - 0.5) * w * (0.4 + s) + Math.sin(t * 3 + i) * 0.02 * s, h * (0.25 + s * 1.3), (rndS(i, 5) - 0.5) * w * 0.4); }
     a.needsUpdate = true; em.material.opacity = 0.9 * Math.min(1, k);
-    L.intensity = light * k * (0.85 + 0.15 * Math.sin(t * 17.3) * Math.sin(t * 7.1 + 1.3)); };
+    L.intensity = light * k * (0.96 + 0.04 * Math.sin(t * 9.3)); };
   return g;
 }
 
@@ -100,7 +100,7 @@ export function makeGift(scene, { w = 0.8, h = 0.5, d = 0.55, paper = 'red', wra
   const body = new THREE.Group(); root.add(body);
   add(body, new THREE.BoxGeometry(w, t, d), blueM, [0, t / 2, 0]);
   for (const s of [-1, 1]) { add(body, new THREE.BoxGeometry(w, bh, t), blueM, [0, bh / 2, s * (d / 2 - t / 2)]); add(body, new THREE.BoxGeometry(t, bh, d), blueM, [s * (w / 2 - t / 2), bh / 2, 0]); }
-  add(body, new THREE.BoxGeometry(w - 2 * t - 0.002, bh - 0.01, d - 2 * t - 0.002), velvet, [0, bh / 2 + 0.006, 0]);
+  add(body, new THREE.BoxGeometry(w - 2 * t - 0.012, bh - 0.03, d - 2 * t - 0.012), velvet, [0, bh / 2 + 0.008, 0]);
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) add(body, new THREE.BoxGeometry(0.05, bh + 0.004, 0.05), goldM, [sx * (w / 2 - 0.02), bh / 2, sz * (d / 2 - 0.02)]);
   add(body, new THREE.BoxGeometry(w + 0.006, 0.03, d + 0.006), goldM, [0, bh - 0.015, 0]);
   // the lid on a hinge at the back top edge; gold rim + a satin bow
@@ -109,7 +109,7 @@ export function makeGift(scene, { w = 0.8, h = 0.5, d = 0.55, paper = 'red', wra
   add(lid, new THREE.BoxGeometry(w + 0.03, lh * 0.35, d + 0.03), blueM, [0, lh * 0.35 / 2 + 0.002, 0]);
   for (const sz of [-1, 1]) add(lid, new THREE.BoxGeometry(w + 0.034, 0.028, 0.03), goldM, [0, 0.016, sz * (d / 2 + 0.002)]);
   for (const sx of [-1, 1]) add(lid, new THREE.BoxGeometry(0.03, 0.028, d + 0.034), goldM, [sx * (w / 2 + 0.002), 0.016, 0]);
-  add(lid, new THREE.BoxGeometry(w - 0.01, 0.004, d - 0.01), new THREE.MeshStandardMaterial({ color: 0x3a0c18, roughness: 1 }), [0, 0.0, 0]);
+  add(lid, new THREE.BoxGeometry(w - 0.01, 0.004, d - 0.01), new THREE.MeshStandardMaterial({ color: 0x3a0c18, roughness: 1 }), [0, -0.006, 0]);
   const bow = (par, y, m) => { const b = new THREE.Group(); b.position.y = y; par.add(b);
     for (const s of [-1, 1]) { const loop = add(b, new THREE.TorusGeometry(0.07 * w / 0.8, 0.022 * w / 0.8, 12, 24), m, [s * 0.075 * w / 0.8, 0.05 * w / 0.8, 0], [0, Math.PI / 2, 0]); loop.scale.set(1, 0.75, 1.6); loop.rotation.z = s * 0.5;
       const tail = add(b, new THREE.BoxGeometry(0.05 * w / 0.8, 0.008, 0.16 * w / 0.8), m, [s * 0.05 * w / 0.8, 0.004, 0.1 * w / 0.8], [0, s * 0.5, 0]); }
@@ -123,7 +123,7 @@ export function makeGift(scene, { w = 0.8, h = 0.5, d = 0.55, paper = 'red', wra
   bow(wrap, H2, satin);
   wrap.visible = wrapped;
   // magic inside
-  const fire = makeFire({ w: w * 0.62, h: h * 1.15, kind: magic, layers: 3, embers: 30, light: 3.0, lightDist: 3.2 }); fire.position.y = bh * 0.35; root.add(fire);
+  const fire = makeFire({ w: w * 0.8, h: h * 1.7, kind: magic, layers: 4, embers: 34, light: 3.0, lightDist: 3.2 }); fire.position.y = t + 0.02; root.add(fire);   // the fire burns INSIDE the hollow box
   // torn paper pieces (world space): bent paper with the same print, tumble off and settle on the floor
   const pieces = []; for (let i = 0; i < 14; i++) { const pw = 0.14 + rndS(i, 1) * 0.16, ph = 0.1 + rndS(i, 2) * 0.12;
     const m = new THREE.MeshStandardMaterial({ map: pt.clone(), roughness: 0.35, metalness: 0.15, side: THREE.DoubleSide }); m.map.needsUpdate = true; m.map.repeat.set(pw / W2 * 0.8, ph / H2 * 0.8); m.map.offset.set(rndS(i, 3), rndS(i, 4));
