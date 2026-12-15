@@ -11,7 +11,7 @@ import { matteDetail } from './short04/texture.js';
 const q = new URLSearchParams(location.search), scale = parseFloat(q.get('scale') || '1');
 const holdGlobe = { Torso: [0.05, 0, 0], Head: [0.18, 0, 0], LeftArm: [-1.05, 0, -0.18], RightArm: [-1.05, 0, 0.18] };
 const LIST = [['s5_jake', 'Jake (narrator)', 'neutral'], ['s5_mia', 'Mia, little sister', 'happy'], ['s5_mom', 'Mom', 'neutral'], ['s5_dad', 'Dad (before he fell)', 'neutral'],
-  ['s5_dad_lost', 'Dad: 2 years on the glass', 'shivering'], ['s5_giant', 'The giant kid', 'grin', 0, holdGlobe], ['s5_giant', 'Giant kid: other smile', 'creepy', 0, holdGlobe], ['s5_dad_lost', 'Dad lost: back', 'shivering', 1]];
+  ['s5_dad_lost', 'Dad: 2 years on the glass', 'shivering'], ['s5_giant', 'The giant kid', 'grin', 0, holdGlobe], ['s5_giant', 'Giant kid: creepy smile (picked)', 'creepy_in', 0, holdGlobe], ['s5_dad_lost', 'Dad lost: back', 'shivering', 1]];
 const COLS = 4, ROWS = 2, CW = 420, CH = 640, Wd = COLS * CW, Hd = ROWS * CH + 110;
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); renderer.setSize(Wd * scale, Hd * scale); renderer.setPixelRatio(1);
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.shadowMap.enabled = true; document.body.appendChild(renderer.domElement);

@@ -3,6 +3,7 @@ movements, facial expressions, and copy them too"). Study: refs/sensblox_stairwa
 
 Two more atlases in the same Sens style (make_faces_sens.py), loaded by useSensFaces() as atlas 4 and 5:
   faces4_sens.png: 24 surprised_o 25 laugh 26 cry_open 27 sad_tear 28 content 29 frown 30 squint 31 side_glance
+  faces6_sens.png: 40 creepy_in (giant kid grin that stays inside the face)
   faces5_sens.png: 32 laugh_wink 33 smile_open 34 awe_up 35 sob 36 terrified_tear 37 gasp 38 smirk 39 hurt
 Their faces change on key words about every 0.5 s inside one shot; no lip-sync.
 Run: python tools/make_faces_sens2.py
@@ -138,8 +139,18 @@ def atlas_5(d):
     c.brow(-1, "sad"); c.brow(1, "sad"); c.shut(-1, "calm"); c.shut(1, "calm"); c.curve(w=30, y=342, up=False, h=16)
 
 
+def atlas_6(d):
+    c = C(d, 0)                                              # 40 creepy_in: the giant kid's creepy grin, kept INSIDE the face
+    c.eyes2(pupil=7, ry=RY * 1.08)                           # (Harish 10:33 UTC: wide, but never past the sides of his head)
+    c.brow(-1, "high", lift=6); c.brow(1, "high", lift=6)
+    c.d.chord(c.box(150, 262, 362, 392), 5, 175, fill=INK)
+    for k in range(6):
+        x = 168 + k * 30
+        c.d.rectangle(c.box(x, 330, x + 24, 350), fill=WHITE)
+
+
 if __name__ == "__main__":
-    for name, fn in (("faces4_sens.png", atlas_4), ("faces5_sens.png", atlas_5)):
+    for name, fn in (("faces4_sens.png", atlas_4), ("faces5_sens.png", atlas_5), ("faces6_sens.png", atlas_6)):
         img = Image.new("RGBA", (4 * g.C, 2 * g.C), (0, 0, 0, 0))
         fn(ImageDraw.Draw(img))
         img.resize((4 * g.C // g.SS, 2 * g.C // g.SS), Image.LANCZOS).save(g.ASSETS / name)
