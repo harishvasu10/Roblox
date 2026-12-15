@@ -252,7 +252,7 @@ CLIPS5[9] = async (ctx) => {
   const g = fav.position, c = [g.x, g.y + 0.14, g.z];
   const F = [[0, 'smile_open']]; mia.setFace('smile_open');
   // end on the globe from slightly above (her face stays out of a giant close-up, Harish's rule)
-  const cam = K.path([[g.x + 0.9, g.y + 0.62, g.z + 1.55], [g.x + 0.28, g.y + 0.5, g.z + 0.62]], [[g.x - 0.25, g.y + 0.45, g.z - 0.4], [g.x, g.y + 0.08, g.z]]);
+  const cam = K.path([[g.x + 0.9, g.y + 0.62, g.z + 1.55], [g.x + 0.45, g.y + 0.55, g.z + 1.1]], [[g.x - 0.25, g.y + 0.45, g.z - 0.4], [g.x, g.y + 0.2, g.z]]);   /* v3 check: end waist-up, no giant face */
   return (f, t) => { cam(S.u(t), 56); mia.setFace(faceAt(F, t)); };
 };
 // C10 = shot 10b (32.5-36.0): inside the globe: the tiny town, push in to the tiny red car outside our tiny house

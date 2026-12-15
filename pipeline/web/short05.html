@@ -348,6 +348,20 @@ async function prop(g, n, [x, y, z], { s = PS, ry = 0, rx = 0 } = {}) {
 
 // v3 (Harish 19:57 UTC: "the background of the wall are too plain ... make it feel more real ... a little more colourful, pale works
 // but not too bright"): real-looking printed wallpaper = soft stripes + a small repeating sprig motif + paper grain, on a real plaster normal
+/* v3 check: a real woven area rug = one canvas for the whole rug (pale field, darker border bands, a soft medallion lattice, wool fibre noise) + knitted normal */
+async function rugMat(field, band, accent) {
+  const nm = (await pbr('knitted_fleece', { repeat: [9, 7] })).normalMap;
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 768; const x = c.getContext('2d'); const F = new THREE.Color(field), Bd = new THREE.Color(band), Ac = new THREE.Color(accent);
+  const css = (col, a = 1) => `rgba(${Math.round(col.r * 255)},${Math.round(col.g * 255)},${Math.round(col.b * 255)},${a})`;
+  x.fillStyle = css(Bd); x.fillRect(0, 0, 1024, 768); x.fillStyle = css(F.clone().lerp(Bd, 0.25)); x.fillRect(40, 40, 944, 688); x.fillStyle = css(Bd, 0.9); x.fillRect(70, 70, 884, 628);
+  x.fillStyle = css(F); x.fillRect(92, 92, 840, 584);
+  x.strokeStyle = css(Ac, 0.55); x.lineWidth = 6; for (let i = 0; i < 46; i++) { const px = 56 + i * 20; x.beginPath(); x.moveTo(px, 50); x.lineTo(px + 10, 60); x.lineTo(px, 70); x.stroke(); x.beginPath(); x.moveTo(px, 698); x.lineTo(px + 10, 708); x.lineTo(px, 718); x.stroke(); }
+  x.strokeStyle = css(Bd, 0.28); x.lineWidth = 3; for (let gx = 0; gx < 7; gx++) for (let gy = 0; gy < 5; gy++) { const cx = 152 + gx * 120, cy = 152 + gy * 115; x.beginPath(); x.moveTo(cx, cy - 42); x.lineTo(cx + 42, cy); x.lineTo(cx, cy + 42); x.lineTo(cx - 42, cy); x.closePath(); x.stroke(); x.fillStyle = css(Ac, 0.25); x.beginPath(); x.arc(cx, cy, 9, 0, PI * 2); x.fill(); }
+  x.fillStyle = css(Ac, 0.18); x.beginPath(); x.ellipse(512, 384, 170, 120, 0, 0, PI * 2); x.fill(); x.strokeStyle = css(Bd, 0.4); x.lineWidth = 5; x.beginPath(); x.ellipse(512, 384, 150, 104, 0, 0, PI * 2); x.stroke();
+  let sd = 7; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  const im = x.getImageData(0, 0, 1024, 768), d = im.data; for (let i = 0; i < d.length; i += 4) { const n = (r() - 0.5) * 22; d[i] += n; d[i + 1] += n; d[i + 2] += n; } x.putImageData(im, 0, 0);   // wool fibre noise
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  return new THREE.MeshStandardMaterial({ map: t, normalMap: nm, normalScale: new THREE.Vector2(0.7, 0.7), roughness: 0.97 }); }
 const WPN = {}; async function wallpaper(base, motif, kind = 0, rep = [10, 5]) {
   WPN.n = WPN.n || (await pbr('clay_plaster', { repeat: [1, 1] })).normalMap;
   const c = document.createElement('canvas'); c.width = c.height = 1024; const x = c.getContext('2d'); const B = new THREE.Color(base), Mo = new THREE.Color(motif);
@@ -427,7 +441,7 @@ async function buildLiving() {
   // stockings
   for (let i = 0; i < 4; i++) { const sx = -0.15 + i * 0.5; rbox(g, [0.18, 0.4, 0.06], [sx, 1.35, R.RB + 0.74], std([0xc0262d, 0x2f5a32, 0xc0262d, 0x2a3a5a][i], 0.8), 0.04); rbox(g, [0.2, 0.08, 0.07], [sx, 1.55, R.RB + 0.74], std(0xf3f0e8, 0.9), 0.03); }
   // Dad's empty armchair kept by the fire, couch facing the fire, coffee table, rug, lamp, tree
-  const rug = await pbr('floral_jacquard', { repeat: [2.5, 2], color: 0xd8c4b0 }); rbox(g, [3.2, 0.014, 2.4], [0.4, 0.007, 0.4], rug, 0.005, { cast: false });   // v3: a patterned woven rug, not a flat grey slab
+  const rug = await rugMat(0xe9dcc6, 0x8f6a52, 0x6f8f86);   /* v3 check: warm pale pattern (jacquard read near black) */ rbox(g, [3.2, 0.014, 2.4], [0.4, 0.007, 0.4], rug, 0.005, { cast: false });   // v3: a patterned woven rug, not a flat grey slab
   globalThis.SOFA = await prop(g, 'Sofa_01', [0.6, 0, 2.15], { ry: PI, s: PS * 1.55 }); { const b = new THREE.Box3().setFromObject(SOFA); console.log('SOFA', JSON.stringify(b.min), JSON.stringify(b.max)); }
   await prop(g, 'ArmChair_01', [2.9, 0, -0.6], { ry: -PI / 2 - 0.5 }); await prop(g, 'modern_coffee_table_01', [0.9, 0.014, 0.75]);
   await prop(g, 'side_table_01', [2.3, 0, 2.3]); await prop(g, 'desk_lamp_arm_01', [2.3, 0.55, 2.3], { ry: PI });
@@ -478,7 +492,7 @@ async function buildMia() {
     photoFrame(g, [0.55, 1.95, R.RF], PI, 0.4, 0.52, 2, 0xf2efe8); photoFrame(g, [-0.2, 2.05, R.RF], PI, 0.55, 0.4, 3, 0xd68aa8); photoFrame(g, [2.68, 2.05, R.RF], PI, 0.36, 0.48, 0, 0xf2efe8);
     const hk = std(0xc8c6c0, 0.3, { metalness: 1 }); for (const hx of [2.55, 2.8]) box(g, [0.03, 0.03, 0.08], [hx, 1.6, R.RF - 0.04], hk);
     rbox(g, [0.3, 0.6, 0.14], [2.55, 1.3, R.RF - 0.1], std(0xe98aa8, 0.85), 0.06); rbox(g, [0.28, 0.34, 0.15], [2.82, 1.4, R.RF - 0.1], std(0x5a7ac8, 0.7), 0.05); }
-  const rug = await pbr('knitted_fleece', { repeat: [2, 2], color: 0xe8c8d8 }); rbox(g, [2.2, 0.012, 1.8], [0.1, 0.006, -0.8], rug, 0.005, { cast: false });
+  const rug = await rugMat(0xf1e2dc, 0xb98a92, 0x8fa8b8);   /* v3 check: pale rose woven rug */   /* v3 check: a pale woven rug (the fleece read as a dark purple slab) */ rbox(g, [2.2, 0.012, 1.8], [0.1, 0.006, -0.8], rug, 0.005, { cast: false });
   for (const [x, z, ry] of [[1.8, R.RB + 0.02, 0], [R.RW - 0.02, 2.0, -PI / 2]]) R.handle(x, 1.4, z, ry);
   return { ...R, SX, SZ, fav };
 }
