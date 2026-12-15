@@ -21,6 +21,7 @@ import build_characters as bc       # noqa: E402
 import build_short03_cast as c3     # noqa: E402
 import build_short04_cast as c4     # noqa: E402
 import s4_layers                    # noqa: E402
+import s5_hair                      # noqa: E402,F401  Short #5 cast v2 sculpted hair (grooves on, jake_curls)
 
 P, BOOTS, S = c3.P, c3.BOOTS, bc.S
 SOOT = (0.035, 0.032, 0.03)
@@ -37,10 +38,14 @@ LOOKS = {
     "s6_tommy": P(scale=0.84, shirt=(0.36, 0.74, 0.64), pants=(0.25, 0.27, 0.32), hair=(0.78, 0.36, 0.12),
                   ugc_hair="messy_top", print="s3_puffer_mint", scarf=(0.95, 0.80, 0.20),
                   shoes=((0.95, 0.95, 0.93), (0.55, 0.85, 0.20))),
-    "s6_kid_a": dict(c4.LOOKS["s4_kid1"], hat="beanie", hat_color=(0.85, 0.15, 0.18), scarf=(0.95, 0.95, 0.93)),
+    "s6_kid_a": dict(c4.LOOKS["s4_kid1"], s3_hair=None, hat="beanie", hat_color=(0.85, 0.15, 0.18), scarf=(0.95, 0.95, 0.93)),
     "s6_kid_b": dict(c4.LOOKS["s4_kid2"], scarf=(0.45, 0.25, 0.65), mittens=(0.45, 0.25, 0.65)),
     "s6_taker": P(scale=1.42, skin=SOOT, shirt=SOOT, pants=SOOT, hair=SOOT, taker=True, shoes=(SOOT, SOOT)),
 }
+# cast v2 hair (shared with Short #5): sculpted UGC hair, old shell hair off
+HAIR = {"s6_jake": "jake_curls", "s6_jake_pj": "jake_curls", "s6_sam": "spiky_up", "s6_sam_pj": "spiky_up", "s6_tommy": "messy_top"}
+for _n, _st in HAIR.items():
+    LOOKS[_n] = dict(LOOKS[_n], s3_hair=None, hair_style="none", ugc_hair=_st)
 
 
 def _scale_mesh(ob, sx, sy, sz):
@@ -73,14 +78,15 @@ def taker(name, root, coll):
     torso.location.z += 1.2 * S                # make room for the longer legs
     for side, x in (("Left", 1), ("Right", -1)):
         arm, leg = c3.child(root, f"{side}Arm"), c3.child(root, f"{side}Leg")
+        for part, (kx, kz) in ((arm, (0.42, 1.6)), (leg, (0.46, 1.6))):
+            for ch in list(part.children):     # shoes, cuffs, hands: follow the stretched limb
+                ch.location = (ch.location.x * kx, ch.location.y * kx, ch.location.z * kz)
+                _scale_mesh(ch, kx * 1.15, kx * 1.15, 1.0)
         _scale_mesh(arm, 0.42, 0.42, 1.6)
         arm.location.x = x * (0.56 * S + 0.24 * S)
         _scale_mesh(leg, 0.46, 0.46, 1.6)
         leg.location.x = x * 0.27 * S
         hand = c3.child(root, f"{side}Hand")
-        if hand is not None:
-            hand.location.z = -1.85 * S * 1.6
-            _scale_mesh(hand, 0.5, 0.5, 1)
         hz = -1.85 * S * 1.6 - 0.1 * S
         for k in range(4):                     # long claw fingers
             a = (k - 1.5) * 0.12
