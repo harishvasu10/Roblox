@@ -237,7 +237,12 @@ CLIPS5[8] = async (ctx) => {
 };
 // C9 = shot 10a (30.2-32.5): steady push into the favourite globe in her hands
 CLIPS5[9] = async (ctx) => {
-  const { THREE, CAST } = ctx, K = kit(ctx), S = SEC(ctx), mia = CAST.s5_mia, g = globalThis.MIAR.fav.position, c = [g.x, g.y + 0.14, g.z];
+  const { THREE, CAST } = ctx, K = kit(ctx), S = SEC(ctx), mia = CAST.s5_mia, fav = globalThis.MIAR.fav;
+  // v3 (Harish clip 9 F11: the globe must really be IN her hands): both arms forward, the globe's base resting on her two palms
+  mia.applyPose({ Torso: [0, 0, 0], Head: [0.12, 0, 0], LeftArm: [-1.05, 0, -0.32], RightArm: [-1.05, 0, 0.32] }); mia.root.updateMatrixWorld(true);
+  const hl = mia.p.LeftArm.localToWorld(new THREE.Vector3(0, -0.6, 0)), hr = mia.p.RightArm.localToWorld(new THREE.Vector3(0, -0.6, 0));
+  fav.position.copy(hl).add(hr).multiplyScalar(0.5); fav.position.y += 0.02; fav.parent && fav.parent.updateMatrixWorld(true);
+  const g = fav.position, c = [g.x, g.y + 0.14, g.z];
   const F = [[0, 'smile_open']]; mia.setFace('smile_open');
   // end on the globe from slightly above (her face stays out of a giant close-up, Harish's rule)
   const cam = K.path([[g.x + 0.9, g.y + 0.62, g.z + 1.55], [g.x + 0.28, g.y + 0.5, g.z + 0.62]], [[g.x - 0.25, g.y + 0.45, g.z - 0.4], [g.x, g.y + 0.08, g.z]]);
