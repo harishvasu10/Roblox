@@ -200,6 +200,94 @@ async function prop(g, n, [x, y, z], { s = PS, ry = 0, rx = 0 } = {}) {
   o.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(o); o.position.y += y - b.min.y; return o;
 }
 
+
+// ---------- a cosy room shell (shared by the living room and Mia's room): plank floor, plaster + wainscot, beams, window ----------
+async function roomShell(g, { RW = 4.2, RB = -3.0, RF = 4.5, CH = 3.5, wall = 0x8fa596, wains = 0xe9e2d4, beams = true, win = [-2.0, 0.2], front = false } = {}) {
+  const floor = await pbr('plank_flooring_02', { repeat: [5, 5] });
+  add(g, new THREE.PlaneGeometry(RW * 2, RF - RB), floor, [0, 0, (RF + RB) / 2], [-PI / 2, 0, 0], { cast: false });
+  const pl = await pbr('painted_plaster_wall', { repeat: [4, 2], color: wall }), wn = await pbr('white_planks_clean', { repeat: [6, 1], color: wains }), trim = std(0xe8e0cf, 0.55);
+  const W = (w, h, pos, ry) => add(g, new THREE.PlaneGeometry(w, h), pl, pos, [0, ry, 0], { cast: false });
+  const [WZ0, WZ1] = win, WY0 = 1.15, WY1 = 2.75;
+  W(RW * 2, CH - 1.05, [0, 1.05 + (CH - 1.05) / 2, RB], 0); W(RF - RB, CH - 1.05, [RW, 1.05 + (CH - 1.05) / 2, (RF + RB) / 2], -PI / 2);
+  W(WZ0 - RB, CH - 1.05, [-RW, 1.05 + (CH - 1.05) / 2, (RB + WZ0) / 2], PI / 2); W(RF - WZ1, CH - 1.05, [-RW, 1.05 + (CH - 1.05) / 2, (WZ1 + RF) / 2], PI / 2);
+  W(WZ1 - WZ0, CH - WY1, [-RW, (WY1 + CH) / 2, (WZ0 + WZ1) / 2], PI / 2); W(WZ1 - WZ0, WY0 - 1.05, [-RW, (WY0 + 1.05) / 2, (WZ0 + WZ1) / 2], PI / 2);
+  if (front) { W(RW * 2, CH - 1.05, [0, 1.05 + (CH - 1.05) / 2, RF], PI); add(g, new THREE.PlaneGeometry(RW * 2, 1.05), wn, [0, 0.525, RF - 0.01], [0, PI, 0], { cast: false }); box(g, [RW * 2, 0.07, 0.06], [0, 1.07, RF - 0.03], trim); }
+  for (const [w, pos, ry] of [[RW * 2, [0, 0.525, RB + 0.01], 0], [RF - RB, [RW - 0.01, 0.525, (RF + RB) / 2], -PI / 2], [RF - RB, [-RW + 0.01, 0.525, (RF + RB) / 2], PI / 2]]) add(g, new THREE.PlaneGeometry(w, 1.05), wn, pos, [0, ry, 0], { cast: false });
+  box(g, [RW * 2, 0.07, 0.06], [0, 1.07, RB + 0.03], trim); box(g, [0.06, 0.07, RF - RB], [RW - 0.03, 1.07, (RF + RB) / 2], trim); box(g, [0.06, 0.07, RF - RB], [-RW + 0.03, 1.07, (RF + RB) / 2], trim);
+  const ceilM = await pbr('wood_planks_grey', { repeat: [3, 4], color: 0xb8a690 }); ceilM.emissive = new THREE.Color(0x3a2c20); ceilM.emissiveMap = ceilM.map;   // lamp-lit ceiling, never a black void
+  add(g, new THREE.PlaneGeometry(RW * 2, RF - RB), ceilM, [0, CH, (RF + RB) / 2], [PI / 2, 0, 0], { cast: false, receive: false });
+  if (beams) { const bm = await pbr('rough_wood', { repeat: [4, 0.3], color: 0xa07850 }); for (let z = RB + 0.5; z < RF; z += 1.15) box(g, [RW * 2, 0.24, 0.2], [0, CH - 0.12, z], bm); }
+  const wcx = (WZ0 + WZ1) / 2, fm = std(0xefe9dc, 0.5);
+  box(g, [0.16, 0.1, WZ1 - WZ0 + 0.2], [-RW + 0.02, WY1 + 0.05, wcx], fm); box(g, [0.3, 0.07, WZ1 - WZ0 + 0.3], [-RW + 0.1, WY0 - 0.03, wcx], fm);
+  for (const z of [WZ0, WZ1, wcx]) box(g, [0.08, WY1 - WY0, 0.07], [-RW, (WY0 + WY1) / 2, z], fm); box(g, [0.08, 0.06, WZ1 - WZ0], [-RW, (WY0 + WY1) / 2, wcx], fm);
+  rbox(g, [0.5, 0.16, WZ1 - WZ0], [-RW - 0.3, WY0 + 0.02, wcx], snowRoof, 0.07);
+  const cm = await pbr('fabric_pattern_07', { repeat: [1.2, 2.2], color: 0xc9b9a0 });
+  for (const [z0, z1] of [[WZ0 - 0.55, WZ0 + 0.1], [WZ1 - 0.1, WZ1 + 0.55]]) { const cg = new THREE.PlaneGeometry(z1 - z0, WY1 - WY0 + 0.75, 40, 1), pa = cg.attributes.position; for (let i = 0; i < pa.count; i++) pa.setZ(i, Math.sin(pa.getX(i) * 26) * 0.035); cg.computeVertexNormals(); add(g, cg, cm, [-RW + 0.09, (WY0 + WY1) / 2 + 0.25, (z0 + z1) / 2], [0, PI / 2, 0]); }
+  // the town's rule: red grab handles on every wall (indoors too)
+  const hm = std(0xb83a2a, 0.4, { metalness: 0.3 }), mt = std(0x6c6f74, 0.35, { metalness: 0.8 });
+  const handle = (x, y, z, ry) => { const hg = new THREE.Group(); hg.position.set(x, y, z); hg.rotation.y = ry; g.add(hg);
+    box(hg, [0.07, 0.07, 0.12], [0, -0.3, 0.06], mt); box(hg, [0.07, 0.07, 0.12], [0, 0.3, 0.06], mt); add(hg, new THREE.CylinderGeometry(0.03, 0.03, 0.66, 10), hm, [0, 0, 0.13]); };
+  return { RW, RB, RF, CH, WZ0, WZ1, WY0, WY1, handle };
+}
+
+// ---------- our living room (shots 8 + 34): fireplace, couch, tree, family photos, handles by every seat ----------
+async function buildLiving() {
+  const g = new THREE.Group(); scene.add(g);
+  const R = await roomShell(g, { wall: 0xb49a7c, wains: 0xe6dccb, RF: 3.0, front: true });
+  // brick fireplace on the back wall with a mantel, logs and a fire glow (crisp, no bloom)
+  const brick = await pbr('red_brick_03', { repeat: [2, 2] }), mantel = await pbr('dark_planks', { repeat: [2, 0.3] });
+  box(g, [2.2, 2.4, 0.6], [0.6, 1.2, R.RB + 0.3], brick); box(g, [1.1, 0.9, 0.62], [0.6, 0.55, R.RB + 0.31], std(0x14100c, 0.9));
+  rbox(g, [2.6, 0.12, 0.75], [0.6, 1.62, R.RB + 0.4], mantel, 0.02);
+  for (const [x, r] of [[0.4, 0.06], [0.75, 0.07]]) add(g, new THREE.CylinderGeometry(r, r, 0.7, 10), std(0x5a3a22, 0.9), [x, 0.2, R.RB + 0.45], [0, 0.3, PI / 2]);
+  const fireM = std(0xffa040, 0.5, { emissive: 0xff7a20, emissiveIntensity: 2.4 });
+  for (let i = 0; i < 6; i++) add(g, new THREE.ConeGeometry(0.06 + rnd() * 0.05, 0.25 + rnd() * 0.2, 8), fireM, [0.35 + i * 0.1, 0.38, R.RB + 0.45], [0, 0, (rnd() - 0.5) * 0.3], { cast: false });
+  const fire = new THREE.PointLight(0xff9a50, 6, 7, 2); fire.position.set(0.6, 0.6, R.RB + 0.9); fire.castShadow = true; fire.shadow.mapSize.set(1024, 1024); fire.shadow.bias = -0.002; scene.add(fire);
+  await prop(g, 'mantel_clock_01', [0.6, 1.68, R.RB + 0.35]); await prop(g, 'brass_candleholders', [-0.2, 1.68, R.RB + 0.38]); await prop(g, 'standing_picture_frame_01', [1.25, 1.68, R.RB + 0.38], { ry: -0.2 }); await prop(g, 'standing_picture_frame_02', [1.6, 1.68, R.RB + 0.38], { ry: -0.3 });
+  // stockings
+  for (let i = 0; i < 4; i++) { const sx = -0.15 + i * 0.5; rbox(g, [0.18, 0.4, 0.06], [sx, 1.35, R.RB + 0.74], std([0xc0262d, 0x2f5a32, 0xc0262d, 0x2a3a5a][i], 0.8), 0.04); rbox(g, [0.2, 0.08, 0.07], [sx, 1.55, R.RB + 0.74], std(0xf3f0e8, 0.9), 0.03); }
+  // Dad's empty armchair kept by the fire, couch facing the fire, coffee table, rug, lamp, tree
+  const rug = await pbr('fabric_pattern_07', { repeat: [2, 1.5], color: 0xc9a07a }); rbox(g, [3.2, 0.012, 2.4], [0.4, 0.006, 0.0], rug, 0.005, { cast: false });
+  globalThis.SOFA = await prop(g, 'Sofa_01', [0.6, 0, 2.15], { ry: PI, s: PS * 1.55 }); { const b = new THREE.Box3().setFromObject(SOFA); console.log('SOFA', JSON.stringify(b.min), JSON.stringify(b.max)); }
+  await prop(g, 'ArmChair_01', [2.9, 0, -0.6], { ry: -PI / 2 - 0.5 }); await prop(g, 'coffee_table_round_01', [0.9, 0, 0.75]);
+  await prop(g, 'side_table_01', [2.3, 0, 2.3]); await prop(g, 'vintage_oil_lamp', [2.3, 0.55, 2.3]);
+  await prop(g, 'vintage_grandfather_clock_01', [3.7, 0, R.RB + 0.35], { ry: 0 }); await prop(g, 'potted_plant_04', [-3.6, 0, -2.5]);
+  await prop(g, 'wooden_bookshelf_worn', [-2.3, 0, R.RB + 0.35]); for (let r = 0; r < 4; r++) await prop(g, 'book_encyclopedia_set_01', [-2.3 + (r % 2 ? 0.1 : -0.1), 0.05 + r * 0.52, R.RB + 0.36], { s: PS * 0.95 });
+  await prop(g, 'fancy_picture_frame_01', [2.6, 2.3, R.RB + 0.03]); await prop(g, 'fancy_picture_frame_01', [0.6, 2.25, R.RF - 0.05], { ry: PI }); await prop(g, 'hanging_picture_frame_02', [-1.3, 2.2, R.RF - 0.05], { ry: PI }); await prop(g, 'wall_clock', [-0.9, 2.6, R.RB + 0.03]);
+  // Christmas tree in the corner with crisp coloured bulbs
+  const TX = -3.1, TZ = 2.3; const tree = await prop(g, 'fir_sapling_medium', [TX, 0, TZ], { s: 0.3 });
+  const tb = new THREE.Box3().setFromObject(tree);
+  const bulbs = [0xff5a4a, 0x5ad06a, 0x4a8cff, 0xffd34a].map(c => std(c, 0.3, { emissive: c, emissiveIntensity: 1.8 }));
+  for (let i = 0; i < 60; i++) { const t = rnd(), y = tb.min.y + 0.2 + t * (tb.max.y - tb.min.y - 0.3), rr = (1 - t) * (tb.max.x - tb.min.x) * 0.42, a = rnd() * PI * 2;
+    add(g, new THREE.SphereGeometry(0.03, 8, 6), bulbs[i % 4], [TX + Math.cos(a) * rr, y, TZ + Math.sin(a) * rr], [0, 0, 0], { cast: false }); }
+  for (const [x, z, ry] of [[-1.0, R.RB + 0.02, 0], [2.0, R.RB + 0.02, 0], [R.RW - 0.02, 0.8, -PI / 2], [-R.RW + 0.02, 1.6, PI / 2], [2.3, R.RF - 0.02, PI]]) R.handle(x, 1.4, z, ry);
+  return R;
+}
+
+// ---------- Mia's room (shots 9-12, 35): lilac walls, her small globe shelf, bed, window ----------
+async function buildMia() {
+  const g = new THREE.Group(); scene.add(g);
+  const R = await roomShell(g, { wall: 0xb8a6c8, wains: 0xf0e8f0, beams: false });
+  await prop(g, 'old_bed_frame', [3.55, 0, -1.25]);
+  const fleece = await pbr('knitted_fleece', { repeat: [2, 2], color: 0xf2b8c8 }); rbox(g, [1.12, 0.16, 2.2], [3.55, +(q.get('by') || 0.62), -1.15], fleece, 0.07);
+  await prop(g, 'throw_pillows_01', [3.55, +(q.get('by') || 0.62) + 0.08, -2.1], { s: PS * 0.8 });
+  const ns = await prop(g, 'painted_wooden_nightstand', [2.45, 0, -2.6]); const nb = new THREE.Box3().setFromObject(ns); await prop(g, 'vintage_oil_lamp', [2.45, nb.max.y, -2.6]);
+  // HER globe shelf: 3 rows x 5 globes on the back wall, the favourite (red car) on the middle row
+  const wood = await pbr('dark_planks', { repeat: [2, 0.3], color: 0xf0d8c0 });
+  const SX = -0.6, SZ = R.RB + 0.25;
+  for (let r = 0; r < 3; r++) rbox(g, [2.6, 0.06, 0.42], [SX, 1.1 + r * 0.55, SZ], wood, 0.01);
+  for (const sx of [-1, 1]) rbox(g, [0.06, 1.2, 0.42], [SX + sx * 1.3, 1.65, SZ], wood, 0.01);
+  let k = 3; for (let r = 0; r < 3; r++) for (let i = 0; i < 5; i++) { const gg = globe(k++); gg.position.set(SX - 1.0 + i * 0.5, 1.1 + r * 0.55 + 0.03, SZ); gg.scale.setScalar(0.85); gg.rotation.y = rnd() * PI; g.add(gg); }
+  const fav = globe(99); fav.position.set(SX, 0.79, -1.0); fav.scale.setScalar(1.0); g.add(fav);       // her favourite, on the little table in front
+  const fairy = std(0xffd890, 0.3, { emissive: 0xffc060, emissiveIntensity: 2.2 });
+  for (let i = 0; i < 22; i++) { const t = i / 21; add(g, new THREE.SphereGeometry(0.02, 8, 6), fairy, [SX - 1.3 + t * 2.6, 2.85 - Math.sin(t * PI * 2.5) * 0.06, SZ + 0.24], [0, 0, 0], { cast: false }); }
+  await prop(g, 'WoodenTable_01', [-2.9, 0, -1.4], { s: PS * 0.75, ry: PI / 2 });
+  await prop(g, 'rubber_duck_toy', [-3.2, 0, 1.4], { s: PS * 0.7 }); await prop(g, 'wicker_basket_01', [-3.4, 0, -2.4]); await prop(g, 'potted_plant_02', [1.6, 0, R.RB + 0.3]);
+  await prop(g, 'hanging_picture_frame_02', [1.4, 2.4, R.RB + 0.03]);
+  const rug = await pbr('knitted_fleece', { repeat: [2, 2], color: 0xe8c8d8 }); rbox(g, [2.2, 0.012, 1.8], [0.1, 0.006, -0.8], rug, 0.005, { cast: false });
+  for (const [x, z, ry] of [[1.8, R.RB + 0.02, 0], [R.RW - 0.02, 2.0, -PI / 2]]) R.handle(x, 1.4, z, ry);
+  return { ...R, SX, SZ, fav };
+}
+
 // ---------- the giant kid's bedroom (Harish 10:37 UTC: SensBlox detail, every surface textured, nothing plain) ----------
 async function buildBedroom() {
   const g = new THREE.Group(); scene.add(g);
@@ -279,7 +367,7 @@ async function buildBedroom() {
   { const lg = globe(9, { cracked: true }); lg.position.set(0.35, 0.012, -0.35); lg.rotation.set(0, 0.6, 1.25); lg.position.y = 0.17; g.add(lg); }   // a cracked globe knocked over on the rug
   await prop(g, 'wicker_basket_01', [-2.6, 0, -2.45], { ry: 0.5 }); await prop(g, 'vintage_suitcase', [-3.5, 0, 1.6], { ry: 1.4 }); await prop(g, 'cardboard_box_01', [2.6, 0, 3.0], { ry: 0.3 });
   await prop(g, 'potted_plant_02', [-3.7, 0, -2.45]); await prop(g, 'Rockingchair_01', [2.8, 0, -1.1], { ry: -0.9 });
-  return { RW, RB, WZ0, WZ1, WY0, WY1, SX, SZ, dTop };
+  return { RW, RB, WZ0, WZ1, WY0, WY1, SX, SZ, dTop, g };
 }
 
 // ---------- shots ----------
@@ -346,6 +434,184 @@ if (SHOT === 'street' || SHOT === 'sky') {
     globalThis.TOTAL = 105;
     flakes = snowFall(6000, [-16, 4, 0, 14, -12, 0]);
   }
+} else if (SHOT === 'living' || SHOT === 'mia') {
+  // interiors at evening: warm practicals + a key on the family, cool window fill (sky out the window = the snowy street)
+  scene.background = new THREE.Color(0x2a3a58);
+  const ev = await sky('evening_road_01_1k.hdr'); scene.environment = pmrem.fromEquirectangular(ev).texture; scene.environmentIntensity = 0.3;
+  renderer.toneMappingExposure = 1.3; hemi.color.setHex(0xffe2c0); hemi.groundColor.setHex(0x4a3a2c); hemi.intensity = 0.45;
+  sun.color.setHex(0xa8c0ff); sun.intensity = 0.9; sun.position.set(-9, 6.5, -0.9); sun.target.position.set(-1, 0, -0.4);
+  const sc = sun.shadow.camera; sc.left = sc.bottom = -6; sc.right = sc.top = 6; sc.near = 1; sc.far = 25; sun.shadow.bias = -0.0004; sun.shadow.mapSize.set(2048, 2048);
+  add(scene, new THREE.PlaneGeometry(60, 60), std(0x9fb2d4, 0.9), [-34, 0.2, 0], [-PI / 2, 0, 0], { cast: false });
+  for (const [z, h] of [[-5, 5], [2, 6], [7, 4.5]]) { box(scene, [6, h, 6], [-22, h / 2, z], std(0x2a3346, 0.9)); rbox(scene, [6.6, 0.5, 6.6], [-22, h + 0.2, z], snowRoof, 0.2);
+    for (let j = 0; j < 3; j++) box(scene, [0.05, 1.0, 0.8], [-18.97, h * 0.55, z - 1.6 + j * 1.6], std(0xffc27a, 0.4, { emissive: 0xffb060, emissiveIntensity: 1.4 })); }
+  snowFall(1500, [-9, -4.4, 0, 6, -4, 2]).material.size = 0.05;
+  const key = new THREE.SpotLight(0xffd2a0, 34, 12, 0.5, 0.85, 2); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0006; scene.add(key, key.target);
+  if (SHOT === 'living') {
+    await buildLiving();
+    const sit = { ...CLIPS.idle(0.3), LeftLeg: [+(q.get('lr') || -1.15), 0, 0], RightLeg: [+(q.get('lr') || -1.15), 0, 0] };
+    const SY = +(q.get('sy') || 0.38);
+    await cast('s5_mom', -0.15, 2.0, PI, 'content', sit, SY); await cast('s5_jake', 0.6, 2.0, PI, 'sad_tear', sit, SY); await cast('s5_mia', 1.35, 2.0, PI, 'smile_open', sit, SY);
+    key.position.set(0.4, 3.2, 0.2); key.target.position.set(0.6, 1.0, 2.0);
+    camera.position.set(-2.6, 2.05, -1.9); camera.lookAt(0.45, 1.02, 2.0); camera.fov = 60; renderer.toneMappingExposure = 1.45; globalThis.FOCUS = 5.0;
+  } else {
+    const R = await buildMia();
+    const MY = 0.5, MX = -0.1, MZ = -1.1;
+    await cast('s5_mia', MX, MZ, MY, 'smile_open', { ...CLIPS.idle(0.5), LeftArm: [-1.1, 0, -0.2], RightArm: [-1.1, 0, 0.2] });
+    R.fav.position.set(MX + Math.sin(MY) * 0.62, +(q.get('gy') || 0.95), MZ + Math.cos(MY) * 0.62);
+    key.position.set(1.4, 3.1, 1.6); key.target.position.set(MX, 1.0, MZ);
+    camera.position.set(1.5, 1.75, 2.5); camera.lookAt(0.25, 0.66, -1.6); camera.fov = 60; globalThis.FOCUS = 4.0;
+    const cl = new THREE.PointLight(0xffe0c0, 3, 6, 2); cl.position.set(0.5, 3.2, 0); scene.add(cl);
+  }
+} else if (SHOT === 'glass') {
+  // Shots 21-33: WE are inside the giant kid's globe. The kids stand on the glass; through it, his bedroom is enormous.
+  // ?v=room = the reveal (shelves of towns, him holding our globe), ?v=dad = Dad curled on the glass, his frost warnings round him.
+  const V = q.get('v') || 'room', S = 40;
+  scene.background = new THREE.Color(0x1a1410);
+  const ev = await sky('evening_road_01_1k.hdr'); scene.environment = pmrem.fromEquirectangular(ev).texture; scene.environmentIntensity = 0.35;
+  renderer.toneMappingExposure = 1.2; hemi.color.setHex(0xffe2c0); hemi.groundColor.setHex(0x3a2e24); hemi.intensity = 0.5;
+  camera.near = 0.05; camera.far = 2000;
+  const R = await buildBedroom();
+  // for this shot he holds our globe up at arm's length in front of his shelf (back to his room), so from inside we face the shelf of towns
+  const GX = -0.15, GZ = -0.55, GY = PI;
+  const kid = await cast('s5_giant', GX, GZ, GY, 'creepy_in', { ...CLIPS.idle(0.4), Head: [0.2, 0, 0], LeftArm: [-1.45, 0, -0.22], RightArm: [-1.45, 0, 0.22] });
+  kid.root.updateMatrixWorld(true);
+  const ab = new THREE.Box3().setFromObject(kid.p.LeftArm).union(new THREE.Box3().setFromObject(kid.p.RightArm)), ac = ab.getCenter(new THREE.Vector3());
+  const HG = new THREE.Vector3(GX + Math.sin(GY) * 0.62, ac.y + 0.14, GZ + Math.cos(GY) * 0.62);   // the held globe's centre, room units (between his hands)
+  // the whole bedroom x S, moved so the held globe sits on our origin: we are inside it
+  const W = new THREE.Group(); W.scale.setScalar(S); W.position.copy(HG).multiplyScalar(-S); scene.add(W); W.add(R.g); W.add(kid.root);
+  { const hiT = await new THREE.TextureLoader().loadAsync(new URL('../assets/giant_creepy_hires.png', location.href).href); hiT.colorSpace = THREE.SRGBColorSpace; hiT.anisotropy = 8; hiT.flipY = false;
+    kid.root.traverse(o => { if (o.isMesh && /^Face/.test(o.name)) o.material = new THREE.MeshBasicMaterial({ map: hiT, transparent: true }); }); }
+  // his room's light, at his scale: desk lamp, oil lamp, fairy lights, a warm key on him and the shelf, cold moon through his window
+  const big = (c, i, pos, tgt, ang = 0.5) => { const L = new THREE.SpotLight(c, i, 0, ang, 0.7, 2); L.position.copy(new THREE.Vector3(...pos).multiplyScalar(S).add(W.position)); L.target.position.copy(new THREE.Vector3(...tgt).multiplyScalar(S).add(W.position)); scene.add(L, L.target); return L; };
+  big(0xffd2a0, 38 * S * S, [1.2, 3.3, 1.6], [-0.55, 1.4, -1.25], 0.42); big(0xffc070, 16 * S * S, [-0.15, 3.4, -1.6], [-0.15, 1.8, -2.7], 0.7); big(0x9fbcff, 30 * S * S, [-2.4, 3.0, -2.6], [-0.55, 1.6, -1.25]);
+  for (const [c, i, pos] of [[0xffb064, 5, [-3.55, R.dTop + 0.55, -1.45]], [0xffa858, 3, [3.55, 1.05, -0.35]]]) { const L = new THREE.PointLight(c, i * S * S, 0, 2); L.position.copy(new THREE.Vector3(...pos).multiplyScalar(S).add(W.position)); scene.add(L); }
+  sun.intensity = 0;
+  // our town far below us inside the globe (tiny lit houses on snow) and the inner glass shell around us
+  const GR = 0.2 * S;                                             // globe radius in our units (8)
+  { const cc = document.createElement('canvas'); cc.width = cc.height = 1024; const cx = cc.getContext('2d'); cx.fillStyle = '#5d6a80'; cx.fillRect(0, 0, 1024, 1024);
+    for (let i = 0; i < 900; i++) { const x0 = rnd() * 1024, y0 = rnd() * 1024, r = 20 + rnd() * 90, gr = cx.createRadialGradient(x0, y0, 0, x0, y0, r); gr.addColorStop(0, `rgba(255,255,255,${0.25 + rnd() * 0.3})`); gr.addColorStop(1, 'rgba(255,255,255,0)'); cx.fillStyle = gr; cx.fillRect(x0 - r, y0 - r, r * 2, r * 2); }
+    for (let i = 0; i < 500; i++) { const x0 = rnd() * 1024, y0 = rnd() * 1024, r = 20 + rnd() * 70, gr = cx.createRadialGradient(x0, y0, 0, x0, y0, r); gr.addColorStop(0, 'rgba(150,165,190,0.18)'); gr.addColorStop(1, 'rgba(150,165,190,0)'); cx.fillStyle = gr; cx.fillRect(x0 - r, y0 - r, r * 2, r * 2); }
+    const ct = new THREE.CanvasTexture(cc); ct.colorSpace = THREE.SRGBColorSpace;
+    add(scene, new THREE.CircleGeometry(GR * 0.98, 64), new THREE.MeshBasicMaterial({ map: ct, color: 0x8a96aa }), [0, -4.5, 0], [-PI / 2, 0, 0], { cast: false }); }   // the clouds we fell through, just under the glass
+  const frostC = document.createElement('canvas'); frostC.width = frostC.height = 2048; const fx = frostC.getContext('2d');
+  { const gg = fx.createRadialGradient(1024, 1024, 200, 1024, 1024, 1300); gg.addColorStop(0, 'rgba(60,74,98,0.55)'); gg.addColorStop(1, 'rgba(120,135,160,0.8)'); fx.fillStyle = gg; fx.fillRect(0, 0, 2048, 2048); }   // dark clear glass, frosting toward the rim
+  for (let i = 0; i < 60000; i++) { const x0 = rnd() * 2048, y0 = rnd() * 2048, edge = Math.min(x0, 2048 - x0, y0, 2048 - y0) / 1024;
+    if (rnd() > Math.pow(1 - edge, 6)) continue; const a = rnd() * PI, L = 1 + rnd() * 3;
+    fx.strokeStyle = `rgba(235,245,255,${0.2 + rnd() * 0.5})`; fx.lineWidth = 0.8 + rnd(); fx.beginPath(); fx.moveTo(x0 - Math.cos(a) * L, y0 - Math.sin(a) * L); fx.lineTo(x0 + Math.cos(a) * L, y0 + Math.sin(a) * L); fx.stroke(); }
+  // Dad's warnings scraped into the frost on the glass floor (frost needles in letter masks, not a font)
+  const frostWords = (lines, cx, cy, px) => { const m = document.createElement('canvas'); m.width = 2048; m.height = 2048; const mx = m.getContext('2d');
+    mx.font = `900 ${px}px Arial Black, Arial, sans-serif`; mx.textAlign = 'center'; mx.textBaseline = 'middle'; mx.fillStyle = '#fff';
+    lines.forEach((w, li) => { let x0 = cx - mx.measureText(w).width / 2; for (const ch of w) { const cw = mx.measureText(ch).width; mx.save(); mx.translate(x0 + cw / 2, cy + li * px * 1.25 + (rnd() - 0.5) * px * 0.12); mx.rotate((rnd() - 0.5) * 0.14); mx.fillText(ch, 0, 0); mx.restore(); x0 += cw + 4; } });
+    const md = mx.getImageData(0, 0, 2048, 2048).data; fx.lineCap = 'round';
+    for (let i = 0; i < 420000; i++) { const x0 = (rnd() * 2048) | 0, y0 = (rnd() * 2048) | 0; if (md[(y0 * 2048 + x0) * 4] < 128) continue;
+      const a = rnd() * PI, L = 1.5 + rnd() * 3.5; fx.strokeStyle = `rgba(238,247,255,${0.45 + rnd() * 0.5})`; fx.lineWidth = 1.2 + rnd() * 1.4;
+      fx.beginPath(); fx.moveTo(x0 - Math.cos(a) * L, y0 - Math.sin(a) * L); fx.lineTo(x0 + Math.cos(a) * L, y0 + Math.sin(a) * L); fx.stroke(); } };
+  if (V === 'dad') { frostWords(["DON'T LOOK UP"], 1000, 760, 120); frostWords(["DON'T LET", 'HIM SEE YOU'], 1100, 1170, 150); frostWords(["DON'T LOOK UP"], 700, 1560, 80); frostWords(["DON'T LOOK UP"], 1400, 1720, 70); }
+  const frostT = new THREE.CanvasTexture(frostC); frostT.colorSpace = THREE.SRGBColorSpace; frostT.anisotropy = 8;
+  const floorM = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.18, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.08, map: frostT, transparent: true, opacity: 1, depthWrite: false, envMapIntensity: 1.5 });
+  add(scene, new THREE.PlaneGeometry(12, 12), floorM, [0, 0, 0], [-PI / 2, 0, 0], { cast: false, receive: true });
+  // the curved glass wall around us: a fresnel sheen (edges bright, centre clear) + long highlights
+  const shell = new THREE.Mesh(new THREE.SphereGeometry(GR, 96, 64), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.BackSide,
+    vertexShader: 'varying vec3 vN; varying vec3 vV; void main(){ vec4 w = modelMatrix * vec4(position,1.0); vN = normalize(mat3(modelMatrix) * normal); vV = normalize(cameraPosition - w.xyz); gl_Position = projectionMatrix * viewMatrix * w; }',
+    fragmentShader: 'varying vec3 vN; varying vec3 vV; void main(){ float f = pow(1.0 - abs(dot(vN, vV)), 3.0); gl_FragColor = vec4(0.88, 0.94, 1.0, 0.05 + f * 0.45); }' }));
+  shell.position.set(0, -GR * 0.1, 0); scene.add(shell);
+  const glint = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.18, depthWrite: false, blending: THREE.AdditiveBlending });
+  for (const [r, tilt, yaw] of [[GR * 0.97, 1.0, 0.5], [GR * 0.95, 1.2, -0.3]]) { const arc = new THREE.Mesh(new THREE.TorusGeometry(r, 0.03, 6, 120, PI * 0.35), glint); arc.rotation.set(tilt, yaw, 0.4); arc.position.copy(shell.position); scene.add(arc); }
+  // light on the kids from his room + a cool fill from below (the snow inside our globe)
+  const kk = new THREE.SpotLight(0xffd2a0, 30, 12, 0.6, 0.8, 2); kk.position.set(-1.5, 4, -3); kk.castShadow = true; kk.shadow.mapSize.set(2048, 2048); kk.shadow.bias = -0.0006; scene.add(kk, kk.target);
+  const fill = new THREE.SpotLight(0xb8ccff, 10, 10, 0.8, 0.8, 2); fill.position.set(2, 3.5, 3); scene.add(fill, fill.target);
+  if (V === 'room') {
+    // look out past the kids at him and his shelves of towns (we are the globe in his hands, so look back toward his face and the shelf)
+    await cast('s5_jake', -0.05, 1.2, PI + 0.35, 'terrified_tear', { ...CLIPS.idle(0.3), Head: [-0.3, 0, 0] });
+    await cast('s5_mia', 0.95, 1.45, PI - 0.25, 'gasp', { ...CLIPS.idle(0.6), Head: [-0.35, 0, 0], RightArm: [-0.9, 0, 0.3] });
+    kk.position.set(0.5, 4.5, -2.5); kk.target.position.set(0, 1, 1.3); fill.target.position.set(0, 1, 1.3);
+    camera.position.set(1.0, 1.55, 6.3); camera.lookAt(0.45, 6.0, -16); camera.fov = 64; globalThis.FOCUS = 5.2;
+  } else {
+    // Dad: two years curled on the glass, thin and frosted, among his scraped warnings; the kids find him
+    const dad = await cast('s5_dad_lost', 0.35, -0.4, 0.75, 'shivering', { ...CLIPS.idle(0.2), Torso: [0.2, 0, 0], Head: [0.25, 0, 0], LeftArm: [-1.15, 0, -0.25], RightArm: [-1.15, 0, 0.25], LeftLeg: [-PI / 2 - 0.2, 0, 0.08], RightLeg: [-PI / 2 - 0.2, 0, -0.08] }, +(q.get('dy') || -0.62));
+    await cast('s5_jake', -0.9, 1.1, PI - 0.6, 'sad_tear', { ...CLIPS.idle(0.3), Head: [0.2, 0, 0], RightArm: [-0.8, 0, 0.2] });
+    kk.position.set(-2, 4.5, -2.5); kk.target.position.set(-0.3, 0.6, 0.4); fill.target.position.set(-0.3, 0.8, 0.4);
+    camera.position.set(1.5, 3.3, 4.6); camera.lookAt(-0.55, 0.35, 0.0); camera.fov = 58; globalThis.FOCUS = 5.0;
+  }
+  camera.updateProjectionMatrix();
+} else if (SHOT === 'globe') {
+  // Shots 10 + 36: Mia's favourite globe, close up. ?v=town = inside at street level, her huge face outside the glass;
+  // ?v=stop = her POV from outside, tiny frost letters PLEASE STOP on the inside of the glass, our tiny town behind them.
+  const V = q.get('v') || 'town', GR = 2.2;
+  scene.background = new THREE.Color(0x2a2030);
+  const ev = await sky('evening_road_01_1k.hdr'); scene.environment = pmrem.fromEquirectangular(ev).texture; scene.environmentIntensity = 0.5;
+  renderer.toneMappingExposure = 1.25; hemi.color.setHex(0xffe6cc); hemi.groundColor.setHex(0x4a3a40); hemi.intensity = 0.55;
+  sun.color.setHex(0xffd8b0); sun.intensity = 1.6; sun.position.set(3, 6, 4); sun.target.position.set(0, 0, 0);
+  const sc = sun.shadow.camera; sc.left = sc.bottom = -3; sc.right = sc.top = 3; sc.near = 1; sc.far = 20; sun.shadow.bias = -0.0004; sun.shadow.mapSize.set(2048, 2048);
+  camera.near = 0.01;
+  // base: polished wood with a brass ring, sitting on Mia's table
+  const wood = await pbr('dark_planks', { repeat: [3, 0.5], color: 0xc89878 });
+  add(scene, new THREE.CylinderGeometry(GR * 1.02, GR * 1.12, 0.7, 96), wood, [0, -0.35, 0]);
+  add(scene, new THREE.TorusGeometry(GR * 1.02, 0.035, 12, 120), std(0xc9a050, 0.3, { metalness: 0.9 }), [0, 0.0, 0], [PI / 2, 0, 0]);
+  add(scene, new THREE.PlaneGeometry(30, 30), await pbr('dark_planks', { repeat: [6, 6], color: 0xd8b8a0 }), [0, -0.7, 0], [-PI / 2, 0, 0], { cast: false });
+  // snow ground (gentle mounds) + the tiny town: our street, our house with the red car, lamps, trees
+  { const sg = new THREE.CircleGeometry(GR * 0.99, 96, 0, PI * 2); const pa = sg.attributes.position; for (let i = 0; i < pa.count; i++) { const x = pa.getX(i), y = pa.getY(i); pa.setZ(i, 0.04 * Math.sin(x * 3.1) * Math.cos(y * 2.7)); } sg.computeVertexNormals();
+    add(scene, sg, snowM, [0, 0.065, 0], [-PI / 2, 0, 0], { cast: false }); }
+  const road = std(0x6a6e78, 0.6); add(scene, new THREE.PlaneGeometry(GR * 1.9, 0.42), road, [0, 0.07, 0.15], [-PI / 2, 0, 0], { cast: false });
+  for (let i = -6; i <= 6; i++) add(scene, new THREE.PlaneGeometry(0.1, 0.02), std(0xf0e6c0, 0.5), [i * 0.28, 0.075, 0.15], [-PI / 2, 0, 0], { cast: false });
+  const roofM = std(0x5a2a22, 0.7), winM = std(0xffc070, 0.4, { emissive: 0xffb050, emissiveIntensity: 2.2 });
+  const house = (x, z, w, h, d, col, ry = 0) => { const hg = new THREE.Group(); hg.position.set(x, 0.05, z); hg.rotation.y = ry; scene.add(hg);
+    rbox(hg, [w, h, d], [0, h / 2, 0], std(col, 0.8), 0.01);
+    const rh = d * 0.42, sl = Math.hypot(d / 2 + 0.03, rh), ang = Math.atan2(rh, d / 2 + 0.03);
+    for (const sd of [-1, 1]) { rbox(hg, [w * 1.1, 0.03, sl], [0, h + rh / 2, sd * (d / 4 + 0.008)], roofM, 0.008).rotation.x = sd * ang;
+      rbox(hg, [w * 1.12, 0.035, sl * 0.96], [0, h + rh / 2 + 0.025, sd * (d / 4 + 0.012)], snowRoof, 0.012).rotation.x = sd * ang; }
+    const gs = new THREE.Shape(); gs.moveTo(-d / 2, 0); gs.lineTo(d / 2, 0); gs.lineTo(0, rh); gs.closePath();
+    for (const sx of [-1, 1]) add(hg, new THREE.ShapeGeometry(gs), std(col, 0.8, { side: THREE.DoubleSide }), [sx * w / 2, h, 0], [0, PI / 2, 0]);
+    for (const sz of [-1, 1]) for (const sx of [-0.28, 0.28]) box(hg, [w * 0.18, h * 0.24, 0.006], [sx * w, h * 0.58, sz * (d / 2 + 0.003)], winM, { cast: false });
+    box(hg, [w * 0.2, h * 0.42, 0.008], [0, h * 0.21, d / 2 + 0.004], std(0x3a2418, 0.6), { cast: false });
+    add(hg, new THREE.BoxGeometry(w * 0.1, h * 0.3, d * 0.1), std(0x8a5a48, 0.8), [w * 0.3, h + rh * 0.6, -d * 0.12]);   // chimney
+    return hg; };
+  const H = [[-1.25, -0.55, 0.42, 0.36, 0.38, 0xc9b28a], [-0.6, -0.65, 0.48, 0.42, 0.4, 0x8fa6c4], [0.15, -0.62, 0.5, 0.4, 0.42, 0xd9cfc0], [0.85, -0.58, 0.44, 0.38, 0.4, 0xa45a48], [1.45, -0.3, 0.36, 0.32, 0.34, 0xe3dcc8],
+    [-1.0, 0.85, 0.42, 0.36, 0.38, 0xd9cfc0, PI], [-0.25, 0.95, 0.46, 0.4, 0.4, 0xc9b28a, PI], [0.55, 0.9, 0.44, 0.38, 0.4, 0x8fa6c4, PI], [1.2, 0.75, 0.38, 0.34, 0.36, 0xa45a48, PI]];
+  for (const h of H) house(h[0], h[1], h[2], h[3], h[4], h[5], h[6] || 0);
+  // the tiny red car outside our house (house 3, the cream one)
+  const car = new THREE.Group(); car.position.set(0.18, 0.08, -0.12); scene.add(car);
+  rbox(car, [0.26, 0.06, 0.12], [0, 0.05, 0], std(0xc0262d, 0.35, { metalness: 0.3 }), 0.02); rbox(car, [0.14, 0.05, 0.1], [-0.01, 0.1, 0], std(0xc0262d, 0.35, { metalness: 0.3 }), 0.02);
+  rbox(car, [0.13, 0.035, 0.102], [-0.01, 0.1, 0], std(0x1a2230, 0.1, { metalness: 0.6 }), 0.01);
+  for (const [wx, wz] of [[-0.08, 0.06], [0.08, 0.06], [-0.08, -0.06], [0.08, -0.06]]) add(car, new THREE.CylinderGeometry(0.025, 0.025, 0.02, 16), std(0x111111, 0.6), [wx, 0.025, wz], [PI / 2, 0, 0]);
+  rbox(car, [0.25, 0.012, 0.11], [0, 0.13, 0], snowRoof, 0.005);
+  for (const [x, z] of [[-1.6, 0.4], [-0.95, -0.2], [0.55, -0.2], [1.6, 0.45], [-0.3, 0.45]]) { add(scene, new THREE.CylinderGeometry(0.008, 0.01, 0.3, 8), std(0x2a2a2a, 0.4, { metalness: 0.6 }), [x, 0.2, z]);
+    add(scene, new THREE.SphereGeometry(0.025, 12, 8), std(0xffe0a0, 0.3, { emissive: 0xffc070, emissiveIntensity: 2.5 }), [x, 0.36, z], [0, 0, 0], { cast: false }); }
+  for (let i = 0; i < 14; i++) { const a = rnd() * PI * 2, r = 1.55 + rnd() * 0.45, th = 0.18 + rnd() * 0.16; add(scene, new THREE.ConeGeometry(th * 0.38, th, 10), std(0x1f3a2a, 0.85), [Math.cos(a) * r, 0.05 + th / 2, Math.sin(a) * r]);
+    add(scene, new THREE.ConeGeometry(th * 0.3, th * 0.3, 10), snowRoof, [Math.cos(a) * r, 0.05 + th * 0.9, Math.sin(a) * r]); }
+  // snow suspended in the water + the glass dome
+  { const fl = snowFall(700, [-1.5, 1.5, 0.12, 1.9, -1.5, 1.5]); fl.material.size = 0.028; }      // snow suspended in the water
+  const glass = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.03, transparent: true, opacity: 0.06, clearcoat: 1, clearcoatRoughness: 0.02, specularIntensity: 1, envMapIntensity: 0.7, depthWrite: false });
+  add(scene, new THREE.SphereGeometry(GR, 128, 64, 0, PI * 2, 0, PI * 0.5), glass, [0, 0, 0], [0, 0, 0], { cast: false });
+  const shine = new THREE.Mesh(new THREE.SphereGeometry(GR * 1.002, 128, 64, 0, PI * 2, 0, PI * 0.5), new THREE.ShaderMaterial({ transparent: true, depthWrite: false,
+    vertexShader: 'varying vec3 vN; varying vec3 vV; void main(){ vec4 w = modelMatrix * vec4(position,1.0); vN = normalize(mat3(modelMatrix) * normal); vV = normalize(cameraPosition - w.xyz); gl_Position = projectionMatrix * viewMatrix * w; }',
+    side: THREE.DoubleSide, fragmentShader: 'varying vec3 vN; varying vec3 vV; void main(){ float f = pow(1.0 - abs(dot(vN, vV)), 3.0); gl_FragColor = vec4(1.0, 0.97, 0.94, f * 0.32); }' })); scene.add(shine);
+  // PLEASE STOP: tiny frost letters on the inside of the glass, facing Mia (v=stop)
+  if (V === 'stop') { const c = document.createElement('canvas'); c.width = 2048; c.height = 1024; const x = c.getContext('2d'); const m = document.createElement('canvas'); m.width = 2048; m.height = 1024; const mx = m.getContext('2d');
+    mx.font = '900 190px Arial Black, Arial, sans-serif'; mx.textAlign = 'center'; mx.textBaseline = 'middle'; mx.fillStyle = '#fff';
+    for (const [w, yy] of [['PLEASE', 400], ['STOP', 620]]) { let x0 = 1024 - mx.measureText(w).width / 2 - 10; for (const ch of w) { const cw = mx.measureText(ch).width; mx.save(); mx.translate(x0 + cw / 2, yy + (rnd() - 0.5) * 18); mx.rotate((rnd() - 0.5) * 0.12); mx.fillText(ch, 0, 0); mx.restore(); x0 += cw + 8; } }
+    const md = mx.getImageData(0, 0, 2048, 1024).data; x.lineCap = 'round';
+    for (let i = 0; i < 300000; i++) { const px = (rnd() * 2048) | 0, py = (rnd() * 1024) | 0; if (md[(py * 2048 + px) * 4] < 128) continue; const a = rnd() * PI, L = 2 + rnd() * (rnd() < 0.15 ? 14 : 5);
+      x.strokeStyle = `rgba(240,248,255,${0.45 + rnd() * 0.5})`; x.lineWidth = 1.2 + rnd() * 1.6; x.beginPath(); x.moveTo(px - Math.cos(a) * L, py - Math.sin(a) * L); x.lineTo(px + Math.cos(a) * L, py + Math.sin(a) * L); x.stroke(); }
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+    // a patch of the sphere facing +z (toward the camera / Mia), slightly inside the glass
+    const patch = new THREE.Mesh(new THREE.SphereGeometry(GR * 1.004, 96, 48, PI * 0.5 - 0.55, 1.1, PI * 0.18, 0.55), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, side: THREE.DoubleSide }));
+    scene.add(patch); }
+  { const wl = await pbr('painted_plaster_wall', { repeat: [4, 2], color: 0x7a6a8a }); add(scene, new THREE.PlaneGeometry(30, 12), wl, [0, 4, -7], [0, 0, 0], { cast: false });   // Mia's lilac wall behind (soft in DOF)
+    const fairy = std(0xffd890, 0.3, { emissive: 0xffc060, emissiveIntensity: 2.4 }); for (let i = 0; i < 26; i++) { const t = i / 25; add(scene, new THREE.SphereGeometry(0.06, 10, 8), fairy, [-7 + t * 14, 4.2 - Math.sin(t * PI * 3) * 0.3, -6.8], [0, 0, 0], { cast: false }); }
+    const wp = new THREE.PointLight(0xffc890, 30, 14, 2); wp.position.set(0, 5, -4); scene.add(wp); }
+  if (V === 'town') {
+    // inside, at street level: our house + the red car, and outside the glass Mia's giant face looking in (soft, out of focus)
+    const mia = await loadCharacter(scene, 's5_mia'); matteDetail(mia.root, { shade: 0.82, plainSkin: true }); mia.root.scale.setScalar(9); mia.applyPose(CLIPS.idle(0.3)); mia.setFace('smile_open');
+    mia.root.updateMatrixWorld(true); let fm = null; mia.root.traverse(o => { if (o.isMesh && /^Face/.test(o.name)) fm = o; }); const fw = new THREE.Vector3(); fm.getWorldPosition(fw);
+    mia.place(0.1 - fw.x, -4.6 - fw.z, 0, 1.75 - fw.y);
+    const lamp = new THREE.SpotLight(0xffd2a0, 260, 30, 0.6, 0.7, 2); lamp.position.set(4, 7, -1); lamp.target.position.set(0.1, 1.75, -4.6); scene.add(lamp, lamp.target);
+    camera.position.set(0.75, 0.17, 0.32); camera.lookAt(0.1, 1.25, -4.6); camera.fov = 64; globalThis.FOCUS = 1.4;
+  } else {
+    camera.position.set(0.0, 1.05, 4.3); camera.lookAt(0.0, 0.72, 0); camera.fov = 46; globalThis.FOCUS = 2.2;
+  }
+  camera.updateProjectionMatrix();
+  if (q.get('probe')) { scene.updateMatrixWorld(true); const rc = new THREE.Raycaster(); rc.setFromCamera(new THREE.Vector2(-0.75, -0.75), camera); const hit = rc.intersectObjects(scene.children, true).filter(h => h.object.isMesh).slice(0, 6); console.log('PROBE', hit.map(h => h.object.geometry.type + ' ' + JSON.stringify(h.point) + ' ' + (h.object.material.color ? h.object.material.color.getHexString() : '')).join(' | ')); }
 } else if (SHOT === 'eye') {
   // Shot 26 (Harish 12:02 UTC: make BOTH looks): ?eye=face = the giant's whole face pressed to the glass,
   // ?eye=eye = one huge eye filling the glass. The kids stand on the frosted glass, seen over their shoulders.
@@ -431,9 +697,9 @@ if (flakes) {             // no giant out-of-focus flakes right on the lens: dro
   for (let i = 0; i < a.count; i++) { const dx = a.getX(i) - camera.position.x, dy = a.getY(i) - camera.position.y, dz = a.getZ(i) - camera.position.z; if (dx * dx + dy * dy + dz * dz > 9) keep.push(a.getX(i), a.getY(i), a.getZ(i)); }
   flakes.geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(keep), 3)); flakes.material.size = 0.05;
 }
-const { composer, tick } = cinematicComposer(renderer, scene, camera, scale, { ao: true, dof: SHOT === 'shelf' || SHOT === 'eye', bloom: 0, aperture: 0.0009, maxblur: 0.005,
+const { composer, tick } = cinematicComposer(renderer, scene, camera, scale, { ao: true, dof: ['shelf', 'eye', 'living', 'mia', 'glass', 'globe'].includes(SHOT), bloom: 0, aperture: 0.0009, maxblur: 0.005,
   grade: { contrast: 1.06, saturation: 1.04, shadowTint: [0.9, 0.97, 1.1], highTint: [1.07, 1.0, 0.9], vignette: 1.1, grain: 0.02 } });
-if (SHOT === 'shelf' || SHOT === 'eye') composer.passes.find(p => p.uniforms && p.uniforms.focus) && (composer.passes.find(p => p.uniforms && p.uniforms.focus).uniforms.focus.value = globalThis.FOCUS || 2.6);
+if (['shelf', 'eye', 'living', 'mia', 'glass', 'globe'].includes(SHOT)) composer.passes.find(p => p.uniforms && p.uniforms.focus) && (composer.passes.find(p => p.uniforms && p.uniforms.focus).uniforms.focus.value = globalThis.FOCUS || 2.6);
 window.captureFrame = (f = 0) => { if (globalThis.ANIM) globalThis.ANIM(f); tick(f / 30); composer.render(); return renderer.domElement.toDataURL('image/png'); };
 window.TOTAL_FRAMES = globalThis.TOTAL || 1; window.READY = true;
 </script></body></html>
