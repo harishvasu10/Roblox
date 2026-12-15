@@ -22,6 +22,7 @@ import { pbr } from './lib/look.js';
 import { buildSnowStreet, SZ } from './short03/sets.js';
 import { buildBedroom, BX } from './short06/bedroom.js';
 import { matteDetail } from './short04/texture.js';
+import { makeFire, makeGift, charcoalSkin, starSky, moonTex, roofDetail } from './short06/fx.js';
 
 globalThis.TEXRES = '2k';
 const PI = Math.PI, q = new URLSearchParams(location.search), scale = parseFloat(q.get('scale') || '1');
@@ -68,6 +69,7 @@ const kidA = await load('s6_kid_a'), kidB = await load('s6_kid_b');
 const taker = await loadCharacter(scene, 's6_taker'); taker.root.visible = false;
 taker.root.traverse(o => { if (o.isMesh && /Mask/.test(o.name) && o.material) { o.material.roughness = 0.9; o.material.emissive = new THREE.Color(0xffffff); o.material.emissiveMap = o.material.map; o.material.emissiveIntensity = 0.06; } });
 const ALL = [jake, jakePJ, sam, samPJ, tommy, kidA, kidB, taker];
+ALL.forEach(c => c.root.traverse(o => { if (o.isMesh && /hair/i.test(o.name)) o.castShadow = false; }));   // no hard hair shadow streaks on the faces
 const show = (c, x, z, hd, pose, face) => { c.root.visible = true; c.place(x, z, hd); c.applyPose(pose); if (face) c.setFace(face); c.root.updateMatrixWorld(true); return c; };
 // hand-held props
 const boxProp = gift(scene, 0, 0, { open: true, w: 0.36, h: 0.26, d: 0.36 }); boxProp.visible = false;
@@ -75,7 +77,15 @@ function handFlames() { const g = new THREE.Group();
   for (let i = 0; i < 26; i++) { const m = new THREE.Mesh(new THREE.ConeGeometry(0.03 + Math.random() * 0.035, 0.12 + Math.random() * 0.2, 8),
     new THREE.MeshBasicMaterial({ color: [0xff6a1a, 0xff9a2a, 0xffd25a][i % 3], transparent: true, opacity: 0.88, depthWrite: false })); m.position.set((Math.random() - 0.5) * 0.12, 0.08 + Math.random() * 0.08, (Math.random() - 0.5) * 0.12); g.add(m); }
   const l = new THREE.PointLight(0xff8a30, 0, 3.5, 1.6); l.position.y = 0.12; g.add(l); g.userData.light = l; return g; }
-const fireL = handFlames(), fireR = handFlames(); scene.add(fireL, fireR); fireL.visible = fireR.visible = false;
+// realistic shader fire (fx.js): Sam's hands, the fireplace; every fire is updated after the shot sets the camera (FIRES)
+const FIRES = [];
+const fireL = makeFire({ w: 0.26, h: 0.5, layers: 3, embers: 18, light: 2.2 }), fireR = makeFire({ w: 0.26, h: 0.5, layers: 3, embers: 18, light: 2.2 }); scene.add(fireL, fireR); fireL.visible = fireR.visible = false; FIRES.push(fireL, fireR);
+const HEARTH = makeFire({ w: 1.05, h: 0.85, layers: 5, embers: 40, light: 0 }); R.fire.add(HEARTH); HEARTH.position.set(0, 0.1, 0.66); R.flames.visible = false; FIRES.push(HEARTH);
+// the special gifts (fx.js): G1/G2 open magic boxes, GS = Sam's wrapped gift
+const G1 = makeGift(scene, { paper: 'green' }), G2 = makeGift(scene, { paper: 'blue', magic: 'gold' }), GS = makeGift(scene, { paper: 'red' }); const GIFTS = [G1, G2, GS]; GIFTS.forEach(gg => FIRES.push(gg.fire));
+charcoalSkin(taker.root);
+{ const sky = starSky(); DS.sky = sky; DS.moon.material = new THREE.MeshBasicMaterial({ map: moonTex(), color: 0xf4f6ff }); }
+roofDetail(ST, ST.snowM);
 function handPos(c, side) { const arm = c.p[side + 'Arm']; const v = new THREE.Vector3(0, -0.62 * c.root.scale.y, 0.02); arm.updateMatrixWorld(true); return arm.localToWorld(v); }
 
 const holdBox = { Torso: [0, 0, 0], Head: [0.12, 0, 0], LeftArm: [-1.05, 0, 0.12], RightArm: [-1.05, 0, -0.12] };
@@ -188,7 +198,7 @@ function place(k) {
   if (k === 'room-night') { mood('night', { env: 0.12, bg: 0.7, exposure: 1.25, rot: 0.4 }); sun.color.set(0x8fa8e0); sun.intensity = 0.9; sun.position.set(16, 9, 1); sun.target.position.set(0, 0, -0.5);
     hemi.color.set(0x6a7fb0); hemi.groundColor.set(0x2a1e18); hemi.intensity = 0.3; R.fireL.intensity = 3; R.tree.glow.forEach(l => l.intensity = 1.6); DR.sconces.forEach(l => l.intensity = 0.3); }
   if (k === 'street-day') { mood('day', { env: 0.6, bg: 1.1, exposure: 1.0, rot: 2.2, fog: new THREE.FogExp2(0xdfe6f0, 0.006) }); sun.color.set(0xffe6c8); sun.intensity = 2.6;
-    hemi.color.set(0xcad8f0); hemi.groundColor.set(0x8a8a90); hemi.intensity = 0.5; streetLights(0); ST.setLamps(0); }
+    hemi.color.set(0xcad8f0); hemi.groundColor.set(0x8a8a90); hemi.intensity = 0.5; streetLights(0); PORCH.forEach(o => o.material.emissiveIntensity = 0); ST.setLamps(0); }
   if (k === 'street-night') { mood('night', { env: 0.35, bg: 0.55, exposure: 1.15, rot: 0.4, fog: new THREE.FogExp2(0x1a2233, 0.014) }); scene.background = DS.sky; ST.setLamps(1);
     hemi.color.set(0x8aa2d0); hemi.groundColor.set(0x2a2a35); hemi.intensity = 0.55; sun.color.set(0x9fb6e8); sun.intensity = 0.55; DS.moon.visible = true; streetLights(0); }
   if (k === 'bed') { mood('night', { env: 0.08, bg: 0.6, exposure: 1.3, rot: 0.4 }); sun.intensity = 0; sun.castShadow = false; hemi.color.set(0x6a7fb0); hemi.groundColor.set(0x1a1612); hemi.intensity = 0.28;
@@ -205,13 +215,24 @@ function camPath(keys, u, fov = 45) { const P = new THREE.CatmullRomCurve3(keys.
 // hold a pose; switch only at key times with a short blend
 function poseAt(c, keys, t, bl = 0.25) { let cur = keys[0][1], prev = cur, k = 1; for (let i = 1; i < keys.length; i++) if (t >= keys[i][0]) { prev = keys[i - 1][1]; cur = keys[i][1]; k = clamp01((t - keys[i][0]) / bl); }
   c.applyPose(k < 1 ? blend(prev, cur, ease(k)) : cur); c.root.updateMatrixWorld(true); }
-function handFire(c, k, t) { for (const [f, s] of [[fireL, 'Left'], [fireR, 'Right']]) { f.visible = k > 0.01; f.position.copy(handPos(c, s)); f.scale.setScalar(0.3 + 0.7 * k * (1 + 0.08 * Math.sin(t * 25 + (s === 'Left' ? 0 : 2)))); f.userData.light.intensity = 2.2 * k; } }
+function handFire(c, k, t) { for (const [f, s] of [[fireL, 'Left'], [fireR, 'Right']]) { f.visible = k > 0.01; f.want = k; f.position.copy(handPos(c, s)).add(V(0, -0.04, 0)); f.scale.setScalar(0.4 + 0.6 * k); } }
 // the yards in the opening: kids hold their gifts, one waves (held poses, faces on key words)
-function street1(t) { show(kidB, -27.2, YARD + 1.0, 0.25, holdBox); faceAt(kidB, 'awe_up', [[11, 'smile_open']], t); boxProp.visible = true; boxProp.position.copy(between(kidB)).add(V(0, -0.14, 0.06)); boxProp.rotation.set(0.3, 0.2, 0);
+function street1(t) { show(kidB, -27.2, YARD + 1.0, 0.25, holdBox); faceAt(kidB, 'awe_up', [[11, 'smile_open']], t); G2.wrap.visible = false; G2.hold(kidB, handPos); G2.liftOff(1); G2.fire.want = 0.75;
   show(tommy, -24.9, YARD + 0.9, -0.2, laughPose); faceAt(tommy, 'laugh', [], t);
-  giftA.visible = true; giftA.position.copy(between(kidA)).add(V(0, -0.14, 0.06)); giftA.rotation.set(0.3, 0.15, 0); glowBox(giftA, 1);
-  setPts(GOLD, i => { const a = rnd0(i, 1) * 6.28, r = 0.05 + rnd0(i, 2) * 0.25, h = ((rnd0(i, 3) + t * 0.35) % 1) * 1.0; return giftA.position.clone().add(V(Math.cos(a) * r, 0.15 + h, Math.sin(a) * r)); }); }
-const livingPath = (U) => camPath([[V(0.6, 1.6, 1.4), V(1.85, 0.6, -1.15), 46], [V(0.5, 1.75, 3.9), V(-1.0, 0.8, 0.8), 46], [V(-0.5, 1.5, 4.6), V(-2.4, 0.8, 1.65), 44]], U);
+  G1.wrap.visible = false; G1.hold(kidA, handPos); G1.liftOff(1); G1.fire.want = 1; PORCH.forEach(o => o.material.emissiveIntensity = 0); }
+// the Gift Taker's creep pose: hunched, head cocked hard to one side, one long arm hanging, the other half-raised with the claws open
+const CREEP = (t) => ({ Torso: [0.42, 0.15, 0.06], Head: [-0.35, 0.35, 0.62 + 0.03 * Math.sin(t * 1.3)], LeftArm: [0.35, 0, 0.18], RightArm: [-1.1, 0.35, -0.55], LeftLeg: [0.25, 0, 0.06], RightLeg: [-0.3, 0, -0.05] });
+const SOFA = [-2.3, 1.45, 0.32];
+// Jake in bed: a soft duvet DRAPED over his body (hump over him, hanging over the bed sides) instead of the flat slab
+const DRAPE = (() => { const g = new THREE.PlaneGeometry(1.55, 1.5, 48, 40); g.rotateX(-PI / 2); const p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), hx = Math.abs(x), zf = (z + 0.75) / 1.5;
+    const base = hx < 0.6 ? 0.69 : 0.69 - Math.min(0.3, (hx - 0.6) * 3.2);
+    const hump = 0.3 * Math.exp(-Math.pow(x / 0.36, 2)) * (zf < 0.08 ? zf / 0.08 : 1) * (1 - 0.35 * Math.max(0, zf - 0.55));
+    p.setY(i, base + hump + 0.012 * Math.sin(x * 21 + z * 4) + 0.008 * Math.sin(z * 13 - x * 5)); }
+  g.computeVertexNormals(); const m = new THREE.Mesh(g, BR.duvet.material); m.material.side = THREE.DoubleSide; m.castShadow = m.receiveShadow = true; m.visible = false; scene.add(m); return m; })();
+function bedJake(face) { BR.duvet.visible = false; DRAPE.visible = true; DRAPE.position.set(BR.bedX, 0, BR.bedZ0 + 1.72); lie(jakePJ, BR.bedX, 0.84, BR.bedZ0 + 2.25, [0, -1]); jakePJ.applyPose(stand); if (face) jakePJ.setFace(face); }
+const JX = 1.15, JZ = -0.55, GX = 0.8, GZ = 0.2;
+const livingPath = (U) => camPath([[V(-0.1, 1.75, 2.6), V(1.0, 0.75, -0.35), 46], [V(0.5, 1.75, 3.9), V(-1.0, 0.8, 0.8), 46], [V(-0.5, 1.5, 4.6), V(-2.4, 0.8, 1.65), 44]], U);
 taker.root.visible = true; upright(taker); taker.place(0, 0, 0); taker.applyPose(CLIPS.walk(0, { speed: 0.45 })); taker.root.updateMatrixWorld(true);
 const TAKER_TORSO_Y = new THREE.Vector3().setFromMatrixPosition(taker.p.Torso.matrixWorld).y; taker.root.visible = false;
 
@@ -229,12 +250,13 @@ const SHOTS = [
       CL.aim([x - 2, 1.3, YARD], { keyI: 8, rimI: 10 }); sunAt(x - 2, z, 18); } },
   // ---------- Sam's fire (Jake's living room, morning): one slow push ----------
   { t0: 4.60, p: 'room-day', name: 'C3 "My best friend Sam opened his, and his hands caught fire." one slow constant push from low to eye level', run(t, u) {
-      show(sam, 0.3, 0.7, -0.15, holdBox); show(jake, -0.85, 0.95, 0.35, stand);
-      poseAt(sam, [[0, holdBox], [wt(24) - 0.1, fireHands]], t); poseAt(jake, [[0, stand], [wt(24), scaredBack]], t);
-      faceAt(sam, 'smile_open', [[24, 'surprised_o'], [25, 'laugh']], t); faceAt(jake, 'smile_open', [[24, 'surprised_o'], [25, 'laugh']], t);
-      sam.root.updateMatrixWorld(true);
-      const k = clamp01((t - wt(19)) / 0.9); if (t < wt(24) - 0.1) { giftC.visible = k < 0.6; giftC.position.copy(between(sam)).add(V(0, -0.15, 0.08)); giftC.rotation.set(0.25, 0, 0);
-        boxProp.visible = k >= 0.6; boxProp.position.copy(giftC.position); boxProp.rotation.copy(giftC.rotation); tearPaper(giftC.position, k * 1.3); }
+      show(sam, 0.3, 0.7, -0.15, holdBox); show(jake, -1.45, 1.05, 0.45, stand);
+      const tear = [[0, holdBox], [wt(19) - 0.2, { ...holdBox, RightArm: [-1.75, 0.15, 0.25], Head: [0.3, 0, 0] }], [wt(19) + 0.45, { ...holdBox, RightArm: [-0.9, -0.3, -0.5], Head: [0.3, 0, 0] }], [wt(20) + 0.2, { ...holdBox, Head: [0.25, 0, 0] }], [wt(24) - 0.1, fireHands]];
+      poseAt(sam, tear, t); poseAt(jake, [[0, stand], [wt(24), scaredBack]], t);
+      faceAt(sam, 'smile_open', [[19, 'laugh_wink'], [21, 'surprised_o'], [25, 'laugh']], t); faceAt(jake, 'smile_open', [[24, 'surprised_o'], [25, 'laugh']], t);
+      const drop = clamp01((t - (wt(24) - 0.1)) / 0.3);
+      if (drop <= 0) GS.hold(sam, handPos); else { GS.group.visible = true; GS.group.position.copy(sam.root.position).add(new THREE.Vector3(0, 0, 0.75).applyAxisAngle(V(0, 1, 0), -0.15)).setY(0.012); GS.group.rotation.y = -0.15; }
+      const tk = clamp01((t - (wt(19) - 0.1)) / 0.9); GS.tear(tk, 0.012); if (drop <= 0) GS.liftOff(clamp01((t - (wt(20) + 0.1)) / 0.5)); else GS.open(1); GS.fire.want = clamp01((t - (wt(20) + 0.3)) / 0.4) * (1 - 0.6 * drop);
       const f = clamp01((t - wt(24)) / 0.25); handFire(sam, f, t);
       camPath([[V(0.15, 0.85, 5.6), V(-0.2, 1.05, 0.7)], [V(0.45, 1.4, 4.6), V(-0.1, 0.98, 0.7)]], u, 45);
       CL.aim([0.3, 1.3, 0.7], { keyFrom: [1.2, 1.2, 2.4], keyI: 7, rimI: 10, rimCol: 0xffe2b8 }); } },
@@ -246,7 +268,8 @@ const SHOTS = [
         return V(bx - rnd0(i, 3) * 0.4, 0.05 + up * Math.max(0, 1 - (t - 8.12) * 0.25), z + (rnd0(i, 4) - 0.5) * 0.9); });
       camAt(V(lerp(-13.8, -11.4, u), 1.35, SZ + 0.9), V(x + 0.6, 0.85, z), 46); sunAt(-10, z, 16); CL.aim([-9.0, 1.2, z], { keyI: 6, rimI: 12 }); } },
   { t0: 10.10, p: 'room-day', name: 'C5 "but there\'s one more rule nobody likes to talk about." one slow constant orbit: smiles drop, Sam\'s fire goes out', run(t, u) {
-      show(sam, -0.1, 0.2, 0.55, fireHands); show(jake, 1.0, 0.0, -0.55, stand); show(tommy, 0.45, -0.9, 0.05, laughPose);
+      show(sam, -0.1, 0.2, 0.55, fireHands); show(jake, 1.55, 0.3, -0.55, stand); show(tommy, 0.6, -1.15, 0.05, laughPose);
+      GS.group.visible = true; GS.wrap.visible = false; GS.group.position.set(0.35, 0.012, 0.75); GS.group.rotation.y = 0.4; GS.open(1); GS.fire.want = 0.35 * (1 - clamp01((t - wt(38)) / 0.5));
       poseAt(sam, [[0, fireHands], [wt(38), stand]], t); poseAt(tommy, [[0, laughPose], [wt(37), stand]], t);
       faceAt(jake, 'smile_open', [[35, 'frown']], t); faceAt(sam, 'laugh', [[38, 'side_glance']], t); faceAt(tommy, 'laugh', [[37, 'frown']], t);
       sam.root.updateMatrixWorld(true); handFire(sam, 1 - clamp01((t - wt(38)) / 0.5), t);
@@ -263,26 +286,27 @@ const SHOTS = [
       setPts(SOOT, i => V(FX + (rnd0(i, 1) - 0.5) * 1.1, 1.05 - ((rnd0(i, 2) + (t - 16) * 0.32) % 1) * 1.0, -2.55 + rnd0(i, 3) * 0.5));
       R.fireL.intensity = 3.5; camPath([[V(FX + 1.0, 1.0, 0.9), V(FX, 0.6, -2.6)], [V(FX + 0.8, 0.85, 0.4), V(FX, 0.6, -2.6)]], u, 44); } },
   { t0: 17.34, p: 'street-night', name: 'C8 "We call it the Gift Taker." worm\'s-eye: the thin shape stands still on a rooftop against the moon, constant slow tilt', run(t, u) {
-      const x = 24, z = SZ - 12, y = 7.25; taker.root.visible = true; upright(taker); taker.place(x, z, 0.4); taker.root.position.y = y; taker.applyPose(sway(0.6, 0.6));
+      const x = 24, z = SZ - 12, y = 7.25; taker.root.visible = true; upright(taker); taker.place(x, z, 0.4); taker.root.position.y = y; taker.applyPose(CREEP(t));
       DS.moon.visible = true; DS.moon.position.set(33, 26, SZ - 46); DS.moon.scale.setScalar(1.6);
-      camPath([[V(19.4, 1.0, SZ + 2.2), V(24.7, 8.4, z)], [V(20.3, 1.0, SZ + 2.2), V(24.3, 9.0, z)]], u, 30);
-      CL.aim([x, y + 1.8, z], { keyFrom: [-2, 1, 3], keyI: 6, rimFrom: [3, 3, -3], rimI: 60, rimCol: 0xc8d8ff }); } },
+      camPath([[V(19.4, 1.0, SZ + 2.2), V(24.6, 8.6, z)], [V(20.3, 1.0, SZ + 2.2), V(24.3, 9.0, z)]], u, 21);
+      CL.aim([x, y + 1.8, z], { keyFrom: [-2, -0.5, 3], keyI: 26, keyCol: 0xb8c8ff, rimFrom: [3, 3, -3], rimI: 70, rimCol: 0xc8d8ff }); } },
   // one continuous camera path through the living room, night -> morning (same place, the time changes under the move)
   { t0: 19.16, p: 'room-night', name: 'C9a "You leave your gift box open by the tree. It takes the power," one constant glide from Jake at the tree to the sleeping kid', run(t, u) {
       const U = (t - 19.16) / (23.44 - 19.16);
-      show(jakePJ, 1.95, -1.5, -0.45, kneel, 'content'); boxProp.visible = true; const k = clamp01((t - 19.3) / 0.7); boxProp.position.copy(mix(between(jakePJ), V(1.75, 0, -0.95), k)); boxProp.rotation.set(0, 0.3, 0);
-      show(kidB, -2.45, 1.6, 0.55 + PI + PI, { ...sitUp, Head: [0.45, 0.3, 0.25] }); kidB.root.position.y = 0.06; kidB.setFace('content');
-      if (t > wt(71)) { glowBox(boxProp, 1); const A = V(-2.6, 1.05, 1.55), B = V(1.75, 0.25, -0.95);
+      show(jakePJ, JX, JZ, -0.45, kneel, 'content'); G1.wrap.visible = false; G1.open(1); G1.hold(jakePJ, handPos); const s1 = G1.group.scale.x, k = clamp01((t - 19.3) / 0.7);
+      G1.group.position.lerp(V(GX, 0.005, GZ), k); G1.group.rotation.y = lerp(G1.group.rotation.y, 0.3, k); G1.group.scale.setScalar(s1);
+      show(kidB, SOFA[0], SOFA[1], 0.55, { ...sitUp, Head: [0.45, 0.3, 0.25] }); kidB.root.position.y = SOFA[2]; kidB.setFace('content');
+      if (t > wt(71)) { G1.fire.want = clamp01((t - wt(71)) / 0.4); const A = V(-2.6, 1.05, 1.55), B = V(GX, 0.35, GZ);
         setPts(GOLD, i => { const s = (rnd0(i, 1) + (t - wt(71)) * 0.45) % 1, p = mix(B, A, 1 - s); p.y += Math.sin(s * PI) * 0.9; return p.add(V((rnd0(i, 2) - 0.5) * 0.25, (rnd0(i, 3) - 0.5) * 0.25, (rnd0(i, 4) - 0.5) * 0.25)); }); }
-      livingPath(U); CL.aim([lerp(1.95, -2.45, U), 1.0, lerp(-1.5, 1.6, U)], { keyFrom: [-1.2, 1.2, 1.6], keyI: 8, rimI: 10, rimCol: 0xffd090 }); } },
+      livingPath(U); CL.aim([lerp(JX, -2.45, U), 1.0, lerp(JZ, 1.6, U)], { keyFrom: [-1.2, 1.2, 1.6], keyI: 8, rimI: 10, rimCol: 0xffd090 }); } },
   { t0: 22.50, p: 'room-day', name: 'C9b "and you wake up normal." same glide continues into morning: the kid sits up and stares at his plain hands', run(t, u) {
       const U = (t - 19.16) / (23.44 - 19.16);
-      show(kidB, -2.45, 1.6, 0.55 + PI + PI, sitUp); kidB.root.position.y = 0.06; faceAt(kidB, 'sad_tear', [], t);
+      show(kidB, SOFA[0], SOFA[1], 0.55, sitUp); kidB.root.position.y = SOFA[2]; faceAt(kidB, 'sad_tear', [], t);
       livingPath(U); CL.aim([-2.4, 1.0, 1.65], { keyI: 7, rimI: 10, rimCol: 0xffe2b8 }); } },
   { t0: 23.44, p: 'room-night', name: 'C10 "But if you hide your power, or you try to keep it, it takes you instead." one slow constant orbit: hide, clutch, gone in soot', run(t, u) {
       const gone = t >= wt(94) - 0.05;
       if (!gone) { show(kidA, -0.4, 0.4, 0.2, hideBack); poseAt(kidA, [[0, hideBack], [wt(86), clutch]], t); faceAt(kidA, 'side_glance', [[86, 'terrified_tear']], t); kidA.root.updateMatrixWorld(true); }
-      if (!gone && t < wt(86)) { boxProp.visible = true; const b = new THREE.Vector3(0, 0.75, -0.35).applyMatrix4(kidA.root.matrixWorld); boxProp.position.copy(b); boxProp.position.y = 0.72; boxProp.rotation.set(0, 0.2, 0); glowBox(boxProp, 0.8); }
+      if (!gone && t < wt(86)) { G2.wrap.visible = false; G2.open(1); G2.group.visible = true; G2.group.scale.setScalar(0.55); const b = new THREE.Vector3(0, 0.62, -0.42).applyMatrix4(kidA.root.matrixWorld); G2.group.position.copy(b); G2.group.rotation.set(0, kidA.root.rotation.y, 0); G2.fire.want = 0.7; }
       if (!gone && t >= wt(86)) { const hp = between(kidA); boxGlow.position.copy(hp).add(V(0, 0, 0.15)); boxGlow.intensity = 2.2;
         setPts(GOLD, i => hp.clone().add(V((rnd0(i, 1) - 0.5) * 0.3, ((rnd0(i, 2) + (t - 25.2) * 0.6) % 1) * 0.5, (rnd0(i, 3) - 0.5) * 0.3))); }
       const sb = t - (wt(94) - 0.25); if (sb > 0 && sb < 0.9) setPts(SOOT, i => { const a = rnd0(i, 1) * 6.28, r = 0.1 + sb * (0.4 + rnd0(i, 2)); return V(-0.4 + Math.cos(a) * r, 0.2 + rnd0(i, 3) * 1.8 + sb * 0.5, 0.4 + Math.sin(a) * r); });
@@ -291,7 +315,7 @@ const SHOTS = [
       const a = lerp(0.95, 0.15, u), r = lerp(3.7, 3.35, u); camAt(V(-0.4 + Math.sin(a) * r, 1.45, 0.4 + Math.cos(a) * r), V(-0.4, 1.08, 0.38), 44);
       CL.aim([-0.4, 1.3, 0.4], { keyI: 6, rimI: 12, keyCol: 0xbfd0ff }); } },
   { t0: 27.64, p: 'bed', name: 'C11 "Nobody\'s ever seen it. You just hear it." Jake in bed, eyes open, one slow constant push', run(t, u) {
-      lie(jakePJ, BR.bedX, 0.72, BR.bedZ0 + 2.25, [0, -1]); jakePJ.applyPose(stand); faceAt(jakePJ, 'side_glance', [[102, 'terrified_tear']], t); BR.setClock('11:59');
+      bedJake(); faceAt(jakePJ, 'side_glance', [[102, 'terrified_tear']], t); BR.setClock('11:59');
       camPath([[V(BR.bedX + 1.7, 2.35, BR.bedZ0 + 2.3), V(BR.bedX, 0.8, BR.bedZ0 + 0.7)], [V(BR.bedX + 1.15, 1.95, BR.bedZ0 + 1.7), V(BR.bedX, 0.8, BR.bedZ0 + 0.65)]], u, 44);
       BR.lampL.intensity = 3; BR.shadeM.emissiveIntensity = 0.6; BR.moonL.intensity = 2.6; hemi.intensity = 0.6; CL.aim([BR.bedX, 0.85, BR.bedZ0 + 0.55], { keyFrom: [0.8, 1.6, 1.4], keyI: 10, keyCol: 0xc8d6ff, rimFrom: [-0.6, 1.2, -0.6], rimI: 8, rimCol: 0xffc080 }); } },
   { t0: 29.52, p: 'street-night', name: 'C12 "Bells. Slow, heavy bells. Getting closer, house by house." ONE constant move: bells close, down to the walking feet, up to the street going dark', run(t, u) {
@@ -503,7 +527,7 @@ const SHOTS = [
       BR.tbox.visible = true; BR.lampL.intensity = 1.4; BR.shadeM.emissiveIntensity = 0.6; hemi.intensity = 0.55; BR.setClock('8:05'); const e = ease(u), bx = BR.bedX, bz = BR.bedZ0 + 1.4;
       camAt(V(bx + lerp(1.7, 1.25, e), lerp(1.6, 0.2, e), bz + lerp(2.6, 1.5, e)), V(bx, lerp(0.6, 0.15, e), bz), 46); CL.aim([bx, 0.15, bz], { keyFrom: [1.4, 0.25, 1.2], keyI: 8, keyCol: 0xffd6a8, rimI: 6 }); } },
   { t0: 128.54, p: 'bed', name: '"But every Christmas night since," Jake lies awake in bed, eyes open', run(t, u) {
-      lie(jakePJ, BR.bedX, 0.72, BR.bedZ0 + 2.25, [0, -1]); jakePJ.applyPose(stand); jakePJ.setFace('terrified_tear'); BR.setClock('12:00'); BR.clockL.intensity = 1.0; BR.tbox.visible = true;
+      bedJake('terrified_tear'); BR.setClock('12:00'); BR.clockL.intensity = 1.0; BR.tbox.visible = true;
       camAt(V(BR.bedX + lerp(1.2, 1.0, u), lerp(1.9, 1.75, u), BR.bedZ0 + 1.7), V(BR.bedX, 0.8, BR.bedZ0 + 0.65), 44); hemi.intensity = 0.5; BR.lampL.intensity = 0.4;
       CL.aim([BR.bedX, 0.85, BR.bedZ0 + 0.55], { keyFrom: [0.8, 1.6, 1.4], keyI: 10, keyCol: 0xc8d6ff, rimFrom: [-0.6, 1.2, -0.6], rimI: 8, rimCol: 0xff6040 }); } },
   { t0: 130.20, p: 'bed', name: '"I can hear the bells." PUSH-IN under the bed: the taped box twitches. Cut to black after "bells."', run(t, u) {
@@ -515,12 +539,15 @@ SHOTS.forEach((s, i) => s.t1 = i + 1 < SHOTS.length ? SHOTS[i + 1].t0 : UPTO);
 // per frame: reset everything, then run the shot that owns time t
 function reset() {
   ALL.forEach(c => { c.root.visible = false; upright(c); c.root.position.y = 0; }); lightsOff(); faceKey.intensity = 0;
+  DRAPE.visible = false; BR.duvet.visible = true; FIRES.forEach(f => { f.want = undefined; f.visible = false; }); GIFTS.forEach(gg => { gg.group.visible = false; gg.hidePieces(); gg.wrap.visible = true; gg.open(0); gg.group.scale.setScalar(1); });
   [GOLD, SOOT, SPRAY, INSNOW].forEach(p => p.visible = false); boxGlow.intensity = 0; glowLid.visible = false; giftA.visible = giftC.visible = paper.visible = false;
   fireL.scale.setScalar(1); fireR.scale.setScalar(1); BR.tbox.visible = false; yard(false); bell1.visible = shoes.visible = prints.visible = SMOKE.visible = false; fireM.visible = false; fireM.userData.light.intensity = 0; ST.homes.holt.door.visible = true; sun.color.set(0xffffff); VOID.visible = giftShut.visible = FLASH.visible = false; BELLS.forEach(m => m.visible = false); taker.root.scale.setScalar(TS); DR.coffee.position.set(-1.05, 0, 1.35); BR.tbox.position.set(-1.1, 0, -BR.D / 2 + 1.4); BR.tbox.rotation.set(0, 0, 0); DS.moon.position.set(-40, 30, SZ - 70); DS.moon.scale.setScalar(1); }
 let curPlace = null;
 function update(t) {
   const s = SHOTS.find(s => t >= s.t0 && t < s.t1) || SHOTS[SHOTS.length - 1]; reset(); place(s.p);
-  s.run(t, clamp01((t - s.t0) / (s.t1 - s.t0))); tick(t); SNOWIN.update(t); SNOWST.update(t);
+  s.run(t, clamp01((t - s.t0) / (s.t1 - s.t0)));
+  if (R.group.visible && HEARTH.want === undefined) HEARTH.want = 1;
+  FIRES.forEach(f => { const k = f.want ?? (f.visible ? 1 : 0); if (f.parent && f.parent.visible === false && f !== HEARTH) { f.update(t, camera, 0); return; } f.update(t, camera, k); }); tick(t); SNOWIN.update(t); SNOWST.update(t);
   if (q.get('probe')) { const rc = new THREE.Raycaster(); scene.updateMatrixWorld(true); for (const [px, py] of [[0, 0], [-0.6, 0.4], [0.6, 0.4], [0, -0.6]]) { rc.setFromCamera(new THREE.Vector2(px, py), camera);
     const h = rc.intersectObjects(scene.children, true).find(h => { for (let o = h.object; o; o = o.parent) if (!o.visible) return false; return !h.object.isPoints; });
     let chain = ''; if (h) for (let o = h.object; o && o !== scene; o = o.parent) chain += (o.name || o.type) + '<';
