@@ -12,7 +12,8 @@ PEAK = {'bell_drop': -6.1, 'bells_steps': -13.4, 'box_shake': -1.4, 'chimney_pou
         'fire_ignite': -7.4, 'fire_out': -26.2, 'leap_land': -8.1, 'lid_hum': -1.2, 'lid_slam': -0.7, 'mercury_drips': -3.7, 'muffled_bells': -12.0, 'paper_tear': -16.7,
         'shimmer': -27.7, 'speed_skid': -0.3, 'vortex': -11.4}
 SPOTS = [
-  (1, 'shimmer', 0.30, -17, 'C1 the kid holds his glowing gift'),
+  (1, 'paper_tear', 0.95, -11, 'C1 the kid tears open his special gift'),
+  (22, 'shimmer', 2.05, -13, 'C1 "open": the gold power bursts out of the box'),
   (2, 'fire_ignite', 7.00, -12, 'C3 "his hands caught fire": Sam\'s hands burst into flame'),
   (3, 'speed_skid', 8.20, -12, 'C4 "super speed": Tommy streaks in and skids in the snow'),
   (4, 'fire_out', 11.38, -13, 'C5 "nobody likes to talk about": Sam\'s fire goes out'),
