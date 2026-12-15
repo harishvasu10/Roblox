@@ -137,6 +137,7 @@ CLIPS5[3] = async (ctx) => {
   // we stand on the road behind the car looking straight down the street; the car lifts and flies up ahead of us
   const camP = K.path([[c0.x - 9.5, 1.7, 0.6], [c0.x - 8.0, 1.85, 0.7]], [[c0.x + 30, 1.4, 0.6], [c0.x + 30, 1.4, 0.7]]);
   const tgt = new THREE.Vector3(), snowAim = new THREE.Vector3(c0.x, 1.3, c0.z - 4.6);
+  globalThis.STREET.scale.z = 0.86;   /* v3 check: houses nearer on both sides of the lane, as in clip 13 */
   return (f, t) => { const u = S.u(t);
     const k = Math.max(0, t - wt('houses') - 0.1); tips.forEach(o => o.g.forEach(g => { g.rotation.x = o.a * Math.min(1, k / 2.5); }));
     const d = Math.max(0, t - tRoll); car.position.set(c0.x + d * 0.15, c0.y + 0.9 * Math.pow(d, 1.6), c0.z + d * 0.1); car.rotation.set(r0.x + d * 0.3, r0.y + d * 0.12, r0.z + d * 0.4);
@@ -172,7 +173,7 @@ CLIPS5[5] = async (ctx) => {
   const HY = 0.95, xs = []; for (let x = H.endL + 0.8; x < H.door - 3.0; x += 0.85) { xs.push(x); handleAt(ctx, x, HY, H.fz); }
   const mx = xs[xs.length - 1], jx = mx + 0.95;
   // Mia, back to the wall, reaches out sideways and grips the grab bar beside her (like Jake in C1), feet on the snow
-  mia.place(mx - 0.5, H.fz + 0.36, 0.35, 0); const MG = gripTo(ctx, mia, 'LeftArm', { Torso: [0, 0, -0.06], Head: [-0.1, -0.2, 0], LeftArm: [0, 0, 0.6], RightArm: [0.05, 0, -0.12], LeftLeg: [0, 0, 0.05], RightLeg: [0, 0, -0.05] }, new ctx.THREE.Vector3(mx, HY + 0.08, H.fz + 0.08), { lo: 0, hi: 1.6 });   /* v3: her hand really closes on the bar */
+  mia.place(mx - 0.5, H.fz + 0.36, 0.35, 0); const MG = gripTo(ctx, mia, 'LeftArm', { Torso: [0, 0, -0.06], Head: [-0.1, -0.2, 0], LeftArm: [0, 0, 0.6], RightArm: [0.05, 0, -0.12], LeftLeg: [0, 0, 0.05], RightLeg: [0, 0, -0.05] }, new ctx.THREE.Vector3(mx, HY - 0.06, H.fz + 0.08), { lo: 0, hi: 1.6 });   /* v3: her hand really closes on the bar */
   jake.place(jx, H.fz + 1.0, -0.5, 0); const PJ = [[0, { Head: [0, 0.4, 0], LeftArm: [-0.4, 0, 0.1], RightArm: [-0.9, 0, -0.2] }], [wt('hold', 15), { Head: [0, 0.5, 0], LeftArm: [-0.4, 0, 0.1], RightArm: [-1.5, 0, -0.35] }]];
   const FM = [[0, 'smile_open'], [wt('hold', 15), 'laugh']], FJ = [[0, 'content'], [wt('walk', 15), 'smile_open']];
   clearAround(ctx, (xs[0] + jx) / 2, H.fz + 2.5, 7);
@@ -181,9 +182,15 @@ CLIPS5[5] = async (ctx) => {
   // v3 (Harish clip 5 F135: 'the camera should rise up for a top view and come down'): from F95 a fast crane straight up over the two
   // of them to a top view, then back down to eye level by the end of the clip
   const mp = mia.root.position.clone(), up = new ctx.THREE.Vector3();
+  /* v3 check: anything standing between the top-view lens and the two kids (porch post, sill) steps aside while we are up there */
+  const OCC = []; { const T = ctx.THREE, mxs = (mia.root.position.x + jake.root.position.x) / 2, U = new T.Vector3(mxs, 10.5, mp.z + 3.2), R = new T.Raycaster(), d = new T.Vector3();
+    ctx.scene.updateMatrixWorld(true); const isChar = o => { for (let q = o; q; q = q.parent) if (q === mia.root || q === jake.root) return true; return false; };
+    for (const c of [mia, jake]) for (const pn of ['Head', 'Torso', 'LeftLeg', 'RightArm', 'LeftArm']) { const w = new T.Vector3(); c.p[pn].getWorldPosition(w); d.subVectors(w, U); const L = d.length(); R.set(U, d.normalize()); R.far = L - 0.35;
+      for (const h of R.intersectObjects(ctx.scene.children, true)) if (h.object.isMesh && h.object.visible && !isChar(h.object) && !OCC.includes(h.object)) OCC.push(h.object); } }
   return (f, t) => { cam(S.u(t), 56); if (f >= 95) { const k1 = Math.min(1, (f - 95) / 25), k2 = Math.max(0, Math.min(1, (f - 122) / 24)), e1 = k1 * k1 * (3 - 2 * k1), e2 = k2 * k2 * (3 - 2 * k2), a = e1 * (1 - e2);
-      const c = ctx.camera, mx2 = (mia.root.position.x + jake.root.position.x) / 2; up.set(mx2, 10.5, mp.z + 1.2); c.position.lerp(up, a); c.position.y = Math.max(c.position.y, 1.2);
-      c.lookAt(mx2, 1.0 - a * 0.6, mp.z + 0.45); }
+      const c = ctx.camera, mx2 = (mia.root.position.x + jake.root.position.x) / 2; up.set(mx2, 10.5, mp.z + 3.2); c.position.lerp(up, a); c.position.y = Math.max(c.position.y, 1.2);
+      c.lookAt(mx2, 1.0 - a * 0.6, mp.z + 0.45 + a * 0.3); }
+    for (const o of OCC) o.visible = !(f >= 100 && f <= 142);
     if (t >= wt('hold', 15)) laughFace(mia, t); else mia.setFace(faceAt(FM, t)); jake.setFace(faceAt(FJ, t)); jake.applyPose(poseAt(PJ, t)); snow.at(-0.9 * t); };
 };
 // C6 = shots 6-7 (18.3-23.8): flashback, cooler grade. Two years ago: the world upside down, Dad hangs UP from a wall handle;
