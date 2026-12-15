@@ -114,7 +114,7 @@ export function makeGift(scene, { w = 0.8, h = 0.5, d = 0.55, paper = 'red', wra
   for (const s of [-1, 1]) { add(body, new THREE.BoxGeometry(w, bh, t), blueM, [0, bh / 2, s * (d / 2 - t / 2)]); add(body, new THREE.BoxGeometry(t, bh, d), blueM, [s * (w / 2 - t / 2), bh / 2, 0]); }
   add(body, new THREE.BoxGeometry(w - 2 * t - 0.012, bh - 0.03, d - 2 * t - 0.012), velvet, [0, bh / 2 + 0.008, 0]);
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) add(body, new THREE.BoxGeometry(0.05, bh + 0.004, 0.05), goldM, [sx * (w / 2 - 0.02), bh / 2, sz * (d / 2 - 0.02)]);
-  add(body, new THREE.BoxGeometry(w + 0.006, 0.03, d + 0.006), goldM, [0, bh - 0.015, 0]);
+  for (const s of [-1, 1]) { add(body, new THREE.BoxGeometry(w + 0.006, 0.03, 0.035), goldM, [0, bh - 0.015, s * (d / 2 - 0.0145)]); add(body, new THREE.BoxGeometry(0.035, 0.03, d + 0.006), goldM, [s * (w / 2 - 0.0145), bh - 0.015, 0]); }   // v8: a gold rim FRAME (the old solid slab covered the opening)
   // the lid on a hinge at the back top edge; gold rim + a satin bow
   const hinge = new THREE.Group(); hinge.position.set(0, bh, -d / 2 - 0.012); root.add(hinge);
   const lid = new THREE.Group(); lid.position.set(0, 0, d / 2 + 0.012); hinge.add(lid);
