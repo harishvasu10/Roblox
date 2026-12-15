@@ -13,16 +13,16 @@ const tex = (p, srgb) => new Promise((ok, bad) => tl.load(ASSET(p), t => { if (s
 // scale, and tiny sparkles that catch the light (real snow glints). World-space UVs, so any mesh size tiles evenly.
 const SNOWTEX = {};
 async function snowTex() { if (SNOWTEX.n) return SNOWTEX;
-  [SNOWTEX.n, SNOWTEX.r] = await Promise.all([tex('tex/snow_floor_nor_gl_2k.jpg'), tex('tex/snow_floor_rough_2k.jpg')]); return SNOWTEX; }
-export async function realSnow({ scale = 1.6, normal = 0.9, tint = 0xf7f9fc, sparkle = 1, drift = 1, key = '' } = {}) {
-  const { n, r } = await snowTex();
+  [SNOWTEX.n, SNOWTEX.r, SNOWTEX.d] = await Promise.all([tex('tex/snow_floor_nor_gl_2k.jpg'), tex('tex/snow_floor_rough_2k.jpg'), tex('tex/snow_02_diff_2k.jpg', true)]); return SNOWTEX; }
+export async function realSnow({ scale = 1.6, normal = 1.35, tint = 0xf7f9fc, sparkle = 1, drift = 1, key = '' } = {}) {
+  const { n, r, d } = await snowTex();
   const m = new THREE.MeshStandardMaterial({ color: tint, roughness: 0.72, normalMap: n, roughnessMap: r, normalScale: new THREE.Vector2(normal, normal) });
   m.onBeforeCompile = sh => {
-    sh.uniforms.uSc = { value: 1 / scale };
+    sh.uniforms.uSc = { value: 1 / scale }; sh.uniforms.uPhoto = { value: d };
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vSW; varying vec3 vSWN;')
       .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvSW = (modelMatrix * vec4(transformed, 1.0)).xyz; vSWN = normalize(mat3(modelMatrix) * objectNormal);');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-      varying vec3 vSW; varying vec3 vSWN; uniform float uSc;
+      varying vec3 vSW; varying vec3 vSWN; uniform float uSc; uniform sampler2D uPhoto;
       float sh21(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
       float sn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);
         return mix(mix(sh21(i), sh21(i+vec2(1,0)), f.x), mix(sh21(i+vec2(0,1)), sh21(i+vec2(1,1)), f.x), f.y); }
@@ -30,15 +30,16 @@ export async function realSnow({ scale = 1.6, normal = 0.9, tint = 0xf7f9fc, spa
       // the grain maps use world-space UVs
       .replace('#include <normal_fragment_maps>', `
         { vec2 su = snowUV(); vec3 n1 = texture2D(normalMap, su).xyz * 2.0 - 1.0; vec3 n2 = texture2D(normalMap, su * 0.23 + 0.37).xyz * 2.0 - 1.0;
-          vec3 mapN = normalize(vec3((n1.xy * 0.7 + n2.xy * 0.6) * normalScale, n1.z));
+          vec3 n3 = texture2D(normalMap, su * 0.055 + 0.71).xyz * 2.0 - 1.0; vec3 mapN = normalize(vec3((n1.xy * 0.6 + n2.xy * 0.7 + n3.xy * 0.9) * normalScale, n1.z));   /* v3: a third, wind-ripple scale so the snow reads at a distance */
           normal = normalize(tbn * mapN); }`)
       .replace('#include <roughnessmap_fragment>', `float roughnessFactor = roughness * (0.75 + 0.5 * texture2D(roughnessMap, snowUV()).g);`)
       .replace('#include <map_fragment>', `#include <map_fragment>
         { float d = sn(vSW.xz * 0.12) * 0.6 + sn(vSW.xz * 0.45) * 0.4;
-          diffuseColor.rgb *= mix(vec3(1.0), vec3(0.86, 0.9, 0.97), smoothstep(0.35, 0.9, d) * ${(0.55 * drift).toFixed(2)}); }`)
+          diffuseColor.rgb *= mix(vec3(1.0), vec3(0.8, 0.86, 0.96), smoothstep(0.3, 0.9, d) * ${(0.75 * drift).toFixed(2)});
+          vec3 ph = texture2D(uPhoto, snowUV() * 0.5).rgb; float pl = dot(ph, vec3(0.333)); diffuseColor.rgb *= mix(1.0, clamp(pl * 1.25, 0.7, 1.08), 0.45); }   /* v3: real photo snow grain mixed in */`)
       .replace('#include <dithering_fragment>', `#include <dithering_fragment>
         { vec3 cell = floor(vSW * 140.0); float h = sh21(cell.xz + cell.y * 7.13);
-          float tw = step(0.9965, h) * smoothstep(0.2, 0.9, dot(normalize(vViewPosition), vec3(0.0, 0.0, 1.0))) * smoothstep(9.0, 3.0, length(vViewPosition));   // no sub-pixel glints far away = no shimmer
+          float tw = step(0.994, h) * smoothstep(0.2, 0.9, dot(normalize(vViewPosition), vec3(0.0, 0.0, 1.0))) * smoothstep(12.0, 3.0, length(vViewPosition));   // no sub-pixel glints far away = no shimmer
           gl_FragColor.rgb += vec3(0.9, 0.95, 1.0) * tw * ${(1.2 * sparkle).toFixed(2)}; }`);
     // tbn is only declared for USE_TANGENT-less normal maps through this name in three r16x:
     sh.fragmentShader = sh.fragmentShader.replace('normal = normalize(tbn * mapN); }', 'normal = normalize(tbn * mapN); }');

@@ -121,19 +121,19 @@ CLIPS5[3] = async (ctx) => {
   const snow = K.flakes(9000, [c0.x - 14, c0.x + 14, 0, 14, c0.z - 10, c0.z + 12], 0.05);
   // snow lifting off the road near the lens (the hero of the second beat): big soft flakes rising from the ground
   const N = 900, gg = new THREE.BufferGeometry(), pp = new Float32Array(N * 3), B = [];
-  for (let i = 0; i < N; i++) B.push([c0.x - 2.2 + Math.random() * 4.4, -2.6 + Math.random() * 3.0 + c0.z - 3.4, Math.random() * 1.2, 0.6 + Math.random() * 0.9]);
+  for (let i = 0; i < N; i++) B.push([c0.x - 6.5 + Math.random() * 5.5, -2.0 + Math.random() * 4.6, Math.random() * 1.2, 0.6 + Math.random() * 0.9]);   /* v3: the lifting snow lies on the road between us and the car */
   gg.setAttribute('position', new THREE.BufferAttribute(pp, 3)); const lift = new THREE.Points(gg, snow.material.clone()); lift.material.size = 0.035; lift.frustumCulled = false; ctx.scene.add(lift);
-  const camP = K.path([[c0.x - 0.3, 1.0, c0.z - 9.0], [c0.x - 0.15, 1.1, c0.z - 7.8]], [[c0.x, 1.0, c0.z], [c0.x, 1.0, c0.z]]);
+  // v3 (Harish 19:57 UTC clip 3 F15: 'take the camera to the back side of the car, the lane in the centre, houses on both sides, the car flying'):
+  // we stand on the road behind the car looking straight down the street; the car lifts and flies up ahead of us
+  const camP = K.path([[c0.x - 9.5, 1.7, 0.6], [c0.x - 8.0, 1.85, 0.7]], [[c0.x + 30, 1.4, 0.6], [c0.x + 30, 1.4, 0.7]]);
   const tgt = new THREE.Vector3(), snowAim = new THREE.Vector3(c0.x, 1.3, c0.z - 4.6);
   return (f, t) => { const u = S.u(t);
     const k = Math.max(0, t - wt('houses') - 0.1); tips.forEach(o => o.g.forEach(g => { g.rotation.x = o.a * Math.min(1, k / 2.5); }));
     const d = Math.max(0, t - tRoll); car.position.set(c0.x + d * 0.15, c0.y + 0.9 * Math.pow(d, 1.6), c0.z + d * 0.1); car.rotation.set(r0.x + d * 0.3, r0.y + d * 0.12, r0.z + d * 0.4);
     camP(u, 50);
     // beat 1: the car stays dead centre (we tilt up with it at the same steady rate); beat 2: tilt down a little to the lifting snow
-    const m = Math.min(1, Math.max(0, (t - tUp + 0.15) / 0.6));
-    tgt.set(c0.x, 1.0 + (car.position.y - c0.y) * 0.95, c0.z).lerp(snowAim, m); camera.lookAt(tgt);
-    camera.fov = 50 - 9 * Math.min(1, Math.max(0, t - tUp + 0.15) / 1.4); camera.updateProjectionMatrix();
-    ctx.focus(m < 0.5 ? camera.position.distanceTo(car.position) : camera.position.distanceTo(snowAim));
+    tgt.set(c0.x + 6, 1.3 + (car.position.y - c0.y) * 0.55, 0.9); camera.lookAt(tgt);   /* the street stays centred, we tilt up a little as the car climbs */
+    camera.fov = 58; camera.updateProjectionMatrix(); ctx.focus(camera.position.distanceTo(car.position));
     snow.at(-0.9 * (t - 7) + Math.max(0, t - tUp + 0.4) * 2.2 * Math.min(1, Math.max(0, t - tUp + 0.4)));
     const e = Math.max(0, t - tUp + 0.3); for (let i = 0; i < N; i++) { const b = B[i]; pp[i * 3] = b[0] + Math.sin(i + e) * 0.08; pp[i * 3 + 1] = 0.08 + Math.max(0, e - b[2] * 0.4) * b[3] * 1.1; pp[i * 3 + 2] = b[1]; }
     gg.attributes.position.needsUpdate = true; };
@@ -149,8 +149,11 @@ CLIPS5[4] = async (ctx) => {
   const FJ = [[0, 'side_glance'], [wt('why'), 'frown'], [wt('shake', 12), 'squint']], FM = [[0, 'squint']], FA = [[0, 'frown'], [wt('shake', 12), 'squint']];
   clearAround(ctx, H.door, H.fz + 4, 4);
   const snow = K.flakes(7000, [H.door - 8, H.door + 8, 0, 6, H.fz, H.fz + 9], 0.045);
-  const cam = K.path([[H.door + 0.2, 1.8, H.fz + 4.9], [H.door + 0.1, 1.72, H.fz + 3.7]], [[H.door, 1.5, hz], [H.door, 1.48, hz]]);
-  return (f, t) => { cam(S.u(t), 58); jake.setFace(faceAt(FJ, t)); mom.setFace(faceAt(FM, t)); mia.setFace(faceAt(FA, t)); snow.at(-0.9 * t); };
+  // v3 (Harish 19:57 UTC clip 4 F11: 'come from a long wide shot and lock with the F47 frame'): a fast glide in from the street
+  // (whole house + yard + roofs) that settles exactly on the old F47 framing, then holds it with a tiny drift
+  const { THREE, camera } = ctx, LOCK = new THREE.Vector3(H.door + 0.135, 1.75, H.fz + 4.12), WIDE = new THREE.Vector3(H.door + 1.2, 4.2, H.fz + 15.5), LK = new THREE.Vector3(H.door, 1.49, hz), LW = new THREE.Vector3(H.door, 2.6, hz);
+  return (f, t) => { const k = Math.min(1, f / 47), e = 1 - Math.pow(1 - k, 3), drift = Math.max(0, f - 47) * 0.004;
+    camera.position.lerpVectors(WIDE, LOCK, e); camera.position.z -= drift; camera.lookAt(LW.clone().lerp(LK, e)); camera.fov = 58; camera.updateProjectionMatrix(); ctx.focus(camera.position.distanceTo(LK)); jake.setFace(faceAt(FJ, t)); mom.setFace(faceAt(FM, t)); mia.setFace(faceAt(FA, t)); snow.at(-0.9 * t); };
 };
 // C5 = shot 5 (13.4-18.3): steady track along a wall lined with steel grab bars, ending on Mia hanging from one (learns to hold on first)
 // Harish 14:04 fixes: real handles, nothing through the kids or the house (row ends well before the porch; Jake stands clear of it)
@@ -556,19 +559,22 @@ const C33 = async (ctx, near) => {
 CLIPS5[33] = (ctx) => C33(ctx, true); CLIPS5[332] = (ctx) => C33(ctx, false);
 // C34 = shot 34 (125.1-128.9): "The shake stopped. Dad came home." The four of them in one hug in our living room; warm steady arc
 CLIPS5[34] = async (ctx) => {
-  const { CAST, CLIPS } = ctx, K = kit(ctx), S = SEC(ctx), { s5_jake: jake, s5_mia: mia, s5_mom: mom } = CAST;
-  // v2 (Harish on #6: everyone laughing, faces visible, mouths moving; v1 read as a line-up): the kids wrap their arms round Dad, Mom hugs him from behind
-  const dad = await ctx.cast('s5_dad', 0.55, 0.75, PI, 'laugh', CLIPS.idle(0.3));   /* v2b: family 0.4 m further from the fireplace so the camera can stand back */
-  jake.place(-0.08, 0.42, PI - 0.75, 0); mia.place(1.18, 0.42, PI + 0.75, 0); mom.place(0.0, 1.15, PI - 0.45, 0);
-  const PJ = { ...CLIPS.idle(0.3), Head: [0, -0.3, 0], LeftArm: [-1.25, 0, -0.25], RightArm: [-1.1, 0, 0.35] }, PA = { ...CLIPS.idle(0.3), Head: [0, 0.3, 0], LeftArm: [-1.1, 0, -0.35], RightArm: [-1.25, 0, 0.25] };
-  const PD = { ...CLIPS.idle(0.3), LeftArm: [-0.55, 0, 0.75], RightArm: [-0.55, 0, -0.75] }, PM = { ...CLIPS.idle(0.3), Head: [0, -0.25, 0], LeftArm: [-1.2, 0, -0.2], RightArm: [-1.0, 0, 0.45] };
-  { const { THREE } = ctx, keep = new Set([...Object.values(CAST), dad].map(c => c.root).filter(Boolean)), b = new THREE.Box3(), sz = new THREE.Vector3(); ctx.scene.updateMatrixWorld(true);
-    ctx.scene.traverse(o => { if (!o.isMesh || !o.visible) return; for (let q = o; q; q = q.parent) if (keep.has(q)) return; b.setFromObject(o); if (b.isEmpty()) return; b.getSize(sz);
-      if (/coffee_table/.test(o.name)) o.visible = false; }); }   /* v2b: the side table in front of the hug goes */
+  const { CAST, CLIPS, THREE } = ctx, K = kit(ctx), S = SEC(ctx), { s5_jake: jake, s5_mia: mia, s5_mom: mom } = CAST;
+  // v3 (Harish 19:57 UTC: "go for a little wide shot, everybody should be covered, their bodies are getting through each other ... Mom is
+  // going past through everyone"): the camera now looks ACROSS the room's long side (4.5 m back), the family stands in one open arc
+  // with a real gap between every body: Mom | Dad | Jake, Mia in front between Mom and Dad. Arms reach to the next one's side, never into him.
+  const dad = await ctx.cast('s5_dad', 0.85, 0.1, -PI / 2, 'laugh', CLIPS.idle(0.3));
+  mom.place(0.95, -0.92, -PI / 2 + 0.45, 0); jake.place(0.6, 1.08, -PI / 2 - 0.5, 0); mia.place(0.05, -0.38, -PI / 2 + 0.3, 0);
+  const PD = { ...CLIPS.idle(0.3), LeftArm: [-0.35, 0, 0.55], RightArm: [-0.35, 0, -0.55] };
+  const PM = { ...CLIPS.idle(0.3), Head: [0, 0.2, 0], LeftArm: [0.05, 0, 0.12], RightArm: [-0.85, 0, -0.35] };
+  const PJ = { ...CLIPS.idle(0.3), Head: [0, -0.2, 0], LeftArm: [-0.85, 0, 0.35], RightArm: [0.05, 0, -0.12] };
+  const PA = { ...CLIPS.idle(0.3), Head: [-0.25, 0.25, 0], LeftArm: [-2.95, 0, -0.3], RightArm: [-2.95, 0, 0.3] };   /* both arms up, cheering */
+  for (const o of ctx.scene.children) o.traverse && o.traverse(m => { if (m.isMesh && /coffee_table/.test(m.name)) m.visible = false; });
   const tH = wt('came', 126);
-  const cam = K.path([[-0.6, 2.0, -2.05], [0.5, 1.9, -2.15], [1.25, 1.95, -2.05]], [[0.45, 1.0, 0.7], [0.45, 1.0, 0.7], [0.45, 1.0, 0.7]]);   /* v2b: camera stays in front of the fireplace (wall at z -3), wider lens so the whole family fits */
-  return (f, t) => { cam(S.u(t), 64); const L = t >= tH;
-    jake.applyPose(L ? laughBody(PJ, t, 0) : PJ); mia.applyPose(L ? laughBody(PA, t, 1.3) : PA); dad.applyPose(laughBody(PD, t, 2.1)); mom.applyPose(L ? laughBody(PM, t, 0.7) : PM);
+  const cam = K.path([[-3.55, 1.95, -0.55], [-3.6, 1.9, 0.1], [-3.5, 1.95, 0.65]], [[0.6, 1.05, 0.05], [0.6, 1.05, 0.05], [0.6, 1.05, 0.05]]);
+  const soft = (P, t, ph) => { const o = laughBody(P, t, ph); return o; };
+  return (f, t) => { cam(S.u(t), 62); const L = t >= tH;
+    jake.applyPose(L ? soft(PJ, t, 0) : PJ); mia.applyPose(L ? soft(PA, t, 1.3) : PA); dad.applyPose(soft(PD, t, 2.1)); mom.applyPose(L ? soft(PM, t, 0.7) : PM);
     laughFace(dad, t, 0.3); if (L) { laughFace(jake, t, 0); laughFace(mia, t, 0.5); laughFace(mom, t, 0.8); } else { jake.setFace('sad_tear'); mia.setFace('content'); mom.setFace('smile_open'); } };
 };
 // C35 = shot 35 (128.9-132.6): that night Mia picks up her globe to shake it... and stops
