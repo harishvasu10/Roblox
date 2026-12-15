@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Short 06 - My Gift Was Empty</title>
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+<script type="importmap">
+{ "imports": { "three": "../node_modules/three/build/three.module.js", "three/addons/": "../node_modules/three/examples/jsm/" } }
+</script>
+</head>
+<body>
+<script type="module">
+// Short #6 "My Gift Was Empty" (script "The Gift Taker"): the film page. Sets, cast and look from short06_look.html (cast v3,
+// SensBlox style); shots timed to the voice. ?upto=SECONDS limits the render. Safe zones: eyes at 32-37% of the frame height.
+import * as THREE from 'three';
+import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
+import { W, H, loadCharacter, useSensFaces, CLIPS } from './lib/roblox.js';
+import { plasticize, cinematicComposer, mountCinematic } from './lib/look.js';
+import { buildLivingRoom, snowfall, gift, std } from './short06/sets.js';
+import { dressLivingRoom, dressStreet, charLights } from './short06/detail.js';
+import { pbr } from './lib/look.js';
+import { buildSnowStreet, SZ } from './short03/sets.js';
+import { buildBedroom } from './short06/bedroom.js';
+import { matteDetail } from './short04/texture.js';
+
+globalThis.TEXRES = '2k';
+const PI = Math.PI, q = new URLSearchParams(location.search), scale = parseFloat(q.get('scale') || '1');
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W * scale, H * scale); renderer.setPixelRatio(1);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene(); const camera = new THREE.PerspectiveCamera(40, W / H, 0.05, 900);
+await useSensFaces({ zoom: 1.65 });
+const pmrem = new THREE.PMREMGenerator(renderer), SKY = {};
+for (const [k, f] of [['day', 'kloofendal_overcast_puresky_4k.hdr'], ['night', 'moonless_golf_1k.hdr']]) {
+  const hdr = await new RGBELoader().loadAsync(new URL('../assets/hdri/' + f, location.href).href); hdr.mapping = THREE.EquirectangularReflectionMapping;
+  SKY[k] = { bg: hdr, env: pmrem.fromEquirectangular(hdr).texture }; }
+const sun = new THREE.DirectionalLight(0xffffff, 2); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096);
+Object.assign(sun.shadow.camera, { left: -12, right: 12, top: 12, bottom: -12, near: 1, far: 120 }); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03; scene.add(sun, sun.target);
+const hemi = new THREE.HemisphereLight(0xbfd2f0, 0x5a4a3a, 0); scene.add(hemi);
+const faceKey = new THREE.PointLight(0xfff0e0, 0, 6, 1.5); scene.add(faceKey);       // soft key on the faces (per shot)
+function mood(k, { env = 1, bg = 1, exposure = 1, rot = 0, fog = null } = {}) {
+  scene.background = SKY[k].bg; scene.environment = SKY[k].env; scene.environmentIntensity = env; scene.backgroundIntensity = bg;
+  scene.backgroundRotation.y = rot; scene.environmentRotation.y = rot; renderer.toneMappingExposure = exposure; scene.fog = fog; }
+
+// ---------- world ----------
+const R = await buildLivingRoom(scene);
+const ST = await buildSnowStreet(scene); ST.sign.visible = false;
+const DR = dressLivingRoom(R);
+{ // Short #5's photoreal snow + snowy asphalt on the Short #3 street
+  const snowG = await pbr('snow_02', { repeat: [60, 40], color: 0xf4f7fb, normalScale: 0.8 }), snowS = await pbr('snow_02', { repeat: [2, 2], color: 0xf6f9fc, normalScale: 0.7 });
+  const road = await pbr('asphalt_snow', { repeat: [40, 1.3], normalScale: 0.9 });
+  ST.group.traverse(o => { if (!o.isMesh) return; if (o.material === ST.snowM) o.material = o.geometry.type === 'PlaneGeometry' ? snowG : snowS;
+    else if (o.material.color && o.material.color.getHex() === 0x5d636e && o.geometry.parameters && o.geometry.parameters.width === 220) o.material = road; });
+  ST.snowM = snowS; }
+const DS = dressStreet(ST, scene, SZ);
+const CL = charLights(scene);
+ST.hemi.intensity = 0; ST.sun.intensity = 0; ST.moonBall.visible = false;
+const SNOWIN = snowfall(scene, { count: 2600, box: [4.2, 22, 0, 9, -10, 10], size: 0.05 }); SNOWIN.update(0.3);
+const SNOWST = snowfall(scene, { count: 9000, box: [-14, 14, 0, 10, SZ - 6, SZ + 16], size: 0.045 }); SNOWST.update(0.7);
+// open gift boxes by the street's trees (outside each front door, the rule) + Jake's open box in the room
+const streetBoxes = []; for (let i = -5; i <= 5; i++) { if (i === 1) continue; const b = gift(scene, i * 12 + 1.6, SZ - 12 + 3 + 1.1, { open: true, color: [0xc0262b, 0x2a6a3a, 0x2f5d9e][(i + 6) % 3] }); streetBoxes.push(b); }
+
+// ---------- cast ----------
+const load = async (n) => { const c = await loadCharacter(scene, n); plasticize(c.root); matteDetail(c.root, { shade: 0.82, plainSkin: true }); c.root.visible = false; return c; };
+const jake = await load('s6_jake'), jakePJ = await load('s6_jake_pj'), sam = await load('s6_sam'), samPJ = await load('s6_sam_pj'), tommy = await load('s6_tommy');
+const kidA = await load('s6_kid_a'), kidB = await load('s6_kid_b');
+const taker = await loadCharacter(scene, 's6_taker'); taker.root.visible = false;
+taker.root.traverse(o => { if (o.isMesh && /Mask/.test(o.name) && o.material) { o.material.roughness = 0.9; o.material.emissive = new THREE.Color(0xffffff); o.material.emissiveMap = o.material.map; o.material.emissiveIntensity = 0.06; } });
+const ALL = [jake, jakePJ, sam, samPJ, tommy, kidA, kidB, taker];
+const show = (c, x, z, hd, pose, face) => { c.root.visible = true; c.place(x, z, hd); c.applyPose(pose); if (face) c.setFace(face); c.root.updateMatrixWorld(true); return c; };
+// hand-held props
+const boxProp = gift(scene, 0, 0, { open: true, w: 0.36, h: 0.26, d: 0.36 }); boxProp.visible = false;
+function handFlames() { const g = new THREE.Group();
+  for (let i = 0; i < 26; i++) { const m = new THREE.Mesh(new THREE.ConeGeometry(0.03 + Math.random() * 0.035, 0.12 + Math.random() * 0.2, 8),
+    new THREE.MeshBasicMaterial({ color: [0xff6a1a, 0xff9a2a, 0xffd25a][i % 3], transparent: true, opacity: 0.88, depthWrite: false })); m.position.set((Math.random() - 0.5) * 0.12, 0.08 + Math.random() * 0.08, (Math.random() - 0.5) * 0.12); g.add(m); }
+  const l = new THREE.PointLight(0xff8a30, 0, 3.5, 1.6); l.position.y = 0.12; g.add(l); g.userData.light = l; return g; }
+const fireL = handFlames(), fireR = handFlames(); scene.add(fireL, fireR); fireL.visible = fireR.visible = false;
+function handPos(c, side) { const arm = c.p[side + 'Arm']; const v = new THREE.Vector3(0, -0.62 * c.root.scale.y, 0.02); arm.updateMatrixWorld(true); return arm.localToWorld(v); }
+
+const holdBox = { Torso: [0, 0, 0], Head: [0.12, 0, 0], LeftArm: [-1.05, 0, 0.12], RightArm: [-1.05, 0, -0.12] };
+const holdLow = { Torso: [-0.05, 0, 0], Head: [-0.05, 0, 0], LeftArm: [-0.95, 0, 0.12], RightArm: [-0.95, 0, -0.12], LeftLeg: [0.2, 0, 0], RightLeg: [-0.15, 0, 0] };
+const holdUp = { Torso: [-0.05, 0, 0], Head: [-0.15, 0, 0], LeftArm: [-1.75, 0, 0.1], RightArm: [-1.75, 0, -0.1], LeftLeg: [0.25, 0, 0], RightLeg: [-0.2, 0, 0] };
+const fireHands = { Torso: [0, 0, 0], Head: [0.05, 0, 0], LeftArm: [-1.25, 0, -0.12], RightArm: [-1.25, 0, 0.12] };
+const laughPose = { Torso: [-0.12, 0, 0.05], Head: [-0.3, 0.1, 0.05], LeftArm: [-0.4, 0, 0.5], RightArm: [-1.8, 0, -0.3], LeftLeg: [0, 0, 0.05], RightLeg: [0, 0, -0.05] };
+const pointLaugh = { Torso: [0.12, 0, 0], Head: [-0.15, 0, 0], LeftArm: [-0.5, 0, 0.1], RightArm: [-1.55, 0, -0.15] };
+const climbOut = { Torso: [1.05, 0, 0], Head: [-0.95, 0, 0], LeftArm: [-0.9, 0, 0.55], RightArm: [-0.5, 0, -0.45], LeftLeg: [-1.2, 0, 0.05], RightLeg: [-0.1, 0, -0.05], bob: -0.55 };
+const scaredBack = { Torso: [-0.15, 0, 0], Head: [0.1, 0, 0], LeftArm: [-1.3, 0, -0.5], RightArm: [-1.3, 0, 0.5], LeftLeg: [0.35, 0, 0], RightLeg: [-0.15, 0, 0] };
+const stand = { Torso: [0.15, 0, 0], Head: [-0.3, 0.35, 0.2], LeftArm: [-0.05, 0, 0.08], RightArm: [-0.05, 0, -0.08] };
+
+const { composer, focus, tick } = cinematicComposer(renderer, scene, camera, scale, { ao: true, dof: true, bloom: 0, aperture: 0.0016, maxblur: 0.008,
+  grade: { contrast: 1.07, saturation: 1.04, vignette: 1.05, grain: 0.022 } });
+
+function lightsOff() { R.fireL.intensity = 0; R.lampL.intensity = 0; R.shadeM.emissiveIntensity = 0; R.tree.glow.forEach(l => l.intensity = 0); faceKey.intensity = 0; hemi.intensity = 0; CL.off(); DS.moon.visible = false; DR.sconces.forEach(l => l.intensity = 0);
+  fireL.visible = fireR.visible = false; fireL.userData.light.intensity = fireR.userData.light.intensity = 0; boxProp.visible = false; ST.setLamps(0); }
+
+// =====================================================================================================================
+// FILM: every shot timed to the voice (web/short06_words_raw.json = [start, end, word], 444 words, last word ends 131.24 s)
+// =====================================================================================================================
+const BR = await buildBedroom(scene);
+const WORDS = await (await fetch(new URL('short06_words_raw.json', location.href))).json();
+const wt = (i) => WORDS[i][0];
+const UPTO = parseFloat(q.get('upto') || '131.5');
+const V = (x, y, z) => new THREE.Vector3(x, y, z), mix = (a, b, u) => a.clone().lerp(b, u);
+const clamp01 = (x) => Math.max(0, Math.min(1, x)), lerp = (a, b, u) => a + (b - a) * u;
+const ease = (u) => u * u * (3 - 2 * u), outCubic = (u) => 1 - Math.pow(1 - u, 3), outExpo = (u) => u >= 1 ? 1 : 1 - Math.pow(2, -10 * u);
+const hh = (t, a = 0.01) => V(Math.sin(t * 1.7) * a, Math.sin(t * 2.3 + 1) * a * 0.7, Math.sin(t * 1.3 + 2) * a * 0.5);   // gentle handheld
+function camAt(p, l, fov = 45, f = null) { camera.position.copy(p); camera.up.set(0, 1, 0); camera.lookAt(l); camera.fov = fov; camera.updateProjectionMatrix(); focus(f ?? p.distanceTo(l)); }
+function camTop(p, l, fov, upv) { camera.position.copy(p); camera.up.copy(upv); camera.lookAt(l); camera.fov = fov; camera.updateProjectionMatrix(); focus(p.distanceTo(l)); }
+const lie = (c, x, y, z, headDir) => { c.root.visible = true; c.root.rotation.order = 'YXZ'; c.root.position.set(x, y, z); c.root.rotation.set(-PI / 2, Math.atan2(-headDir[0], -headDir[1]), 0); c.root.updateMatrixWorld(true); };
+const upright = (c) => { c.root.rotation.order = 'XYZ'; c.root.rotation.x = 0; c.root.rotation.z = 0; };
+const faceAt = (c, base, keys = [], t) => { let f = base; for (const [w, kf] of keys) if (t >= wt(w)) f = kf; c.setFace(f); };
+// street helpers (world): house i front wall z = SZ-9, door x = i*12 + ~1.5, yard z SZ-8.6..SZ-5.6, sidewalk ~ SZ-4.6, road |z-SZ| < 3.5
+const DOOR = (i) => i * 12 + 1.5, YARD = SZ - 7.2;
+// every lit pane and porch bulb of the street, for "house by house" (lights go out from the far end towards us)
+const PORCH = []; ST.group.traverse(o => { if (o.isMesh && o.geometry.type === 'SphereGeometry' && o.material.emissive && o.material.emissive.getHex() === 0xffb060) PORCH.push(o); });
+const paneX = ST.panes.map(p => p.x);
+function streetLights(k, fromX = null, toX = null) {   // k = 0..1 of the wave of darkness, from fromX to toX
+  const cut = fromX === null ? Infinity : lerp(fromX, toX, k), dir = fromX !== null && toX < fromX ? -1 : 1;
+  ST.panes.forEach(p => { const off = fromX !== null && (dir > 0 ? p.x < cut : p.x > cut); p.mat.emissiveIntensity = off ? 0.03 : 1.2; });
+  PORCH.forEach(o => { const x = new THREE.Vector3(); o.getWorldPosition(x); const off = fromX !== null && (dir > 0 ? x.x < cut : x.x > cut); o.material.emissiveIntensity = off ? 0 : 3; }); }
+// particles: gold motes (power), soot (Gift Taker), snow spray (Tommy). Small solid bits, no glow.
+function bits(n, col, size, op = 1) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(n * 3), 3));
+  const p = new THREE.Points(g, new THREE.PointsMaterial({ color: col, size, transparent: true, opacity: op, depthWrite: false })); p.frustumCulled = false; p.visible = false; scene.add(p); return p; }
+const GOLD = bits(140, 0xffcf4a, 0.018), SOOT = bits(500, 0x1a1714, 0.06, 0.85), SPRAY = bits(400, 0xf4f8ff, 0.05), INSNOW = bits(600, 0xf4f8ff, 0.03, 0.9);
+const rnd0 = (i, k) => { const s = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return s - Math.floor(s); };
+function setPts(p, fn) { const a = p.geometry.attributes.position; for (let i = 0; i < a.count; i++) { const v = fn(i); a.setXYZ(i, v.x, v.y, v.z); } a.needsUpdate = true; p.visible = true; }
+// the power glow inside a box (crisp gold light, no bloom)
+const boxGlow = new THREE.PointLight(0xffc040, 0, 3.2, 1.6); scene.add(boxGlow);
+const glowLid = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.34), new THREE.MeshBasicMaterial({ color: 0xffd060 })); glowLid.rotation.x = -PI / 2; glowLid.visible = false; scene.add(glowLid);
+function glowBox(b, k) { b.updateMatrixWorld(true); const p = new THREE.Vector3(0, 0.2, 0).applyMatrix4(b.matrixWorld); boxGlow.position.copy(p).add(V(0, 0.15, 0)); boxGlow.intensity = 3.5 * k;
+  glowLid.visible = k > 0.02; glowLid.position.copy(p); glowLid.material.color.setRGB(1, 0.82, 0.38).multiplyScalar(0.4 + 0.6 * k); glowLid.quaternion.copy(b.getWorldQuaternion(new THREE.Quaternion())); glowLid.rotateX(-PI / 2); }
+const giftA = gift(scene, 0, 0, { open: true, w: 0.36, h: 0.26, d: 0.36, color: 0x2a6a3a }); giftA.visible = false;            // a street kid's box
+const giftC = gift(scene, 0, 0, { w: 0.36, h: 0.26, d: 0.36, color: 0x2f5d9e }); giftC.visible = false;                         // a closed gift
+const paper = new THREE.Group(); scene.add(paper); paper.visible = false;                                                       // torn wrapping paper
+for (let i = 0; i < 14; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.12 + rnd0(i, 1) * 0.14, 0.1 + rnd0(i, 2) * 0.1), new THREE.MeshStandardMaterial({ color: [0x2f5d9e, 0xe8c050, 0xc0262b][i % 3], side: THREE.DoubleSide, roughness: 0.6 })); paper.add(m); }
+function tearPaper(at, k) { paper.visible = k > 0 && k < 1.6; paper.children.forEach((m, i) => { const a = rnd0(i, 3) * 6.28, r = 0.1 + k * (0.25 + rnd0(i, 4) * 0.35);
+  m.position.set(at.x + Math.cos(a) * r, at.y + 0.1 + k * 0.5 * rnd0(i, 5) - k * k * 0.45, at.z + Math.sin(a) * r); m.rotation.set(k * 5 * rnd0(i, 6), k * 4 * rnd0(i, 7), k * 3); }); }
+const between = (c) => handPos(c, 'Left').add(handPos(c, 'Right')).multiplyScalar(0.5);
+const kneel = { Torso: [0.55, 0, 0], Head: [-0.25, 0, 0], LeftArm: [-0.9, 0, 0.1], RightArm: [-0.9, 0, -0.1], LeftLeg: [-1.2, 0, 0], RightLeg: [0.6, 0, 0], bob: -0.35 };
+const sitUp = { Torso: [0, 0, 0], Head: [0.25, 0, 0], LeftArm: [-1.2, 0.2, 0.25], RightArm: [-1.2, -0.2, -0.25], LeftLeg: [-1.45, 0, 0.05], RightLeg: [-1.45, 0, -0.05], bob: -0.55 };
+const hideBack = { Torso: [-0.05, 0.15, 0], Head: [0.05, 0.45, 0], LeftArm: [0.45, 0, 0.15], RightArm: [0.45, 0, -0.15] };
+const clutch = { Torso: [0.15, 0, 0], Head: [0.1, 0.5, 0], LeftArm: [-1.3, 0, -0.45], RightArm: [-1.3, 0, 0.45] };
+const armsUp = { Torso: [-0.1, 0, 0], Head: [-0.2, 0, 0], LeftArm: [-2.7, 0, 0.3], RightArm: [-2.7, 0, -0.3], LeftLeg: [0, 0, 0.08], RightLeg: [0, 0, -0.08] };
+const lookWin = { Torso: [0, 0, 0], Head: [0, 0.55, 0], LeftArm: [-0.15, 0, 0.08], RightArm: [-0.15, 0, -0.08] };
+const sway = (t, a = 1) => ({ Torso: [0.05 * a, 0.08 * a * Math.sin(t * 1.3), 0], Head: [-0.1, 0.12 * a * Math.sin(t * 0.9), 0], LeftArm: [0.1 + 0.08 * Math.sin(t * 1.3), 0, 0.12], RightArm: [0.1 - 0.08 * Math.sin(t * 1.3), 0, -0.12] });
+
+// places: which world shows, the mood and lights
+function place(k) {
+  R.group.visible = k === 'room-day' || k === 'room-night'; ST.group.visible = k === 'street-day' || k === 'street-night'; BR.group.visible = k === 'bed';
+  SNOWIN.visible = R.group.visible; SNOWST.visible = ST.group.visible; streetBoxes.forEach(b => b.visible = false); DS.moon.visible = false; BR.moonL.intensity = 0; BR.lampL.intensity = 0; BR.clockL.intensity = 0;
+  sun.castShadow = true;
+  if (k === 'room-day') { mood('day', { env: 0.55, bg: 1.2, exposure: 1.05, rot: 1.2 }); sun.color.set(0xfff1e0); sun.intensity = 2.4; sun.position.set(14, 7, -2); sun.target.position.set(0, 0, -0.5);
+    hemi.color.set(0xbfd2f0); hemi.groundColor.set(0x5a4a3a); hemi.intensity = 0.35; R.tree.glow.forEach(l => l.intensity = 0.8); R.lampL.intensity = 2; R.shadeM.emissiveIntensity = 0.5; R.fireL.intensity = 4; DR.sconces.forEach(l => l.intensity = 1.5); }
+  if (k === 'room-night') { mood('night', { env: 0.12, bg: 0.7, exposure: 1.25, rot: 0.4 }); sun.color.set(0x8fa8e0); sun.intensity = 0.9; sun.position.set(16, 9, 1); sun.target.position.set(0, 0, -0.5);
+    hemi.color.set(0x6a7fb0); hemi.groundColor.set(0x2a1e18); hemi.intensity = 0.3; R.fireL.intensity = 3; R.tree.glow.forEach(l => l.intensity = 1.6); DR.sconces.forEach(l => l.intensity = 0.3); }
+  if (k === 'street-day') { mood('day', { env: 0.6, bg: 1.1, exposure: 1.0, rot: 2.2, fog: new THREE.FogExp2(0xdfe6f0, 0.006) }); sun.color.set(0xffe6c8); sun.intensity = 2.6;
+    hemi.color.set(0xcad8f0); hemi.groundColor.set(0x8a8a90); hemi.intensity = 0.5; streetLights(0); ST.setLamps(0); }
+  if (k === 'street-night') { mood('night', { env: 0.35, bg: 0.55, exposure: 1.15, rot: 0.4, fog: new THREE.FogExp2(0x1a2233, 0.014) }); scene.background = DS.sky; ST.setLamps(1);
+    hemi.color.set(0x8aa2d0); hemi.groundColor.set(0x2a2a35); hemi.intensity = 0.55; sun.color.set(0x9fb6e8); sun.intensity = 0.55; DS.moon.visible = true; streetLights(0); }
+  if (k === 'bed') { mood('night', { env: 0.08, bg: 0.6, exposure: 1.3, rot: 0.4 }); sun.intensity = 0; sun.castShadow = false; hemi.color.set(0x6a7fb0); hemi.groundColor.set(0x1a1612); hemi.intensity = 0.28;
+    BR.moonL.intensity = 1.6; BR.clockL.intensity = 0.6; }
+}
+const sunAt = (x, z, h = 16) => { sun.target.position.set(x, 0, z); sun.position.set(x - 10, h, z + 9); sun.target.updateMatrixWorld(); };
+
+// ---------------------------------------------------------------------------------------------------------------------
+const SHOTS = [
+  // ---------- 1. the rule: Christmas morning on our street ----------
+  { t0: 0, p: 'street-day', name: '"In this world, the first gift" ROCKET pull-back from a kid opening his box in his yard up to a drone wide of the street', run(t, u) {
+      const x = DOOR(-2), z = YARD + 0.4; show(kidA, x, z, 0.15, holdBox); faceAt(kidA, 'awe_up', [], t);
+      giftA.visible = true; giftA.position.copy(between(kidA)).add(V(0, -0.14, 0.06)); giftA.rotation.set(0.3, 0.15, 0); glowBox(giftA, 1);
+      const e = outExpo(clamp01((u - 0.08) / 0.92)), ey = 1 - Math.pow(1 - clamp01((u - 0.08) / 0.92), 2.4);
+      camAt(V(x + lerp(0.4, 6, e), lerp(1.55, 15, ey), z + lerp(2.7, 16, e)), mix(V(x, 1.3, z), V(x + 4, 0, SZ - 7), outExpo(clamp01(u * 1.2))), lerp(42, 52, e)); sunAt(x + 3, z, 18); } },
+  { t0: 1.40, p: 'street-day', name: '"you open on Christmas morning" GLIDE along the yards: a kid in every yard opening a gift', run(t, u) {
+      show(kidB, DOOR(-2) - 7.6, YARD + 0.9, 0.25, holdBox, 'smile_open'); giftA.visible = true; giftA.position.copy(between(kidB)).add(V(0, -0.14, 0.06)); giftA.rotation.set(0.3, 0.2, 0); glowBox(giftA, 0.8);
+      show(tommy, DOOR(-2), YARD + 0.7, -0.2, CLIPS.wave(t), 'laugh'); show(kidA, DOOR(-2) - 2.6, YARD + 0.4, 0.3, laughPose, 'laugh');
+      const x = lerp(-29.6, -21.5, ease(u)); camAt(V(x, 1.55, SZ - 3.7).add(hh(t, 0.015)), V(x - 0.7, 1.0, YARD), 46); CL.aim([x - 0.7, 1.3, YARD], { keyI: 8, rimI: 10 }); sunAt(x, YARD, 18); } },
+  { t0: 2.98, p: 'street-day', name: '"gives you your power." PUSH-IN: gold light from the box on the kid\'s face', run(t, u) {
+      const x = DOOR(-1), z = YARD + 0.5; show(kidB, x, z, 0.0, holdBox); faceAt(kidB, 'awe_up', [[9, 'smile_open']], t);
+      giftA.visible = true; giftA.position.copy(between(kidB)).add(V(0, -0.14, 0.06)); giftA.rotation.set(0.3, 0, 0); glowBox(giftA, 1);
+      setPts(GOLD, i => { const a = rnd0(i, 1) * 6.28, r = 0.05 + rnd0(i, 2) * 0.25, h = ((rnd0(i, 3) + t * 0.35) % 1) * 1.0; return giftA.position.clone().add(V(Math.cos(a) * r, 0.15 + h, Math.sin(a) * r)); });
+      const d = lerp(3.1, 2.5, ease(u)); camAt(V(x + 0.4, 1.3, z + d), V(x, 1.12, z), 40); CL.aim([x, 1.3, z], { keyFrom: [0, -0.6, 0.8], rimFrom: [-1, 2, -2], keyI: 4, rimI: 18, keyCol: 0xffc060 }); sunAt(x, z, 18); } },
+  // ---------- Sam's fire, Tommy's speed (Jake's living room, morning) ----------
+  { t0: 4.60, p: 'room-day', name: '"My best friend Sam opened his," LOW ANGLE: Sam tears the paper, Jake beside him', run(t, u) {
+      show(sam, 0.3, 0.7, -0.15, holdBox, 'smile_open'); show(jake, -0.85, 0.95, 0.35, stand, 'smile_open');
+      const k = clamp01((t - wt(19)) / 0.9); giftC.visible = k < 0.6; giftC.position.copy(between(sam)).add(V(0, -0.15, 0.08)); giftC.rotation.set(0.25, 0, 0);
+      boxProp.visible = k >= 0.6; boxProp.position.copy(giftC.position); boxProp.rotation.copy(giftC.rotation); tearPaper(giftC.position, k * 1.3);
+      camAt(V(lerp(0.1, -0.15, u), 0.55, 3.6), V(-0.15, 1.25, 0.7), 46); CL.aim([0.3, 1.3, 0.7], { keyFrom: [1.2, 1.2, 2.4], keyI: 7, rimI: 10, rimCol: 0xffe2b8 }); } },
+  { t0: 6.20, p: 'room-day', name: '"and his hands caught fire." PUSH-IN: flames burst out of Sam\'s hands, he laughs', run(t, u) {
+      show(sam, 0.3, 0.7, -0.15, fireHands); faceAt(sam, 'surprised_o', [[25, 'laugh']], t); show(jake, -0.85, 0.95, 0.35, scaredBack, 'surprised_o');
+      const k = clamp01((t - wt(24)) / 0.25);
+      for (const [f, s] of [[fireL, 'Left'], [fireR, 'Right']]) { f.visible = k > 0; f.position.copy(handPos(sam, s)); if (q.get('probe')) console.log('HAND', s, k.toFixed(2), f.position.toArray().map(v => v.toFixed(2)).join(',')); f.scale.setScalar(0.3 + 0.7 * k * (1 + 0.08 * Math.sin(t * 25 + (s === 'Left' ? 0 : 2)))); f.userData.light.intensity = 2.2 * k; }
+      const d = lerp(3.6, 2.9, outCubic(u)); camAt(V(0.6, 1.4, 0.7 + d).add(hh(t, 0.012)), V(0.0, 1.12, 0.7), 44); CL.aim([0.3, 1.3, 0.7], { keyFrom: [1.2, 1.2, 2.4], keyI: 6, rimI: 10, rimCol: 0xffe2b8 }); } },
+  { t0: 8.12, p: 'street-day', name: '"Tommy from next door got super speed," WHIP: Tommy streaks along the sidewalk in a spray of snow and skids to a stop', run(t, u) {
+      const tStop = wt(31) + 0.1, k = clamp01((t - 8.12) / (tStop - 8.12)), x = lerp(-34, -9.0, outCubic(k)), z = SZ - 4.2;
+      show(tommy, x, z, k < 1 ? PI / 2 : 0.25, k < 1 ? CLIPS.run(t, { speed: 6 }) : armsUp); faceAt(tommy, 'laugh', [], t);
+      setPts(SPRAY, i => { const age = (rnd0(i, 1) * 0.9), bx = lerp(-34, -9.0, outCubic(clamp01(k - age * 0.5))), up = rnd0(i, 2) * 1.2 * (1 - age);
+        return V(bx - rnd0(i, 3) * 0.4, 0.05 + up * Math.max(0, 1 - (t - 8.12) * 0.25), z + (rnd0(i, 4) - 0.5) * 0.9); });
+      camAt(V(lerp(-12.5, -11.5, u), 1.2, SZ - 0.6).add(hh(t, 0.02)), V(lerp(x, -9.0, 0.55), 0.95, z), 46); sunAt(-10, z, 16); CL.aim([-9.0, 1.2, z], { keyI: 6, rimI: 12 }); } },
+  { t0: 10.10, p: 'room-day', name: '"but there\'s one more rule" PUSH on Jake by the window, his smile drops', run(t, u) {
+      show(jake, 2.95, -0.5, -0.9, lookWin); faceAt(jake, 'content', [[35, 'frown']], t);
+      camAt(V(lerp(0.3, 0.6, ease(u)), 1.55, lerp(2.9, 2.5, ease(u))), V(2.95, 1.3, -0.5), 42); CL.aim([2.95, 1.45, -0.5], { keyFrom: [1.0, 0.6, 0.4], keyCol: 0xdfe8ff, keyI: 8, rimFrom: [-1.5, 1.5, -1.5], rimI: 12, rimCol: 0xffd6a8 }); } },
+  { t0: 11.50, p: 'room-day', name: '"nobody likes to talk about." ORBIT: Sam\'s fire goes out, the kids look at each other', run(t, u) {
+      show(sam, -0.1, 0.2, 0.55, stand); faceAt(sam, 'side_glance', [], t); show(jake, 1.0, 0.0, -0.55, stand, 'frown'); show(tommy, 0.45, -0.9, 0.05, stand, 'frown');
+      const a = lerp(-0.35, 0.15, ease(u)); camAt(V(0.45 + Math.sin(a) * 4.6, 1.55, -0.2 + Math.cos(a) * 4.6), V(0.45, 1.15, -0.2), 44); CL.aim([0.45, 1.3, -0.2], { keyI: 6, rimI: 10, rimCol: 0xffe2b8 }); } },
+  // ---------- 2. Christmas night: the Gift Taker ----------
+  { t0: 13.12, p: 'street-night', name: '"On Christmas night," DRONE glide over the snowy street, every house lit', run(t, u) {
+      camAt(V(lerp(-22, -12, ease(u)), lerp(17, 13, ease(u)), SZ + lerp(15, 9, ease(u))), V(-4, 0, SZ - 9), 50); sunAt(-6, SZ - 6, 30); } },
+  { t0: 14.60, p: 'street-night', name: '"something comes down every chimney" CRANE DOWN past a chimney, soot puffs out of it', run(t, u) {
+      const cx = -12 + 1.7, cz = SZ - 12 - 0.9, top = 6.85; const e = ease(u);
+      setPts(SOOT, i => { const age = (rnd0(i, 1) + (t - 14.6) * 0.5) % 1; return V(cx + (rnd0(i, 2) - 0.5) * (0.3 + age), top + age * 1.6, cz + (rnd0(i, 3) - 0.5) * (0.3 + age)); });
+      camAt(V(cx + lerp(2.6, 1.9, e), lerp(9.2, 7.0, e), cz + lerp(4.2, 3.0, e)), V(cx, lerp(6.8, 6.6, e), cz), 46); CL.aim([cx, top, cz], { keyFrom: [2, 1.5, 2], keyI: 30, rimFrom: [-2, 1.5, -2], rimI: 14, keyCol: 0xa8c0ff }); sunAt(cx, cz, 30); } },
+  { t0: 16.00, p: 'room-night', name: '"to take the powers back." INSIDE THE FIREPLACE looking out: soot drifts down past the lens onto the logs', run(t, u) {
+      const FX = R.FX;
+      setPts(SOOT, i => V(FX + (rnd0(i, 1) - 0.5) * 1.1, 1.05 - ((rnd0(i, 2) + (t - 16) * 0.32) % 1) * 1.0, -2.55 + rnd0(i, 3) * 0.5));
+      R.fireL.intensity = 3.5; camAt(V(FX + lerp(1.0, 0.8, u), lerp(1.0, 0.85, u), lerp(0.9, 0.4, u)), V(FX, 0.6, -2.6), 44); } },
+  { t0: 17.34, p: 'street-night', name: '"We call it the Gift Taker." WORM\'S-EYE: a long thin shape on a rooftop against the moon, bells glinting', run(t, u) {
+      const x = 24, z = SZ - 12, y = 7.25; taker.root.visible = true; upright(taker); taker.place(x, z, 0.4); taker.root.position.y = y; taker.applyPose(sway(t, 0.6));
+      DS.moon.visible = true; DS.moon.position.set(33, 26, SZ - 46); DS.moon.scale.setScalar(1.6);
+      camAt(V(lerp(19.6, 20.2, u), 1.0, SZ + 2.2), V(lerp(24.6, 24.3, u), lerp(8.6, 8.9, u), z), 30); CL.aim([x, y + 1.8, z], { keyFrom: [-2, 1, 3], keyI: 6, rimFrom: [3, 3, -3], rimI: 60, rimCol: 0xc8d8ff }); } },
+  { t0: 19.16, p: 'room-night', name: '"You leave your gift box open by the tree." TOP-DOWN: Jake kneels and sets his open box by the tree', run(t, u) {
+      show(jakePJ, 1.95, -1.5, -0.45, kneel, 'content'); boxProp.visible = true; const k = ease(clamp01(u * 1.6)); boxProp.position.copy(mix(between(jakePJ), V(1.75, 0, -0.95), k)); boxProp.rotation.set(0, 0.3, 0);
+      camAt(V(lerp(0.5, 0.7, u), lerp(1.65, 1.55, u), lerp(1.5, 1.2, u)), V(1.85, 0.55, -1.2), 46); CL.aim([1.95, 0.9, -1.5], { keyFrom: [-1.2, 1.2, 1.6], keyI: 8, rimI: 10, rimCol: 0xffd090 }); } },
+  { t0: 21.26, p: 'room-night', name: '"It takes the power," the box glows by the tree, gold motes drift out of a sleeping kid into it', run(t, u) {
+      show(kidB, -2.45, 1.6, 0.55 + PI + PI, { ...sitUp, Head: [0.45, 0.3, 0.25] }); kidB.root.position.y = 0.06; kidB.setFace('content'); CL.aim([-2.45, 1.0, 1.6], { keyFrom: [1.5, 1.2, 1.5], keyI: 8, keyCol: 0xbfd0ff, rimI: 8 });
+      boxProp.visible = true; boxProp.position.set(1.75, 0, -0.95); boxProp.rotation.set(0, 0.3, 0); glowBox(boxProp, 0.6 + 0.4 * u);
+      const A = V(-2.6, 1.05, 1.55), B = V(1.75, 0.25, -0.95);
+      setPts(GOLD, i => { const s = (rnd0(i, 1) + (t - 21.26) * 0.45) % 1, p = mix(A, B, s); p.y += Math.sin(s * PI) * 0.9; return p.add(V((rnd0(i, 2) - 0.5) * 0.25, (rnd0(i, 3) - 0.5) * 0.25, (rnd0(i, 4) - 0.5) * 0.25)); });
+      camAt(V(0.3, 1.7, 4.6), mix(V(-2.3, 0.9, 1.5), V(2.05, 0.35, -1.25), ease(clamp01(u * 1.15))), 46); } },
+  { t0: 22.50, p: 'room-day', name: '"and you wake up normal." MORNING: the kid sits up on the couch and stares at his plain hands', run(t, u) {
+      show(kidB, -2.45, 1.6, 0.55 + PI + PI, sitUp); kidB.root.position.y = 0.06; faceAt(kidB, 'sad_tear', [], t);
+      camAt(V(lerp(-1.1, -1.25, u), 1.2, lerp(3.2, 2.9, u)), V(-2.4, 0.9, 1.65), 42); CL.aim([-2.4, 1.0, 1.65], { keyI: 7, rimI: 10, rimCol: 0xffe2b8 }); } },
+  { t0: 23.44, p: 'room-night', name: '"But if you hide your power," a kid hides his glowing box behind his back, looking round', run(t, u) {
+      show(kidA, -0.4, 0.4, 0.2, hideBack); faceAt(kidA, 'side_glance', [], t); boxProp.visible = true;
+      const b = new THREE.Vector3(0, 0.75, -0.35).applyMatrix4(kidA.root.matrixWorld); boxProp.position.copy(b); boxProp.position.y = 0.72; boxProp.rotation.set(0, 0.2, 0); glowBox(boxProp, 0.8);
+      const a = lerp(0.9, 0.55, ease(u)); camAt(V(-0.4 + Math.sin(a) * 2.6, 1.35, 0.4 + Math.cos(a) * 2.6), V(-0.4, 1.1, 0.35), 44); CL.aim([-0.4, 1.3, 0.4], { keyI: 6, rimI: 12, keyCol: 0xbfd0ff }); } },
+  { t0: 25.20, p: 'room-night', name: '"or you try to keep it," CLOSE: his hands glow, he clutches them and looks at the dark doorway', run(t, u) {
+      show(kidA, -0.4, 0.4, 0.2, clutch); faceAt(kidA, 'terrified_tear', [], t);
+      const hp = between(kidA); boxGlow.position.copy(hp).add(V(0, 0, 0.15)); boxGlow.intensity = 2.2;
+      setPts(GOLD, i => hp.clone().add(V((rnd0(i, 1) - 0.5) * 0.3, ((rnd0(i, 2) + (t - 25.2) * 0.6) % 1) * 0.5, (rnd0(i, 3) - 0.5) * 0.3)));
+      camAt(V(lerp(0.3, 0.2, u), 1.45, lerp(2.9, 2.6, u)), V(-0.4, 1.15, 0.4), 42); } },
+  { t0: 26.30, p: 'room-night', name: '"it takes you instead." the couch is empty: blanket on the floor, snow blowing in across the room', run(t, u) {
+      R.fireL.intensity = 1.5; sun.intensity = 2.2; hemi.intensity = 0.45; DR.sconces.forEach(l => l.intensity = 0.6);
+      setPts(INSNOW, i => { const s = (rnd0(i, 1) + (t - 26.3) * 0.5) % 1; return V(lerp(3.9, -2.5, s), 1.2 + (rnd0(i, 2) - 0.5) * 1.6 - s * 0.6, -0.6 + (rnd0(i, 3) - 0.5) * 2.4 + s * 2.2); });
+      camAt(V(lerp(-0.4, -0.9, u), 0.9, lerp(4.4, 4.0, u)), V(-2.4, 0.6, 1.6), 46); } },
+  { t0: 27.64, p: 'street-night', name: '"Nobody\'s ever seen it." TRACK along the houses: curtains shut, only thin warm light', run(t, u) {
+      ST.panes.forEach(p => p.mat.emissiveIntensity = 0.35); const x = lerp(-8, -4, u); camAt(V(x, 2.2, SZ + 2.2), V(x - 20, 1.8, SZ - 7), 44); ST.panes.forEach(p => p.mat.emissiveIntensity = 0.7); sunAt(x, SZ - 6, 30); } },
+  { t0: 28.76, p: 'bed', name: '"You just hear it." TOP-DOWN on Jake in bed, eyes wide open in the dark', run(t, u) {
+      lie(jakePJ, BR.bedX, 0.72, BR.bedZ0 + 2.25, [0, -1]); jakePJ.applyPose(stand); jakePJ.setFace('terrified_tear'); BR.setClock('11:59');
+      camAt(V(BR.bedX + lerp(1.3, 1.1, u), lerp(2.1, 1.9, u), BR.bedZ0 + 1.7), V(BR.bedX, 0.8, BR.bedZ0 + 0.65), 44); BR.lampL.intensity = 3; BR.shadeM.emissiveIntensity = 0.6; BR.moonL.intensity = 2.6; hemi.intensity = 0.6; CL.aim([BR.bedX, 0.85, BR.bedZ0 + 0.55], { keyFrom: [0.8, 1.6, 1.4], keyI: 10, keyCol: 0xc8d6ff, rimFrom: [-0.6, 1.2, -0.6], rimI: 8, rimCol: 0xffc080 }); } },
+  { t0: 29.52, p: 'street-night', name: '"Bells." EXTREME CLOSE: brass bells swaying on the soot body in the dark', run(t, u) {
+      const x = -40, z = SZ - 1; taker.root.visible = true; upright(taker); taker.place(x, z, PI / 2); taker.applyPose(sway(t * 2.2, 1.4));
+      taker.root.updateMatrixWorld(true); const c = new THREE.Vector3(0, 0, 0).applyMatrix4(taker.p.Torso.matrixWorld);
+      camAt(V(x + lerp(1.25, 0.95, u), c.y + 0.05, z + 0.15), c, 40); CL.aim([c.x, c.y, c.z], { keyFrom: [1.2, 0.6, 0.6], keyI: 14, keyCol: 0xffd6a8, rimFrom: [-1, 1.2, -1.2], rimI: 30 }); } },
+  { t0: 30.46, p: 'street-night', name: '"Slow, heavy bells." GROUND LEVEL: long soot feet step through the snow toward us', run(t, u) {
+      const z = SZ - 0.5, x = lerp(-44, -41.2, u); taker.root.visible = true; upright(taker); taker.place(x, z, PI / 2); taker.applyPose(CLIPS.walk(t, { speed: 0.9 }));
+      camAt(V(-38.6, 0.16, z + 0.5), V(x, 0.55, z), 50); CL.aim([x, 0.5, z], { keyFrom: [1.5, 1.2, 1.2], keyI: 22, rimFrom: [-2, 1.5, -1], rimI: 30 }); sunAt(-40, z, 30); } },
+  { t0: 32.40, p: 'street-night', name: '"Getting closer, house by house." STREET WIDE: windows and porch lights go dark one house at a time, coming towards us', run(t, u) {
+      streetLights(u, -62, 4); camAt(V(lerp(10, 9, u), 2.3, SZ + 2.4), V(-20, 1.6, SZ - 7), 44); sunAt(-6, SZ - 4, 30); } },
+];
+SHOTS.forEach((s, i) => s.t1 = i + 1 < SHOTS.length ? SHOTS[i + 1].t0 : UPTO);
+// per frame: reset everything, then run the shot that owns time t
+function reset() {
+  ALL.forEach(c => { c.root.visible = false; upright(c); c.root.position.y = 0; }); lightsOff(); faceKey.intensity = 0;
+  [GOLD, SOOT, SPRAY, INSNOW].forEach(p => p.visible = false); boxGlow.intensity = 0; glowLid.visible = false; giftA.visible = giftC.visible = paper.visible = false;
+  fireL.scale.setScalar(1); fireR.scale.setScalar(1); BR.tbox.visible = false; DS.moon.position.set(-40, 30, SZ - 70); DS.moon.scale.setScalar(1); }
+let curPlace = null;
+function update(t) {
+  const s = SHOTS.find(s => t >= s.t0 && t < s.t1) || SHOTS[SHOTS.length - 1]; reset(); place(s.p);
+  s.run(t, clamp01((t - s.t0) / (s.t1 - s.t0))); tick(t); SNOWIN.update(t); SNOWST.update(t);
+  if (q.get('probe')) { const rc = new THREE.Raycaster(); scene.updateMatrixWorld(true); for (const [px, py] of [[0, 0], [-0.6, 0.4], [0.6, 0.4], [0, -0.6]]) { rc.setFromCamera(new THREE.Vector2(px, py), camera);
+    const h = rc.intersectObjects(scene.children, true).find(h => { for (let o = h.object; o; o = o.parent) if (!o.visible) return false; return !h.object.isPoints; });
+    let chain = ''; if (h) for (let o = h.object; o && o !== scene; o = o.parent) chain += (o.name || o.type) + '<';
+    console.log('PROBE', t.toFixed(2), px, py, camera.position.toArray().map(v => v.toFixed(2)).join(','), h ? h.distance.toFixed(2) + ' ' + chain + ' ' + h.point.toArray().map(v => v.toFixed(1)).join(',') : 'none'); } } }
+window.SHOTS = SHOTS.map(s => [s.t0, s.t1, s.name]);
+mountCinematic({ duration: UPTO, composer, update });
+</script>
+</body>
+</html>

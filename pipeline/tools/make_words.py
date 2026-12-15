@@ -1,6 +1,7 @@
 """Turn word timings ([start, end, word] JSON from faster-whisper) into a popCaptions WORDS file.
 
-Usage: python tools/make_words.py web/short02_words_raw.json web/short02_words.js
+Usage: python tools/make_words.py web/short02_words_raw.json web/short02_words.js [colors.json]
+colors.json (optional, per Short): {"yellow": [...], "red": [...]} replaces the default word sets.
 Yellow = story keywords, red = scary words. A word holds on screen until the next word, or
 0.35 s after it ends when the next word is more than 0.45 s away.
 """
@@ -11,7 +12,10 @@ YELLOW = set("ICE CREAM TRUCK MIDNIGHT SONG BUY COIN COINS FREE SAMPLE FREEZER M
 RED = set("FLAVORS FLAVOR DISAPPEARED MOVING ARM PULLED SLAMMED GONE NOBODY HUNGRY STOP GRAY GREY DARK "
           "SLOW WIDE NEVER BAREFOOT".split())
 
-def main(src, dst):
+def main(src, dst, colors=None):
+    global YELLOW, RED
+    if colors:
+        c = json.load(open(colors)); YELLOW, RED = set(c["yellow"]), set(c["red"])
     w = json.load(open(src))
     merged = []
     for a, b, s in w:                      # "11" + ".59," -> "11:59"
@@ -32,4 +36,4 @@ def main(src, dst):
     print(len(out), "words ->", dst)
 
 if __name__ == "__main__":
-    main(*sys.argv[1:3])
+    main(*sys.argv[1:4])

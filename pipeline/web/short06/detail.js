@@ -18,37 +18,37 @@ export function wallpaperTex() {
     noiseFill(c, w, h, 14); });
   t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(5, 2.2); return t;
 }
-function knitTex(col = '#a8322a', col2 = '#efe6d2') {
+export function knitTex(col = '#a8322a', col2 = '#efe6d2') {
   const t = canvasTex(256, 256, (c, w, h) => { c.fillStyle = col; c.fillRect(0, 0, w, h);
     for (let y = 0; y < h; y += 8) for (let x = 0; x < w; x += 8) { c.fillStyle = 'rgba(0,0,0,0.18)'; c.beginPath(); c.moveTo(x, y); c.lineTo(x + 4, y + 8); c.lineTo(x + 8, y); c.stroke(); }
     c.fillStyle = col2; for (const y of [60, 180]) { c.fillRect(0, y, w, 14); for (let x = 0; x < w; x += 24) { c.fillRect(x, y - 12, 10, 10); c.fillRect(x + 12, y + 16, 10, 10); } }
     noiseFill(c, w, h, 18); });
   t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
 }
-function fabricMat(hex, rough = 0.95) { const t = canvasTex(128, 128, (c, w, h) => { c.fillStyle = '#' + hex.toString(16).padStart(6, '0'); c.fillRect(0, 0, w, h);
+export function fabricMat(hex, rough = 0.95) { const t = canvasTex(128, 128, (c, w, h) => { c.fillStyle = '#' + hex.toString(16).padStart(6, '0'); c.fillRect(0, 0, w, h);
   for (let i = 0; i < h; i += 2) { c.fillStyle = `rgba(0,0,0,${0.04 + Math.random() * 0.05})`; c.fillRect(0, i, w, 1); } for (let i = 0; i < w; i += 3) { c.fillStyle = 'rgba(255,255,255,0.04)'; c.fillRect(i, 0, 1, h); } noiseFill(c, w, h, 16); });
   t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 3); return new THREE.MeshStandardMaterial({ map: t, roughness: rough }); }
-function photoTex(seedN) { return canvasTex(160, 200, (c, w, h) => { const sky = ['#9fc1e0', '#e8b48a', '#b8d0a0', '#c9c2e0'][seedN % 4]; c.fillStyle = sky; c.fillRect(0, 0, w, h);
+export function photoTex(seedN) { return canvasTex(160, 200, (c, w, h) => { const sky = ['#9fc1e0', '#e8b48a', '#b8d0a0', '#c9c2e0'][seedN % 4]; c.fillStyle = sky; c.fillRect(0, 0, w, h);
   c.fillStyle = ['#4a6a3a', '#6a5040', '#3a5a6a'][seedN % 3]; c.fillRect(0, h * 0.62, w, h); for (let k = 0; k < 2 + (seedN % 3); k++) { const x = 30 + k * 45; c.fillStyle = '#f0d8b0'; c.fillRect(x, 70, 30, 30);
     c.fillStyle = ['#c0262b', '#2f5d9e', '#2a6a3a', '#e8c050'][(k + seedN) % 4]; c.fillRect(x - 6, 100, 42, 50); } noiseFill(c, w, h, 20); }); }
-function frostTex() { return canvasTex(512, 512, (c, w, h) => { c.clearRect(0, 0, w, h); const gr = c.createRadialGradient(w / 2, h / 2, w * 0.25, w / 2, h / 2, w * 0.72);
+export function frostTex() { return canvasTex(512, 512, (c, w, h) => { c.clearRect(0, 0, w, h); const gr = c.createRadialGradient(w / 2, h / 2, w * 0.25, w / 2, h / 2, w * 0.72);
   gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(1, 'rgba(235,245,255,0.85)'); c.fillStyle = gr; c.fillRect(0, 0, w, h);
   c.strokeStyle = 'rgba(255,255,255,0.5)'; for (let i = 0; i < 140; i++) { const a = Math.random() * Math.PI * 2, r0 = w * (0.36 + Math.random() * 0.2); let x = w / 2 + Math.cos(a) * r0 * 1.1, y = h / 2 + Math.sin(a) * r0 * 1.1;
     c.beginPath(); c.moveTo(x, y); for (let s = 0; s < 5; s++) { x -= Math.cos(a) * 9 + (Math.random() - 0.5) * 10; y -= Math.sin(a) * 9 + (Math.random() - 0.5) * 10; c.lineTo(x, y); } c.stroke(); } }); }
 
 // ---------- small props ----------
-function mug(g, x, y, z, col = 0xb3202a) { const m = std(col, 0.35); mesh(g, new THREE.CylinderGeometry(0.045, 0.04, 0.1, 18), m, [x, y + 0.05, z]);
+export function mug(g, x, y, z, col = 0xb3202a) { const m = std(col, 0.35); mesh(g, new THREE.CylinderGeometry(0.045, 0.04, 0.1, 18), m, [x, y + 0.05, z]);
   mesh(g, new THREE.TorusGeometry(0.03, 0.009, 8, 14, Math.PI), m, [x + 0.05, y + 0.05, z], { rot: [0, 0, -Math.PI / 2] });
   mesh(g, new THREE.CylinderGeometry(0.04, 0.04, 0.005, 16), std(0x5a3418, 0.2), [x, y + 0.092, z]); }
-function candle(g, x, y, z, h = 0.18, col = 0xf1ead8) { mesh(g, new THREE.CylinderGeometry(0.03, 0.03, h, 14), std(col, 0.55), [x, y + h / 2, z]);
+export function candle(g, x, y, z, h = 0.18, col = 0xf1ead8) { mesh(g, new THREE.CylinderGeometry(0.03, 0.03, h, 14), std(col, 0.55), [x, y + h / 2, z]);
   const f = mesh(g, new THREE.SphereGeometry(0.014, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffc060 }), [x, y + h + 0.02, z], { scl: [1, 1.9, 1], cast: false }); return f; }
-function books(g, x0, y, z, len, { depth = 0.22, rotY = 0 } = {}) { const cols = [0x7a1d22, 0x1f3a5a, 0x2a5c34, 0xb08a40, 0x5a3a6a, 0xd8cfb8, 0x3a2a20, 0x8a4a2a];
+export function books(g, x0, y, z, len, { depth = 0.22, rotY = 0 } = {}) { const cols = [0x7a1d22, 0x1f3a5a, 0x2a5c34, 0xb08a40, 0x5a3a6a, 0xd8cfb8, 0x3a2a20, 0x8a4a2a];
   const grp = new THREE.Group(); grp.position.set(x0, y, z); grp.rotation.y = rotY; g.add(grp); let x = 0;
   while (x < len) { const bw = 0.03 + rnd() * 0.04, bh = 0.2 + rnd() * 0.12; const lean = rnd() < 0.08 ? 0.25 : 0;
     const b = box(grp, [bw, bh, depth * (0.8 + rnd() * 0.2)], [x + bw / 2, bh / 2, 0], std(pick(cols), 0.75), { rot: [0, 0, lean] });
     if (rnd() < 0.5) box(grp, [bw + 0.002, 0.012, depth * 0.82], [x + bw / 2, bh * 0.82, 0], std(0xd8b860, 0.4, { metalness: 0.4 }));
     x += bw + 0.004; } return grp; }
-function plant(g, x, y, z, s = 1, { pot = 0x9a5a3a, leaf = 0x2f5a2a } = {}) { mesh(g, new THREE.CylinderGeometry(0.12 * s, 0.09 * s, 0.2 * s, 16), std(pot, 0.8), [x, y + 0.1 * s, z]);
+export function plant(g, x, y, z, s = 1, { pot = 0x9a5a3a, leaf = 0x2f5a2a } = {}) { mesh(g, new THREE.CylinderGeometry(0.12 * s, 0.09 * s, 0.2 * s, 16), std(pot, 0.8), [x, y + 0.1 * s, z]);
   mesh(g, new THREE.CylinderGeometry(0.11 * s, 0.11 * s, 0.01, 16), std(0x2a1a10, 1), [x, y + 0.2 * s, z]);
   const lm = std(leaf, 0.7, { side: THREE.DoubleSide }); for (let i = 0; i < 22; i++) { const a = rnd() * Math.PI * 2, r = 0.05 + rnd() * 0.18;
     const l = mesh(g, new THREE.SphereGeometry(0.06 * s, 8, 6), lm, [x + Math.cos(a) * r * s, y + (0.25 + rnd() * 0.35) * s, z + Math.sin(a) * r * s], { scl: [1.6, 0.25, 0.7], rot: [rnd() - 0.5, a, rnd() - 0.5] }); } }
@@ -62,7 +62,7 @@ function garlandAlong(g, a, b, { sag = 0.18, n = 40, lights = true, berries = tr
     if (berries && i % 3 === 0) mesh(g, new THREE.SphereGeometry(0.018, 6, 4), std(0xb3121c, 0.4), [p.x, p.y - 0.05, p.z + 0.05], { cast: false });
     if (lights && i % 2 === 1) out.push(mesh(g, new THREE.SphereGeometry(0.02, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffd08a }), [p.x, p.y - 0.06, p.z + 0.04], { scl: [1, 1.3, 1], cast: false })); }
   return out; }
-function frame(g, x, y, z, w, h, map, { rotY = 0, col = 0x3a2418 } = {}) { const f = new THREE.Group(); f.position.set(x, y, z); f.rotation.y = rotY; g.add(f);
+export function frame(g, x, y, z, w, h, map, { rotY = 0, col = 0x3a2418 } = {}) { const f = new THREE.Group(); f.position.set(x, y, z); f.rotation.y = rotY; g.add(f);
   box(f, [w + 0.06, h + 0.06, 0.03], [0, 0, 0], std(col, 0.5)); const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map, roughness: 0.6 })); p.position.z = 0.017; f.add(p); return f; }
 
 // ---------- the living room dressing ----------
