@@ -31,6 +31,9 @@ def cap2(h, top=0.0, puff=1.0, low=0.13):
         h.ball((sx * 0.19, -0.185, 0.395), 0.055)
         h.ball((sx * 0.19, 0.19, 0.39), 0.055)
     h.ell((0, 0.13, (0.33 + low) / 2), 0.13, (1.65, 0.75, (0.33 - low) / 0.26 + 0.3))
+    # hug layer (Harish 10:33 UTC: hair looked like it was flying off the head side at 10/11): a rounded box just
+    # outside the head block, so side curls/locks always sit ON the head, never with sky showing between
+    h.cube((0, 0.0, 0.335), (0.2, 0.19, 0.085), 0.03)
     for x in (-0.16, -0.08, 0.0, 0.08, 0.16):                       # fat soft back locks with blunt rounded ends
         h.clump([(x * 0.7, 0.18, 0.43), (x, 0.252, 0.31), (x * 1.02, 0.24, low + 0.025)], 0.058, 0.042)
 

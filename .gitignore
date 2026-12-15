@@ -3,3 +3,4 @@ node_modules/
 pipeline/out/
 __pycache__/
 *.pyc
+pipeline/assets/ph/
