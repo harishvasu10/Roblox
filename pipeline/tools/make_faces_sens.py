@@ -17,9 +17,9 @@ s = g.s
 
 class SensCell(g.Cell):
     def eyes(self, look=(0, 0), pupil=30, rx=None, ry=None, gap=None, y=None, lids=None, both_look=None):
-        rx = (rx if rx is not None else g.R) * 0.78; ry = ry if ry is not None else g.R
+        rx = (rx if rx is not None else g.R) * 0.96; ry = (ry if ry is not None else g.R) * 0.92   # cast v3: ROUND eyes like theirs
         gap = gap if gap is not None else g.GAP; y = y if y is not None else g.EY
-        pupil = pupil * 0.52 if pupil else 0
+        pupil = pupil * 0.42 if pupil else 0               # small dot pupils
         for sx in (-1, 1):
             cx = 256 + sx * gap
             self.d.ellipse(self.box(cx - rx, y - ry, cx + rx, y + ry), fill=WHITE, outline=INK, width=s(g.OUTL))

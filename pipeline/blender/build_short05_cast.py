@@ -22,6 +22,7 @@ import build_short04_cast as c4     # noqa: E402
 import s4_layers                    # noqa: E402
 import s4_zgear                     # noqa: E402
 import s5_hair                      # noqa: E402,F401  registers the new UGC hair styles
+import s5_sens                      # noqa: E402  SensBlox tall head, high hairline, soft body (cast v3)
 
 P, BOOTS, S = c3.P, c3.BOOTS, bc.S
 HH = S
@@ -45,6 +46,8 @@ LOOKS = {
 }
 for _n, _st in HAIR.items():
     LOOKS[_n] = dict(LOOKS[_n], **NEW_HAIR, ugc_hair=_st)
+for _n, _sk in s5_sens.PALE.items():          # cast v3: pale near-white skin like SensBlox characters
+    LOOKS[_n] = dict(LOOKS[_n], skin=_sk)
 
 
 def bobbles(name, spec, root, coll):
@@ -85,6 +88,7 @@ def build(name, spec, coll):
         s4_zgear.rips(name, spec, root, coll, seed=spec["rips"])
         s4_zgear.rags(name, spec, root, coll, seed=7)
         frost(name, root, coll)
+    s5_sens.sensify(name, root)
     return root
 
 
