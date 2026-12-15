@@ -16,7 +16,7 @@ import s3_ugchair as U
 
 U.GROOVES = True          # strand grooves on (Short #5 hair needs the definition)
 _g = U._grooves
-U._grooves = lambda me, axes: _g(me, axes, depth=0.0065, width=0.009, lanes=3)
+U._grooves = lambda me, axes: _g(me, axes, depth=0.008, width=0.010, lanes=3)
 
 style = U.style
 
@@ -31,7 +31,8 @@ def cap2(h, top=0.0, puff=1.0, low=0.13):
         h.ball((sx * 0.19, -0.185, 0.395), 0.055)
         h.ball((sx * 0.19, 0.19, 0.39), 0.055)
     h.ell((0, 0.13, (0.33 + low) / 2), 0.13, (1.65, 0.75, (0.33 - low) / 0.26 + 0.3))
-    back_grooves(h, low)
+    for x in (-0.16, -0.08, 0.0, 0.08, 0.16):                       # fat soft back locks with blunt rounded ends
+        h.clump([(x * 0.7, 0.18, 0.43), (x, 0.252, 0.31), (x * 1.02, 0.24, low + 0.025)], 0.058, 0.042)
 
 
 def back_grooves(h, low, y=0.235, xs=(-0.18, -0.12, -0.06, 0.0, 0.06, 0.12, 0.18)):
@@ -79,10 +80,11 @@ def mom_long(h):
     for i in range(5):                                              # side-swept fringe, parted on her right
         x0 = 0.09 - 0.045 * i
         h.clump([(x0 + 0.05, -0.05, 0.46), (x0 - 0.06, -0.235, 0.44), (x0 - 0.10, -0.262, 0.345 + 0.01 * i)], 0.06, 0.016)
-    h.cube((0, 0.15, 0.17), (0.17, 0.05, 0.17), 0.075)              # solid back sheet to the shoulders
-    back_grooves(h, -0.02, y=0.27, xs=(-0.2, -0.15, -0.1, -0.05, 0.0, 0.05, 0.1, 0.15, 0.2))
+    h.ell((0, 0.15, 0.21), 0.2, (1.25, 0.6, 1.15))                 # rounded back mass to the shoulders
+    for x in (-0.15, -0.05, 0.05, 0.15):                            # soft vertical locks on the back
+        h.clump([(x * 0.7, 0.2, 0.42), (x, 0.27, 0.24), (x * 1.05, 0.25, 0.03)], 0.06, 0.035)
     for s in (-1, 1):
-        h.cube((s * 0.235, 0.03, 0.20), (0.015, 0.14, 0.15), 0.05)   # solid side curtains over the ears
+        h.ell((s * 0.235, 0.04, 0.22), 0.07, (0.7, 2.0, 2.4))          # rounded side curtains over the ears
         h.clump([(s * 0.20, -0.16, 0.38), (s * 0.255, -0.20, 0.22), (s * 0.26, -0.17, 0.06)], 0.055, 0.03)  # front lock
         for k in range(4):                                          # soft rounded ends that flick out
             y = -0.10 + 0.09 * k

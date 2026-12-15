@@ -23,7 +23,7 @@ const scene = new THREE.Scene(); scene.background = new THREE.Color(0x8fa9c4);
 scene.add(new THREE.HemisphereLight(0xdfeaff, 0x6a6258, 1.25));
 const key = new THREE.DirectionalLight(0xfff1dc, 2.6); key.position.set(-2.5, 4, 3); scene.add(key);
 const rim = new THREE.DirectionalLight(0xdfe8ff, 1.6); rim.position.set(2, 3, -3); scene.add(rim);
-await useSensFaces();
+await useSensFaces({ zoom: 1.35 });
 const cache = {};
 for (const [n] of cells) if (!cache[n]) { const c = await loadCharacter(scene, n); matteDetail(c.root, { shade: 0.82 }); c.root.visible = false; cache[n] = c; }
 const cam = new THREE.PerspectiveCamera(22, CW / CH, 0.05, 50);
@@ -34,7 +34,6 @@ function draw() {
     Object.values(cache).forEach(c => c.root.visible = false);
     const c = cache[n]; c.root.visible = true; c.place(0, 0, yaw);
     const pose = CLIPS.idle(0.3); pose.Head = HEAD_ACT[face] || [0, 0, 0];
-    if (face === 'sob' || face === 'hurt') pose.RightArm = [-2.2, 0, 0.75];
     c.applyPose(pose); c.setFace(face); c.root.updateMatrixWorld(true);
     const hb = new THREE.Box3().setFromObject(c.p.Head), hc = hb.getCenter(new THREE.Vector3()), hh = hb.max.y - hb.min.y;
     const span = part === 'hair' ? hh * 1.9 : hh * 1.75;
