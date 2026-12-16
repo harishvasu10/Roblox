@@ -1,5 +1,5 @@
-# Music mixer (Short #5). Superseded by capmix.py: plain sidechain here ducked too hard (Harish: "can't hear anything").
 #!/bin/bash
+# Music mixer (Short #5). Superseded by capmix.py: plain sidechain here ducked too hard (Harish: "can't hear anything").
 # addmusic.sh MUSIC OUTNAME [UNDER_DB]  -> music very low under voice+SFX mix, ducked further while he speaks
 M=$1; O=$2; U=${3:-22}; cd /tmp/cm
 ffmpeg -v error -y -i "$M" -ac 2 -ar 48000 -t 141.1 -af "afade=t=out:st=140.6:d=0.5" m_raw.wav
