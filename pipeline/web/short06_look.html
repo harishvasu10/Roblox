@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Short 06 - look test</title>
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+<script type="importmap">
+{ "imports": { "three": "../node_modules/three/build/three.module.js", "three/addons/": "../node_modules/three/examples/jsm/" } }
+</script>
+</head>
+<body>
+<script type="module">
+// Short #6 "The Gift Taker" look test (photoreal surroundings, SensBlox style), one still per frame:
+// 0 Christmas morning: Jake's empty box, Sam's fire, everyone laughing | 1 Christmas night on our street: Tommy runs,
+// the Gift Taker under a streetlamp, snow | 2 Sam's living room at midnight: the Gift Taker climbs out of the fireplace
+// 3 the drone wide of the street at night (every house lit, boxes by the trees)
+import * as THREE from 'three';
+import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
+import { W, H, loadCharacter, useSensFaces, CLIPS } from './lib/roblox.js';
+import { plasticize, cinematicComposer, mountCinematic } from './lib/look.js';
+import { buildLivingRoom, snowfall, gift, std } from './short06/sets.js';
+import { dressLivingRoom, dressStreet, charLights } from './short06/detail.js';
+import { pbr } from './lib/look.js';
+import { buildSnowStreet, SZ } from './short03/sets.js';
+import { matteDetail } from './short04/texture.js';
+
+globalThis.TEXRES = '2k';
+const PI = Math.PI, q = new URLSearchParams(location.search), scale = parseFloat(q.get('scale') || '1');
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W * scale, H * scale); renderer.setPixelRatio(1);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene(); const camera = new THREE.PerspectiveCamera(40, W / H, 0.05, 900);
+await useSensFaces({ zoom: 1.65 });
+const pmrem = new THREE.PMREMGenerator(renderer), SKY = {};
+for (const [k, f] of [['day', 'kloofendal_overcast_puresky_4k.hdr'], ['night', 'moonless_golf_1k.hdr']]) {
+  const hdr = await new RGBELoader().loadAsync(new URL('../assets/hdri/' + f, location.href).href); hdr.mapping = THREE.EquirectangularReflectionMapping;
+  SKY[k] = { bg: hdr, env: pmrem.fromEquirectangular(hdr).texture }; }
+const sun = new THREE.DirectionalLight(0xffffff, 2); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096);
+Object.assign(sun.shadow.camera, { left: -12, right: 12, top: 12, bottom: -12, near: 1, far: 120 }); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03; scene.add(sun, sun.target);
+const hemi = new THREE.HemisphereLight(0xbfd2f0, 0x5a4a3a, 0); scene.add(hemi);
+const faceKey = new THREE.PointLight(0xfff0e0, 0, 6, 1.5); scene.add(faceKey);       // soft key on the faces (per shot)
+function mood(k, { env = 1, bg = 1, exposure = 1, rot = 0, fog = null } = {}) {
+  scene.background = SKY[k].bg; scene.environment = SKY[k].env; scene.environmentIntensity = env; scene.backgroundIntensity = bg;
+  scene.backgroundRotation.y = rot; scene.environmentRotation.y = rot; renderer.toneMappingExposure = exposure; scene.fog = fog; }
+
+// ---------- world ----------
+const R = await buildLivingRoom(scene);
+const ST = await buildSnowStreet(scene); ST.sign.visible = false;
+const DR = dressLivingRoom(R);
+{ // Short #5's photoreal snow + snowy asphalt on the Short #3 street
+  const snowG = await pbr('snow_02', { repeat: [60, 40], color: 0xf4f7fb, normalScale: 0.8 }), snowS = await pbr('snow_02', { repeat: [2, 2], color: 0xf6f9fc, normalScale: 0.7 });
+  const road = await pbr('asphalt_snow', { repeat: [40, 1.3], normalScale: 0.9 });
+  ST.group.traverse(o => { if (!o.isMesh) return; if (o.material === ST.snowM) o.material = o.geometry.type === 'PlaneGeometry' ? snowG : snowS;
+    else if (o.material.color && o.material.color.getHex() === 0x5d636e && o.geometry.parameters && o.geometry.parameters.width === 220) o.material = road; });
+  ST.snowM = snowS; }
+const DS = dressStreet(ST, scene, SZ);
+const CL = charLights(scene);
+ST.hemi.intensity = 0; ST.sun.intensity = 0; ST.moonBall.visible = false;
+const SNOWIN = snowfall(scene, { count: 2600, box: [4.2, 22, 0, 9, -10, 10], size: 0.05 }); SNOWIN.update(0.3);
+const SNOWST = snowfall(scene, { count: 9000, box: [-14, 14, 0, 10, SZ - 6, SZ + 16], size: 0.045 }); SNOWST.update(0.7);
+// open gift boxes by the street's trees (outside each front door, the rule) + Jake's open box in the room
+const streetBoxes = []; for (let i = -5; i <= 5; i++) { if (i === 1) continue; const b = gift(scene, i * 12 + 1.6, SZ - 12 + 3 + 1.1, { open: true, color: [0xc0262b, 0x2a6a3a, 0x2f5d9e][(i + 6) % 3] }); streetBoxes.push(b); }
+
+// ---------- cast ----------
+const load = async (n) => { const c = await loadCharacter(scene, n); plasticize(c.root); matteDetail(c.root, { shade: 0.82, plainSkin: true }); c.root.visible = false; return c; };
+const jake = await load('s6_jake'), jakePJ = await load('s6_jake_pj'), sam = await load('s6_sam'), samPJ = await load('s6_sam_pj'), tommy = await load('s6_tommy');
+const kidA = await load('s6_kid_a'), kidB = await load('s6_kid_b');
+const taker = await loadCharacter(scene, 's6_taker'); taker.root.visible = false;
+taker.root.traverse(o => { if (o.isMesh && /Mask/.test(o.name) && o.material) { o.material.roughness = 0.9; o.material.emissive = new THREE.Color(0xffffff); o.material.emissiveMap = o.material.map; o.material.emissiveIntensity = 0.06; } });
+const ALL = [jake, jakePJ, sam, samPJ, tommy, kidA, kidB, taker];
+const show = (c, x, z, hd, pose, face) => { c.root.visible = true; c.place(x, z, hd); c.applyPose(pose); if (face) c.setFace(face); return c; };
+// hand-held props
+const boxProp = gift(scene, 0, 0, { open: true, w: 0.36, h: 0.26, d: 0.36 }); boxProp.visible = false;
+function handFlames() { const g = new THREE.Group();
+  for (let i = 0; i < 26; i++) { const m = new THREE.Mesh(new THREE.ConeGeometry(0.03 + Math.random() * 0.035, 0.12 + Math.random() * 0.2, 8),
+    new THREE.MeshBasicMaterial({ color: [0xff6a1a, 0xff9a2a, 0xffd25a][i % 3], transparent: true, opacity: 0.88, depthWrite: false })); m.position.set((Math.random() - 0.5) * 0.12, 0.08 + Math.random() * 0.08, (Math.random() - 0.5) * 0.12); g.add(m); }
+  const l = new THREE.PointLight(0xff8a30, 0, 3.5, 1.6); l.position.y = 0.12; g.add(l); g.userData.light = l; return g; }
+const fireL = handFlames(), fireR = handFlames(); scene.add(fireL, fireR); fireL.visible = fireR.visible = false;
+function handPos(c, side) { const arm = c.p[side + 'Arm']; const v = new THREE.Vector3(0, -0.62 * c.root.scale.y, 0.02); arm.updateMatrixWorld(true); return arm.localToWorld(v); }
+
+const holdBox = { Torso: [0, 0, 0], Head: [0.12, 0, 0], LeftArm: [-1.05, 0, 0.12], RightArm: [-1.05, 0, -0.12] };
+const holdLow = { Torso: [-0.05, 0, 0], Head: [-0.05, 0, 0], LeftArm: [-0.95, 0, 0.12], RightArm: [-0.95, 0, -0.12], LeftLeg: [0.2, 0, 0], RightLeg: [-0.15, 0, 0] };
+const holdUp = { Torso: [-0.05, 0, 0], Head: [-0.15, 0, 0], LeftArm: [-1.75, 0, 0.1], RightArm: [-1.75, 0, -0.1], LeftLeg: [0.25, 0, 0], RightLeg: [-0.2, 0, 0] };
+const fireHands = { Torso: [0, 0, 0], Head: [0.05, 0, 0], LeftArm: [-1.25, 0, 0.3], RightArm: [-1.25, 0, -0.3] };
+const laughPose = { Torso: [-0.12, 0, 0.05], Head: [-0.3, 0.1, 0.05], LeftArm: [-0.4, 0, 0.5], RightArm: [-1.8, 0, -0.3], LeftLeg: [0, 0, 0.05], RightLeg: [0, 0, -0.05] };
+const pointLaugh = { Torso: [0.12, 0, 0], Head: [-0.15, 0, 0], LeftArm: [-0.5, 0, 0.1], RightArm: [-1.55, 0, -0.15] };
+const climbOut = { Torso: [1.05, 0, 0], Head: [-0.95, 0, 0], LeftArm: [-0.9, 0, 0.55], RightArm: [-0.5, 0, -0.45], LeftLeg: [-1.2, 0, 0.05], RightLeg: [-0.1, 0, -0.05], bob: -0.55 };
+const scaredBack = { Torso: [-0.15, 0, 0], Head: [0.1, 0, 0], LeftArm: [-1.3, 0, -0.5], RightArm: [-1.3, 0, 0.5], LeftLeg: [0.35, 0, 0], RightLeg: [-0.15, 0, 0] };
+const stand = { Torso: [0.15, 0, 0], Head: [-0.3, 0.35, 0.2], LeftArm: [-0.05, 0, 0.08], RightArm: [-0.05, 0, -0.08] };
+
+const { composer, focus, tick } = cinematicComposer(renderer, scene, camera, scale, { ao: true, dof: true, bloom: 0, aperture: 0.0016, maxblur: 0.008,
+  grade: { contrast: 1.07, saturation: 1.04, vignette: 1.05, grain: 0.022 } });
+
+function lightsOff() { R.fireL.intensity = 0; R.lampL.intensity = 0; R.shadeM.emissiveIntensity = 0; R.tree.glow.forEach(l => l.intensity = 0); faceKey.intensity = 0; hemi.intensity = 0; CL.off(); DS.moon.visible = false; DR.sconces.forEach(l => l.intensity = 0);
+  fireL.visible = fireR.visible = false; fireL.userData.light.intensity = fireR.userData.light.intensity = 0; boxProp.visible = false; ST.setLamps(0); }
+function frameShot(n) {
+  ALL.forEach(c => c.root.visible = false); lightsOff();
+  R.group.visible = n === 0 || n === 2; ST.group.visible = n === 1 || n === 3; SNOWIN.visible = n === 0 || n === 2; SNOWST.visible = n === 1 || n === 3;
+  streetBoxes.forEach(b => b.visible = n === 1 || n === 3); DR.coffee.position.set(-1.05, 0, 1.35);
+  if (n === 0) {   // Christmas morning: Jake holds his EMPTY box, Sam's hands on fire, Tommy + kids laughing
+    mood('day', { env: 0.55, bg: 1.2, exposure: 1.05, rot: 1.2 });
+    sun.color.set(0xfff1e0); sun.intensity = 2.4; sun.position.set(14, 7, -2); sun.target.position.set(0, 0, -0.5);
+    hemi.intensity = 0.35; R.tree.glow.forEach(l => l.intensity = 0.8); R.lampL.intensity = 2; R.shadeM.emissiveIntensity = 0.5; R.fireL.intensity = 4;
+    show(jake, 0.1, 0.6, 0.05, holdBox, 'gasp');
+    boxProp.visible = true; boxProp.position.copy(handPos(jake, 'Left').add(handPos(jake, 'Right')).multiplyScalar(0.5)); boxProp.position.y -= 0.15; boxProp.position.z += 0.08; boxProp.rotation.set(0.25, 0.05, 0);
+    show(sam, -1.15, -0.6, 0.5, fireHands, 'laugh');
+    for (const [f, s] of [[fireL, 'Left'], [fireR, 'Right']]) { f.visible = true; f.position.copy(handPos(sam, s)); f.userData.light.intensity = 1.6; }
+    show(tommy, 1.25, -0.4, -0.55, laughPose, 'laugh_wink');
+    show(kidA, 2.1, -1.0, -0.7, pointLaugh, 'laugh'); show(kidB, -2.2, -1.3, 0.8, laughPose, 'laugh');
+    faceKey.position.set(0.6, 2.3, 2.2); faceKey.intensity = 2.5; DR.sconces.forEach(l => l.intensity = 1.5);
+    CL.aim([0.1, 1.3, 0.6], { keyFrom: [1.6, 1.6, 3.0], rimFrom: [-1.2, 2.2, -2.4], keyI: 10, rimI: 14, rimCol: 0xffe2b8 });
+    camera.fov = 44; camera.position.set(0.2, 1.45, 7.4); camera.lookAt(0.2, 0.95, -0.8); focus(6.8);
+  }
+  if (n === 1) {   // Christmas night, our street: Tommy runs at the lens; the Gift Taker under the far streetlamp
+    mood('night', { env: 0.35, bg: 0.55, exposure: 1.15, rot: 0.4, fog: new THREE.FogExp2(0x1a2233, 0.014) }); scene.background = DS.sky;
+    ST.setLamps(1); hemi.color.set(0x8aa2d0); hemi.groundColor.set(0x2a2a35); hemi.intensity = 0.55;
+    sun.color.set(0x9fb6e8); sun.intensity = 0.55; sun.position.set(-20, 30, SZ + 25); sun.target.position.set(0, 0, SZ - 4);
+    show(tommy, -2.6, SZ + 0.6, PI / 2 - 0.25, CLIPS.run(0.35, { speed: 3.4 }), 'terrified_tear');
+    show(taker, -17.4, SZ - 2.4, 0.5, stand);
+    faceKey.position.set(0.5, 2.2, SZ + 1.8); faceKey.intensity = 3; faceKey.color.set(0xdfe8ff); DS.moon.visible = true;
+    CL.aim([-2.6, 1.3, SZ + 0.6], { keyFrom: [2.2, 1.8, 2.5], rimFrom: [-2.5, 2.8, -2.0], keyI: 14, rimI: 30, keyCol: 0xffd6a8, rimCol: 0xa8c4ff });
+    camera.fov = 38; camera.position.set(3.6, 1.05, SZ + 2.2); camera.lookAt(-10, 0.6, SZ - 1.6); focus(6.4);
+  }
+  if (n === 2) {   // midnight at Sam's: fire low, tree lights; the Gift Taker climbing out; Sam's hands burn; Jake lifts the box
+    mood('night', { env: 0.12, bg: 0.7, exposure: 1.25, rot: 0.4 });
+    sun.color.set(0x8fa8e0); sun.intensity = 0.9; sun.position.set(16, 9, 1); sun.target.position.set(0, 0, -0.5);
+    hemi.color.set(0x6a7fb0); hemi.groundColor.set(0x2a1e18); hemi.intensity = 0.22;
+    R.fireL.intensity = 9; R.tree.glow.forEach(l => l.intensity = 1.6);
+    show(taker, R.FX + 0.05, -2.15, 0.1, climbOut);
+    show(samPJ, 0.2, 0.55, -0.45, scaredBack, 'terrified_tear');
+    for (const [f, s] of [[fireL, 'Left'], [fireR, 'Right']]) { f.visible = true; f.position.copy(handPos(samPJ, s)); f.userData.light.intensity = 2.4; }
+    show(jakePJ, -1.5, 0.95, 0.55, holdLow, 'terrified_tear'); DR.coffee.position.set(-3.3, 0, 3.4);
+    boxProp.visible = true; boxProp.position.copy(handPos(jakePJ, 'Left').add(handPos(jakePJ, 'Right')).multiplyScalar(0.5)); boxProp.position.y += 0.02; boxProp.rotation.set(-0.6, 0.45, 0);
+    faceKey.position.set(-0.5, 2.0, 2.6); faceKey.intensity = 1.2; faceKey.color.set(0xbfd0ff); DR.sconces.forEach(l => l.intensity = 0.5);
+    CL.aim([-0.6, 1.3, -0.5], { keyFrom: [0.4, 0.6, 2.8], rimFrom: [2.5, 2.6, -1.5], keyI: 8, rimI: 16, keyCol: 0xffa060, rimCol: 0x9ab8ff });
+    hemi.intensity = 0.35;
+    camera.fov = 50; camera.position.set(0.0, 1.1, 7.0); camera.lookAt(-0.75, 0.95, -1.6); focus(6.4);
+  }
+  if (n === 3) {   // drone wide: the whole street at night, every house lit, open boxes by the doors, snow
+    mood('night', { env: 0.35, bg: 0.55, exposure: 1.15, rot: 0.4, fog: new THREE.FogExp2(0x1a2233, 0.010) }); scene.background = DS.sky;
+    ST.setLamps(1); hemi.color.set(0x8aa2d0); hemi.groundColor.set(0x2a2a35); hemi.intensity = 0.55;
+    sun.color.set(0x9fb6e8); sun.intensity = 0.55; sun.position.set(-20, 30, SZ + 25); sun.target.position.set(0, 0, SZ - 4);
+    DS.moon.visible = true; camera.fov = 50; camera.position.set(14, 17, SZ + 16); camera.lookAt(-2, 0, SZ - 8); focus(25);
+  }
+  camera.updateProjectionMatrix();
+}
+mountCinematic({ duration: 4 / 30, composer, update: (t) => { const f = Math.round(t * 30); tick(t); frameShot(f); } });
+</script>
+</body>
+</html>

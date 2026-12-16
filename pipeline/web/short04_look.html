@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Short 04 - look test</title>
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+<script type="importmap">
+{ "imports": { "three": "../node_modules/three/build/three.module.js", "three/addons/": "../node_modules/three/examples/jsm/" } }
+</script>
+</head>
+<body>
+<script type="module">
+// Short #4 look test: one frame per idea, so Harish can OK the cast + world before any animation.
+// frame 0 cast lineup | 1 hook (Jake big at the chalk line, morning) | 2 drone wide (circles + horde, dusk)
+// frame 3 3 AM: zombie Mom drawing at our line | 4 the run: family in the horde street (SensBlox "hero in horde")
+import * as THREE from 'three';
+import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
+import { W, H, loadCharacter, useSensFaces, CLIPS, blendPoses } from './lib/roblox.js';
+import { plasticize, cinematicComposer, mountCinematic } from './lib/look.js';
+import { buildTown, placeCrowd, chalkDrawing, OURS, CIRCLE_R } from './short04/town.js';
+import { rain } from './lib/fx.js';
+
+const PI = Math.PI;
+const q = new URLSearchParams(location.search);
+const scale = parseFloat(q.get('scale') || '1');
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W * scale, H * scale); renderer.setPixelRatio(1);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(50, W / H, 0.05, 900);
+await useSensFaces();
+
+// ---------- skies (one per mood) ----------
+const pmrem = new THREE.PMREMGenerator(renderer);
+const SKY = {};
+for (const [k, f] of [['morning', 'spruit_sunrise_1k.hdr'], ['dusk', 'kloppenheim_06_1k.hdr'], ['night', 'moonless_golf_1k.hdr'], ['storm', 'overcast_soil_puresky_1k.hdr']]) {
+  const hdr = await new RGBELoader().loadAsync(new URL('../assets/hdri/' + f, location.href).href); hdr.mapping = THREE.EquirectangularReflectionMapping;
+  SKY[k] = { bg: hdr, env: pmrem.fromEquirectangular(hdr).texture };
+}
+const sun = new THREE.DirectionalLight(0xffffff, 2); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096);
+Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30, near: 1, far: 200 }); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03;
+scene.add(sun, sun.target);
+const fill = new THREE.PointLight(0xcfd8ff, 0, 14, 1.4); scene.add(fill);   // soft face light that follows the camera (night)
+const porch = new THREE.PointLight(0xffb060, 0, 16, 1.5); scene.add(porch);
+function mood(k, { sunPos = [30, 40, 20], sunCol = 0xffffff, sunI = 2, env = 1, bg = 1, fog = 0x9aa4ad, fogD = 0.012, rot = 0, exposure = 1 } = {}) {
+  scene.background = SKY[k].bg; scene.environment = SKY[k].env; scene.environmentIntensity = env; scene.backgroundIntensity = bg;
+  scene.backgroundBlurriness = 0.0; scene.backgroundRotation.y = rot; scene.environmentRotation.y = rot;
+  sun.color.set(sunCol); sun.intensity = sunI; scene.fog = new THREE.FogExp2(fog, fogD); renderer.toneMappingExposure = exposure;
+  sun.userData.off = sunPos;
+}
+function aimSun(target) { sun.target.position.copy(target); sun.position.copy(target).add(new THREE.Vector3(...sun.userData.off)); sun.target.updateMatrixWorld(); }
+
+// ---------- world + cast ----------
+const T = await buildTown(scene);
+const load = async (n) => { const c = await loadCharacter(scene, n); plasticize(c.root); return c; };
+const jake = await load('s4_jake'), mia = await load('s4_mia'), dad = await load('s4_dad'), mom = await load('s4_mom'), momZ = await load('s4_mom_z');
+const zp = []; for (let i = 1; i <= 8; i++) zp.push(await load('s4_z' + i));
+const kid1 = await load('s4_kid1'), kid2 = await load('s4_kid2');
+
+// zombie face atlas (tools/make_faces_zombie.py): 0 droopy 1 droopy_left 2 snarl 3 blank 4 mom_soft 5 mom_down 6 mom_tear 7 droopy_right
+const ZT = await new THREE.TextureLoader().loadAsync(new URL('../assets/faces_zombie_sens.png', location.href).href);
+ZT.colorSpace = THREE.SRGBColorSpace; ZT.flipY = false;
+function zombieFaces(ch) { ch.faceMeshes.forEach(o => { const t = ZT.clone(); t.repeat.set(0.25, 0.5); o.userData.maps = [t, t]; o.material.map = t; }); ch._face = -1; ch.setFace(0); }
+[momZ, ...zp].forEach(zombieFaces);
+zp.forEach((z, i) => z.setFace([0, 1, 7, 2, 3, 0, 1, 7][i]));
+
+// poses
+const shamble = (t, ph = 0, tilt = 0) => { const s = Math.sin((t + ph) * 2.4), b = Math.sin((t + ph) * 1.3);
+  return { Torso: [0.14, 0.08 * s, 0.05 * b + tilt * 0.3], Head: [0.18, 0.15 * b, tilt], LeftArm: [-1.45 + 0.08 * s, 0, 0.12], RightArm: [-1.3 - 0.08 * s, 0, -0.1],
+    LeftLeg: [-0.3 * s, 0, 0.05], RightLeg: [0.3 * s, 0, -0.05], bob: 0.02 * Math.abs(s) }; };
+const reach = (t, ph = 0) => { const s = Math.sin((t + ph) * 3); return { Torso: [0.25, 0, 0], Head: [0.1, 0, 0], LeftArm: [-1.75 + 0.1 * s, 0, 0.2], RightArm: [-1.7 - 0.1 * s, 0, -0.2], bob: 0 }; };
+const drawPose = { Torso: [0.5, 0, 0], Head: [-0.15, 0, 0], LeftArm: [-0.6, 0, 0.25], RightArm: [-1.15, 0, -0.15], LeftLeg: [-PI / 2, 0, 0.12], RightLeg: [-PI / 2, 0, -0.12], bob: -0.62 };
+const holdChalk = { Torso: [0, 0, 0], Head: [-0.05, 0, 0], LeftArm: [0, 0, 0.06], RightArm: [-0.9, 0, -0.1], bob: 0 };
+
+// crowd: clones of the 8 zombie rigs (they share materials/faces with their proto)
+const crowdSpots = [];
+function crowd(spots) { const L = placeCrowd(zp, spots); L.forEach(c => scene.add(c.root)); return L; }
+let CROWD = [];
+function clearCrowd() { CROWD.forEach(c => scene.remove(c.root)); CROWD = []; }
+function poseCrowd(t, fn = shamble) { for (const c of CROWD) { const p = fn(t * c.sp, c.ph, c.tilt); for (const j of ['Torso', 'Head', 'LeftArm', 'RightArm', 'LeftLeg', 'RightLeg']) c.parts[j].rotation.set(...(p[j] || [0, 0, 0])); } }
+const hideAll = () => [jake, mia, dad, mom, momZ, kid1, kid2, ...zp].forEach(c => c.root.visible = false);
+const show = (c, x, z, hd, pose) => { c.root.visible = true; c.place(x, z, hd); c.applyPose(pose); };
+
+// red chalk drawings outside our line (morning after) + white lines
+const OC = T.circles.find(c => c.ours);
+const heart = chalkDrawing('heart', { size: 1.5 }); heart.position.set(OC.x + 1.2, 0.07, OC.z + CIRCLE_R + 1.3); scene.add(heart);
+
+const RAIN = rain(scene, { count: 9000, box: [10, 40, 0, 12, -7, 7], speed: 14, opacity: 0.35 }); RAIN.update(0.37);
+const { composer, focus, tick } = cinematicComposer(renderer, scene, camera, scale, { ao: true, dof: false, bloom: 0,
+  grade: { contrast: 1.06, saturation: 1.0, vignette: 1.0, grain: 0.02 } });
+
+function frameShot(n, t) {
+  hideAll(); clearCrowd(); fill.intensity = 0; porch.intensity = 0; T.grass.forEach(m => m.visible = n !== 0 && n < 5); RAIN.visible = n === 4;
+  const ox = OC.x, oz = OC.z, lineZ = oz + CIRCLE_R;          // front of our circle crosses the sidewalk at ~z = -1.6
+  if (n === 0 || n >= 5) {   // cast lineup (0 family, 5-6 zombies) on the road in front of our house
+    mood('morning', { sunPos: [-20, 22, 30], sunCol: 0xfff0dd, sunI: 2.4, env: 0.9, fog: 0xc9c2b4, fogD: 0.006, rot: 0.6 });
+    const row = [[jake, mia, dad, mom, momZ], [zp[0], zp[1], zp[2], zp[3]], [zp[4], zp[5], zp[6], zp[7]]][Math.round(t * 30) === 0 ? 0 : Math.round(t * 30) - 4];
+    row.forEach((c, i) => show(c, (i - (row.length - 1) / 2) * 1.25, 1.5, 0, c === momZ || zp.includes(c) ? shamble(0.4, i * 0.7) : CLIPS.idle(0.3)));
+    camera.fov = 30; camera.position.set(0, 1.4, 22); camera.lookAt(0, 0.95, 1.5);
+    aimSun(new THREE.Vector3(0, 0, 1.5));
+  }
+  if (n === 1) {   // hook: Jake big, holding chalk just inside our line; the street and zombies stopped at the line behind
+    mood('morning', { sunPos: [-25, 18, 28], sunCol: 0xffe2c0, sunI: 2.6, env: 0.85, fog: 0xc9c2b4, fogD: 0.01, rot: 0.6 });
+    show(jake, ox + 0.1, lineZ - 1.1, 0.12, holdChalk); jake.setFace('determined');
+    { const sp = [[ox - 0.95, lineZ + 0.5, PI + 0.12], [ox + 1.1, lineZ + 0.55, PI - 0.1], [ox - 1.9, lineZ + 1.5, PI + 0.3], [ox + 2.1, lineZ + 1.4, PI - 0.25],
+        [ox - 3.6, lineZ + 0.7, PI + 0.4], [ox + 3.9, lineZ + 1.4, PI - 0.4]]; let s = 3; const rr = () => (s = (s * 16807) % 2147483647) / 2147483647;
+      for (let i = 0; i < 18; i++) { const x = ox - 9 + rr() * 18, z = lineZ + 2.6 + rr() * 5; if (Math.abs(x - ox) < 2.2) continue; sp.push([x, z, PI + (rr() - 0.5) * 0.5]); }
+      CROWD = crowd(sp); }
+    poseCrowd(0.7, reach);
+    // camera inside the circle, behind Jake's shoulder line at chest height, looking out at the street
+    camera.fov = 42; camera.position.set(ox + 0.15, 2.3, lineZ + 5.6); camera.lookAt(ox + 0.1, 0.55, lineZ - 0.6);
+    aimSun(new THREE.Vector3(ox, 0, lineZ));
+  }
+  if (n === 2) {   // drone wide at dusk: every house in its chalk circle, a horde filling the far end of the street
+    mood('dusk', { sunPos: [-60, 18, -30], sunCol: 0xffa060, sunI: 2.2, env: 0.7, bg: 0.9, fog: 0x9a8478, fogD: 0.011, rot: 2.2, exposure: 1.05 });
+    const spots = []; let s = 5; const rr = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < 420; i++) { const x = 22 + Math.pow(rr(), 0.8) * 46, z = -3.3 + rr() * 6.6; spots.push([x, z, -PI / 2 + (rr() - 0.5) * 0.8]); }
+    for (let i = 0; i < 60; i++) { const x = 30 + rr() * 40, z = (rr() > 0.5 ? 1 : -1) * (3.6 + rr() * 1.4); spots.push([x, z, -PI / 2 + (rr() - 0.5) * 0.8]); }
+    for (const c of T.circles) for (let k = 0; k < 4; k++) { const a = rr() * PI * 2, r = c.r + 0.6 + rr() * 0.8, x = c.x + Math.cos(a) * r, z = c.z + Math.sin(a) * r;
+      if (Math.abs(z) < 3.2 && Math.abs(x) < 60) spots.push([x, z, Math.atan2(c.x - x, c.z - z)]); }
+    CROWD = crowd(spots); poseCrowd(1.3);
+    show(jake, ox + 0.6, oz + 3, PI, CLIPS.idle(0)); show(mia, ox - 0.8, oz + 3.4, PI, CLIPS.idle(0.5)); show(dad, ox + 2.2, oz + 2.4, PI, CLIPS.idle(1));
+    camera.fov = 55; camera.position.set(-8, 22, 17); camera.lookAt(22, 0, -1);
+    aimSun(new THREE.Vector3(5, 0, 0));
+  }
+  if (n === 3) {   // 3 AM: zombie Mom sits at our line drawing in red chalk; seen from Jake's upstairs window (high, looking down)
+    mood('night', { sunPos: [20, 40, 30], sunCol: 0x9fb4ff, sunI: 0.35, env: 0.35, bg: 0.5, fog: 0x101624, fogD: 0.02, rot: 0 , exposure: 1.15});
+    show(momZ, ox - 1.6, lineZ + 0.75, PI, drawPose); momZ.setFace(4);
+    const h2 = chalkDrawing('house', { size: 1.3 }); h2.position.set(ox - 1.6, 0.075, lineZ + 0.05); h2.rotation.z = PI; h2.name = 'tmp'; scene.add(h2);
+    porch.position.set(ox + 1.7, 2.6, -5.9); porch.intensity = 6;
+    fill.position.set(ox - 0.6, 1.6, lineZ - 1.2); fill.intensity = 2.0;
+    camera.fov = 45; camera.position.set(ox - 0.7, 1.95, lineZ - 2.2); camera.lookAt(ox - 1.6, 0.45, lineZ + 0.45);
+    aimSun(new THREE.Vector3(ox, 0, lineZ));
+  }
+  if (n === 4) {   // the run (storm light): Dad carries Mia, Jake with the chalk, zombies reaching from both sides
+    mood('storm', { sunPos: [10, 50, -20], sunCol: 0xc8d0dc, sunI: 0.9, env: 0.8, bg: 0.8, fog: 0x7c8590, fogD: 0.02, rot: 1, exposure: 1.0 });
+    const X = 24;
+    show(jake, X, 0.4, PI / 2, CLIPS.run(0.2)); jake.setFace('scared');
+    show(dad, X - 1.6, -0.5, PI / 2, CLIPS.run(0.45)); dad.setFace('determined');
+    show(mia, X - 1.5, -0.25, PI / 2, { Torso: [0.1, 0, 0], LeftArm: [-2.6, 0, 0.3], RightArm: [-2.6, 0, -0.3], LeftLeg: [-1.2, 0, 0], RightLeg: [-1.2, 0, 0] }); mia.root.position.y = 0.55; mia.setFace('scared');
+    const spots = []; let s = 11; const rr = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < 70; i++) { const side = rr() > 0.5 ? 1 : -1, x = X - 4 + rr() * 26, z = side * (2.2 + rr() * 3); spots.push([x, z, side > 0 ? PI + (rr() - 0.5) * 0.6 : (rr() - 0.5) * 0.6]); }
+    for (let i = 0; i < 40; i++) spots.push([X - 6 - rr() * 18, (rr() - 0.5) * 6, PI / 2 + (rr() - 0.5) * 0.5]);
+    CROWD = crowd(spots); poseCrowd(2.1, reach);
+    camera.fov = 48; camera.position.set(X + 5.2, 1.6, 1.6); camera.lookAt(X - 1.5, 1.0, -0.1);
+    aimSun(new THREE.Vector3(X, 0, 0));
+  }
+  scene.children.filter(o => o.name === 'tmp' && n !== 3).forEach(o => scene.remove(o));
+  camera.updateProjectionMatrix();
+}
+
+mountCinematic({ duration: 7 / 30, composer, update: (t) => { const f = Math.round(t * 30); tick(t); frameShot(f, t); } });
+</script>
+</body>
+</html>

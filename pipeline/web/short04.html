@@ -1,0 +1,1506 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Short 04 - The Red Chalk</title>
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+<script type="importmap">
+{ "imports": { "three": "../node_modules/three/build/three.module.js", "three/addons/": "../node_modules/three/examples/jsm/" } }
+</script>
+</head>
+<body>
+<script type="module">
+// Short #4 "The Red Chalk". PLACE 1 v2 = the street at sunrise, 0:00-0:14 (sentences 1-7), re-shot in SensBlox's camera style:
+//   rocket pull-back from the hero to a drone wide, ground-level line shot, top-down on the ring of zombies, backward tracking
+//   in front of a walking zombie, worm's-eye up past the zombies to the towers, crane-down glide over the horde, orbit around
+//   the kids, top-down insert, low tracking with Dad, handheld dutch follow through the gap.
+// Every shot is timed to the voice (web/short04_words_raw.json = [start, end, script word] for all 453 words of Take A).
+// ?upto=SECONDS limits the render. ?nocap=1 hides the review captions. ?shot=N&u=0..1 is used by the stills check.
+import * as THREE from 'three';
+import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
+import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
+import { W, H, loadCharacter, useSensFaces, useEmoteFaces, CLIPS, blendPoses, ease, easeOut, clamp01, lerp, talkFace } from './lib/roblox.js';
+import { plasticize, cinematicComposer, mountCinematic, popCaptions, pbr } from './lib/look.js';
+import { matteDetail, grimeProps } from './short04/texture.js';
+import { buildTown, placeCrowd, ringAngle, chalkDrawing, chalkRing, canvasTex, CIRCLE_R as CR0, CIRCLE_SX, TOWN_K as K } from './short04/town.js';
+import { buildCity, massCrowd, insideAny } from './short04/city.js';
+const CIRCLE_R = CR0 * K;
+
+const PI = Math.PI;
+const q = new URLSearchParams(location.search);
+globalThis.TEXRES = q.get('look') === 'old' ? '1k' : '2k';   // v4.7b: 2k Poly Haven sets for clarity at 4K
+const scale = parseFloat(q.get('scale') || '1');
+const UPTO = parseFloat(q.get('upto') || '139.62');   // cut to black right after the last word (139.32)
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W * scale, H * scale); renderer.setPixelRatio(1);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.localClippingEnabled = true;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(50, W / H, 0.1, 1600);
+if (q.get('faces') === 'sens') await useSensFaces(); else await useEmoteFaces();   // v4.6: strong-emotion faces
+
+// ---------- voice clock ----------
+const WORDS = await (await fetch(new URL('short04_words_raw.json', location.href))).json();   // [start, end, word]
+const SENT = []; { let cur = null; WORDS.forEach((w, i) => { if (!cur) { cur = { t0: w[0], i0: i }; } if (/[.?!]"?$/.test(w[2])) { cur.t1 = w[1]; cur.i1 = i; SENT.push(cur); cur = null; } }); }
+const wt = (i) => WORDS[i][0];                    // start time of script word i
+const S = (k) => SENT[k].t0;                      // start time of sentence k
+// faces (Version Six rule): mouths follow the loudness of the voice, ONLY for the character saying those words
+// (narration is Jake's voice-over, so nobody moves their mouth on it); faces change on the important words.
+const LOUD = await (await fetch(new URL('short04_loud.json', location.href))).json();
+const SPEAKS = [];                                // [t0, t1, character] spoken on camera; place 1 has none (Dad's "Raiders" line is the first)
+const wordAt = (t) => { let i = 0; while (i + 1 < WORDS.length && WORDS[i + 1][0] <= t) i++; return i; };
+function face(c, base, t, keys = []) {            // keys: [[wordIndex, face], ...] -> the face switches on that word
+  let f = base; const wi = wordAt(t); for (const [k, kf] of keys) if (wi >= k && t >= WORDS[k][0]) f = kf;
+  const sp = SPEAKS.find(x => x[2] === c && t >= x[0] && t < x[1]);
+  c.setFace(sp ? talkFace(f, LOUD[Math.min(LOUD.length - 1, Math.round(t * 30))] || 0) : f); }
+
+// ---------- golden sunrise: low sun from the east end of the street (+x), warm haze ----------
+const SUN_DIR = new THREE.Vector3(34, q.get('look') === 'old' ? 26 : Number(q.get('sunh') || 15), 22).normalize();   // v4.7b: lower, late-afternoon sun = long real shadows (old: 26)   // mid-morning, Roblox-style white sun
+const pmrem = new THREE.PMREMGenerator(renderer);
+const hdr = await new RGBELoader().loadAsync(new URL('../assets/hdri/spruit_sunrise_1k.hdr', location.href).href); hdr.mapping = THREE.EquirectangularReflectionMapping;
+scene.background = hdr; scene.environment = pmrem.fromEquirectangular(hdr).texture; scene.environmentIntensity = 0.9;
+{ // turn the sky so its sun sits where SUN_DIR points (sun in the HDRI at u = 0.599)
+  const uSun = 0.5986, aWant = Math.atan2(SUN_DIR.z, SUN_DIR.x), aHdr = (uSun - 0.5) * 2 * PI;
+  scene.backgroundRotation.y = scene.environmentRotation.y = parseFloat(q.get('rot') ?? String(aHdr - aWant)); }
+{ const sw = 1024, shh = 512, cv = document.createElement('canvas'); cv.width = sw; cv.height = shh; const g = cv.getContext('2d'), im = g.createImageData(sw, shh);
+  const aS = Math.atan2(SUN_DIR.z, SUN_DIR.x), hor = [0.84, 0.88, 0.92], mid = [0.58, 0.72, 0.88], top = [0.26, 0.47, 0.78];
+  let cs = 3; const cr = () => (cs = (cs * 16807) % 2147483647) / 2147483647; const clouds = []; for (let i = 0; i < 70; i++) clouds.push([cr() * 2 * PI, 0.06 + cr() * 0.45, 0.08 + cr() * 0.25, 0.015 + cr() * 0.03, 0.25 + cr() * 0.4]);
+  for (let r = 0; r < shh; r++) { const el = (0.5 - r / shh) * PI; for (let c = 0; c < sw; c++) { const az = (c / sw - 0.5) * 2 * PI;
+    const e = Math.max(0, el), k1 = Math.min(1, e / 0.25), k2 = Math.min(1, Math.max(0, (e - 0.25) / 0.9));
+    let col = [0, 1, 2].map(i => hor[i] + (mid[i] - hor[i]) * k1 + (top[i] - mid[i]) * k2);
+    const d = Math.acos(Math.max(-1, Math.min(1, Math.cos(el) * Math.cos(el * 0 + 0.14) * Math.cos(az - aS) + Math.sin(el) * Math.sin(0.14))));
+    const glow = Math.exp(-d * d / 0.08) * 0.55 + Math.exp(-d * d / 0.0009) * 1.2;
+    col = [col[0] + glow * 0.9, col[1] + glow * 0.85, col[2] + glow * 0.7];
+    for (const [ca, ce, cw, chh, cd] of clouds) { let da = Math.abs(az - ca); da = Math.min(da, 2 * PI - da); const f = (da / cw) ** 2 + ((el - ce) / chh) ** 2;
+      if (f < 1) { const a = (1 - f) * cd, lit = 0.35 + 0.65 * Math.max(0, Math.cos(az - aS)); col = col.map((v, i) => v * (1 - a) + a * [1.0, 0.86, 0.72][i] * (0.75 + 0.35 * lit)); } }
+    if (el < 0) col = hor;
+    const o = (r * sw + c) * 4; im.data[o] = Math.min(255, col[0] * 255); im.data[o + 1] = Math.min(255, col[1] * 255); im.data[o + 2] = Math.min(255, col[2] * 255); im.data[o + 3] = 255; } }
+  g.putImageData(im, 0, 0); const sky = new THREE.CanvasTexture(cv); sky.colorSpace = THREE.SRGBColorSpace; sky.mapping = THREE.EquirectangularReflectionMapping;
+  scene.background = sky; scene.backgroundRotation.y = 0; scene.backgroundIntensity = 1; }
+scene.fog = new THREE.FogExp2(0xc8d2db, 0.0052); renderer.toneMappingExposure = 1.0;
+const sun = new THREE.DirectionalLight(0xffffff, 3.0); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096);
+Object.assign(sun.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, near: 1, far: 260 }); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03;
+scene.add(sun, sun.target);
+// v4.1 (Harish: "the ground is a little bit shaky"): the shadow map followed the camera by fractions of a texel every frame, so shadow
+// edges crawled. The target now snaps to whole shadow texels in the light's own plane, and the box size to 2 m steps.
+const _sR = new THREE.Vector3(), _sU = new THREE.Vector3(), _sP = new THREE.Vector3();
+const aimSun = (x, z, r = 40) => { r = Math.ceil(r / 2) * 2; const tx = (2 * r) / 4096;
+  _sR.crossVectors(UP, SUN_DIR).normalize(); _sU.crossVectors(SUN_DIR, _sR).normalize(); _sP.set(x, 0, z);
+  const a = Math.round(_sP.dot(_sR) / tx) * tx, b = Math.round(_sP.dot(_sU) / tx) * tx, c = _sP.dot(SUN_DIR);
+  _sP.copy(_sR).multiplyScalar(a).addScaledVector(_sU, b).addScaledVector(SUN_DIR, c); x = _sP.x; z = _sP.z; const y0 = _sP.y;
+  sun.target.position.set(x, y0, z); sun.position.copy(sun.target.position).addScaledVector(SUN_DIR, 120); sun.target.updateMatrixWorld();
+  Object.assign(sun.shadow.camera, { left: -r, right: r, top: r, bottom: -r }); sun.shadow.camera.updateProjectionMatrix(); };
+const hemi = new THREE.HemisphereLight(0xb9d3ff, 0x6c6a60, 1.05); scene.add(hemi);   // the blue sky spills into every shadow (pale grey, soft)
+// face lights (Version Six rule): key 45 deg to the side and above the face, rim from behind; they follow the hero of each shot
+const key = new THREE.SpotLight(0xffffff, 0, 9, 0.32, 0.6, 2), rim = new THREE.SpotLight(0xe8f0ff, 0, 9, 0.3, 0.6, 2); scene.add(key, key.target, rim, rim.target);
+function faceLight(c, { k = 18, r = 28 } = {}) { if (!c) { key.intensity = rim.intensity = 0; return; } c.root.updateMatrixWorld(true); const hp = new THREE.Vector3(); (c.p.Head || c.root).getWorldPosition(hp);
+  const toCam = camera.position.clone().sub(hp); toCam.y = 0; toCam.normalize(); const side = toCam.clone().applyAxisAngle(UP, PI / 4);
+  key.position.copy(hp).addScaledVector(side, 2.6).add(V(0, 1.6, 0)); key.target.position.copy(hp); key.intensity = k;
+  rim.position.copy(hp).addScaledVector(toCam, -2.4).add(V(0, 2.0, 0)).addScaledVector(side, -0.8); rim.target.position.copy(hp); rim.intensity = r;
+  key.target.updateMatrixWorld(); rim.target.updateMatrixWorld(); }
+
+// ---------- world + cast ----------
+const T = await buildTown(scene);
+T.towers.visible = false;                                                    // the old skyline boxes are replaced by the city
+const city = buildCity(scene, { circles: T.circles });
+const OC = T.circles.find(c => c.ours), lineZ = OC.z + CIRCLE_R;             // our loop's front edge (on the sidewalk)
+const RX = CIRCLE_R * CIRCLE_SX;
+const edgeZ = (x, c = OC) => c.z + CIRCLE_R * Math.sqrt(Math.max(0, 1 - ((x - c.x) / RX) ** 2));   // front edge of a north-side loop at x
+const GAPC = T.circles.find(c => Math.abs(c.x - 8.5 * K) < 0.1 && c.z > 0);   // the neighbour across the street (the gap)
+const load = async (n) => { const c = await loadCharacter(scene, n); const z = /^s4_(z\d|mom_z)/.test(n); matteDetail(c.root, { zombie: z, shade: z ? 1 : 0.82 }); return c; };
+const jake = await load('s4_jake'), mia = await load('s4_mia'), dad = await load('s4_dad');
+const kid1 = await load('s4_kid1'), kid2 = await load('s4_kid2'), kid3 = await load('s4_kid1'), kid4 = await load('s4_kid2'), kidP = await load('s4_kid2');
+const zp = []; for (let i = 1; i <= 12; i++) zp.push(await load('s4_z' + i));
+// v4.6 (Harish: "face reactions ... even for zombies, different styles of eyes, mouths, movements"): 4x4 atlas, cells 0-7 as before,
+// 8 blink, 9 snarl, 10 jaw drop, 11 look left, 12 look right, 13 mom blink, 14 mom smile, 15 mom looks up (tools/make_faces_zombie_ref.py)
+const ZT = await new THREE.TextureLoader().loadAsync(new URL('../assets/faces_zombie_ref16.png', location.href).href); ZT.colorSpace = THREE.SRGBColorSpace; ZT.flipY = false;
+const zCell = (tx, c) => tx.offset.set((c % 4) * 0.25, Math.floor(c / 4) * 0.25);
+function zombieFaces(ch) { ch.faceMeshes.forEach(o => { const t = ZT.clone(); t.repeat.set(0.25, 0.25); o.userData.maps = [t]; o.material.map = t; o.material.needsUpdate = true; });
+  ch.setFace = (cell) => { const c = typeof cell === 'number' ? cell : 0; if (c === ch._face) return; ch._face = c; for (const o of ch.faceMeshes) zCell(o.material.map, c); };
+  ch._face = -1; ch.setFace(0); }
+zp.forEach(zombieFaces); zp.forEach((z, i) => z.setFace([0, 2, 1, 7, 0, 2, 3, 1, 0, 7, 2, 1][i]));
+async function actor(n, face) { const c = await load(n); zombieFaces(c); c.setFace(face); return c; }
+const zWalker = await actor('s4_z3', 0), zFoot = await actor('s4_z1', 0), zGap = await actor('s4_z6', 2);
+const PEOPLE = [jake, mia, dad, kid1, kid2, kid3, kid4, kidP, zWalker, zFoot, zGap];
+
+const chalkStick = () => { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.09, 8), new THREE.MeshStandardMaterial({ color: 0xf4f2ea, roughness: 0.95 })); scene.add(m); return m; };
+const sticks = new Map([jake, kid1, kid2, kid3, kid4, mia].map(c => [c, chalkStick()]));
+const hand = (c) => (c.p.RightHand || c.p.RightArm);
+function holdStick(c) { const s = sticks.get(c); if (!s) return; s.visible = c.root.visible; if (!s.visible) return;
+  c.root.updateMatrixWorld(true); const h = hand(c); h.getWorldPosition(s.position); const qq = new THREE.Quaternion(); h.getWorldQuaternion(qq); s.quaternion.copy(qq);
+  if (c.p.RightHand) s.translateY(-0.12 * c.root.scale.y);
+  else { const g = h.geometry; if (!g.boundingBox) g.computeBoundingBox(); s.translateY(g.boundingBox.min.y * h.getWorldScale(_hs).y * 0.92); } }   // v4.2: no hand bone (Mia): the chalk sits at the END of the arm, not at the shoulder
+const _hs = new THREE.Vector3();
+
+// ---------- poses ----------
+const J = ['Torso', 'Head', 'LeftArm', 'RightArm', 'LeftLeg', 'RightLeg'];
+const shamble = (t, ph = 0, tilt = 0) => { const s = Math.sin((t + ph) * 2.4), b = Math.sin((t + ph) * 1.3);
+  return { Torso: [0.38, 0.08 * s, 0.05 * b + tilt * 0.3], Head: [-0.22 + 0.05 * b, 0.15 * b, tilt * 1.5],   // v5: hunched like the refs, face kept to the front
+    LeftArm: [-1.45 + 0.08 * s, 0, 0.12], RightArm: [-1.3 - 0.08 * s, 0, -0.1],
+    LeftLeg: [-0.3 * s, 0, 0.05], RightLeg: [0.3 * s, 0, -0.05], bob: 0.02 * Math.abs(s) }; };
+const zwalk = (t, ph = 0) => { const p = shamble(t, ph); const s = Math.sin((t + ph) * PI * 1.3); p.LeftLeg = [-0.55 * s, 0, 0.05]; p.RightLeg = [0.55 * s, 0, -0.05]; p.bob = 0.03 * Math.abs(s); return p; };
+const reach = (t, ph = 0) => { const s = Math.sin((t + ph) * 3); const hr = 0.38 * Math.sin(ph * 7.3); return { Torso: [0.34, 0, 0.03 * Math.sin(t + ph)], Head: [-0.2, 0.1 * Math.sin((t + ph) * 0.8), hr + 0.05 * Math.sin((t + ph) * 0.9)], LeftArm: [-1.75 + 0.1 * s, 0, 0.2], RightArm: [-1.7 - 0.1 * s, 0, -0.2], bob: 0 }; };
+const wall = (t, ph = 0) => { const k = Math.sin((t + ph) * 2.2) * 0.06; return { Torso: [0.32, 0, 0], Head: [-0.18, 0, 0.36 * Math.sin(ph * 3)], LeftArm: [-1.62 + k, 0, 0.32], RightArm: [-1.62 - k, 0, -0.32], LeftLeg: [-0.25, 0, 0], RightLeg: [0.2, 0, 0], bob: 0 }; };
+// v4.5 (Harish: "when they bend to draw or to take something their legs go backside, like lying down; it should look like SITTING"):
+// a kid sitting on the ground, legs out in front in a V, leaning in, the chalk hand on the ground between the feet. Legs/arms are children
+// of the Torso, so the leg angle = -(90 deg + lean); bob drops the hips and groundAll() lifts the body back until it just sits on the floor.
+const SIT_LEAN = 0.75;   // probed: the chalk tip lands on the ground at this lean (render/checks STK probe)
+const sitting = (t, ph = 0, lean = SIT_LEAN) => { const s = Math.sin((t + ph) * 6);
+  return { Torso: [lean, 0, 0], Head: [0.12, 0.1 * Math.sin((t + ph) * 1.1), 0], LeftArm: [-0.55 - lean, 0, 0.32], RightArm: [-0.5 - lean + 0.1 * s, 0.22 * Math.sin((t + ph) * 3), -0.12],
+    LeftLeg: [-1.5 - lean, 0, 0.3], RightLeg: [-1.5 - lean, 0, -0.3], bob: -1.6 }; };
+const drawing = (t, ph = 0) => sitting(t, ph);
+let CUR_T = -1;
+const pose = (c, p) => { c.applyPose(p); c._posedT = CUR_T; };   // v4.6: head reactions are added on top only when the body was posed this frame
+const miaPose = (t, k = 1) => { const p = sitting(t * k, 1.7, 0.95); p.RightArm[0] += 0.4; p.LeftArm[0] += 0.3; return p; };   // v4.5: sitting, leaning in, arm straight down so her chalk touches the ground
+
+// ---------- the horde ----------
+// Rigged clones where the camera gets close (a ring around our loop, the front arcs of the four nearest loops, the road by our
+// house); thousands of instanced zombies everywhere else, so every drone shot is a sea of them.
+let s0 = 17; const rr = () => (s0 = (s0 * 16807) % 2147483647) / 2147483647;
+const WALKER_X = -3.9, FOOT_X = -2.0, FRONT_GAP = 0.7, GAP_X = GAPC.x;
+function ringSpots(c, { front = false, density = 1, skip = () => false } = {}) {
+  const out = [], per = 2 * PI * Math.sqrt((RX * RX + CIRCLE_R * CIRCLE_R) / 2);
+  for (const row of [0, 1]) { const n = Math.round(per / (row ? 1.15 : 0.82) * density);
+    for (let k = 0; k < n; k++) { if (row && rr() < 0.45) continue; const a = (k + rr() * 0.5) / n * 2 * PI, off = row ? 1.35 + rr() * 0.6 : 0.42 + rr() * 0.45;
+      const x = c.x + (RX + off) * Math.cos(a), z = c.z + (CIRCLE_R + off) * Math.sin(a);
+      const isFront = Math.sign(z - c.z) === Math.sign(-c.z);           // the arc facing the road
+      if (front && !isFront) continue; if (skip(x, z, isFront, row)) continue;
+      out.push([x, z, Math.atan2(c.x - x, c.z - z) + (rr() - 0.5) * 0.35]); } }
+  return out;
+}
+// no two zombies may touch: every crowd spot keeps 1.25 m from every other one (rigged and instanced alike)
+const OCC = new Map(), OCC_C = 1.3;
+function spaced(list, minD = 1.25) { const out = [];
+  for (const p of list) { const gx = Math.floor(p[0] / OCC_C), gz = Math.floor(p[1] / OCC_C); let ok = true;
+    for (let i = -1; i <= 1 && ok; i++) for (let j = -1; j <= 1 && ok; j++) { const a = OCC.get((gx + i) + ',' + (gz + j)); if (a) for (const q of a) if ((q[0] - p[0]) ** 2 + (q[1] - p[1]) ** 2 < minD * minD) { ok = false; break; } }
+    if (!ok) continue; const key = gx + ',' + gz; if (!OCC.has(key)) OCC.set(key, []); OCC.get(key).push(p); out.push(p); }
+  return out; }
+const ringOurs = ringSpots(OC, { skip: (x, z, f, row) => f && (Math.abs(x - 0.1) < FRONT_GAP || Math.abs(x - WALKER_X) < 0.75 || Math.abs(x - FOOT_X) < 0.7) && !(row && Math.abs(x - 0.1) > 0.35 && Math.abs(x - 0.1) < 1.6) });
+const LOST = T.circles.find(c => Math.abs(c.x - 17 * K) < 0.1 && c.z < 0);             // north side, one house east of ours
+LOST.mesh.userData.u.gapC.value = ringAngle(LOST.x, LOST.z, LOST.x - 3, LOST.z + CIRCLE_R); LOST.mesh.userData.u.gapW.value = 0.55;   // washed open at the front
+{ const h = T.houses.find(hh => Math.abs(hh.x - LOST.x) < 0.1 && hh.z < 0), dm = new THREE.MeshStandardMaterial({ color: 0x050505, roughness: 1 });
+  const hole = new THREE.Mesh(new THREE.BoxGeometry(1.1, 2.2, 0.04), dm); hole.position.set(h.w * 0.2, 1.4, 3.5 + 0.09); h.group.add(hole);
+  const door = new THREE.Mesh(new THREE.BoxGeometry(1.1, 2.2, 0.1), new THREE.MeshStandardMaterial({ color: 0x3a2c22, roughness: 0.6 })); door.geometry.translate(0.55, 0, 0);
+  door.position.set(h.w * 0.2 - 0.55, 1.4, 3.5 + 0.1); door.rotation.y = -1.9; h.group.add(door); }
+const near4 = T.circles.filter(c => !c.ours && c !== LOST && Math.abs(c.x) < 27);
+const ringNear = near4.flatMap(c => ringSpots(c, { front: true, skip: (x) => c === GAPC && Math.abs(x - GAP_X) < 1.7 }));
+// Harish 2026-12-13: not one even carpet of zombies. FLOCKS (tight herds walking one way) with open ground between them,
+// plus pairs and trios scattered everywhere, and more zombies in total.
+function gauss() { return Math.sqrt(-2 * Math.log(rr() + 1e-9)) * Math.cos(2 * PI * rr()); }
+function flock(out, cx, cz, n, sig, ok, minD = 1.25) {
+  const head = rr() * 2 * PI, mine = []; let tries = 0;
+  while (mine.length < n && tries++ < n * 12) { const x = cx + gauss() * sig * 1.4, z = cz + gauss() * sig * 0.75;
+    if (!ok(x, z) || mine.some(p => (p[0] - x) ** 2 + (p[1] - z) ** 2 < minD * minD)) continue;
+    mine.push([x, z, head + (rr() - 0.5) * 0.7]); }
+  out.push(...mine);
+}
+function sprinkle(out, n, box, ok) {
+  for (let i = 0; i < n; i++) { const cx = box[0] + rr() * (box[1] - box[0]), cz = box[2] + rr() * (box[3] - box[2]), k = 1 + Math.floor(rr() * 3), head = rr() * 2 * PI;
+    for (let j = 0; j < k; j++) { const x = cx + (rr() - 0.5) * 1.6, z = cz + (rr() - 0.5) * 1.6; if (ok(x, z)) out.push([x, z, head + (rr() - 0.5) * 1.2]); } }
+}
+const roadSpots = []; { const ok = (x, z) => Math.abs(x) < 27 && Math.abs(z) < 4.6;
+  for (const [cx, cz, n, sg] of [[-21, 1.2, 26, 1.6], [-9, -1.8, 14, 1.0], [6.5, 1.8, 20, 1.3], [18, -1.2, 24, 1.5], [24.5, 2.6, 12, 0.9], [-2.5, 2.6, 8, 0.7]]) flock(roadSpots, cx, cz, n, sg * 1.45, ok);
+  sprinkle(roadSpots, 26, [-26, 26, -4.4, 4.4], (x, z) => ok(x, z) && !roadSpots.some(p => (p[0] - x) ** 2 + (p[1] - z) ** 2 < 0.5)); }
+const CROWD = [...placeCrowd(zp, spaced(ringOurs), { seedC: 3 }).map(c => (c.kind = 'line', c)), ...placeCrowd(zp, spaced(ringNear), { seedC: 4 }).map(c => (c.kind = 'line', c)),
+  ...placeCrowd(zp, spaced(roadSpots), { seedC: 5 }).map(c => (c.kind = 'road', c))];
+CROWD.forEach(c => scene.add(c.root));
+zp.forEach(z => z.root.visible = false);
+// v4.1 (Harish F3812: "the zombies are just shaking their hands, make them move around"): line zombies shuffle back from the line and
+// return to it; road zombies drift a little. Small amplitudes keep the 1.25 m spacing, so nobody walks into a neighbour.
+CROWD.forEach(c => { c.base = [c.root.position.x, c.root.position.z]; c.h00 = c.root.rotation.y;
+  if (c.kind === 'line') { const ci = T.circles.reduce((a, b) => Math.hypot(b.x - c.base[0], b.z - c.base[1]) < Math.hypot(a.x - c.base[0], a.z - c.base[1]) ? b : a);
+    const dx = (c.base[0] - ci.x) / 1.56, dz = c.base[1] - ci.z, L = Math.hypot(dx, dz) || 1; c.out = [dx / L, dz / L]; } });
+const ROAD_W = 0.3, smooth01 = (x) => { x = clamp01(x); return x * x * (3 - 2 * x); };
+{ const R = CROWD.filter(c => c.kind === 'road');
+  for (const c of R) { c.dir = [Math.sin(c.h00), Math.cos(c.h00)]; c.gph = 0.09 * c.base[0] + 0.13 * c.base[1];   // neighbours share a phase, so a flock walks together
+    let A = 1.6; for (const sgn of [1, -1]) { const ex = c.base[0] + sgn * c.dir[0] * A, ez = c.base[1] + sgn * c.dir[1] * A;
+      if (Math.abs(ez) > 4.3) A = Math.min(A, Math.max(0.2, (4.3 - Math.abs(c.base[1])) / (Math.abs(c.dir[1]) + 1e-3)));
+      if (Math.abs(ex) > 26.5) A = Math.min(A, Math.max(0.2, (26.5 - Math.abs(c.base[0])) / (Math.abs(c.dir[0]) + 1e-3))); }
+    c.A = A; }
+  const pos = (c, t) => { const d = c.A * Math.sin(ROAD_W * t + c.gph); return [c.base[0] + c.dir[0] * d, c.base[1] + c.dir[1] * d]; };
+  for (let it = 0; it < 6; it++) { let bad = 0;   // nobody walks into anybody: shrink the walk of any pair that comes closer than 0.95 m
+    for (let i = 0; i < R.length; i++) for (let j = i + 1; j < R.length; j++) { const a = R[i], b = R[j];
+      if (Math.hypot(a.base[0] - b.base[0], a.base[1] - b.base[1]) > a.A + b.A + 1.3) continue;
+      for (let t = 0; t < 2 * PI / ROAD_W; t += 0.4) { const p = pos(a, t), q = pos(b, t); if (Math.hypot(p[0] - q[0], p[1] - q[1]) < 0.95) { a.A *= 0.7; b.A *= 0.7; bad++; break; } } }
+    if (!bad) break; }
+  window.ROADWALK = R.map(c => +c.A.toFixed(2)); }
+function wander(c, t, p) { if (!c.base) return p; const w = (t * 0.55 + c.ph) * c.sp;
+  if (c.kind === 'line') { const k = 0.32 * (1 - Math.cos(w)), v = Math.abs(Math.sin(w));
+    c.root.position.x = c.base[0] + c.out[0] * k; c.root.position.z = c.base[1] + c.out[1] * k;
+    if (v > 0.15) { const g = Math.sin(t * c.sp * 5 + c.ph); p = { ...p, LeftLeg: [-0.45 * g * v, 0, 0.05], RightLeg: [0.45 * g * v, 0, -0.05] }; } return p; }
+  if (c.kind === 'road') {   // v4.2 (Harish: "walking like on a treadmill"): they really walk, to and fro along their heading, and turn round at the ends
+    const th = ROAD_W * t + c.gph, d = c.A * Math.sin(th), v = Math.cos(th);           // v in -1..1 (share of top speed)
+    c.root.position.x = c.base[0] + c.dir[0] * d; c.root.position.z = c.base[1] + c.dir[1] * d;
+    const turn = PI * smooth01((0.3 - v) / 0.6);                                        // faces where it is going; turns round while slowing at the ends
+    c.root.rotation.y = c.h00 + turn;
+    const a = Math.min(1, Math.abs(v) * 1.3), g = Math.sin(c.A * ROAD_W * t * 4.2 + c.ph);
+    return { ...p, LeftLeg: [-0.42 * g * a, 0, 0.05], RightLeg: [0.42 * g * a, 0, -0.05], bob: 0.025 * Math.abs(g) * a }; }
+  if (c.kind === 'endz') {   // v4.5: the end group drifts slowly up the road toward our circle, all at one pace (nobody walks into anybody)
+    const d = 0.12 * Math.max(0, t - c.t0), g = Math.sin(t * 3.0 + c.ph);
+    c.root.position.x = c.base[0]; c.root.position.z = c.base[1] - d; c.root.rotation.y = PI + c.dh;
+    return { ...p, LeftLeg: [-0.4 * g, 0, 0.05], RightLeg: [0.4 * g, 0, -0.05], bob: 0.025 * Math.abs(g) }; }
+  if (c.kind === 'corner') {   // v4.4 (Harish F2458: "animate what the script is saying"): they stand with their backs to us, swaying,
+    // snap round all at once on "turned", then come for us ("All at once")
+    if (t < T_TURN) { c.root.position.x = c.base[0]; c.root.position.z = c.base[1]; return { ...p, LeftLeg: [0, 0, 0.04], RightLeg: [0, 0, -0.04], bob: 0 }; }
+    const w = Math.min(2.6, Math.max(0, 0.6 * (t - T_TURN - 0.45))), g = Math.sin(t * 3.6 + c.ph), a = w > 0 ? 1 : 0;
+    c.root.position.x = c.base[0] - w; c.root.position.z = c.base[1];
+    return { ...p, LeftLeg: [-0.45 * g * a, 0, 0.05], RightLeg: [0.45 * g * a, 0, -0.05], bob: 0.03 * Math.abs(g) * a }; }
+  return p; }
+// instanced: everywhere outside the loops, out to the tower rows; plus the rings around every other loop
+const farSpots = [];
+const KEEP_CLEAR = (x, z) => (x > 122 && x < 205 && z > -44 && z < 12) || (x > 60 && x < 205 && Math.abs(z) < 7);   // stores, alleys, the school yard, the run
+{ const ok = (x, z) => Math.abs(z) < 27 && Math.abs(x) < 245 && !(Math.abs(x) < 28 && Math.abs(z) < 5.4) && !insideAny(T.circles, x, z, 2.1) && !KEEP_CLEAR(x, z);
+  for (let i = 0; i < 46; i++) {                                    // road herds: 15-55 each, with open road between them
+    const cx = (rr() < 0.5 ? -1 : 1) * (34 + Math.pow(rr(), 0.8) * 205), n = 15 + Math.floor(Math.pow(rr(), 1.5) * 40);
+    flock(farSpots, cx, (rr() - 0.5) * 6, n, 1.3 + Math.sqrt(n) * 0.4, ok); }
+  for (let i = 0; i < 170; i++) {                                   // herds between and behind the loops: 20-90 each
+    const cx = -235 + rr() * 470, cz = (rr() < 0.5 ? -1 : 1) * (9 + rr() * 17), n = 20 + Math.floor(Math.pow(rr(), 1.6) * 70);
+    flock(farSpots, cx, cz, n, 1.5 + Math.sqrt(n) * 0.45, ok); }
+  sprinkle(farSpots, 900, [-240, 240, -26, 26], ok); }              // a couple here and there
+{ const h = T.houses.find(hh => Math.abs(hh.x - LOST.x) < 0.1 && hh.z < 0), hw = h.w * K / 2 + 0.6;
+  for (let i = 0; i < 260; i++) { const a = rr() * 2 * PI, rad = Math.sqrt(rr()); const x = LOST.x + RX * 0.95 * rad * Math.cos(a), z = LOST.z + CIRCLE_R * 0.95 * rad * Math.sin(a);
+    if (Math.abs(x - h.x) < hw && z < h.z + 3.5 * K + 0.5) continue; farSpots.push([x, z, rr() * 2 * PI]); }
+  for (let i = 0; i < 40; i++) farSpots.push([LOST.x - 3 + (rr() - 0.5) * 3, LOST.z + CIRCLE_R + 0.5 + rr() * 3, PI + (rr() - 0.5)]); }   // still pouring in through the gap
+for (const c of T.circles) { if (c.ours || c === LOST) continue; const f = near4.includes(c);
+  const ph = rr() * 6.3;
+  if (c.x > 118) continue;
+  for (const p of ringSpots(c, { density: 0.8, skip: (x, z, isF) => (f && isF) || (c === GAPC && Math.abs(x - GAP_X) < 1.7) || Math.sin(Math.atan2(z - c.z, x - c.x) * 3 + ph) < -0.1 })) farSpots.push(p); }   // clumps, not a full ring
+const HORDE = massCrowd(scene, spaced(farSpots));
+function poseCrowd(t, wallNear = null) {
+  for (const c of CROWD) { let p;
+    if (c.kind === 'line') p = wallNear && Math.abs(c.root.position.x - wallNear.x) < wallNear.r && Math.abs(c.root.position.z - lineZ) < 2.5 ? wall(t * c.sp, c.ph) : reach(t * c.sp, c.ph);
+    else p = shamble(t * c.sp, c.ph, c.tilt);
+    p = wander(c, t, p); p = zReact(c, t, p);
+    for (const j of J) c.parts[j].rotation.set(...(p[j] || [0, 0, 0])); }
+  HORDE.update(t);
+}
+
+// ---------- chalk loops ----------
+const ourRing = OC.mesh.userData.u, gapRing = GAPC.mesh.userData.u;
+gapRing.gapC.value = ringAngle(GAPC.x, GAPC.z, GAPC.x, GAPC.z - CIRCLE_R); const GAPW = Number(q.get("gw") || 0.15); gapRing.gapW.value = GAPW;
+const kidRings = T.circles.filter(c => !c.ours && c !== GAPC && c !== LOST && Math.abs(c.x) < 60).map((c, i) => ({ c, u: c.mesh.userData.u, ph: 0.15 + 0.2 * i % 0.6 }));
+
+// ---------- review captions (final captions are made in Remotion) ----------
+const KEY = new Set(['ZOMBIES', 'CHALK', 'LINE', 'WALL', 'CIRCLE', 'GAP', 'GAPS', 'SMUDGES', 'EDGE']);
+const capWords = WORDS.map((w, i) => { const nx = WORDS[i + 1]; const word = w[2].replace(/[^\w']/g, '').toUpperCase();
+  return [w[0], word, !nx || nx[0] - w[1] > 0.45 ? w[1] + 0.35 : null, KEY.has(word) ? '#ffe600' : '#ffffff']; });
+const overlay = q.get('nocap') ? null : await popCaptions(capWords, { y: 0.67, size: 96 });
+
+const { composer, tick, grade: GRADE, gtao: gtaoPass } = cinematicComposer(renderer, scene, camera, scale, { ao: !q.get('noao'), dof: false, bloom: 0,
+  grade: { contrast: 1.06, saturation: 1.16, shadowTint: [0.98, 1.0, 1.03], highTint: [1.01, 1.0, 0.98], vignette: 1.0, grain: 0.015 } });
+
+// ---------- camera kit ----------
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const mix = (a, b, u) => a.clone().lerp(b, u);
+const UP = V(0, 1, 0);
+const outExpo = (u) => 1 - Math.pow(1 - clamp01(u), 3.6);
+// handheld: a few slow sines, never a jitter (no strobing at 30 fps)
+const hh = (t, a) => V(0, 0, 0);   // v4: Harish "no shake" -> handheld noise off everywhere
+const hhOld = (t, a) => V(Math.sin(t * 1.7) * 0.6 + Math.sin(t * 3.1 + 1) * 0.4, Math.sin(t * 2.3 + 2) * 0.5 + Math.sin(t * 4.1) * 0.3, Math.sin(t * 1.3 + 4) * 0.5).multiplyScalar(a);
+function camAt(p, l, fov, { roll = 0, up = UP, clear = true } = {}) {
+  camera.up.copy(up); camera.position.copy(p); camera.lookAt(l); if (roll) camera.rotateZ(roll);
+  camera.fov = fov; camera.updateProjectionMatrix(); if (clear) clearView(p, l);
+}
+const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _seg = new THREE.Line3();
+function clearView(p, l) {   // film-set rule: move the extras who block the lens
+  _b.copy(l).sub(p).setLength(Math.min(p.distanceTo(l) + 0.6, 40)).add(p); _seg.set(p, _b);
+  for (const c of CROWD) { _a.copy(c.root.position); _a.y = Math.min(0.9, p.y); _seg.closestPointToPoint(_a, true, _c);
+    if (_c.distanceTo(_a) < 0.7 + 0.03 * p.distanceTo(_c) || p.distanceTo(_a) < 2.2) hideX(c); }
+}
+
+// Jake draws our loop's last stretch (S3 -> "No gaps."), his chalk is the drawn end
+const JX0 = -2.6, JX1 = -0.2;
+const jakeX = (t) => lerp(JX0, JX1, ease(clamp01((t - S(3)) / (S(4) + 0.5 - S(3)))));
+const jakeHand = (t) => ({ x: jakeX(t) + 0.05, z: edgeZ(jakeX(t)) - 0.05 });
+const porchOf = (c) => { const h = T.houses.find(hh => Math.abs(hh.x - c.x) < 0.1 && Math.sign(hh.z) === Math.sign(c.z)); return { x: h.x - h.side * h.w * 0.2 * K, z: h.z - h.side * (HOUSE_D2 + 1.0 * K) }; };
+const HOUSE_D2 = 3.5 * K;
+
+// ---------- shots ----------
+let Tnow = 0;
+const SHOTS = [
+  { t0: 0, name: '"In this world, zombies can\'t cross a" ROCKET pull-back: over the zombies\' shoulders to Jake, then up to a drone wide of the street', run(t, u) {
+      const T0 = 0.42, r = clamp01((t - T0) / (2.2 - T0)), hold = clamp01(t / T0) * 0.35;
+      const e = outExpo(r), ey = 1 - Math.pow(1 - r, 2.6);
+      const p = V(lerp(0.35, 6, e), lerp(1.75, 58, ey), lerp(lineZ + 2.7 + hold, 44, e));
+      const l = mix(V(0.1, 1.4, lineZ - 1.1), V(0, 0, -13), outExpo(r * 1.25));
+      camAt(p, l, lerp(42, 52, e), { clear: false }); aimSun(0, -6, lerp(18, 60, e)); } },
+  { t0: wt(7), name: '"chalk line." ground level along our line, a zombie\'s foot comes down right at it', run(t, u) {
+      const fz = edgeZ(FOOT_X) + 0.42, k = easeOut(clamp01(u / 0.75));
+      zFoot.root.visible = true; zFoot.place(FOOT_X, lerp(fz + 1.0, fz, k), PI); pose(zFoot, k < 1 ? zwalk(t * 2.0, 1) : reach(t, 1)); zFoot.setFace(1);
+      const ez = edgeZ(FOOT_X), cx = FOOT_X - lerp(1.4, 1.1, u);   // v4.4 (Harish F83): from inside our loop, low, facing them: the foot at the line AND their faces
+      camAt(V(cx, 0.65, ez - 3.0), V(FOOT_X - 0.2, 1.05, ez + 0.4), 58); aimSun(-2, lineZ, 20); } },   // v4.4 (F83): tilted up + wider, so the near zombies' faces are in frame
+  { t0: S(1), name: '"Nobody knows why." TOP-DOWN: a perfect ring of zombies around our loop, slow turn + descent', run(t, u) {
+      const e = ease(u), yaw = lerp(0.16, 0.0, e);
+      camAt(V(0, lerp(66, 57, e), -9), V(0, 0, -9), 50, { up: V(Math.sin(yaw), 0, -Math.cos(yaw)), clear: false }); aimSun(0, -9, 40); } },
+  { t0: S(2), name: '"They just stop, right at the edge," BACKWARD tracking in front of a walking zombie; he stops dead at the line', run(t, u) {
+      const fz = edgeZ(WALKER_X) + 0.42, tStop = wt(SENT[2].i0 + 6) - 0.05;     // stops on "edge"
+      const k = clamp01((t - S(2)) / (tStop - S(2))), z = lerp(fz + 2.7, fz, 1 - Math.pow(1 - k, 1.4));
+      const bump = t > tStop ? 0.05 * Math.exp(-(t - tStop) * 9) * Math.sin((t - tStop) * 34) : 0;
+      zWalker.root.visible = true; zWalker.place(WALKER_X, z + bump, PI);
+      pose(zWalker, t < tStop ? zwalk(t * 1.9) : blendPoses(zwalk(t), reach(t), clamp01((t - tStop) / 0.25))); zWalker.setFace(t < tStop ? 0 : 1);
+      const cz = z - lerp(4.3, 4.8, clamp01((t - tStop) / 0.6));                    // Harish v3: long shot, the camera keeps easing back after he stops
+      camAt(V(WALKER_X + 0.5, 3.1, cz).add(hh(t, 0.02)), V(WALKER_X, 0.7, z + 0.9), 60); aimSun(WALKER_X, lineZ, 22); } },
+  { t0: wt(SENT[2].i0 + 7), name: '"like it\'s a wall." WORM\'S-EYE: palms flat on the invisible wall, the towers above them', run(t, u) {
+      const x = 3.0, e = ease(u);
+      T.grass.forEach(g => g.visible = false);                                    // camera sits in the yard: no blades in the lens
+      camAt(V(x - 0.3, 0.1, edgeZ(x) - lerp(3.6, 3.2, e)), V(x + 0.2, lerp(2.3, 2.9, e), edgeZ(x) + 3.0), 62, { clear: false }); aimSun(x, lineZ, 24); } },
+  { t0: S(3), name: '"So every morning, every kid on our street" CRANE-DOWN + GLIDE over the horde toward the sunrise; kids redraw their loops', run(t, u) {
+      // ends low over the first kid redrawing his loop, so "every kid on our street" is on screen as it is said
+      const e = ease(u), c1 = T.circles.find(c => Math.abs(c.x + 17 * K) < 0.1 && c.z < 0), k1 = V(c1.x + 2.0, 0.8, c1.z + CIRCLE_R - 0.75);
+      camAt(V(lerp(-82, k1.x - 3.6, e), lerp(24, 2.1, e), lerp(2, k1.z - 1.1, e)), mix(V(-20, -2, -1.5), V(k1.x + 0.2, 0.55, k1.z + 0.6), ease(clamp01(u * 1.3))), lerp(52, 50, e), { clear: e > 0.8 }); aimSun(k1.x, k1.z, 30); } },
+  { t0: wt(SENT[3].i0 + 7), name: '"draws a circle around their house." ORBIT inside our loop: Jake + Mia drawing, the zombies inches away', run(t, u) {
+      const jx = jakeX(t), c = V(jx - 0.3, 0.45, edgeZ(jx) - 0.8), a = lerp(-0.85, 0.25, ease(u)), R = 3.4;
+      camAt(V(c.x + Math.sin(a) * R, 2.0, c.z - Math.cos(a) * R).add(hh(t, 0.015)), V(c.x, 0.55, c.z + 0.5), 52); aimSun(-2, lineZ, 22); } },
+  { t0: S(4) - 0.28, name: '"No gaps." TOP-DOWN on Jake: his chalk closes the last gap', run(t, u) {
+      const p = jakeHand(t), yaw = lerp(-0.18, 0.05, u);
+      camAt(V(p.x - 0.3, lerp(6.8, 6.1, u), p.z + 0.55), V(p.x - 0.3, 0, p.z + 0.55), 50, { up: V(Math.sin(yaw), 0, Math.cos(yaw)), clear: false }); aimSun(p.x, p.z, 16); } },
+  { t0: S(5) - 0.1, name: '"No smudges." LOW TRACKING with Dad as he walks the line, checking it', run(t, u) {
+      const dx = lerp(-5.6, -7.2, u), dz = edgeZ(dx) - 0.55;
+      camAt(V(dx - 3.8, 8.6, dz - 3.4), V(dx + 0.9, 0.5, dz + 0.9), 48); aimSun(dx, dz, 18); } },
+  { t0: S(6), name: '"One gap, and they get in." HANDHELD dutch follow behind a zombie, through the neighbour\'s gap, a kid on the porch', run(t, u) {
+      const g = GAPC, fz = g.z - CIRCLE_R, pc = porchOf(GAPC);
+      // v4.3 (Harish F411, again): wide and still first, every zombie at the line in view; he steps through the gap and walks clean OUT of frame
+      // on the right; THEN the camera pans right, smoothly, and finds him again heading up the path to the house with the kid on the porch.
+      const z = lerp(fz - 0.6, fz + 2.9, u), zx = lerp(g.x + 0.05, pc.x, smooth01((z - fz) / (pc.z - fz)) * 0.6);
+      gapRing.gapW.value = GAPW; zGap.root.visible = true; zGap.place(zx, z, 0.05 + (pc.x - g.x) * 0.06); pose(zGap, zwalk(t * 2.0, 2)); zGap.setFace(2);
+      const sw = smooth01((u - 0.47) / 0.53);
+      camAt(mix(V(g.x - 7.4, 2.3, fz - 1.6), V(g.x - 9.2, 5.4, fz - 4.2), sw), mix(V(g.x, 0.9, fz - 1.6), V(pc.x - 0.6, 1.0, pc.z - 0.4), sw), lerp(50, 54, sw), { roll: 0 }); aimSun(g.x, fz, 22);
+      for (const c of CROWD) { const q = c.root.position; if (Math.hypot(q.x - (g.x - 7.4), q.z - (fz - 1.6)) < 5.2 || Math.hypot(q.x - (g.x - 9.2), q.z - (fz - 4.2)) < 4.2) hideX(c); } } },   // fixed zones: no zombie cut at the frame edge, no popping
+];
+SHOTS.forEach((s, i) => s.t1 = i + 1 < SHOTS.length ? SHOTS[i + 1].t0 : S(7));
+
+// anti-flicker: who is hidden and how far the camera backs off are decided ONCE per shot (sampled over the whole shot), never per frame
+let CLEAR_SINK = null;
+// grass blades right at the lens swing in and out of frame and read as flicker: no blade within 3 m of the camera
+const GRC = T.grass.map(m => { const M = new THREE.Matrix4(), P = new THREE.Vector3(), xs = new Float32Array(m.count), zs = new Float32Array(m.count), mats = [];
+  m.updateWorldMatrix(true, false); for (let i = 0; i < m.count; i++) { m.getMatrixAt(i, M); P.setFromMatrixPosition(M).applyMatrix4(m.matrixWorld); xs[i] = P.x; zs[i] = P.z; mats.push(M.clone()); } return { m, xs, zs, mats, off: [] }; });
+const _gz = new THREE.Matrix4().makeScale(0, 0, 0);
+function cullNearGrass() { const cx = camera.position.x, cz = camera.position.z, cy = camera.position.y;
+  for (const g of GRC) { for (const i of g.off) g.m.setMatrixAt(i, g.mats[i]); g.off = [];
+    if (cy < 6) {
+      for (let i = 0; i < g.xs.length; i++) { const dx = g.xs[i] - cx, dz = g.zs[i] - cz; if (dx * dx + dz * dz < 9) { g.m.setMatrixAt(i, _gz); g.off.push(i); } } }
+    g.m.instanceMatrix.needsUpdate = true; } }
+const hideX = (c) => { if (CLEAR_SINK) CLEAR_SINK.add(c); else c.root.visible = false; };
+const SAMPLES = [0, 0.12, 0.25, 0.37, 0.5, 0.62, 0.75, 0.87, 1];
+function update(t) {
+  Tnow = t; tick(t);
+  if (t >= S(7)) return update2(t);
+  const sh0 = SHOTS.find(s => t >= s.t0 && t < s.t1) || SHOTS[SHOTS.length - 1];
+  if (!sh0.plan) { const U = new Set(); sh0.glide = glide1(sh0); const T1 = SAMPLES.map(uu => sh0.t0 + uu * (sh0.t1 - sh0.t0 - 0.02));
+    if (sh0.glide) for (const f of [0, 0.25, 0.5, 0.75]) T1.push(sh0.t0 + f * sh0.glide.g);
+    for (const ts of T1) { Tnow = ts; CLEAR_SINK = U; stage1(ts); applyGlide(sh0, ts); clearView(camera.position, camera.position.clone().add(camera.getWorldDirection(new THREE.Vector3()).multiplyScalar(8))); } CLEAR_SINK = null; Tnow = t; sh0.plan = U; }
+  CLEAR_SINK = new Set(); stage1(t); CLEAR_SINK = null; applyGlide(sh0, t); for (const c of sh0.plan) c.root.visible = false;
+  cullNearGrass();
+}
+// place-1 glides (same street, same daylight): start on the previous shot's last pose, ease into this shot's move
+function glide1(sh) { const i = SHOTS.indexOf(sh), pr = SHOTS[i - 1]; if (!GLIDE || !pr || sh.noglide) return null; const T0 = Tnow;
+  if (pr.glide === undefined) pr.glide = glide1(pr); Tnow = pr.t1 - 0.02; CLEAR_SINK = new Set(); stage1(Tnow); if (pr.glide) applyGlide(pr, Tnow); const from = { p: camera.position.clone(), q: camera.quaternion.clone(), fov: camera.fov };
+  Tnow = sh.t0; stage1(sh.t0); CLEAR_SINK = null; Tnow = T0;
+  const d = camera.position.distanceTo(from.p), ang = camera.quaternion.angleTo(from.q);
+  if (d > 35 || ang > 2.4 || [0.25, 0.5, 0.75].some(f => blocked(camera.position.clone().lerp(from.p, f)))) return null;
+  return { from, g: glideLen(Math.min(0.5, 0.4 * (sh.t1 - sh.t0)), d, ang, sh.t1 - sh.t0) }; }
+function stage1(t) {
+  CUR_T = t; initFaces(); setMood('day', t); resetPlaces();
+  T.grass.forEach(g => g.visible = true);
+  PEOPLE.forEach(c => c.root.visible = false);
+  CROWD.forEach(c => c.root.visible = c.kind === 'line' || c.kind === 'road'); HORDE.meshes.forEach(m => m.visible = true); HORDE2.meshes.forEach(m => m.visible = true);
+  const sh = SHOTS.find(s => t >= s.t0 && t < s.t1) || SHOTS[SHOTS.length - 1];
+  const u = clamp01((t - sh.t0) / (sh.t1 - sh.t0)), shotI = SHOTS.indexOf(sh);
+  poseCrowd(t, shotI === 4 ? { x: 3.0, r: 4.5 } : shotI === 3 ? { x: WALKER_X, r: 1.2 } : null);
+  // --- our loop: complete except the stretch Jake hasn't redrawn yet; it closes on "No gaps." ---
+  const tDraw0 = S(3), tClose = S(4) + 0.5;
+  ourRing.prog.value = 1; ourRing.start.value = 0;
+  if (t > tDraw0 && t < tClose) { const aH = ringAngle(OC.x, OC.z, jakeX(t), edgeZ(jakeX(t))), aE = ringAngle(OC.x, OC.z, JX1, edgeZ(JX1));
+    ourRing.gapC.value = (aH + aE) / 2; ourRing.gapW.value = Math.abs(aE - aH) / 2; } else ourRing.gapW.value = 0;
+  for (const k of kidRings) k.u.prog.value = t >= tDraw0 && t < S(4) ? clamp01(k.ph + (t - tDraw0) / 3.2) : 1;
+  // --- the family ---
+  if (shotI <= 2) { jake.root.visible = true; jake.place(0.1, lineZ - 1.1, 0.1); pose(jake, { ...CLIPS.idle(t), RightArm: [-0.55, 0, -0.1] }); face(jake, 'neutral', t, [[4, 'determined'], [9, 'worried']]);
+    mia.root.visible = true; mia.place(-1.6, lineZ - 2.6, 0.35); pose(mia, CLIPS.idle(t + 1)); face(mia, 'neutral', t, [[3, 'worried']]);
+    dad.root.visible = true; dad.place(2.9, -9.3, -0.2); pose(dad, CLIPS.idle(t + 2)); dad.setFace('stare'); }
+  if (shotI === 3 || shotI === 4) { jake.root.visible = true; jake.place(0.1, lineZ - 1.1, 0.1); pose(jake, CLIPS.idle(t)); face(jake, 'worried', t); }
+  if (shotI >= 5 && shotI <= 8) {
+    jake.root.visible = true; jake.place(jakeX(t), edgeZ(jakeX(t)) - 0.75, 0); pose(jake, drawing(t)); face(jake, 'neutral', t, [[SENT[4].i0, 'determined']]);
+    mia.root.visible = true; mia.place(-4.4, edgeZ(-4.4) - 0.32, 0.15); pose(mia, miaPose(t)); mia.setFace('happy');
+    // other kids at their own loops along the street (north side faces +z, south side faces -z)
+    const kz = (c, s) => c.z + s * (CIRCLE_R - 0.75);
+    const cN1 = T.circles.find(c => Math.abs(c.x + 17 * K) < 0.1 && c.z < 0), cS1 = T.circles.find(c => Math.abs(c.x + 8.5 * K) < 0.1 && c.z > 0);
+    const cS2 = T.circles.find(c => Math.abs(c.x + 25.5 * K) < 0.1 && c.z > 0), cN2 = T.circles.find(c => Math.abs(c.x + 34 * K) < 0.1 && c.z < 0);
+    kid1.root.visible = true; kid1.place(cN1.x + 2.0, kz(cN1, 1), 0); pose(kid1, drawing(t, 0.6)); kid1.setFace('neutral');
+    kid2.root.visible = true; kid2.place(cS1.x - 1.5, kz(cS1, -1), PI); pose(kid2, drawing(t, 2.3)); kid2.setFace('happy');
+    kid3.root.visible = true; kid3.place(cS2.x + 1.0, kz(cS2, -1), PI); pose(kid3, drawing(t, 1.1)); kid3.setFace('neutral');
+    kid4.root.visible = true; kid4.place(cN2.x - 2.4, kz(cN2, 1), 0); pose(kid4, drawing(t, 3.1)); kid4.setFace('happy'); }
+  if (shotI === 8) { dad.root.visible = true; const dx = lerp(-5.6, -7.2, u); dad.place(dx, edgeZ(dx) - 0.55, -PI / 2); pose(dad, { ...CLIPS.walk(t, { speed: 2.0 }), Head: [0.35, 0.25, 0] }); face(dad, 'stare', t, [[SENT[5].i0 + 1, 'angry']]); }
+  if (shotI === 9) { const p = porchOf(GAPC); kidP.root.visible = true; kidP.place(p.x, p.z, PI, 0.48); pose(kidP, CLIPS.scared(t)); face(kidP, 'scared', t, [[SENT[6].i0 + 3, 'scream']]); }
+  sh.run(t, u);
+  castReact(t); groundAll(PEOPLE); groundCrowd();   // v4.1: nobody sinks into the floor
+  faceLight([jake, zFoot, null, zWalker, null, kid1, jake, null, dad, kidP][shotI], shotI === 9 ? { k: 30, r: 30 } : {});
+  for (const c of sticks.keys()) holdStick(c);
+}
+
+// ====================================================================================================================
+// PLACES 2-9 (0:14 -> 2:19.3): rain, Mia's drawings, the red chalk mornings, 3 AM, the storm, the run, the school, the end.
+// Inserted into web/short04.html (uses its scene, cast, poses and camera kit). Every shot starts on its own word.
+// ====================================================================================================================
+const Wd = (k, off = 0) => wt(SENT[k].i0 + off);             // start of word `off` in sentence k
+const SKY_DAY = scene.background;
+function gradSky(hor, mid, top, { stars = 0, clouds = 0, cloudCol = [0.3, 0.32, 0.36], seed = 5 } = {}) {
+  const sw = 1024, shh = 512, cv = document.createElement('canvas'); cv.width = sw; cv.height = shh; const g = cv.getContext('2d'), im = g.createImageData(sw, shh);
+  let cs = seed; const cr = () => (cs = (cs * 16807) % 2147483647) / 2147483647; const cl = []; for (let i = 0; i < clouds; i++) cl.push([cr() * 2 * PI, 0.03 + cr() * 0.5, 0.15 + cr() * 0.4, 0.03 + cr() * 0.06, 0.4 + cr() * 0.5]);
+  for (let r = 0; r < shh; r++) { const el = (0.5 - r / shh) * PI; for (let c = 0; c < sw; c++) { const az = (c / sw - 0.5) * 2 * PI;
+    const e = Math.max(0, el), k1 = Math.min(1, e / 0.3), k2 = Math.min(1, Math.max(0, (e - 0.3) / 0.9));
+    let col = [0, 1, 2].map(i => hor[i] + (mid[i] - hor[i]) * k1 + (top[i] - mid[i]) * k2);
+    for (const [ca, ce, cw, chh, cd] of cl) { let da = Math.abs(az - ca); da = Math.min(da, 2 * PI - da); const f = (da / cw) ** 2 + ((el - ce) / chh) ** 2; if (f < 1) { const a = (1 - f) * cd; col = col.map((v, i) => v * (1 - a) + cloudCol[i] * a); } }
+    if (el < 0) col = hor;
+    const o = (r * sw + c) * 4; im.data[o] = Math.min(255, col[0] * 255); im.data[o + 1] = Math.min(255, col[1] * 255); im.data[o + 2] = Math.min(255, col[2] * 255); im.data[o + 3] = 255; } }
+  g.putImageData(im, 0, 0);
+  for (let i = 0; i < stars; i++) { const x = cr() * sw, y = cr() * shh * 0.42; g.fillStyle = `rgba(255,255,255,${0.4 + cr() * 0.6})`; g.fillRect(x, y, 1.3, 1.3); }
+  if (stars) { g.fillStyle = '#f4f1e6'; g.beginPath(); g.arc(sw * 0.62, shh * 0.2, 9, 0, 6.3); g.fill(); }
+  const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; tx.mapping = THREE.EquirectangularReflectionMapping; return tx;
+}
+const SKY_RAIN = gradSky([0.62, 0.66, 0.70], [0.50, 0.54, 0.60], [0.36, 0.40, 0.46], { clouds: 60, cloudCol: [0.34, 0.37, 0.42] });
+const SKY_NIGHT = gradSky([0.13, 0.17, 0.27], [0.07, 0.10, 0.20], [0.03, 0.05, 0.12], { stars: 900 });
+const SKY_STORM = gradSky([0.30, 0.34, 0.40], [0.20, 0.23, 0.29], [0.12, 0.14, 0.19], { clouds: 80, cloudCol: [0.16, 0.18, 0.22], seed: 9 });
+const MOODS = {
+  day: { sun: 3.0, sunC: 0xffffff, hemi: 1.05, hC: 0xb9d3ff, hG: 0x6c6a60, fog: 0xc8d2db, fogD: 0.0032, sky: SKY_DAY, exp: 1.0, env: 0.9, sat: 1.16, con: 1.06, tint: [0.98, 1.0, 1.03], hi: [1.01, 1.0, 0.98] },
+  dawn: { sun: 2.8, sunC: 0xffe8cc, hemi: 1.0, hC: 0xc4d4f0, hG: 0x6c6a60, fog: 0xd8d4cc, fogD: 0.0034, sky: SKY_DAY, exp: 1.02, env: 0.9, sat: 1.2, con: 1.06, tint: [0.98, 0.99, 1.03], hi: [1.04, 1.0, 0.95] },
+  rain: { sun: 0.9, sunC: 0xc8d0dc, hemi: 1.15, hC: 0xaab6c4, hG: 0x52565c, fog: 0x8c96a0, fogD: 0.0055, sky: SKY_RAIN, exp: 1.05, env: 0.6, sat: 0.85, con: 1.05, tint: [0.97, 1.0, 1.05], hi: [1.0, 1.0, 1.0] },
+  flash: { sun: 1.6, sunC: 0xdfe6f0, hemi: 1.2, hC: 0xc8d2e0, hG: 0x5a5c60, fog: 0xbcc6d0, fogD: 0.009, sky: SKY_RAIN, exp: 1.1, env: 0.7, sat: 0.32, con: 1.0, tint: [0.96, 1.0, 1.06], hi: [1.0, 1.0, 1.02] },
+  warmflash: { sun: 2.4, sunC: 0xffe2b8, hemi: 1.0, hC: 0xd8d0c0, hG: 0x6c6050, fog: 0xd8c8b0, fogD: 0.0035, sky: SKY_DAY, exp: 1.05, env: 0.8, sat: 0.55, con: 1.0, tint: [1.02, 1.0, 0.96], hi: [1.06, 1.0, 0.9] },
+  night: { sun: 0.8, sunC: 0x8fa8ff, hemi: 0.62, hC: 0x6078b0, hG: 0x1c1e26, fog: 0x1a2234, fogD: 0.005, sky: SKY_NIGHT, exp: 1.3, env: 0.25, sat: 1.0, con: 1.04, tint: [0.95, 1.0, 1.08], hi: [1.0, 1.0, 1.0] },
+  storm: { sun: 1.0, sunC: 0xa8b8d0, hemi: 1.15, hC: 0x7484a0, hG: 0x26282e, fog: 0x4a5462, fogD: 0.0055, sky: SKY_STORM, exp: 1.4, env: 0.35, sat: 0.85, con: 1.05, tint: [0.95, 1.0, 1.07], hi: [1.0, 1.0, 1.0] },
+};
+const LIGHTNING = [69.95, 72.4, 82.1, 91.95, 98.2, 107.4, 116.0, 123.6];
+function setMood(name, t) {
+  const m = MOODS[name]; scene.backgroundIntensity = m.bgI || 1; if (m.fogN !== undefined && scene.fog.isFog) { scene.fog.near = m.fogN; scene.fog.far = m.fogF; } sun.intensity = m.sun; sun.color.setHex(m.sunC); hemi.intensity = m.hemi; hemi.color.setHex(m.hC); hemi.groundColor.setHex(m.hG);
+  scene.fog.color.setHex(m.fog); scene.fog.density = m.fogD; scene.background = m.sky; scene.environmentIntensity = m.env; renderer.toneMappingExposure = m.exp;
+  GRADE.uniforms.saturation.value = m.sat; GRADE.uniforms.contrast.value = m.con; GRADE.uniforms.shadowTint.value.set(...m.tint); GRADE.uniforms.highTint.value.set(...m.hi);
+  if (name === 'storm' || name === 'rain') { for (const L of LIGHTNING) { const d = t - L; if (d > 0 && d < 0.35) { const f = Math.sin(PI * d / 0.35) ** 2; hemi.intensity += 1.1 * f; renderer.toneMappingExposure += 0.1 * f; } } }
+}
+
+// ---------- rain that stops under roofs ----------
+const RAIN = (() => {
+  const N = 9000, geo = new THREE.BoxGeometry(0.008, 0.42, 0.008), mat = new THREE.MeshBasicMaterial({ color: 0xb4c4d8, transparent: true, opacity: 0.42, depthWrite: false, fog: false });
+  const mesh = new THREE.InstancedMesh(geo, mat, N); mesh.frustumCulled = false; scene.add(mesh); mesh.visible = false;
+  let s = 77; const r = () => (s = (s * 16807) % 2147483647) / 2147483647; const d = []; for (let i = 0; i < N; i++) d.push([r() * 2 - 1, r(), r() * 2 - 1]);
+  const m4 = new THREE.Matrix4(), qq = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, 0.1)), one = new THREE.Vector3(1, 1, 1), zero = new THREE.Vector3(0, 0, 0), p = new THREE.Vector3();
+  mesh.roofs = [];
+  mesh.go = (t, c, { R = 16, top = 18 } = {}) => { mesh.visible = true;
+    for (let i = 0; i < N; i++) { const [dx, ph, dz] = d[i]; const x = c.x + dx * R, z = c.z + dz * R, y = Math.max(0, c.y - 4) + top - ((ph * top + t * 17) % top);
+      const under = mesh.roofs.some(b => x > b[0] && x < b[1] && z > b[2] && z < b[3] && y < b[4]) || camera.position.distanceToSquared(p.set(x, y, z)) < 6.25;   // no drop streaks across the lens
+      m4.compose(p.set(x, y, z), qq, under ? zero : one); mesh.setMatrixAt(i, m4); }
+    mesh.instanceMatrix.needsUpdate = true; };
+  return mesh;
+})();
+
+// ---------- extra cast ----------
+const mom = await load('s4_mom'), momZ = await load('s4_mom_z'); zombieFaces(momZ); momZ.setFace(4);
+const redStick = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.1, 8), new THREE.MeshStandardMaterial({ color: 0xd8332e, roughness: 0.9 })); scene.add(redStick);
+sticks.set(momZ, redStick);
+const miaStickMat = sticks.get(mia).material;
+const PEOPLE2 = [...PEOPLE, mom, momZ];
+const put = (c, x, z, hd, p, f, y = 0) => { c.root.visible = true; c.place(x, z, hd, y); if (p) pose(c, p); if (f !== undefined && f !== null) c.setFace(f); return c; };
+SPEAKS.push([wt(135) - 0.05, WORDS[136][0] - 0.05, dad], [wt(138) - 0.05, WORDS[141][1] + 0.05, dad], [wt(372) - 0.05, WORDS[372][1] + 0.12, mia]);
+// ---------- v4.6 face reactions (Harish 16:27: "add face reactions ... mom zombie, hero, dad, Mia" + "even for zombies ... different styles of
+// eyes, mouths, movements") ----------
+// Every rigged zombie in the crowd gets its own face material, blinks on its own clock and, every 5-9 s, does a short reaction with a head
+// move: snarl (jut forward), jaw drop (head back), look left / right (head turns with the eyes), plus a rare head twitch.
+// The cast blink (closed-eye face for 4 frames, never while talking or with closed/happy eyes) and react on the key words of the voice-over.
+const hsh = (x) => { const v = Math.sin(x * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
+function crowdFace(c) { if (c.fm) return; c.fm = []; c.root.traverse(o => { if (o.isMesh && /^Face/.test(o.name) && o.material && o.material.map) { o.material = o.material.clone(); o.material.map = o.material.map.clone(); c.fm.push(o); } });
+  const of = c.fm.length ? c.fm[0].material.map.offset : null; c.fbase = of ? Math.round(of.x / 0.25) + 4 * Math.round(of.y / 0.25) : 0; c._face = c.fbase;
+  c.setFace = (cell) => { if (cell === c._face) return; c._face = cell; for (const o of c.fm) zCell(o.material.map, cell); }; }
+const ZRE = [9, 10, 11, 12];
+function zReact(c, t, p) {
+  if (!c.fm) crowdFace(c);
+  const h = c.ph || 0, base = c.fbase; let cell = base, hx = 0, hy = 0, hz = 0;
+  const R = 5.2 + hsh(h + 1) * 3.6, n = Math.floor((t + h * 1.7) / R), lr = t + h * 1.7 - n * R, D = 1.05;
+  const P = 3.6 + hsh(h) * 2.4, bl = (t + h * 3.1) % P;
+  if (lr < D) { const kind = ZRE[Math.floor(hsh(h * 3 + n) * 4)], e = Math.sin(PI * lr / D);
+    if (lr > 0.07 && lr < D - 0.07) cell = kind;
+    if (kind === 9) hx = 0.22 * e; else if (kind === 10) hx = -0.32 * e; else hy = (kind === 11 ? 1 : -1) * ZLOOK * 0.5 * e; }
+  else if (bl < 0.14 && base !== 7) cell = 8;
+  const tw = (t + h * 2.3) % 8.5; if (tw < 0.4) hz = 0.26 * Math.sin(tw / 0.4 * PI * 3) * (1 - tw / 0.4);
+  c.setFace(cell);
+  if (hx || hy || hz) { const H = p.Head || [0, 0, 0]; p = { ...p, Head: [H[0] + hx, H[1] + hy, H[2] + hz] }; }
+  return p; }
+const ZLOOK = Number(q.get('zlook') || 1);   // sign so the head turns the way the eyes look
+// the cast: the face each shot asks for is remembered, then the reaction / blink is laid over it for this frame only
+const CAST = [jake, mia, dad, mom, kid1, kid2, kid3, kid4, kidP], ZCAST = [momZ, zWalker, zFoot, zGap];
+for (const c of [...CAST, ...ZCAST]) { const raw = c.setFace.bind(c); c.rawFace = raw; c.setFace = (f, g) => { c._want = [f, g]; raw(f, g); }; }
+const AUD = Number(q.get('aud') || 0.7);   // how strongly cast heads turn to the audience outside reactions
+const NOBLINK = new Set([1, 4, 7, 10, 14, 16, 17, 19, 21, 22, 23]);   // happy ^^, asleep, crying, giggle, scream, talking faces
+const NOBLINK_Z = new Set([7, 8, 13, 14]);
+// [word, who, face (null = keep), head move (null = none), seconds]
+const REACT = [
+  [3, mia, 'scared', 'flinch', 1.0], [9, jake, null, 'shake', 1.1], [12, jake, null, 'down', 1.2], [24, jake, null, 'nod', 0.9],
+  [37, jake, 'determined', 'nod', 0.9], [39, dad, null, 'lookR', 1.4], [44, kidP, null, 'flinch', 1.0],
+  [52, jake, 'scared', 'lookL', 0.9], [52, mia, 'scared', 'flinch', 0.8],
+  [63, mia, 'happy', 'tilt', 1.8], [69, mia, null, 'nod', 0.8], [71, mia, 'happy', 'tilt', 1.9],
+  [80, mom, 'happy', 'lookR', 1.6], [81, mia, null, 'nod', 1.2], [79, jake, 'worried', null, 2.6],
+  [86, jake, 'lost', 'down', 2.0], [86, mia, null, 'sob', 2.2], [89, mia, 'relieved', 'tilt', 3.6],
+  [100, jake, 'shocked', 'flinch', 1.2], [108, jake, 'worried', 'lookL', 1.2], [122, jake, 'shocked', 'down', 1.4], [129, jake, 'worried', 'shake', 1.2],
+  [132, dad, 'angry', null, 1.2], [141, jake, 'worried', 'down', 1.0], [148, jake, 'shocked', 'flinch', 1.2],
+  [156, jake, 'happy', 'tilt', 1.6], [156, mom, 'happy', 'nod', 1.6], [172, jake, 'stare', null, 1.2],
+  [180, jake, 'scared', 'flinch', 1.4], [193, jake, 'shocked', null, 1.4], [228, dad, 'worried', 'lookL', 1.6], [228, jake, 'worried', null, 1.6],
+  [247, jake, 'scared', 'lookR', 1.2], [247, dad, null, 'lookL', 1.2], [260, jake, 'shocked', 'down', 1.2], [262, mia, 'scared', 'flinch', 1.0],
+  [265, jake, 'determined', 'nod', 0.9], [273, jake, 'shocked', 'flinch', 1.3], [273, dad, 'shocked', 'flinch', 1.3], [273, mia, 'scream', 'flinch', 1.2],
+  [293, mia, 'scared', 'lookL', 1.2], [318, jake, 'shocked', 'up', 1.4], [322, jake, 'relieved', 'nod', 1.2], [322, dad, 'relieved', null, 1.2],
+  [338, mia, 'happy', 'tilt', 1.4], [338, dad, 'lost', 'down', 1.4], [344, jake, 'relieved', null, 1.2], [344, dad, 'relieved', 'nod', 1.0],
+  [355, dad, 'stare', null, 1.4], [355, jake, 'shocked', null, 1.4], [370, mia, 'crying', 'tilt', 1.2], [373, dad, 'worried', 'shake', 1.4],
+  [379, jake, 'stare', null, 1.6], [394, mia, 'shocked', null, 1.4], [402, mia, 'shocked', 'flinch', 0.9], [404, mia, 'happy', 'tilt', 1.2],
+  [405, mia, 'crying', 'sob', 1.8], [405, jake, 'lost', 'down', 1.6], [411, dad, 'relieved', 'nod', 1.2], [411, jake, 'relieved', null, 1.2],
+  [417, mia, 'happy', 'tilt', 1.6], [440, jake, 'happy', null, 1.6], [445, mia, 'happy', 'tilt', 1.6],
+  // Mom as a zombie: soft face, looks up at Mia, a tear, a small smile, looks down at the chalk
+  [365, momZ, 15, 'up', 1.6], [372, momZ, 6, 'tilt', 1.6], [379, momZ, 14, 'tilt', 1.8], [384, momZ, 6, null, 1.2], [388, momZ, 5, 'down', 1.8],
+  [402, momZ, 14, 'nod', 1.0], [404, momZ, 6, 'down', 1.4], [188, momZ, null, 'tilt', 1.4], [199, momZ, null, 'nod', 1.0],
+].map(([w, c, f, m, d]) => ({ t0: wt(w), c, f, m, d }));
+function headMove(m, lt, e) {
+  switch (m) {
+    case 'flinch': { const k = lt < 0.12 ? lt / 0.12 : Math.exp(-(lt - 0.12) * 4); return [-0.26 * k, 0, 0.08 * k]; }
+    case 'up': return [-0.38 * e, 0, 0];
+    case 'down': return [0.42 * e, 0, 0];
+    case 'nod': return [0.17 * Math.max(0, Math.sin(lt * 9)) * e, 0, 0];
+    case 'lookL': return [0, 0.55 * e, 0];
+    case 'lookR': return [0, -0.55 * e, 0];
+    case 'tilt': return [0.06 * e, 0, 0.24 * e];
+    case 'shake': return [0, 0.22 * Math.sin(lt * 13) * e, 0];
+    case 'sob': return [0.14 * e + 0.06 * Math.sin(lt * 17) * e, 0, 0.05 * e];
+  } return [0, 0, 0]; }
+function castReact(t) {
+  for (const c of [...CAST, ...ZCAST]) {
+    if (!c.root.visible) continue;
+    const isZ = ZCAST.includes(c), talking = SPEAKS.some(x => x[2] === c && t >= x[0] && t < x[1]);
+    if (c._want) c.rawFace(...c._want);
+    let off = [0, 0, 0], faced = false;
+    for (const r of REACT) { if (r.c !== c || t < r.t0 || t >= r.t0 + r.d) continue; const lt = t - r.t0, e = smooth01(lt / 0.18) * smooth01((r.d - lt) / 0.35);
+      if (r.f !== null && !talking) { c.rawFace(r.f); faced = true; }
+      if (r.m) { const o = headMove(r.m, lt, e); off = [off[0] + o[0], off[1] + o[1], off[2] + o[2]]; } }
+    // blink: own rhythm per character, 4 frames
+    const h = CAST.indexOf(c) * 1.37 + ZCAST.indexOf(c) * 2.11 + 3, P = 3.1 + hsh(h) * 1.6, bl = (t + h) % P;
+    if (bl < 0.13 && !talking) { if (isZ) { if (!NOBLINK_Z.has(c._face)) c.rawFace(c._face === 4 || c._face === 5 || c._face === 6 || c._face === 15 ? 13 : 8); }
+      else if (!NOBLINK.has(c._face)) c.rawFace('asleep'); }
+    // the face turns to the lens while it shows the feeling (Harish 17:04: "the faces don't react as the script feels" - most faces were
+    // turned away or bowed over the chalk, so nobody could see them)
+    if (c._posedT !== t) continue;
+    // v4.6d (Harish F1241: "make sure Dad's head is like that all through the video ... not all the time bending down looking at the ground,
+    // they should be looking at the audience"): every cast head leans toward the lens most of the time (AUD), fully on reaction words
+    let cw = isZ ? (c === momZ ? 0.45 : 0) : AUD; for (const r of REACT) { if (r.c !== c || t < r.t0 || t >= r.t0 + r.d || r.m === 'lookL' || r.m === 'lookR' || r.f === null) continue;
+      const lt = t - r.t0; cw = Math.max(cw, 0.92 * smooth01(lt / 0.3) * smooth01((r.d - lt) / 0.4)); }
+    const H = c.p.Head.rotation;
+    if (cw > 0) { const tg = lookAtCam(c); if (tg) { const w = cw * tg[2]; H.x = lerp(H.x, tg[0], w); H.y = lerp(H.y, tg[1], w); H.z = lerp(H.z, 0, w); } }
+    if (off[0] || off[1] || off[2]) { H.x += off[0]; H.y += off[1]; H.z += off[2]; } } }
+const _lq = new THREE.Quaternion(), _hp = new THREE.Vector3(), _d = new THREE.Vector3();
+function lookAtCam(c) {   // head rotation (parent space, XYZ order) that points the face (+z) at the camera, clamped to a natural turn
+  const hd = c.p.Head; if (!hd.parent) return null; c.root.updateMatrixWorld(true);
+  hd.getWorldPosition(_hp); _d.copy(camera.position).sub(_hp); const dist = _d.length(); _d.normalize();
+  // yaw is judged around the body's heading (stable even when the torso leans far over the chalk); pitch in the torso's own frame
+  const hy = c.root.rotation.y, ya = Math.atan2(_d.x * Math.cos(hy) - _d.z * Math.sin(hy), _d.x * Math.sin(hy) + _d.z * Math.cos(hy));
+  // fades instead of hard limits, so a moving camera never makes a head snap: none over the shoulder / from behind (F969) or right at the lens
+  const fade = smooth01((1.5 - Math.abs(ya)) / 0.45) * smooth01((dist - 1.7) / 0.9); if (fade <= 0) return null;
+  hd.parent.getWorldQuaternion(_lq); _d.applyQuaternion(_lq.invert());
+  const y = Math.max(-1.0, Math.min(1.0, ya));
+  const x = Math.max(-1.35, Math.min(0.7, -Math.atan2(_d.y, Math.hypot(_d.x, _d.z))));
+  return [x, y, fade]; }
+let _faceInit = false;
+function initFaces() { if (_faceInit) return; _faceInit = true; CROWD.forEach(crowdFace); }
+const carry = (t) => ({ Torso: [0.22, 0, 0], Head: [-0.18, 0.2 * Math.sin(t * 2), 0], LeftArm: [0.62, 0, 0.32], RightArm: [0.62, 0, -0.32] });   // piggyback: hands back under her knees
+const carried = (t) => ({ Torso: [0.2, 0, 0], Head: [-0.1, 0.3 * Math.sin(t * 1.3), 0], LeftArm: [-1.6, 0, -0.42], RightArm: [-1.6, 0, 0.42], LeftLeg: [-1.35, 0, 0.42], RightLeg: [-1.35, 0, -0.42] });   // on his back, arms round his neck
+function dadCarries(x, z, hd, p, t, miaFace = 'scared') {   // Harish: Dad carries Mia on his BACK (piggyback) in every clip
+  put(dad, x, z, hd, { ...p, Torso: [0.22, 0, 0], LeftArm: [0.62, 0, 0.32], RightArm: [0.62, 0, -0.32], Head: [-0.18, 0, 0] }); const f = V(Math.sin(hd), 0, Math.cos(hd));
+  put(mia, x - f.x * PIGGY.back, z - f.z * PIGGY.back, hd, carried(t), miaFace, PIGGY.up + (p.bob || 0));
+}
+const PIGGY = { back: Number(q.get('pb') || 0.5), up: Number(q.get('pu') || 0.95) };
+const kneel = (t, ph = 0, lean = SIT_LEAN) => sitting(t * 0.5, ph, lean);
+const scrub = (t) => { const p = drawing(t * 2.2); p.RightArm = [-1.5 + 0.2 * Math.sin(t * 16), 0.35 * Math.sin(t * 8), -0.15]; return p; };
+const slowWalk = (t, ph) => { const p = zwalk(t * 0.6, ph); p.LeftArm = [-0.35, 0, 0.08]; p.RightArm = [-0.3, 0, -0.08]; p.Head = [0.15, 0, 0]; return p; };
+
+// ---------- props on our street ----------
+const DOOR = porchOf(OC);
+const OUT = (x, k = 1.15) => edgeZ(x) + k;                  // just outside our line at x
+const IN = (x, k = 1.0) => edgeZ(x) - k;
+// v4.1 (Harish F1827: "the drawing is not on the floor, it is like floating"): sit each drawing 1 cm above the real surface under it
+// (road or sidewalk, found by a ray) and clear the paper litter from its patch instead of lifting the drawing over it
+const _ray = new THREE.Raycaster();
+const isLitter = (o) => o.geometry && o.geometry.parameters && Math.abs((o.geometry.parameters.height || 0) - 0.02) < 1e-6;
+function surfaceY(x, z, r) { T.group.updateMatrixWorld(true); _ray.set(new THREE.Vector3(x, 3, z), new THREE.Vector3(0, -1, 0));
+  T.group.traverse(o => { if (o.isMesh && isLitter(o) && Math.hypot(o.position.x - x, o.position.z - z) < r + 0.6) o.visible = false; });
+  const hit = _ray.intersectObject(T.group, true).find(h => h.object.visible && !h.object.isInstancedMesh && !isLitter(h.object) && h.point.y < 0.3);
+  return hit ? hit.point.y : 0; }
+function drawingAt(kind, x, z, { size = 1.4, color = '#d8332e', rot = 0, seed = 3 } = {}) {
+  const m = chalkDrawing(kind, { size, color, seed }); m.position.set(x, surfaceY(x, z, size) + 0.012, z); m.rotation.z = rot; m.visible = false; scene.add(m); m.material.clipping = true; return m; }
+const DR = {
+  sun: drawingAt('sun', -3.4, IN(-3.4, 1.05), { size: 1.05, color: '#f2c230' }), cat: drawingAt('cat', -2.15, IN(-2.15, 1.05), { size: 1.05, color: '#f39a4a' }),
+  fam: drawingAt('mfamily', -0.55, IN(-0.55, 1.0), { size: 1.5, color: '#f4f2ea' }),
+  house: drawingAt('house', 1.3, OUT(1.3)), heart: drawingAt('heart', 1.3, OUT(1.3), { seed: 5 }),
+  school: drawingAt('school', -1.4, OUT(-1.4), { seed: 7 }), roof: drawingAt('roof', 3.9, OUT(3.9, 1.25), { seed: 8 }), arrow: drawingAt('arrow', 6.3, OUT(6.3, 1.5), { seed: 9 }),
+  hands: drawingAt('hands', 1.3, OUT(1.3, 2.1), { size: 1.6, seed: 11 }),
+  rsun: drawingAt('sun', -2.35, IN(-2.35, 1.0), { size: 1.0, color: '#d8332e', seed: 13 }),   // v4.5 (Harish F3822): Mia's first picture in Mom's red chalk   // v4.2 (Harish F3929/4067): wholly on the road, clear of the curb and sidewalk that hid half of it
+};
+function reveal(m, k, size) { const x0 = m.position.x - size / 2; m.visible = k > 0; m.material.clippingPlanes = k < 1 ? [new THREE.Plane(V(-1, 0, 0), x0 + k * size)] : null; }
+const clearSpot = (x, r = 1.7) => { for (const c of CROWD) if ((c.kind === 'line' || c.kind === 'road') && Math.abs(c.root.position.x - x) < r && c.root.position.z > lineZ - 0.5 && c.root.position.z < lineZ + 4.5) hideX(c); };
+// Jake's bedroom window (upstairs, front): the actor stands just in front of the dark pane, behind a new glass + deep frame
+const OH = T.ours, WIN = V(OH.x + OH.w * 0.05 * K, (OH.h - 1.3) * K, OH.z + (3.5 + 0.02) * K);
+// v4.3 porch lamp of our house: a small warm bulb under the porch roof, lit only in the window shot
+const PORCH = new THREE.Group(); scene.add(PORCH); PORCH.visible = false;
+{ const px = OH.x + OH.w * 0.2 * K, pz = OH.z + (3.5 + 1.0) * K; const L = new THREE.PointLight(0xffc887, 10, 9, 1.8); L.position.set(px, 2.62 * K, pz); PORCH.add(L);
+  const b = new THREE.Mesh(new THREE.SphereGeometry(0.09, 12, 8), new THREE.MeshBasicMaterial({ color: 0xffe2b0 })); b.position.copy(L.position); PORCH.add(b); }
+const winGroup = new THREE.Group(); scene.add(winGroup); winGroup.position.copy(WIN); winGroup.visible = false;
+{ const fm = new THREE.MeshStandardMaterial({ color: 0xe6e1d4, roughness: 0.6 });
+  const b = (w, h, d, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), fm); m.position.set(x, y, z); m.castShadow = true; winGroup.add(m); };
+  b(2.3, 0.14, 1.0, 0, -1.02, 0.5); b(2.3, 0.14, 1.0, 0, 1.02, 0.5); b(0.14, 2.2, 1.0, -1.08, 0, 0.5); b(0.14, 2.2, 1.0, 1.08, 0, 0.5);   // deep frame
+  b(2.5, 0.12, 0.4, 0, -1.1, 1.05); b(0.07, 2.0, 0.07, 0, 0, 0.98); b(2.1, 0.07, 0.07, 0, 0.1, 0.98);                                   // sill + cross bars
+  const glass = new THREE.Mesh(new THREE.PlaneGeometry(2.05, 2.0), new THREE.MeshStandardMaterial({ color: 0x9fb4c8, transparent: true, opacity: 0.12, roughness: 0.05, metalness: 0.6 }));
+  glass.position.set(0, 0, 0.99); winGroup.add(glass);
+  const back = new THREE.Mesh(new THREE.BoxGeometry(2.1, 2.1, 0.05), new THREE.MeshStandardMaterial({ color: 0x2a2018, roughness: 0.9 })); back.position.set(0, 0, 0.04); winGroup.add(back);
+  const lamp = new THREE.PointLight(0xffc88a, 0, 4, 2); lamp.position.set(0.6, 0.5, 0.75); winGroup.add(lamp); winGroup.userData.lamp = lamp; }
+const _wb = new THREE.Box3();
+const atWindow = (c, f, look = 0) => { winGroup.visible = true; winGroup.userData.lamp.intensity = 6; put(c, WIN.x - 0.15, WIN.z + 0.5, PI * 0 + look, { ...CLIPS.idle(Tnow), Head: [0.45, 0, 0] }, f, WIN.y - 1.55 * c.root.scale.y - 0.1);
+  c.root.updateMatrixWorld(true); _wb.setFromObject(c.p.LeftLeg); c.root.position.y += (WIN.y - 0.9) - _wb.max.y;      // hips on the sill: only waist-up shows, inside
+  c.p.LeftLeg.visible = c.p.RightLeg.visible = false; };
+// the siren on the street pole
+const siren = new THREE.Group(); scene.add(siren); siren.position.set(4 * K + 0.0, 0, -5.8 * K);
+{ const pm = new THREE.MeshStandardMaterial({ color: 0x8a8a84, roughness: 0.5, metalness: 0.6 });
+  for (const a of [0.6, -0.6, PI]) { const h = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.12, 1.0, 16, 1, true), pm); h.rotation.z = PI / 2; h.position.set(0, 10.2, 0); h.rotation.y = a; h.translateY(-0.55); siren.add(h); }
+  const box = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.6, 0.5), pm); box.position.set(0, 10.2, 0); siren.add(box);
+  const bm = new THREE.MeshStandardMaterial({ color: 0xff2a1a, emissive: 0xff2a1a, emissiveIntensity: 0 }); const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.2, 16, 10), bm); bulb.position.set(0, 10.7, 0); siren.add(bulb);
+  const L = new THREE.PointLight(0xff3020, 0, 14, 2); L.position.set(0, 10.6, 0.6); siren.add(L); siren.userData = { bm, L }; }
+const sirenOn = (t, on) => { const f = on ? (Math.sin(t * 9) > 0 ? 1 : 0.15) : 0; siren.userData.bm.emissiveIntensity = 3 * f; siren.userData.L.intensity = 40 * f; };
+
+// ---------- the kitchen (a closed set far from the street; its window shows the storm sky) ----------
+const KX = 0, KZ = 420;
+const kitchen = new THREE.Group(); kitchen.position.set(KX, 0, KZ); scene.add(kitchen);
+const KL = { lamp: null, win: null };
+{ const S_ = (c, r = 0.8) => new THREE.MeshStandardMaterial({ color: c, roughness: r });
+  const bx = (w, h, d, x, y, z, m) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; kitchen.add(o); return o; };
+  // v4.2 (Harish F2076: "looks like plastic"): a WOODEN survivors' house: plank walls, a boarded window, shelves of supplies, lanterns, crates
+  const wallW = await pbr('old_planks_02', { repeat: [4, 2], color: 0xb89a7a }), floorW = await pbr('dark_planks', { repeat: [4, 4], color: 0xc0a080 });
+  const ceilW = await pbr('wood_planks_grey', { repeat: [3, 3], color: 0x9a8a78 }), tableW = await pbr('wood_floor', { repeat: [1, 1], color: 0xb08860 });
+  const crateW = await pbr('old_planks_02', { repeat: [1, 1], color: 0xc8a878 });
+  bx(9, 0.1, 9, 0, 0.05, 0, floorW);
+  const wallM = wallW, trim = S_(0x4a3220, 0.8);
+  bx(9, 4, 0.2, 0, 2, -4.5, wallM); bx(0.2, 4, 9, -4.5, 2, 0, wallM); bx(9, 0.12, 9, 0, 4.0, 0, ceilW);
+  bx(0.2, 4, 3.0, 4.5, 2, -3.0, wallM); bx(0.2, 4, 3.0, 4.5, 2, 3.0, wallM); bx(0.2, 1.2, 3, 4.5, 0.6, 0, wallM); bx(0.2, 1.0, 3, 4.5, 3.5, 0, wallM);   // window wall
+  bx(9, 4, 0.2, 0, 2, 4.5, wallM);
+  for (const x of [-4.4, 4.4]) for (const z of [-4.4, 4.4]) bx(0.22, 4, 0.22, x, 2, z, trim);   // corner posts
+  for (let i = -4; i <= 4; i += 2) bx(0.18, 0.2, 9, i, 3.88, 0, trim);                            // ceiling beams
+  const sky = new THREE.Mesh(new THREE.PlaneGeometry(6, 5), new THREE.MeshBasicMaterial({ color: 0x8a96a6, fog: false })); sky.position.set(6.5, 2.3, 0); sky.rotation.y = -PI / 2; kitchen.add(sky); KL.win = sky;
+  for (const z of [-1.5, 1.5]) bx(0.08, 2.6, 0.08, 4.42, 2.4, z, trim); bx(0.08, 0.08, 3, 4.42, 2.4, 0, trim);
+  for (const [y, r] of [[1.55, 0.12], [2.25, -0.08], [3.0, 0.1]]) { const b2 = bx(0.06, 0.24, 3.3, 4.34, y, 0, crateW); b2.rotation.x = r; }   // boards nailed over the window, gaps to the storm
+  bx(0.1, 2.4, 0.9, 4.3, 2.4, -1.75, S_(0x6a4a3a)); bx(0.1, 2.4, 0.9, 4.3, 2.4, 1.75, S_(0x6a4a3a));                // old curtains
+  bx(2.6, 0.12, 1.5, 0, 1.2, 0, tableW); for (const [x, z] of [[-1.15, -0.6], [1.15, -0.6], [-1.15, 0.6], [1.15, 0.6]]) bx(0.1, 1.15, 0.1, x, 0.6, z, trim);   // table
+  for (const [x, z] of [[-2.7, -2.0], [2.6, -2.2]]) { bx(0.7, 0.1, 0.7, x, 0.75, z, tableW); bx(0.7, 0.9, 0.1, x, 1.2, z - 0.3, tableW); }   // chairs pushed back to the walls: nothing between the lens and the family
+  bx(4.4, 1.3, 0.9, -1.8, 0.65, -4.0, crateW); bx(4.6, 0.08, 1.0, -1.8, 1.32, -4.0, tableW); bx(1.1, 2.6, 1.0, -4.0, 1.3, -2.6, S_(0x55625a, 0.55));   // wooden counter + a rusty dead fridge
+  bx(0.7, 0.06, 0.5, -1.0, 1.37, -4.0, S_(0x8a8a8a, 0.35));                                           // sink basin
+  // shelves of supplies on the back wall: cans, jars, water jugs, a first-aid box
+  const canC = [0xb83a2a, 0x2f6a3a, 0xd8a040, 0x3a5a8a, 0xc8c0b0, 0x8a3a6a];
+  for (const y of [2.2, 2.75, 3.3]) { bx(4.2, 0.06, 0.4, -1.6, y, -4.22, trim);
+    for (let i = 0; i < 9; i++) { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.18, 12), S_(canC[(i * 7 + Math.round(y * 10)) % canC.length], 0.5)); c.position.set(-3.5 + i * 0.42 + (y * 13 % 0.2), y + 0.12, -4.2); c.castShadow = true; kitchen.add(c); } }
+  for (let i = 0; i < 3; i++) { const j = bx(0.28, 0.42, 0.28, -3.9 + i * 0.36, 0.21, -3.2, new THREE.MeshStandardMaterial({ color: 0x5a8ab8, roughness: 0.2, transparent: true, opacity: 0.75 })); }   // water jugs
+  { const fa = bx(0.4, 0.28, 0.12, 0.8, 2.9, -4.32, S_(0xeeeeee, 0.5)); const cr = bx(0.06, 0.18, 0.01, 0.8, 2.9, -4.255, S_(0xc02020)); const cr2 = bx(0.18, 0.06, 0.01, 0.8, 2.9, -4.255, S_(0xc02020)); }
+  // crates, a backpack, a bat by the door, a rug, a map and a tally calendar on the wall
+  for (const [x, y, z, w] of [[3.6, 0.3, -3.8, 0.6], [3.6, 0.85, -3.8, 0.5], [3.0, 0.3, -3.9, 0.6], [-3.9, 0.3, 3.7, 0.6]]) bx(w, w, w, x, y, z, crateW);
+  bx(0.45, 0.6, 0.3, 2.6, 0.35, 3.9, S_(0x3a4a2a, 0.9)); bx(0.35, 0.25, 0.1, 2.6, 0.32, 4.07, S_(0x2a3a20, 0.9));     // backpack
+  { const bat = bx(0.07, 1.0, 0.07, 4.25, 0.55, 2.2, S_(0x8a6a3a, 0.5)); bat.rotation.z = 0.25; }
+  { const rug = bx(3.2, 0.02, 2.4, 0, 0.11, 0, S_(0x6a2e24, 0.95)); rug.receiveShadow = true; }
+  const paper = (w, h, draw, x, y, z, ry) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: canvasTex(256, Math.round(256 * h / w), draw), roughness: 0.9 })); m.position.set(x, y, z); m.rotation.y = ry; kitchen.add(m); };
+  paper(1.2, 0.8, (g) => { g.fillStyle = '#d8c8a0'; g.fillRect(0, 0, 256, 171); g.strokeStyle = '#6a5a40'; g.lineWidth = 3; for (let i = 0; i < 7; i++) { g.beginPath(); g.moveTo(0, 20 + i * 22); g.lineTo(256, 30 + i * 18); g.stroke(); } g.strokeStyle = '#c02a2a'; g.lineWidth = 5; g.beginPath(); g.arc(170, 80, 22, 0, 6.3); g.stroke(); }, -4.38, 2.3, 1.2, PI / 2);   // street map, the school circled
+  paper(0.6, 0.8, (g) => { g.fillStyle = '#e8e0cc'; g.fillRect(0, 0, 256, 341); g.strokeStyle = '#333'; g.lineWidth = 4; for (let i = 0; i < 24; i++) { const x = 20 + (i % 6) * 38, y = 30 + Math.floor(i / 6) * 70; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 24, y + 40); g.moveTo(x + 24, y); g.lineTo(x, y + 40); g.stroke(); } }, -4.38, 2.4, -1.0, PI / 2);   // days crossed off
+  // chalk boxes + a lantern on the table, candles on the counter
+  bx(0.3, 0.08, 0.16, 0.9, 1.3, 0.45, S_(0xe8e4d8, 0.8)); for (let i = 0; i < 4; i++) bx(0.03, 0.03, 0.12, 0.8 + i * 0.06, 1.36, 0.45, S_(0xf4f2ea, 0.9));
+  { const ln = new THREE.Group(); ln.position.set(-0.45, 1.26, -0.45); kitchen.add(ln); KL.lan = ln; const fr = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 0.3, 8), new THREE.MeshStandardMaterial({ color: 0xffd8a0, emissive: 0xffb860, emissiveIntensity: 0.9, transparent: true, opacity: 0.85 })); fr.position.y = 0.17; ln.add(fr);
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.12, 0.06, 8), S_(0x2a2a2a, 0.4)); cap.position.y = 0.35; ln.add(cap); const ll = new THREE.PointLight(0xffb870, 3, 4, 2); ll.position.y = 0.2; ln.add(ll); }
+  for (const x of [-3.2, -2.9]) { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.18, 8), new THREE.MeshStandardMaterial({ color: 0xf0e8d0, emissive: 0xffd090, emissiveIntensity: 0.25 })); c.position.set(x, 1.45, -3.8); kitchen.add(c); }
+  for (let i = 0; i < 3; i++) { const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.13, 0.14, 12), S_(0x4a4a4a, 0.35)); pot.position.set(-3.2 + i * 0.5, 2.0, -4.3); kitchen.add(pot); }
+  // the radio on the table
+  const rad = new THREE.Group(); rad.position.set(0.3, 1.26, -0.1); kitchen.add(rad); KL.radio = rad;
+  const rb = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.36, 0.24), S_(0x6a3a22, 0.5)); rb.position.y = 0.18; rb.castShadow = true; rad.add(rb);
+  const grill = new THREE.Mesh(new THREE.PlaneGeometry(0.26, 0.24), new THREE.MeshStandardMaterial({ map: canvasTex(64, 64, (g) => { g.fillStyle = '#d9c9a0'; g.fillRect(0, 0, 64, 64); g.fillStyle = '#5a4a30'; for (let y = 4; y < 64; y += 7) g.fillRect(4, y, 56, 3); }), roughness: 0.8 }));
+  grill.position.set(-0.13, 0.18, 0.121); rad.add(grill);
+  const dial = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.09), new THREE.MeshStandardMaterial({ color: 0xffe6a0, emissive: 0xffc860, emissiveIntensity: 0.6 })); dial.position.set(0.15, 0.24, 0.121); rad.add(dial);
+  for (const x of [0.1, 0.2]) { const k = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.03, 12), S_(0x222222, 0.4)); k.rotation.x = PI / 2; k.position.set(x, 0.1, 0.13); rad.add(k); }
+  const ant = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.6, 6), S_(0xaaaaaa, 0.3)); ant.position.set(0.22, 0.6, 0); ant.rotation.z = -0.35; rad.add(ant);
+  // Mom's lunch bag with the red heart (flashback)
+  const bag = new THREE.Group(); bag.position.set(-0.05, 1.26, -0.45); kitchen.add(bag); KL.bag = bag;
+  const bm = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.42, 0.2), S_(0xb8925e, 0.95)); bm.position.y = 0.21; bm.castShadow = true; bag.add(bm);
+  const fold = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.06, 0.12), S_(0xa8824e, 0.95)); fold.position.set(0, 0.44, 0.03); fold.rotation.x = -0.4; bag.add(fold);
+  const hrt = chalkDrawing('heart', { size: 0.3, color: '#d8332e', seed: 4 }); hrt.rotation.set(0, 0, 0); hrt.position.set(0, 0.21, 0.102); bag.add(hrt);
+  const lamp = new THREE.PointLight(0xffd0a0, 14, 9, 2); lamp.position.set(0, 3.5, 0); lamp.castShadow = false; kitchen.add(lamp); KL.lamp = lamp;
+  const shade = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.45, 0.35, 16, 1, true), S_(0xe8dcc0)); shade.position.set(0, 3.55, 0); kitchen.add(shade);
+  const winL = new THREE.SpotLight(0xc8d4e8, 30, 14, 0.7, 0.5, 1.5); winL.position.set(6, 3, 0); winL.target.position.set(-1, 0.5, 0); kitchen.add(winL, winL.target);
+  kitchen.visible = false; }
+
+// ---------- the road east: wrecked cars, broken stores, alleys; the old school with its covered playground ----------
+const east = new THREE.Group(); scene.add(east);
+{ const S_ = (c, r = 0.8, x = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, ...x });
+  const bx = (w, h, d, x, y, z, m, ry = 0, g = east) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.rotation.y = ry; o.castShadow = o.receiveShadow = true; g.add(o); return o; };
+  const car = (x, z, ry, col) => { const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; east.add(g);
+    bx(4.4, 0.9, 1.95, 0, 0.75, 0, S_(col, 0.55, { metalness: 0.3 }), 0, g); bx(2.3, 0.75, 1.8, -0.2, 1.55, 0, S_(0x1c2228, 0.15, { metalness: 0.6 }), 0, g);
+    for (const [wx, wz] of [[-1.4, -0.98], [1.4, -0.98], [-1.4, 0.98], [1.4, 0.98]]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.3, 16), S_(0x151515, 0.9)); w.rotation.x = PI / 2; w.position.set(wx, 0.38, wz); w.castShadow = true; g.add(w); }
+    bx(0.1, 0.25, 1.6, 2.2, 0.8, 0, S_(0xe8e4d0, 0.3), 0, g); };
+  car(86, 2.4, 0.35, 0x8a3a2a); car(99, -2.6, 2.8, 0x3a5470); car(111, 1.2, 1.3, 0x9a9488); car(127, -2.2, 0.15, 0x4a6040); car(146, 2.6, 2.9, 0x6a5a3a);
+  const SIGNS = [['GROCERY', '#2f7a4a'], ['PHARMACY', '#2a5a9a'], ['PIZZA', '#b8382a'], ['TOYS', '#d88a1a'], ['HARDWARE', '#6a6a6a'], ['DINER', '#a83a5a'], ['BOOKS', '#5a3a8a'], ['LAUNDRY', '#2a8a8a']];
+  const shardTex = canvasTex(256, 256, (g) => { g.fillStyle = '#0d1116'; g.fillRect(0, 0, 256, 256); g.fillStyle = 'rgba(160,190,210,0.55)';
+    for (const [a, b, c] of [[[0, 0], [90, 0], [20, 140]], [[256, 0], [256, 110], [170, 0]], [[0, 256], [70, 256], [0, 150]], [[256, 256], [150, 256], [256, 170]]]) { g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.lineTo(...c); g.fill(); } });
+  // photoreal pass: real plaster / brick / concrete store walls (old flat colours kept for ?look=old)
+  const STM = q.get('look') === 'old' ? null : await Promise.all([['concrete_wall_003', 0xffffff], ['blue_plaster_weathered', 0xd8e0e0], ['brick_wall_10', 0xffffff], ['concrete_wall_003', 0xc8c0d0]].map(([n, c]) => pbr(n, { repeat: [2, 1.5], color: c })));
+  const SFM = STM && { frame: S_(0x24282c, 0.45, { metalness: 0.6 }), plinth: S_(0x45423e, 0.95), cornice: S_(0x6e6a64, 0.9), pipe: S_(0x3c3f40, 0.5, { metalness: 0.5 }), ac: S_(0x9a9a92, 0.6, { metalness: 0.3 }),
+    shutter: await pbr('rusty_metal_02', { repeat: [3, 1] }),
+    streak: new THREE.MeshBasicMaterial({ map: canvasTex(64, 256, (c) => { const gr = c.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, 'rgba(20,18,14,0.55)'); gr.addColorStop(1, 'rgba(20,18,14,0)'); c.fillStyle = gr;
+      for (let k = 0; k < 9; k++) { const x0 = 4 + k * 7 + (k % 3) * 2, w = 2 + (k % 4); c.fillRect(x0, 0, w, 120 + ((k * 53) % 136)); } }), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }) };
+  let si = 0;
+  for (const side of [-1, 1]) for (let i = 0; i < 4; i++) { if (side < 0 && i === 3) continue;   // the 4th north store would stand in the school yard
+    const x = 129 + i * 8.4, fz = side * 8.2, h = 4.6 + (i % 3) * 0.9, [label, col] = SIGNS[si++ % SIGNS.length];
+    const g = new THREE.Group(); g.position.set(x, 0, fz + side * 4); east.add(g);
+    bx(6.2, h, 8, 0, h / 2, 0, STM ? STM[(i + (side > 0 ? 1 : 0)) % 4] : S_([0xb8a890, 0x9a8a78, 0xa8786a, 0x8a9aa0][i]), 0, g);
+    const front = -side * 4.02, glass = new THREE.MeshStandardMaterial({ map: shardTex, roughness: 0.2, metalness: 0.3 });
+    const gl = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 2.2), glass); gl.position.set(0, 1.5, front); gl.rotation.y = side > 0 ? PI : 0; g.add(gl);
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(5.4, 0.9), new THREE.MeshStandardMaterial({ map: canvasTex(512, 96, (c) => { c.fillStyle = col; c.fillRect(0, 0, 512, 96); c.fillStyle = '#f4efe2'; c.font = 'bold 64px sans-serif'; c.textAlign = 'center'; c.fillText(label, 256, 70); }), roughness: 0.7 }));
+    sign.position.set(0, 3.25, front - side * 0.02); sign.rotation.y = side > 0 ? PI : 0; g.add(sign);
+    const aw = bx(5.6, 0.12, 1.6, 0, 2.85, front - side * 0.75, S_(col, 0.9), 0, g); aw.rotation.x = side * 0.32;
+    if (i % 2) { const plank = bx(1.6, 0.2, 0.05, -0.6, 1.4, front - side * 0.05, S_(0x8a6a48)); plank.parent.remove(plank); g.add(plank); plank.rotation.z = 0.4; }
+    if (STM) {   // photoreal store front, all flush to the wall (< 0.35 m) so nobody walks through it
+      const ff = (d) => front - side * d, fr = SFM.frame;
+      bx(6.34, 0.42, 0.14, 0, 0.21, ff(0.06), SFM.plinth, 0, g);                                   // dark concrete plinth
+      bx(6.5, 0.26, 8.3, 0, h + 0.13, 0, SFM.cornice, 0, g); bx(6.5, 0.14, 0.3, 0, h - 0.35, ff(0.14), SFM.cornice, 0, g);   // roof cornice + band
+      for (const yy of [0.36, 2.64]) bx(4.84, 0.12, 0.12, 0, yy, ff(0.05), fr, 0, g);            // window frame
+      for (const xx of [-2.36, 0, 2.36]) bx(xx ? 0.12 : 0.07, 2.4, 0.12, xx, 1.5, ff(0.05), fr, 0, g);
+      if (i % 2 === 0) { bx(4.7, 0.95, 0.05, 0, 2.12, ff(0.1), SFM.shutter, 0, g); bx(4.9, 0.24, 0.3, 0, 2.66, ff(0.16), SFM.frame, 0, g); }   // half-down rusty shutter
+      const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, h, 10), SFM.pipe); pipe.position.set(2.98, h / 2, ff(0.08)); pipe.castShadow = true; g.add(pipe);
+      bx(0.9, 0.55, 0.32, -2.2, h - 1.05, ff(0.17), SFM.ac, 0, g);                                    // old AC box
+      for (let k = 0; k < 3; k++) { const st = new THREE.Mesh(new THREE.PlaneGeometry(0.35 + k * 0.18, h * (0.35 + 0.15 * k)), SFM.streak); st.position.set(-1.6 + k * 1.7 + (i % 2) * 0.4, h * (1 - (0.35 + 0.15 * k) / 2) - 0.4, ff(0.012)); st.rotation.y = side > 0 ? PI : 0; g.add(st); }   // rain streaks under the cornice
+    }
+  }
+  // the old school + covered playground
+  const brickM = q.get('look') === 'old' ? S_(0x9a4a3a, 0.85) : await pbr('red_brick_03', { repeat: [9, 3] });
+  bx(36, 10, 12, 170, 5, -33, brickM); bx(36.6, 0.5, 12.6, 170, 10.1, -33, S_(0x5a5550, 0.7));
+  const winM = S_(0x1a242c, 0.2, { metalness: 0.4 });
+  for (let r = 0; r < 2; r++) for (let k = 0; k < 9; k++) bx(2.2, 1.9, 0.1, 155 + k * 3.8, 2.6 + r * 4, -26.95, winM);
+  bx(3.2, 3.2, 0.2, 170, 1.6, -26.9, S_(0x3a2c22)); const sg = new THREE.Mesh(new THREE.PlaneGeometry(9, 1.3), new THREE.MeshStandardMaterial({ map: canvasTex(640, 96, (c) => { c.fillStyle = '#e8e0cc'; c.fillRect(0, 0, 640, 96); c.fillStyle = '#3a2c22'; c.font = 'bold 66px serif'; c.textAlign = 'center'; c.fillText('MAPLE STREET SCHOOL', 320, 72); }) }));
+  sg.position.set(170, 8.4, -26.88); east.add(sg);
+  const pole = bx(0.16, 9, 0.16, 185, 4.5, -24, S_(0xb0b0b0, 0.3, { metalness: 0.7 }));
+  bx(23, 0.04, 19, 166, 0.0, -14, S_(0x6f6c66, 0.95));   // v4.1: slab top at 0.02 (was 0.10: feet sank into it)                                   // dry concrete under the roof
+  bx(24, 0.4, 20, 166, 4.6, -14, S_(0x6a7078, 0.5, { metalness: 0.3 }));                    // the roof
+  for (const x of [155, 160.5, 166, 171.5, 177]) for (const z of [-23.5, -4.5]) bx(0.3, 4.4, 0.3, x, 2.2, z, S_(0x3a5a7a, 0.4, { metalness: 0.5 }));
+  for (const [x, z] of [[160, -14], [172, -14]]) { const L = new THREE.SpotLight(0xdfeaff, 10, 18, 1.3, 0.7, 1.5); L.position.set(x, 4.1, z); L.target.position.set(x, 0, z); east.add(L, L.target); const tube = bx(2.4, 0.08, 0.18, x, 4.35, z, S_(0xffffff, 0.2, { emissive: 0xeef4ff, emissiveIntensity: 0.5 })); }   // v4.6: a downward spot, so the roof above has no hot glare (F3473)
+  // playground bits outside the roof: hoop, bench, swing frame
+  bx(0.15, 3.2, 0.15, 150, 1.6, -14, S_(0x2a4a6a, 0.4, { metalness: 0.6 })); bx(1.2, 0.8, 0.08, 150.1, 3.4, -14, S_(0xf0f0f0)).rotation.y = PI / 2;
+  RAIN.roofs.push([154, 178, -24, -4, 4.6]);
+}
+const BLOCKB = [...T.houses.map(h => h.group), ...east.children.filter(o => o.type === 'Group' && o.children.length > 3)].map(g => new THREE.Box3().setFromObject(g).expandByScalar(0.25));
+const blocked = (p) => BLOCKB.some(b => b.containsPoint(p));
+const SC = V(166, 0, -14), SR = 6.0;                                        // the giant red circle
+const redRing = chalkRing(SR, { color: '#d8332e', width: 0.32, wobble: 0.05, seed: 21 }); redRing.position.set(SC.x, 0.032, SC.z); scene.add(redRing);
+// v4.2 (Harish F2823/3079/3156: "the red circle is not complete"): seen at a low angle the textured chalk band faded out (its mip-mapped alpha fell
+// under alphaTest), so a solid red band of real geometry now runs under it: the ring reads complete from every camera
+{ const g = new THREE.RingGeometry(SR - 0.12, SR + 0.12, 400, 1), m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0xb83a30, roughness: 1, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
+  m.rotation.x = -PI / 2; m.position.set(SC.x, 0.028, SC.z); m.receiveShadow = true; redRing.add(m); m.position.set(0, 0, -0.004); m.rotation.x = 0; }
+const DR4 = chalkDrawing('mfamily', { size: 3.6, color: '#d8332e', seed: 23 }); DR4.position.set(SC.x, 0.036, SC.z + 0.8); scene.add(DR4);
+const ARROWS = []; for (const [x, z, r] of [[9, 3.0, 0], [24, -1.5, 0], [40, 2.0, 0.05], [56, -1.0, 0], [72, 1.6, 0], [90, -0.5, 0], [106, 2.2, 0], [122, -0.8, 0], [138, 0.6, 0], [152, -1.2, 0.5], [160, -4.2, 1.2]]) {
+  const a = chalkDrawing('arrow', { size: 1.6, color: '#d8332e', seed: 30 + ARROWS.length }); a.position.set(x, surfaceY(x, z, 0.8) + 0.012, z); a.rotation.z = r; scene.add(a); ARROWS.push(a); }
+
+// ---------- crowds of places 5-8: the corner group, the alleys, the school ----------
+// v4.4 (Harish F2458): spaced() against the road crowd had silently dropped EVERY corner spot, so the "turned toward us" shots showed road
+// zombies only. The corner group now has its own spacing and stands in for the road zombies of its block in S51/S52 only (hbox hides those).
+const cornerSp = []; { let s = 4; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 400 && cornerSp.length < 14; i++) { const x = 20 + r() * 6, z = -1.4 + r() * 4.8, h = PI / 2 + (r() - 0.5) * 0.5;
+    if (!cornerSp.some(q => (q[0] - x) ** 2 + (q[1] - z) ** 2 < 1.35 * 1.35)) cornerSp.push([x, z, h]); } }
+const CORNER = placeCrowd(zp, cornerSp, { seedC: 8 }); CORNER.forEach(c => { c.kind = 'corner'; c.h0 = c.root.rotation.y; scene.add(c.root); CROWD.push(c); });
+// v4.3 (Harish: "no treadmill, moving here and there, every clip"): the corner group walks to and fro along its heading (one shared phase, so
+// nobody walks into a neighbour); once it has turned to us (S51) it starts walking our way.
+CORNER.forEach(c => { c.base = [c.root.position.x, c.root.position.z]; c.h00 = c.h0; c.dir = [Math.sin(c.h0), Math.cos(c.h0)]; c.A = 0.55; c.gph = 0.5; });
+const CORNER_L = new THREE.PointLight(0xc8d8ff, 30, 16, 1.5); CORNER_L.position.set(19.5, 4.2, 2.5); CORNER_L.visible = false; scene.add(CORNER_L);   // v4.4: a cold street-lamp on the corner group
+const T_TURN = WORDS.find(w => w[2] === 'turned' && w[0] > 78)[0];   // "The zombies on the corner TURNED toward us"
+const alleySp = []; for (const side of [-1, 1]) for (let i = 0; i < 3; i++) { const ax = 129 + i * 8.4 + 4.2; for (let k = 0; k < 3; k++) alleySp.push([ax + (k - 1) * 0.55, side * (7.6 + k * 1.1), side > 0 ? PI : 0]); }
+const ALLEY = placeCrowd(zp, spaced(alleySp), { seedC: 6 }); ALLEY.forEach(c => { c.kind = 'alley'; scene.add(c.root); CROWD.push(c); });
+const schoolSp = []; { let s = 12; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (const [n, off, jit] of [[32, 0.55, 0.25], [30, 1.65, 0.3], [28, 2.75, 0.35]]) for (let k = 0; k < n; k++) { const a = (k + r() * 0.6) / n * 2 * PI, rr_ = SR + off + r() * jit;
+    const x = SC.x + Math.cos(a) * rr_, z = SC.z + Math.sin(a) * rr_; if (z < -23 || x < 152) continue; schoolSp.push([x, z, Math.atan2(SC.x - x, SC.z - z) + (r() - 0.5) * 0.3]); } }
+const SCHOOL = placeCrowd(zp, spaced(schoolSp), { seedC: 10 }); SCHOOL.forEach(c => { c.kind = 'school'; scene.add(c.root); CROWD.push(c); });
+// v4.2 (Harish F3197: "show the zombies face to face, growling, face expressions on the ones in front"): the front ring gets its own face textures
+const GROWL = SCHOOL;
+GROWL.forEach(crowdFace);
+const GROWL_SEQ = [2, 2, 0, 2, 7, 2, 1, 2];   // angry teeth, jaw open/shut: a growl cycle
+function growlFaces(on, t) { if (!on) return; for (const c of GROWL) { const cell = GROWL_SEQ[Math.floor(t * 5 + c.ph * 3) % GROWL_SEQ.length]; c.setFace(cell === 1 ? 9 : cell === 7 ? 10 : cell); } }
+const schoolFar = []; { let s = 19; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 900; i++) { const x = 151 + r() * 45, z = -26 + r() * 34; if (Math.hypot(x - SC.x, z - SC.z) < SR + 3.3 || (z < -26.5)) continue; schoolFar.push([x, z, Math.atan2(SC.x - x, SC.z - z) + (r() - 0.5) * 0.8]); } }
+const HORDE2 = massCrowd(scene, spaced(schoolFar), { seedC: 31, still: true });   // the school ring holds still at the red line
+const momWalkZ = (k) => lerp(SC.z + SR + 6.5, SC.z + SR + 0.5, k);          // Mom comes in from the south side (the road side) of the circle
+function resetPlaces() {
+  for (const m of Object.values(DR)) { m.visible = false; m.material.clippingPlanes = null; m.material.opacity = 1; }
+  for (const c of T.circles) { c.mesh.material.opacity = 1; } redRing.visible = DR4.visible = true; ARROWS.forEach(a => a.visible = true);
+  winGroup.visible = false; winGroup.userData.lamp.intensity = 0; RAIN.visible = false; if (typeof wetness === 'function') wetness(false); kitchen.visible = false; sirenOn(0, false);
+  for (const c of PEOPLE2) { if (c.p.LeftLeg) c.p.LeftLeg.visible = true; if (c.p.RightLeg) c.p.RightLeg.visible = true; }
+  mom.root.visible = momZ.root.visible = false; miaStickMat.color.setHex(0xf4f2ea); redStick.visible = false;
+}
+
+// ---------- shots ----------
+const IN_KITCHEN = (x, z) => V(KX + x, 0, KZ + z);
+const camK = (p, l, fov = 45) => camAt(V(KX + p.x, p.y, KZ + p.z), V(KX + l.x, l.y, KZ + l.z), fov, { clear: false });
+const cm = (p0, p1, l0, l1, fov, u, o = {}) => { const e = ease(u); camAt(mix(p0, p1, e).add(o.hh ? hh(Tnow, o.hh) : V(0, 0, 0)), mix(l0, l1, e), fov, o); };
+const SH2 = [];
+const add = (t0, place, mood, name, run, hero = null) => SH2.push({ t0, place, mood, name, run, hero });
+const street = (t) => { };                                                    // default staging on the street is done in update2
+const fam3 = (t, xs = [-0.8, 0.4, 1.8], z = IN(0.4, 1.2), hd = 0, faces = ['neutral', 'neutral', 'neutral']) => {
+  put(dad, xs[0], z - 0.3, hd, CLIPS.idle(t + 2), faces[0]); put(jake, xs[1], z, hd, CLIPS.idle(t), faces[1]); put(mia, xs[2], z + 0.2, hd, CLIPS.idle(t + 1), faces[2]); };
+
+// P2 RAIN (S7): "And when it rains, everyone runs inside, because rain washes the lines away."
+add(S(7), 'street', 'rain', 'rain arrives: low drone down the street, rain streaks', (t, u) => {
+  cm(V(-24, 10, 9), V(-17, 7, 6.5), V(10, 1, -4), V(12, 1.2, -5), 52, u, { clear: false }); });
+add(Wd(7, 4), 'street', 'rain', '"everyone runs inside": kids sprint for their porches', (t, u) => {
+  const p = porchOf(T.circles.find(c => Math.abs(c.x + 17 * K) < 0.1 && c.z < 0));
+  const x = lerp(p.x - 1.5, p.x, u), z = lerp(edgeZ(p.x - 1.5, T.circles.find(c => Math.abs(c.x + 17 * K) < 0.1 && c.z < 0)) - 0.8, p.z + 0.4, u);
+  put(kid1, x, z, PI + 0.3, CLIPS.run(t), 'scared');
+  // v4.5 (Harish F491: "passing through some pillar"): the porch posts stand at DOOR.x -/+ 1.875, DOOR.z + 1.2. The kids run along the yard in
+  // front of the posts, then turn up between them to the door (two legs of a path, heading = direction of travel)
+  const leg2 = (a, b, c, k, v) => { const w = v < k ? v / k : (v - k) / (1 - k), p0 = v < k ? a : b, p1 = v < k ? b : c; return [lerp(p0[0], p1[0], w), lerp(p0[1], p1[1], w), Math.atan2(p1[0] - p0[0], p1[1] - p0[1])]; };
+  const jp = leg2([-1.5, lineZ - 1.2], [DOOR.x - 0.5, DOOR.z + 1.75], [DOOR.x - 0.1, DOOR.z + 0.35], 0.62, u), mp = leg2([-3.0, lineZ - 1.6], [DOOR.x - 1.0, DOOR.z + 1.85], [DOOR.x - 0.7, DOOR.z + 0.9], 0.72, u);
+  put(jake, jp[0], jp[1], jp[2], CLIPS.run(t + 0.3), 'worried'); put(mia, mp[0], mp[1], mp[2], CLIPS.run(t + 0.1), 'scared');
+  cm(V(-6.5, 6.0, lineZ + 6.5), V(-5.5, 5.6, lineZ + 5.8), V(-0.5, 0.8, lineZ - 2.6), V(0.2, 0.8, lineZ - 3.0), 50, u, { hh: 0.03 }); }, jake);
+add(Wd(7, 7), 'street', 'rain', '"rain washes the lines away": the line dissolves under the drops', (t, u) => {
+  for (const c of T.circles) c.mesh.material.opacity = lerp(1, 0, smooth01(u / 0.85)); clearSpot(-4.0, 2.4);   // v4.5 (Harish F553): washed away completely
+  cm(V(-2.6, 2.8, lineZ - 2.0), V(-2.4, 2.6, lineZ - 1.8), V(-4.2, 0, edgeZ(-4.2) + 0.3), V(-4.0, 0, edgeZ(-4.0) + 0.3), 48, u); });
+
+// P3 MIA'S DRAWINGS (S8-S18), sunny
+const miaAt = (t, f = 'happy', x = -1.5) => put(mia, x, IN(x, 1.56), 0.2, miaPose(t), f);   // v4.2: right at the drawings, chalk on the ground
+const revealX = (m, k, size) => m.position.x - size / 2 + k * size;
+// v4.3 (Harish F602): she is DRAWING something under her chalk: the family picture grows from her hand while she draws it
+const famK = (t) => t < S(11) ? lerp(0, 0.45, clamp01((t - S(8)) / (S(9) - S(8)))) : lerp(0.45, 1, clamp01((t - S(11)) / (S(12) - S(11))));
+const miaFam = (t, f = 'happy') => { const k = famK(t); reveal(DR.fam, k, 1.5); miaAt(t, f, revealX(DR.fam, k, 1.5) + 0.15); };
+add(S(8), 'street', 'day', '"My little sister Mia draws pictures": crane down over the zombies to Mia drawing', (t, u) => {
+  miaFam(t); DR.sun.visible = DR.cat.visible = true;
+  cm(V(-1.2, 7.5, lineZ + 6.5), V(-1.6, 2.6, lineZ + 3.0), V(-1.5, 0, IN(-1.5)), V(-1.6, 0.4, IN(-1.5, 1.6)), 48, u); }, mia);
+add(Wd(8, 6), 'street', 'day', '"inside our circle": top-down, Mia + drawings inside, zombies outside the line', (t, u) => {
+  miaFam(t); DR.sun.visible = DR.cat.visible = true;
+  camAt(V(-1.2, lerp(9.5, 8.6, u), lineZ - 0.6), V(-1.2, 0, lineZ - 0.6), 50, { up: V(0, 0, -1), clear: false }); }, mia);
+add(S(9), 'street', 'day', '"Suns." top-down insert, the sun is coloured in', (t, u) => {
+  miaAt(t, 'happy', revealX(DR.sun, lerp(0.55, 1, u), 1.05) + 0.15); reveal(DR.sun, lerp(0.55, 1, u), 1.05); DR.cat.visible = true; reveal(DR.fam, 0.45, 1.5);
+  camAt(V(DR.sun.position.x, lerp(2.7, 2.2, ease(u)), DR.sun.position.z + 0.05), V(DR.sun.position.x, 0, DR.sun.position.z), 50, { up: V(0, 0, -1), clear: false }); });
+add(S(10), 'street', 'day', '"Cats."', (t, u) => {
+  miaAt(t, 'giggle', revealX(DR.cat, lerp(0.6, 1, u), 1.05) + 0.15); DR.sun.visible = true; reveal(DR.cat, lerp(0.6, 1, u), 1.05); reveal(DR.fam, 0.45, 1.5);
+  camAt(V(DR.cat.position.x - 0.2, lerp(2.7, 2.2, ease(u)), DR.cat.position.z + 0.1), V(DR.cat.position.x, 0, DR.cat.position.z), 50, { up: V(0, 0, -1), clear: false }); });
+add(S(11), 'street', 'day', '"Our family." low angle, Mia proud next to her family drawing', (t, u) => {
+  miaFam(t); DR.sun.visible = DR.cat.visible = true;
+  cm(V(-0.2, 2.5, lineZ + 3.3), V(-0.3, 2.35, lineZ + 3.0), V(-0.4, 0.35, IN(-0.4, 1.3)), V(-0.4, 0.35, IN(-0.4, 1.3)), 50, u); }, mia);   // v4.3: from the street side, Mia finishing the family picture under her chalk
+add(S(12), 'street', 'day', '"Dad. Me. Her. And Mom." top-down pan along the four figures, ending on Mom (flower)', (t, u) => {
+  miaAt(t); DR.sun.visible = DR.cat.visible = DR.fam.visible = true;
+  const k = ease(clamp01((t - S(12)) / (S(16) - 0.15 - S(12)))), x = DR.fam.position.x + lerp(-0.47, 0.42, k);
+  camAt(V(x, 1.45, DR.fam.position.z + 0.02), V(x, 0, DR.fam.position.z), 46, { up: V(0, 0, -1), clear: false }); });
+add(S(16), 'street', 'flash', '"Mom went out for medicine last winter." flashback: Mom walks out of the gate into the grey street', (t, u) => {
+  put(mom, lerp(DOOR.x - 0.5, -3, u), lerp(DOOR.z + 1.5, lineZ + 2.5, u), Math.atan2(-3 - (DOOR.x - 0.5), lineZ + 2.5 - (DOOR.z + 1.5)), CLIPS.walk(t), 'neutral');   // v4.6: she faces where she walks (was sideways), so her face is seen
+  put(jake, DOOR.x + 0.6, DOOR.z - 0.2, PI * 0 + 0.3, CLIPS.idle(t), 'neutral', 0.48); put(mia, DOOR.x - 0.4, DOOR.z - 0.3, 0.2, { ...CLIPS.wave(t) }, 'happy', 0.48);
+  cm(V(-5.5, 1.7, lineZ + 3.0), V(-5.8, 1.7, lineZ + 3.4), V(DOOR.x - 1, 1.2, DOOR.z + 1), V(-2.5, 1.1, lineZ + 1.5), 48, u); }, mom);
+add(S(17), 'street', 'flash', '"She never came back." flashback: the empty street, Jake and Mia waiting at the line', (t, u) => {
+  put(jake, -0.6, IN(-0.6, 0.7), 0.1, CLIPS.idle(t), 'lost'); put(mia, 0.5, IN(0.5, 0.75), -0.1, CLIPS.idle(t + 1), 'crying');
+  // v4.6 (Harish 17:04: faces must show the feeling): from the street side, over the zombies' heads, onto their faces at the line
+  cm(V(3.0, 1.6, lineZ + 2.8), V(2.7, 1.55, lineZ + 2.5), V(-0.1, 1.0, IN(0, 0.7)), V(-0.1, 1.0, IN(0, 0.7)), 44, u); }, mia);   // v4.7: from the right, so the cut to S18 is a clear new angle (F858)
+add(S(18), 'street', 'day', '"Mia still draws her in every picture." Mia adds Mom with her flower', (t, u) => {
+  const k = lerp(0.72, 1, u); DR.sun.visible = DR.cat.visible = true; reveal(DR.fam, k, 1.5); miaAt(t, 'happy', revealX(DR.fam, k, 1.5) + 0.15);
+  for (const c of CROWD) { const q = c.root.position; if (Math.abs(q.x + 0.7) < 1.7 && q.z > lineZ - 0.6 && q.z < lineZ + 3.8) hideX(c); }
+  cm(V(-0.5, 2.7, lineZ + 3.6), V(-0.5, 2.7, lineZ + 3.6), V(-0.9, 0.45, IN(-0.9, 1.6)), V(-0.9, 0.45, IN(-0.9, 1.6)), 50, u); }, mia);   // v4.4 (F903): locked camera so the lawn cannot shimmer; she draws Mom under her hand
+
+// P4 THE RED DRAWINGS (S19-S29), morning
+add(S(19), 'street', 'day', '"Then one morning," Jake steps off the porch with his chalk', (t, u) => {
+  put(jake, lerp(DOOR.x, DOOR.x - 0.6, u), lerp(DOOR.z + 0.2, DOOR.z + 1.8, u), -0.25, CLIPS.walk(t), 'neutral', lerp(0.48, 0, clamp01(u * 2)));
+  cm(V(DOOR.x - 2.6, 1.6, DOOR.z + 4.4), V(DOOR.x - 2.2, 1.55, DOOR.z + 4.0), V(DOOR.x, 1.1, DOOR.z), V(DOOR.x - 0.4, 1.0, DOOR.z + 1), 48, u); }, jake);
+add(Wd(19, 4), 'street', 'day', '"I found a drawing Mia didn\'t make." over Jake\'s shoulder: something red past the line', (t, u) => {
+  clearSpot(1.3); DR.house.visible = true; put(jake, 0.9, IN(0.9, 1.0), 0.15, { ...CLIPS.idle(t), Head: [0.45, 0, 0] }, 'shocked');
+  cm(V(-0.6, 3.1, IN(-0.6, 2.9)), V(-0.4, 2.9, IN(-0.4, 2.6)), V(1.3, 0, OUT(1.3)), V(1.3, 0, OUT(1.3)), 48, u); }, jake);
+add(S(20), 'street', 'day', '"It was outside the line." high angle: Jake inside, the drawing outside, zombies around it', (t, u) => {
+  clearSpot(1.3); DR.house.visible = true; put(jake, 0.9, IN(0.9, 1.0), 0.15, { ...CLIPS.idle(t), Head: [0.45, 0, 0] }, 'shocked');
+  camAt(V(lerp(-2.2, -1.6, u), 6.2, lineZ - 2.4), V(1.0, 0, lineZ + 0.4), 46, { clear: false }); }, jake);
+add(S(21), 'street', 'day', '"A little house with a flower." top-down insert', (t, u) => {
+  DR.house.visible = true; clearSpot(1.3, 1.9); const p = DR.house.position, a = lerp(-0.12, 0.08, u);
+  camAt(V(p.x, lerp(2.5, 2.2, u), p.z), p, 46, { up: V(Math.sin(a), 0, -Math.cos(a)), clear: false }); });
+add(S(22), 'street', 'day', '"And it was drawn in red chalk." Jake kneels, red dust on his fingertip', (t, u) => {
+  clearSpot(1.3); DR.house.visible = true; put(jake, 1.0, IN(1.0, 0.55), 0.1, kneel(t), 'worried');
+  cm(V(3.6, 2.5, lineZ + 0.6), V(3.4, 2.4, lineZ + 0.5), V(1.15, 0.3, lineZ + 0.1), V(1.15, 0.3, lineZ + 0.15), 48, u); }, jake);   // v4.5: Jake now sits, so the old over-the-shoulder cam was inside his arm: from the side
+add(S(23), 'street', 'day', '"Nobody on our street has red chalk." the other kids, all with white chalk', (t, u) => {
+  const cN1 = T.circles.find(c => Math.abs(c.x + 17 * K) < 0.1 && c.z < 0), cS1 = T.circles.find(c => Math.abs(c.x + 8.5 * K) < 0.1 && c.z > 0);
+  put(kid1, cN1.x + 2.0, cN1.z + CIRCLE_R - 0.75, 0, drawing(t, 0.6), 'neutral'); put(kid2, cS1.x - 1.5, cS1.z - CIRCLE_R + 0.75, PI, drawing(t, 2.3), 'neutral');
+  cm(V(-18.5, 6.5, -1.0), V(-20.5, 6.0, -1.5), V(-23.5, 0.5, -7.0), V(-23.5, 0.5, -7.2), 48, u, { clear: false }); }, kid1);
+add(S(24), 'street', 'day', '"Dad scrubbed it away." Dad kneels at the line with a brush', (t, u) => {
+  clearSpot(1.3, 4.2); DR.house.visible = true; DR.house.material.opacity = lerp(1, 0.25, ease(u)); put(dad, 1.2, IN(1.2, 0.5), 0.05, scrub(t), 'angry');
+  // v4.5 (Harish F1238): a high 180-degree arc, right to left round the front, the drawing and Dad scrubbing it always in frame
+  const C = V(1.25, 0.25, (IN(1.2, 0.5) + DR.house.position.z * 2) / 3), a = lerp(0.12, PI - 0.12, ease(u)), R = 4.8;
+  for (const c of CROWD) if ((c.kind === 'line' || c.kind === 'road') && Math.hypot(c.root.position.x - C.x, c.root.position.z - C.z) < 5.2 && c.root.position.z > C.z - 1.6) hideX(c);
+  camAt(V(C.x + R * Math.cos(a), 4.2, C.z + R * Math.sin(a)), C, 54); }, dad);
+SH2[SH2.length - 1].noglide = true;
+add(S(25), 'street', 'day', '"Raiders," he said. Dad stands and turns to Jake', (t, u) => {
+  clearSpot(1.3); put(dad, 1.4, IN(1.4, 1.2), -PI / 2 - 0.25, CLIPS.idle(t), null); face(dad, 'angry', t); put(jake, -0.5, IN(-0.5, 1.5), PI / 2 + 0.2, CLIPS.idle(t), 'worried');
+  clearSpot(2.0, 3.5); cm(V(3.6, 1.6, lineZ + 1.7), V(3.4, 1.6, lineZ + 1.5), V(0.45, 1.15, IN(0.45, 1.35)), V(0.45, 1.15, IN(0.45, 1.35)), 46, u); }, dad);   // v4.5 (Harish F1270): a new angle, low from the front right, both faces
+SH2[SH2.length - 1].noglide = true;
+add(S(26), 'street', 'day', '"Trying to scare us." Dad walks back to the house; Jake looks at the smudge', (t, u) => {
+  clearSpot(1.3); put(dad, lerp(1.0, 2.2, u), lerp(IN(1.0, 1.2), DOOR.z + 1.0, u), PI - 0.25, CLIPS.walk(t), null); face(dad, 'angry', t); put(jake, -0.2, IN(-0.2, 1.6), 0.5, { ...CLIPS.idle(t), Head: [0.3, -0.3, 0] }, 'worried');
+  cm(V(0.8, 1.6, lineZ + 0.9), V(0.6, 1.55, lineZ + 0.7), V(0.2, 1.0, IN(0.4, 2.2)), V(0.4, 1.0, IN(0.6, 2.4)), 46, u); }, jake);
+add(S(27), 'street', 'day', '"But the next morning, there was another one." crane down from the roof to the line', (t, u) => {
+  clearSpot(1.3); DR.heart.visible = u > 0.0; put(jake, 0.9, IN(0.9, 1.0), 0.15, { ...CLIPS.idle(t), Head: [0.45, 0, 0] }, u > 0.55 ? 'shocked' : 'neutral');
+  // v4.2 (Harish F1336-1360: the house hid Jake): a drone that comes down from high over the street, Jake, the line, the heart and the zombies all in view
+  cm(V(1.4, 15, OUT(1.0) + 8.5), V(1.2, 6.2, OUT(1.0) + 5.2), V(0.9, 0, IN(0.9, 0.4)), V(1.0, 0.3, lineZ + 0.2), 50, u); }, jake);
+add(S(28), 'street', 'day', '"A heart with a smiley face." top-down insert', (t, u) => {
+  DR.heart.visible = true; clearSpot(1.3, 1.9); const p = DR.heart.position; camAt(V(p.x, lerp(2.4, 2.1, u), p.z), p, 46, { up: V(Math.sin(0.1 - 0.2 * u), 0, -Math.cos(0.1 - 0.2 * u)), clear: false }); });
+add(S(29), 'kitchen', 'warmflash', '"Mom used to draw that on my lunch bags." flashback: Mom hands Jake his lunch bag', (t, u) => {
+  kitchen.visible = true; KL.bag.visible = true; KL.radio.visible = KL.lan.visible = false; const b = KL.bag.position;
+  put(mom, KX - 0.7, KZ - 2.2, 1.05, { ...CLIPS.idle(t), RightArm: [-1.1, 0, -0.2] }, 'happy'); put(jake, KX + 0.65, KZ - 2.2, -1.05, CLIPS.idle(t), 'happy');   // v4.2: both in front of the table, never inside it
+  camK(mix(V(0.3, 2.7, 4.3), V(0.2, 2.6, 4.05), ease(u)), V(0, 1.1, -2.0), 54); }, mom);   // long over the table: Mom and Jake by the counter   // v4.2: wide enough for Mom AND Jake in the new wooden room
+add(Wd(29, 7), 'kitchen', 'warmflash', '"lunch bags." insert: the paper bag with the red heart', (t, u) => {
+  kitchen.visible = true; KL.bag.visible = true; KL.radio.visible = KL.lan.visible = false; const b = KL.bag.position; camK(V(b.x + 0.05, b.y + 0.32, b.z + lerp(1.15, 0.95, u)), V(b.x, b.y + 0.22, b.z), 40); });
+
+// P5 3 AM (S30-S42), night
+add(S(30), 'street', 'night', '"So that night, I stayed up" Jake at his upstairs window, the house at night', (t, u) => {
+  atWindow(jake, 'stare'); PORCH.visible = true; cm(V(WIN.x + 3.6, 3.1, WIN.z + 16.8), V(WIN.x + 2.8, 3.2, WIN.z + 15.6), V(WIN.x, WIN.y - 1.7, WIN.z), V(WIN.x, WIN.y - 1.6, WIN.z), 46, u, { clear: false }); }, jake);   // v4.3 (F1532): from the street behind the zombies at our line, they walk to and fro under his window
+add(Wd(30, 6), 'street', 'night', '"and watched from the window." over his shoulder through the window frame at the line', (t, u) => {
+  
+  cm(V(WIN.x + 0.4, WIN.y + 0.9, WIN.z + 1.7), V(WIN.x + 0.45, WIN.y + 0.85, WIN.z + 1.8), V(0.5, 0, lineZ + 1), V(0.5, 0, lineZ + 1.4), 52, u, { clear: false }); });
+const momZFace = (t, base) => { momZ.setFace(base); };
+// Harish v3: long shots, angles alternate right/left and long/close, and Mom visibly DRAWS: she kneels just past the drawing and her
+// chalk hand rides the growing edge of the red line (momDraw keeps her hand on the reveal edge)
+const MOMD_Z = OUT(-1.4, 1.95), schoolTip = (k) => -2.1 + k * 1.4;
+const momDraw = (t, k, f = 5) => { reveal(DR.school, k, 1.4); put(momZ, schoolTip(k) - 0.32, MOMD_Z, PI, kneel(t, 0, 1.2), f); redStick.visible = true; };
+add(S(31), 'street', 'night', '"At three AM, a zombie walked up to our line." long: she walks up out of the dark, camera on the right', (t, u) => {
+  clearSpot(-1.4, 2.4); const x = -1.4, z = lerp(OUT(x, 6.0), MOMD_Z, Math.min(1, u * 1.15)); put(momZ, x, z, PI, u < 0.87 ? zwalk(t * 1.4) : slowWalk(0, 0), 4);
+  cm(V(x + 1.6, 4.4, lineZ - 4.8), V(x + 1.4, 4.1, lineZ - 4.6), V(x, 1.0, z), V(x, 1.0, z), 50, u); }, momZ);
+add(S(32), 'street', 'night', '"It didn\'t moan." long from the left: her calm face, the zombies beside her moan', (t, u) => {
+  clearSpot(-1.4, 2.4); put(momZ, -1.4, MOMD_Z, PI, slowWalk(0, 0), 4);
+  cm(V(-5.8, 2.9, lineZ - 4.4), V(-5.5, 2.8, lineZ - 4.2), V(-1.4, 1.2, MOMD_Z), V(-1.4, 1.2, MOMD_Z), 50, u); }, momZ);
+add(S(33), 'street', 'night', '"It didn\'t push." wide along the line: the others press the wall, her hands stay down', (t, u) => {
+  clearSpot(-1.4, 2.4); put(momZ, -1.4, MOMD_Z, PI, slowWalk(0, 0), 4);
+  cm(V(0.7, 2.6, lineZ - 3.4), V(0.6, 2.5, lineZ - 3.2), V(-1.4, 0.9, MOMD_Z), V(-1.5, 0.9, MOMD_Z), 50, u); }, momZ);
+add(S(34), 'street', 'night', '"It knelt down, and started drawing." long from the right: she kneels, her chalk starts the red line', (t, u) => {
+  clearSpot(-1.4, 2.8); const k = clamp01(u * 2.2), kd = Math.max(0, (u - 0.45) / 0.55) * 0.14;
+  if (kd <= 0) { put(momZ, schoolTip(0) - 0.32, MOMD_Z, PI, blendPoses(slowWalk(0, 0), kneel(t, 0, 1.2), k), 5); redStick.visible = true; } else momDraw(t, kd);
+  cm(V(-1.0, 4.8, lineZ - 4.2), V(-1.1, 4.5, lineZ - 4.0), V(-1.6, 0.5, MOMD_Z - 0.5), V(-1.7, 0.4, MOMD_Z - 0.5), 56, u); }, momZ);
+// v4.6 (Harish F1808-1827: "some lag between those clips, make it a smooth transition"): "Slow." + "Careful." were two 0.3-0.5 s cuts with a
+// top-down flip between them. Now ONE continuous move from exactly where the previous shot ends: down and round to her left side.
+add(S(35), 'street', 'night', '"Slow. Careful." one smooth move from the high wide down and round to her side, the red line growing', (t, u) => {
+  clearSpot(-1.4, 2.8); const k = lerp(0.14, 0.36, u); momDraw(t, k); const hx = schoolTip(k), e = ease(u);
+  const p0 = V(-1.1, 4.5, lineZ - 4.0), p2 = V(0.6, 1.95, lineZ - 3.1), p1 = V(-0.6, 3.6, lineZ - 4.6);
+  const pos = p0.clone().multiplyScalar((1 - e) * (1 - e)).addScaledVector(p1, 2 * e * (1 - e)).addScaledVector(p2, e * e);
+  const look = mix(V(-1.7, 0.4, MOMD_Z - 0.5), V(hx - 0.2, 0.7, MOMD_Z - 0.2), e);
+  camAt(pos, look, lerp(56, 52, e), { clear: false }); }, momZ);
+SH2[SH2.length - 1].noglide = true;
+add(S(37), 'street', 'night', '"With a piece of red chalk." close: the red chalk in her grey hand, drawing', (t, u) => {
+  clearSpot(-1.4, 2.8); const k = lerp(0.36, 0.5, u); momDraw(t, k);
+  momZ.root.updateMatrixWorld(true); holdStick(momZ); const hp = redStick.position.clone();
+  cm(hp.clone().add(V(1.3, 0.5, -1.9)), hp.clone().add(V(1.15, 0.48, -1.75)), hp.clone().add(V(-0.1, 0.45, 0.25)), hp.clone().add(V(-0.1, 0.45, 0.25)), 46, u); }, momZ);
+add(S(38), 'street', 'night', '"Every night it came back." from the window: she walks up again', (t, u) => {
+  clearSpot(-1.4, 1.8); DR.school.visible = true; const x = 3.9, z = lerp(OUT(x, 4), OUT(x, 0.8), u); put(momZ, x, z, PI, zwalk(t * 1.4), 4); clearSpot(3.9, 1.8);
+  winGroup.visible = true; camAt(V(WIN.x + 0.8, WIN.y + 0.7, WIN.z + 3.4), V(3.9, 0.8, z), 48, { clear: false }); }, momZ);   // v4.4 (F1919): out past the porch roof edge, no grey roof slab in the corner
+add(S(39), 'street', 'night', '"Every night it drew something new." Jake at the window, watching', (t, u) => {
+  DR.school.visible = true; atWindow(jake, 'determined'); PORCH.visible = true; cm(V(WIN.x - 4.2, 5.9, WIN.z + 13.0), V(WIN.x - 3.4, 5.6, WIN.z + 11.8), V(WIN.x + 0.9, WIN.y - 1.9, WIN.z), V(WIN.x + 0.9, WIN.y - 1.8, WIN.z), 46, u, { clear: false }); }, jake);   // v4.3 (F1931): from above the porch roof, the porch lit by its lamp (no dark slab bottom-left)   // v4.2 (Harish F1931): wide on the whole house front, so the porch reads as a porch, no dark slab in the corner
+SH2[SH2.length - 1].noglide = true;   // v4.3: the glide from the window shot swept through the porch
+// v4.2 (Harish F1992-2045: "a wider shot, not those things covering the screen"): a high three-quarter look, the drawing small on the road with the line and the street round it
+const insert = (m, u, a0 = 0.1) => { m.visible = true; clearSpot(m.position.x, 2.6); const p = m.position, a = lerp(a0, -a0, u);
+  camAt(V(p.x + lerp(-0.6, 0.6, u) + Math.sin(a) * 1.5, lerp(8.4, 7.8, u), p.z + 5.6), V(p.x, 0, p.z - 0.5), 54, { clear: false }); };   // v4.3: wider again, the street and the zombies round the drawing
+add(S(40), 'street', 'night', '"A school."', (t, u) => insert(DR.school, u));
+add(S(41), 'street', 'night', '"A roof."', (t, u) => insert(DR.roof, u, -0.1));
+add(S(42), 'street', 'night', '"An arrow." it points down the street, east', (t, u) => insert(DR.arrow, u, 0.08));
+
+// P6 THE STORM (S43-S48)
+add(S(43), 'kitchen', 'rain', '"Then the radio said a storm was coming." push-in on the radio', (t, u) => {
+  kitchen.visible = true; KL.bag.visible = false; KL.radio.visible = KL.lan.visible = true; const r = KL.radio.position; camK(V(lerp(3.7, 3.4, u), 2.9, lerp(4.0, 3.7, u)), V(r.x - 0.6, r.y + 0.2, r.z - 0.9), 64); });   // v4.3: from the room corner, the whole survivor room   // v4.2: wider, the radio on the table in the room
+add(Wd(43, 5), 'kitchen', 'rain', '"a storm was coming." the family around the table, listening', (t, u) => {
+  kitchen.visible = true; KL.bag.visible = false; KL.radio.visible = KL.lan.visible = true;
+  put(dad, KX, KZ - 1.35, 0, { ...CLIPS.idle(t), Head: [0.3, 0, 0] }, 'worried'); put(jake, KX + 1.45, KZ - 0.95, -0.35, CLIPS.idle(t), 'worried'); put(mia, KX - 1.45, KZ - 0.95, 0.35, CLIPS.idle(t + 1), 'scared');
+  camK(mix(V(0.6, 3.1, 4.15), V(0.4, 2.9, 3.9), ease(u)), V(0, 1.05, -1.2), 72); }, dad);   // v4.2: the family behind the table, faces to the lens
+add(S(44), 'street', 'storm', '"The biggest rain in years." drone: storm clouds rolling over the ruined city', (t, u) => {
+  cm(V(-40, 45, 26), V(-30, 38, 22), V(40, 5, -30), V(44, 6, -32), 58, u, { clear: false }); });
+add(S(45), 'street', 'storm', '"Every chalk line in town would be gone by midnight." top-down over the loops', (t, u) => {
+  const e = ease(u); camAt(V(lerp(-30, -10, e), lerp(80, 70, e), 0), V(lerp(-30, -10, e), 0, 0), 50, { up: V(-1, 0, 0), clear: false }); });
+add(Wd(45, 6), 'street', 'storm', '"gone by midnight." Dad at the window, worried', (t, u) => {
+  atWindow(dad, 'worried'); cm(V(WIN.x - 1.0, WIN.y - 0.3, WIN.z + 4.2), V(WIN.x - 0.8, WIN.y - 0.2, WIN.z + 3.6), V(WIN.x, WIN.y, WIN.z), V(WIN.x, WIN.y, WIN.z), 40, u, { clear: false }); }, dad);
+add(S(46), 'street', 'storm', '"The sirens started." low angle up the pole, the siren flashing', (t, u) => {
+  sirenOn(t, true); const s = siren.position; cm(V(s.x - 3, 1.2, s.z + 4.5), V(s.x - 2.6, 1.4, s.z + 4.2), V(s.x, 10.0, s.z), V(s.x, 10.3, s.z), 50, u, { clear: false }); });
+add(S(47), 'street', 'storm', '"The first drops hit the street." ground level, rain starts', (t, u) => {
+  sirenOn(t, true); RAIN.go(t, camera.position, { R: 10 }); // Harish v3: a standing viewer's eye-level view that rises into a 45-degree drone over the street as the rain starts
+  const e = ease(u); camAt(mix(V(-1.2, 1.6, lineZ - 0.8), V(-8.5, 9.0, lineZ + 0.4), e), mix(V(3.5, 1.1, lineZ + 3.5), V(1.5, 0, lineZ + 3.0), e), 52); });
+add(S(48), 'street', 'storm', '"And the lines began to melt." our line close, washing away under the rain', (t, u) => {
+  sirenOn(t, true); for (const c of T.circles) c.mesh.material.opacity = lerp(0.85, 0.12, ease(u));
+  cm(V(-3.0, 3.4, lineZ - 3.2), V(-2.4, 3.2, lineZ - 2.8), V(0, 0, lineZ + 0.4), V(0.2, 0, lineZ + 0.4), 48, u); });
+
+// P7 THE RUN (S49-S57)
+const melt = () => { for (const c of T.circles) c.mesh.material.opacity = 0.12; };
+add(S(49), 'street', 'storm', '"Dad grabbed Mia." Dad scoops her up in the yard', (t, u) => {
+  melt(); sirenOn(t, true); const k = ease(clamp01(u * 1.6));
+  clearSpot(0.5, 4.5);
+  // Harish v3: no hands on her face: Mia stands at Dad's back and climbs up onto it (piggyback), Dad's hands go under her legs
+  const hd = 0.3, dx = -0.6, dz = IN(-0.6, 1.8), f = V(Math.sin(hd), 0, Math.cos(hd)), up = ease(clamp01((u - 0.12) / 0.5));
+  put(dad, dx, dz, hd, blendPoses(CLIPS.idle(t), carry(t), k), 'determined');
+  put(mia, dx - f.x * lerp(0.75, PIGGY.back, up), dz - f.z * lerp(0.75, PIGGY.back, up), hd, blendPoses(CLIPS.scared(t), carried(t), up), 'scared', PIGGY.up * up);
+  cm(V(3.4, 7.2, OUT(3.4, 4.6)), V(2.9, 6.6, OUT(2.9, 4.0)), V(-0.5, 0.8, IN(-0.5, 1.6)), V(-0.5, 0.8, IN(-0.5, 1.6)), 50, u, { hh: 0.02 }); }, dad);   // Harish v3: 45-degree drone
+add(S(50), 'street', 'storm', '"I grabbed the chalk." Jake snatches the chalk box from the step', (t, u) => {
+  melt(); sirenOn(t, true); put(jake, DOOR.x - 0.3, DOOR.z + 1.4, PI, { ...CLIPS.idle(t), Torso: [0.4 * (1 - u), 0, 0], RightArm: [lerp(-1.4, -0.6, ease(u)), 0, -0.1] }, 'determined');
+  cm(V(DOOR.x + 2.2, 1.6, DOOR.z + 4.0), V(DOOR.x + 1.9, 1.6, DOOR.z + 3.7), V(DOOR.x - 0.3, 0.8, DOOR.z + 1.4), V(DOOR.x - 0.3, 0.9, DOOR.z + 1.4), 46, u, { hh: 0.03 }); }, jake);
+add(S(51), 'street', 'storm', '"The zombies on the corner turned toward us." backs to us, then they snap round on "turned"', (t, u) => {
+  melt(); sirenOn(t, true); CORNER_L.visible = true; const k = smooth01((t - T_TURN + 0.05) / 0.4);
+  for (const c of CORNER) { c.root.visible = true; c.root.rotation.y = lerp(c.h0, -PI / 2 + (c.h0 - PI / 2) * 0.3, k); c.setFace && c.setFace(k > 0.5 ? 2 : 1); }
+  for (const c of CROWD) if (c.kind !== 'corner' && c.root.position.x > 9.5 && c.root.position.x < 30 && Math.abs(c.root.position.z - 1) < 5.5) c.root.visible = false;
+  cm(V(11.0, 2.8, 0.7), V(11.6, 2.75, 0.75), V(23.0, 1.0, 1.1), V(23.0, 1.0, 1.1), 46, u); });   // v4.4: a clear look at the whole corner group
+SH2[SH2.length - 1].hbox = [9, 31, -6, 8]; SH2[SH2.length - 1].nofit = true; SH2[SH2.length - 1].noglide = true;
+add(S(52), 'street', 'storm', '"All at once." closer: the whole group comes for us, snarling', (t, u) => {
+  melt(); sirenOn(t, true); CORNER_L.visible = true; for (const c of CORNER) { c.root.visible = true; c.root.rotation.y = -PI / 2 + (c.h0 - PI / 2) * 0.3; c.setFace && c.setFace(2); }
+  for (const c of CROWD) if (c.kind !== 'corner' && c.root.position.x > 9.5 && c.root.position.x < 30 && Math.abs(c.root.position.z - 1) < 5.5) c.root.visible = false;
+  cm(V(14.2, 1.8, 0.9), V(14.7, 1.75, 0.95), V(22.0, 1.15, 1.1), V(22.0, 1.15, 1.1), 52, u); });
+SH2[SH2.length - 1].hbox = [9, 31, -6, 8]; SH2[SH2.length - 1].nofit = true;   // v4.7: glides in from S51 (same axis, closer) instead of a jump cut (F2503)
+const RUNX = (t) => lerp(0, 160, clamp01((t - S(53)) / (S(58) - S(53))));
+const runFam = (t, x, z = 0.3, hd = PI / 2) => { const f = V(Math.sin(hd), 0, Math.cos(hd)), sd = V(f.z, 0, -f.x);
+  const dp = CLIPS.run(t, { speed: 2.6 }); const cp = carry(t); cp.LeftLeg = dp.LeftLeg; cp.RightLeg = dp.RightLeg; cp.bob = dp.bob; cp.Torso = [0.15, 0, 0];
+  for (const c of CROWD) if (c.kind !== 'alley' && Math.hypot(c.root.position.x - x, c.root.position.z - z) < 3.2) hideX(c);
+  dadCarries(x, z, hd, cp, t, 'scared'); const jx = x - f.x * 1.3 + sd.x * 0.9, jz = z - f.z * 1.3 + sd.z * 0.9; put(jake, jx, jz, hd, CLIPS.run(t + 0.2, { speed: 3 }), 'scared');
+  const pts = [{ x, z }, { x: jx, z: jz }, { x: x + f.x * 0.9, z: z + f.z * 0.9 }]; HORDE.push(pts, 1.3); HORDE2.push(pts, 1.3); };   // v4.1: zombies step aside, nobody runs through a body
+add(S(53), 'street', 'storm', '"So we ran," the family runs out over the melted line', (t, u) => {
+  melt(); sirenOn(t, true); RAIN.go(t, camera.position); const x = lerp(0.5, 5, u), z = lerp(IN(0.5, 1), 0.2, u); runFam(t, x, z, lerp(0.4, PI / 2, u));
+  cm(V(x + 5.5, 1.6, z + 2.2), V(x + 5.0, 1.6, z + 1.5), V(x, 1.0, z), V(x + 0.5, 1.0, z), 48, u, { hh: 0.05 }); }, jake);
+add(Wd(53, 3), 'street', 'storm', '"following the red arrows." ground level: a red arrow on the wet road, feet run past', (t, u) => {
+  melt(); RAIN.go(t, camera.position); const a = ARROWS[3].position, x = lerp(a.x - 4, a.x + 3, u), zS = a.z + 1.4 + 0.55 * Math.sin(u * 2 * PI); runFam(t, x, zS, Math.atan2(7, 0.55 * 2 * PI * Math.cos(u * 2 * PI)));   // v4.1: an S path between the zombies
+  camAt(V(a.x + lerp(2.6, 1.6, u), 0.35, a.z - 1.6), V(a.x - 0.5, 0.2, a.z + 0.3), 50, { clear: true }); }, jake);
+add(S(54), 'street', 'storm', '"Past cars." low side track, a wrecked car in the foreground', (t, u) => {
+  RAIN.go(t, camera.position); const x = lerp(92, 104, u); runFam(t, x, 0.0);
+  cm(V(x - 3.0, 1.3, -7.6), V(x - 2.0, 1.3, -7.6), V(x, 1.0, 0), V(x + 1, 1.0, 0), 46, u, { hh: 0.05, clear: false }); }, jake);
+add(S(55), 'street', 'storm', '"Past broken stores." tracking along the smashed shop windows', (t, u) => {
+  RAIN.go(t, camera.position); const x = lerp(128, 140, u); runFam(t, x, -0.5);
+  cm(V(x + 4.0, 3.6, 5.2), V(x + 4.6, 3.4, 5.0), V(x, 1.0, -1.5), V(x + 1, 1.0, -3), 50, u, { hh: 0.04, clear: false }); }, jake);
+add(S(56), 'street', 'storm', '"Past zombies reaching for us from every alley." inside an alley mouth, arms reaching out', (t, u) => {
+  RAIN.go(t, camera.position); const x = lerp(136, 141, u); runFam(t, x, 0.4);
+  cm(V(137.4 + 0.3, 1.5, -10.6), V(137.4 + 0.5, 1.5, -10.2), V(x, 1.0, 0.4), V(x + 1, 1.0, 0.4), 50, u, { hh: 0.05, clear: false }); }, jake);
+add(Wd(56, 6), 'street', 'storm', '"every alley." drone straight down, the family between the reaching alleys', (t, u) => {
+  RAIN.go(t, camera.position); const x = lerp(142, 150, u); runFam(t, x, 0.2);
+  camAt(V(x - 1, 16, 0.2), V(x - 1, 0, 0.2), 50, { up: V(1, 0, 0), clear: false }); }, jake);
+add(S(57), 'street', 'storm', '"The arrows led to the old school." wide: the school ahead, lightning', (t, u) => {
+  RAIN.go(t, camera.position); const x = lerp(150, 157, u); runFam(t, x, lerp(-1, -3.5, u), lerp(PI / 2, PI * 0.85, u));
+  cm(V(x - 9, 3.6, 6), V(x - 7.5, 3.4, 5), V(165, 3, -18), V(165, 2.5, -17), 52, u, { clear: false }); }, jake);
+
+// P8 THE SCHOOL (S58-S79)
+const schoolFam = (t, x, z, hd, p = 'idle', faces = ['determined', 'scared', 'scared']) => {
+  if (p === 'carry') { dadCarries(x, z, hd, carry(t), t, faces[2]); dad.setFace(faces[0]); }
+  else { put(dad, x, z, hd, CLIPS.idle(t + 2), faces[0]); put(mia, x + 0.9, z + 0.4, hd, CLIPS.idle(t + 1), faces[2]); }
+  put(jake, x - 1.0, z + 0.3, hd, CLIPS.idle(t), faces[1]); };
+const SOUTH = SC.z + SR;                                                      // the circle's road-side edge
+add(S(58), 'school', 'storm', '"Under the covered playground," they run in out of the rain, toward us', (t, u) => {
+  RAIN.go(t, camera.position); const z = lerp(3.5, -2.0, u); runFam(t, 164.2, z, PI);   // v4.1: lane between the roof posts (x 160.5 / 166), never through one
+  cm(V(164.2, 2.4, SC.z - 1.5), V(164.2, 2.3, SC.z - 1.0), V(164.2, 1.1, z), V(164.2, 1.1, z), 50, u, { clear: false }); }, jake);
+add(Wd(58, 3), 'school', 'storm', '"where the rain couldn\'t reach," wide side: a curtain of rain at the roof edge, dry floor', (t, u) => {
+  RAIN.go(t, camera.position, { R: 22 }); const rz = lerp(-2.0, SOUTH + 1.4, u), rx = lerp(164.2, 163, u); runFam(t, rx, rz, PI + 0.17);   // v4.1: the same run continues under the roof
+  cm(V(176.5, 2.6, -4.0), V(176.0, 2.6, -4.6), V(164.0, 1.1, -3.6), V(163.2, 1.1, -6.2), 54, u, { clear: true }); }, dad);   // same move, aimed so the running family stays in frame
+add(Wd(58, 9), 'school', 'storm', '"there was a giant circle." crane up to straight down on the red circle', (t, u) => {
+  schoolFam(t, 163, SOUTH + 1.4, PI, 'carry'); const e = ease(u);
+  camAt(V(SC.x + lerp(2.75, 0, e), lerp(4.2, 4.3, e), lerp(SOUTH + 5, SC.z + 0.01, e)), V(SC.x, 0, SC.z), lerp(60, 112, e), { up: V(0, 0, -1), clear: false }); }, dad);
+add(S(59), 'school', 'storm', '"Red chalk." ground level along the red line', (t, u) => {
+  cm(V(SC.x - 0.6, 0.3, SOUTH - 0.3), V(SC.x - 0.9, 0.3, SOUTH - 0.3), V(SC.x - 5, 0.4, SC.z + 3.2), V(SC.x - 5, 0.4, SC.z + 3.0), 50, u, { clear: false }); });
+add(S(60), 'school', 'storm', '"Perfect." slow low orbit of the line', (t, u) => {
+  const a = lerp(0.3, 0.7, u); camAt(V(SC.x + Math.sin(a) * (SR + 1), 0.9, SC.z + Math.cos(a) * (SR + 1)), V(SC.x, 0.2, SC.z), 52, { clear: false }); });
+add(S(61), 'school', 'storm', '"No gaps." straight down, the whole closed circle', (t, u) => {
+  camAt(V(SC.x, 4.3, SC.z), V(SC.x, 0, SC.z), lerp(112, 106, u), { up: V(0, 0, -1), clear: false }); });
+add(S(62), 'school', 'storm', '"And in the middle, a drawing of four people." over their shoulders at the drawing', (t, u) => {
+  schoolFam(t, 165.5, SOUTH + 1.0, PI, 'carry', ['stare', 'shocked', 'shocked']);
+  cm(V(164.2, 4.2, SOUTH + 2.4), V(164.4, 4.2, SOUTH + 1.4), V(SC.x, 0, SC.z + 1.2), V(SC.x, 0, SC.z + 0.8), 50, u, { clear: false }); }, jake);
+add(S(63), 'school', 'storm', '"Dad. Me. Mia. And Mom." top-down pan along the four red figures', (t, u) => {
+  const k = ease(clamp01((t - S(63)) / (S(67) - S(63)))), x = DR4.position.x + lerp(-1.25, 1.1, k);
+  camAt(V(x, 2.9, DR4.position.z + 0.05), V(x, 0, DR4.position.z), 50, { up: V(0, 0, -1), clear: false }); });
+add(S(67), 'school', 'storm', '"We jumped inside." side: they leap the red line', (t, u) => {
+  const k = clamp01(u * 1.1), z = lerp(SOUTH + 1.2, SOUTH - 1.6, ease(k)), j = CLIPS.jump(k * 0.8);
+  for (const c of SCHOOL) { const a = Math.atan2(c.home[1] - SC.z, c.home[0] - SC.x); c.root.position.x = c.home[0] + Math.cos(a) * 2.2; c.root.position.z = c.home[1] + Math.sin(a) * 2.2; }   // v4.2 (Harish F3156): the horde is still 2 m back (where S68's rush starts), nobody jumps through a zombie
+  dadCarries(165.5, z, PI, { ...carry(t), LeftLeg: j.LeftLeg, RightLeg: j.RightLeg, bob: Math.max(0, j.bob) }, t, 'scared');
+  put(jake, 164.4, z + 0.25, PI, j, 'scared', 0);
+  cm(V(166.6, 1.3, SC.z - 1.2), V(166.5, 1.25, SC.z - 0.9), V(165.2, 1.0, SOUTH + 0.6), V(165.2, 1.0, SOUTH), 50, u, { clear: false }); }, jake);
+const SAFE_Z = SOUTH - 2.0;
+const inCircle = (t, faces = ['determined', 'scared', 'scared'], hd = 0) => { put(dad, 165.4, SAFE_Z - 0.3, hd, CLIPS.idle(t + 2), faces[0]); put(mia, 166.4, SAFE_Z + 0.2, hd, CLIPS.idle(t + 1), faces[2]); put(jake, 164.4, SAFE_Z + 0.1, hd, CLIPS.idle(t), faces[1]); };
+add(S(68), 'school', 'storm', '"The zombies stopped." the horde rushes in and stops dead at the line', (t, u) => {
+  inCircle(t); for (const c of SCHOOL) { const back = (1 - ease(clamp01(u * 1.6))) * 2.2, a = Math.atan2(c.root.position.z - SC.z, c.root.position.x - SC.x);
+    c.root.position.x = c.home[0] + Math.cos(a) * back; c.root.position.z = c.home[1] + Math.sin(a) * back; }
+  const e = ease(u); for (const c of GROWL) if (c.root.visible && Math.hypot(c.home[0] - SC.x, c.home[1] - SC.z) < SR + 1.3) { const k = Math.sin((t + c.ph) * 9) * 0.06, P_ = c.parts;   // growling at the line: arms low, heads jerking forward
+    P_.LeftArm.rotation.set(-0.85 + k, 0, 0.35); P_.RightArm.rotation.set(-0.8 - k, 0, -0.35); P_.Torso.rotation.set(0.24, 0, 0); P_.Head.rotation.set(-0.1 + 0.06 * Math.sin((t + c.ph) * 11), 0, 0.15 * Math.sin(c.ph * 3)); }
+  camAt(mix(V(167.0, 1.35, -12.1), V(167.5, 1.3, -11.7), e), V(171.4, 1.5, -9.2), 50, { clear: false }); }, jake);   // v4.2: face to face with the front row, growling at the line
+SH2[SH2.length - 1].noglide = true;   // a hard cut into the face-to-face (the glide swept past Mia)
+add(S(69), 'school', 'storm', '"Hundreds of them." drone pull-up: the ring and the yard full of them', (t, u) => {
+  inCircle(t); const e = ease(u); camAt(V(SC.x + lerp(-2, 2, e), 4.15, SC.z - 6.8), V(SC.x + lerp(-1, 1, e), 0, SC.z + 5), 72, { clear: false }); });
+add(S(70), 'school', 'storm', '"Right at the edge." feet at the red line', (t, u) => {
+  inCircle(t); cm(V(SC.x + 2.2, 0.35, SOUTH - 0.9), V(SC.x + 1.6, 0.35, SOUTH - 0.9), V(SC.x - 2, 0.6, SOUTH + 0.5), V(SC.x - 2.4, 0.6, SOUTH + 0.5), 48, u, { clear: false }); });
+const MOMX = 166.6;
+add(S(71), 'school', 'storm', '"And then one walked through the crowd." from inside the circle: the crowd parts for her', (t, u) => {
+  inCircle(t, ['stare', 'stare', 'stare']); put(momZ, MOMX, momWalkZ(u * 0.35), PI, slowWalk(t, 0), 4);
+  cm(V(163.0, 2.7, SAFE_Z - 2.8), V(163.2, 2.6, SAFE_Z - 2.4), V(MOMX, 1.2, SOUTH + 4), V(MOMX, 1.2, SOUTH + 3.5), 46, u, { clear: false }); }, momZ);
+add(Wd(71, 3), 'school', 'storm', '"through the crowd." straight down, following her through them', (t, u) => {
+  inCircle(t); const z = momWalkZ(lerp(0.35, 0.55, u)); put(momZ, MOMX, z, PI, slowWalk(t, 0), 4);
+  camAt(V(MOMX + 3.4, 3.6, z - 1.8), V(MOMX, 1.0, z), 50, { clear: false }); }, momZ);
+add(S(72), 'school', 'storm', '"Slower than the others." side track: she walks slowly, the others sway', (t, u) => {
+  inCircle(t); const z = momWalkZ(lerp(0.55, 0.75, u)); put(momZ, MOMX, z, PI, slowWalk(t, 0), 4);
+  cm(V(MOMX + 3.4, 1.6, z), V(MOMX + 3.4, 1.6, z - 0.5), V(MOMX, 1.1, z), V(MOMX, 1.1, z - 0.5), 46, u, { clear: true }); }, momZ);
+add(S(73), 'school', 'storm', '"Gentler." waist-up: her soft face, the flower clip', (t, u) => {
+  inCircle(t); const z = momWalkZ(lerp(0.75, 0.85, u)); put(momZ, MOMX, z, PI, slowWalk(t, 0), 4);
+  cm(V(MOMX + 1.0, 1.6, z - 3.5), V(MOMX + 0.9, 1.6, z - 3.2), V(MOMX, 1.3, z), V(MOMX, 1.3, z), 46, u, { clear: true }); }, momZ);
+SH2[SH2.length - 1].nofit = true;
+add(S(74), 'school', 'storm', '"It stopped right at the line." her feet stop at the red line', (t, u) => {
+  inCircle(t); const z = momWalkZ(lerp(0.85, 1, Math.min(1, u * 1.4))); put(momZ, MOMX, z, PI, u < 0.7 ? slowWalk(t, 0) : slowWalk(0, 0), 4);
+  cm(V(MOMX + 2.6, 1.0, SOUTH - 1.2), V(MOMX + 2.4, 1.0, SOUTH - 1.1), V(MOMX, 0.6, z), V(MOMX, 0.6, z), 46, u, { clear: false }); }, momZ);
+const momAtLine = (f = 4) => put(momZ, MOMX, SOUTH + 0.5, PI, slowWalk(0, 0), f);
+add(S(75), 'school', 'storm', '"Mia whispered, Mommy?" Mia steps forward', (t, u) => {
+  momAtLine(); put(dad, 165.4, SAFE_Z - 0.3, 0.1, CLIPS.idle(t + 2), 'worried'); put(jake, 164.4, SAFE_Z + 0.1, 0.15, CLIPS.idle(t), 'shocked');
+  put(mia, 166.4, lerp(SAFE_Z + 0.2, SAFE_Z + 0.6, u), -0.05, CLIPS.walk(t * 0.4), null); face(mia, 'worried', t);
+  cm(V(168.4, 1.3, SOUTH - 0.2), V(168.3, 1.25, SOUTH - 0.3), V(166.4, 0.9, SAFE_Z + 0.5), V(166.4, 0.9, SAFE_Z + 0.6), 50, u, { clear: false }); }, mia);
+add(S(76), 'school', 'storm', '"Dad held her back." Dad\'s hands on her shoulders', (t, u) => {
+  momAtLine(); put(mia, 166.4, SAFE_Z + 0.6, -0.05, CLIPS.idle(t + 1), 'crying'); put(dad, 166.3, SAFE_Z - 0.05, 0, { ...CLIPS.idle(t), LeftArm: [-1.1, 0, 0.1], RightArm: [-1.1, 0, -0.1], Torso: [0.15, 0, 0] }, 'worried');
+  put(jake, 164.6, SAFE_Z + 0.1, 0.15, CLIPS.idle(t), 'worried');
+  cm(V(169.2, 1.7, SAFE_Z + 2.6), V(169.0, 1.7, SAFE_Z + 2.3), V(166.3, 1.0, SAFE_Z + 0.3), V(166.3, 1.0, SAFE_Z + 0.3), 44, u, { clear: false }); }, dad);
+add(S(77), 'school', 'storm', '"The zombie looked at us" over the family: slow push onto her', (t, u) => {
+  momAtLine(t > Wd(77, 5) ? 6 : 4); inCircle(t, ['worried', 'worried', 'crying']); mia.root.position.z = SAFE_Z + 0.6;
+  // Harish v3: picks up where "Dad held her back" ended and arcs round behind the family onto her (one continuous move)
+  { const e = ease(u), a = lerp(0.0, 1.0, e), c0 = V(166.3, 0, SAFE_Z + 0.2), r = lerp(3.2, 3.6, e), ang = lerp(0.95, 2.75, e);
+    camAt(V(c0.x + Math.sin(ang) * r, lerp(1.7, 2.5, e), c0.z + Math.cos(ang) * r), mix(V(166.3, 1.0, SAFE_Z + 0.3), V(MOMX, 1.3, SOUTH + 0.5), ease(clamp01(u * 1.4))), 46, { clear: false }); } }, momZ);
+add(Wd(77, 5), 'school', 'storm', '"for a long time." reverse: the three of them, looking back', (t, u) => {
+  momAtLine(6); inCircle(t, ['worried', 'worried', 'crying'], 0); mia.root.position.z = SAFE_Z + 0.6;
+  cm(V(MOMX + 5.2, 1.7, SOUTH - 0.9), V(MOMX + 4.9, 1.65, SOUTH - 0.8), V(165.9, 1.0, SOUTH - 0.8), V(165.9, 1.0, SOUTH - 0.8), 50, u, { clear: false }); }, momZ);   // Harish v3: side angle, she looks at them
+const CHALK0 = V(MOMX - 0.1, 0.06, SOUTH + 0.3), CHALK1 = V(166.4, 0.06, SAFE_Z + 1.25);   // v4.1: lying stick rests ON the slab (top 0.02 + r 0.032)
+add(S(78), 'school', 'storm', '"Then it set the red chalk on the ground," she kneels and lays it down', (t, u) => {
+  inCircle(t, ['stare', 'stare', 'stare']); mia.root.position.z = SAFE_Z + 0.6; const k = clamp01(u * 1.8);
+  put(momZ, MOMX, SOUTH + 0.5, PI, blendPoses(slowWalk(0, 0), kneel(t), k), 5); redStick.visible = true;
+  cm(V(168.9, 1.3, SOUTH - 1.3), V(168.7, 1.2, SOUTH - 1.2), V(MOMX, 0.6, SOUTH + 0.4), V(MOMX, 0.5, SOUTH + 0.4), 46, u, { clear: false }); }, momZ);
+add(Wd(78, 8), 'school', 'storm', '"and slid it across the line to Mia." ground level: the red chalk slides over the line to her', (t, u) => {
+  inCircle(t, ['stare', 'stare', 'shocked']); mia.root.position.z = SAFE_Z + 0.6; put(momZ, MOMX, SOUTH + 0.5, PI, kneel(0.2), 6);
+  const k = ease(clamp01((u - 0.1) / 0.6)); redStick.visible = true; redStick.position.copy(mix(CHALK0, CHALK1, k)); redStick.position.y = 0.02 + 0.02 * 4.2 + 0.004; redStick.rotation.set(0, 0, PI / 2); redStick.scale.setScalar(4.2); sticks.delete(momZ);
+  if (k > 0.75) put(mia, 166.4, SAFE_Z + 0.6, 0, blendPoses(CLIPS.idle(t), kneel(t), clamp01((k - 0.75) * 4)), 'shocked');   // Mia bends down to take it
+  camAt(V(lerp(169.5, 169.2, u), 0.85, SOUTH - 0.55), V(166.45, 0.25, SOUTH - 0.55), 50, { clear: false }); }, mia);   // Harish v3: low side view across the slide path: her hand, the red line, Mia's feet
+add(S(79), 'school', 'storm', '"And it walked back out into the rain." from inside: she leaves through the crowd', (t, u) => {
+  inCircle(t, ['worried', 'worried', 'crying']); mia.root.position.z = SAFE_Z + 0.6; redStick.visible = true; redStick.position.copy(CHALK1); redStick.rotation.set(0, 0, PI / 2);
+  const z = momWalkZ(1 - u * 0.75); put(momZ, MOMX, z, 0, slowWalk(t, 0), 4); RAIN.go(t, V(MOMX, 4, SOUTH + 9), { R: 12 });
+  cm(V(163.4, 3.0, SAFE_Z - 2.4), V(163.4, 3.1, SAFE_Z - 2.6), V(MOMX, 1.2, z), V(MOMX, 1.4, z + 2), 46, u, { clear: false }); }, momZ);
+
+// P9 THE END (S80-S85), the morning after
+add(S(80), 'street', 'dawn', '"We made it through the storm." sunrise drone down the washed street', (t, u) => {
+  cm(V(-50, 26, 30), V(-38, 20, 24), V(20, 0, -6), V(24, 0, -8), 54, u, { clear: false }); });
+add(S(81), 'street', 'dawn', '"Now Mia draws with red chalk." Mia drawing in red inside our circle', (t, u) => {
+  // v4.5 (Harish F3822: "Mia is not drawing anything with the red chalk"): a red sun grows under her red chalk, next to the old family picture
+  const kr = lerp(0.12, 1, u); miaStickMat.color.setHex(0xd8332e); reveal(DR.rsun, kr, 1.0); put(mia, revealX(DR.rsun, kr, 1.0) + 0.15, IN(-2.0, 1.56), 0.2, miaPose(t), 'happy'); reveal(DR.fam, 1, 1.5); DR.fam.material.color.setHex(0xffffff);
+  cm(V(-0.9, 2.5, lineZ + 3.4), V(-0.9, 2.5, lineZ + 3.4), V(-1.6, 0.45, IN(-1.6, 1.7)), V(-1.6, 0.45, IN(-1.6, 1.7)), 50, u); }, mia);   // v4.3 (F3863): a locked-off camera, so the road gravel cannot shimmer   // v4.2 (Harish F3863 ground flicker): from the street side, higher: her face, the drawing, the house behind; no grazing look over the lawn
+add(S(82), 'street', 'dawn', '"And every morning," the family comes out of the door', (t, u) => {
+  famWalk(t);   // v4.5: the same walk the next shot continues (no swap)
+  cm(V(DOOR.x - 1.5, 1.7, DOOR.z + 6.4), V(DOOR.x - 1.3, 1.7, DOOR.z + 6.0), V(DOOR.x, 1.1, DOOR.z), V(DOOR.x, 1.1, DOOR.z + 0.6), 46, u); }, jake);
+// Harish v3: the ending is ONE continuous drone move: behind the family (short) -> up to a 45-degree drone (long, whole drawing) -> wider
+// -> down to straight over the drawing -> close on Mom's figure -> the final pull-up. Catmull-Rom through keyframes, no cuts, no auto-fit.
+const ENDK = (() => { const H = DR.hands.position, T = [Wd(82, 3), Wd(82, 8), S(83), S(84), S(85), Wd(85, 5), UPTO];
+  const P = [V(1.2, 1.8, H.z + 3.2), V(2.2, 7.6, H.z + 5.6), V(1.3, 13.5, H.z + 6.8), V(H.x, 3.1, H.z + 0.05), V(H.x + 0.5, 1.95, H.z + 0.03), V(H.x + 0.4, 3.4, H.z + 1.4), V(2.5, 21, 21)];
+  const L = [V(1.15, 0.7, IN(1.1, 0.9)), V(1.2, 0, H.z - 1.5), V(1.2, 0, H.z - 1.9), H.clone(), V(H.x + 0.5, 0, H.z), V(H.x + 0.3, 0, H.z), V(1.1, 0.4, IN(1.1, 0.9) - 2.0)];
+  return { T, P: new THREE.CatmullRomCurve3(P, false, 'centripetal'), L: new THREE.CatmullRomCurve3(L, false, 'centripetal') }; })();
+function endCam(t) { const T = ENDK.T; let i = 0; while (i < T.length - 2 && t >= T[i + 1]) i++;
+  const f = clamp01((t - T[i]) / (T[i + 1] - T[i])), g = (i + (i === T.length - 2 ? ease(f) : f)) / (T.length - 1);
+  const p = ENDK.P.getPoint(g), l = ENDK.L.getPoint(g), d = l.clone().sub(p).normalize(), w = clamp01((Math.abs(d.y) - 0.85) / 0.13);
+  camAt(p, l, 48, { up: UP.clone().multiplyScalar(1 - w).add(V(0, 0, -1).multiplyScalar(w)).normalize(), clear: false }); }
+// v4.5 (Harish F3879-3917: "the person just swapped; don't swap them, walk them from the door to the point"): one walk from the foot of the
+// porch steps to the spot behind the line, in the same left-to-right order (Dad, Jake, Mia) in both shots, arriving at FAM_T1
+const FAM_T0 = S(82), FAM_T1 = Wd(82, 3) + 0.8;
+const famWalk = (t) => { const zA = IN(1.1, 0.9), u = clamp01((t - FAM_T0) / (FAM_T1 - FAM_T0)), stop = clamp01((u - 0.82) / 0.18);
+  const R = [[dad, [DOOR.x - 0.75, DOOR.z + 1.55], [0.2, zA - 0.3], 2], [jake, [DOOR.x, DOOR.z + 1.3], [1.1, zA], 0], [mia, [DOOR.x + 0.7, DOOR.z + 1.5], [2.0, zA + 0.2], 1]];
+  for (const [c, a, b, ph] of R) { const e = u < 1 ? u : 1, x = lerp(a[0], b[0], e), z = lerp(a[1], b[1], e), hd = lerp(Math.atan2(b[0] - a[0], b[1] - a[1]), 0, stop);
+    put(c, x, z, hd, blendPoses(CLIPS.walk(t + ph * 0.2), CLIPS.idle(t + ph), stop), 'happy'); }
+  return stop; };
+// v4.5 (Harish F4175: "the road is very empty, add a few zombies, carefully"): a small group in a gentle arc across the road below the picture
+const endzSp = []; for (let i = 0; i < 8; i++) { const x = -4.6 + i * 1.65 + (i % 2 ? 0.25 : -0.15); endzSp.push([x, 0.7 + 0.055 * (x - 1.5) ** 2 + (i % 3 - 1) * 0.3, PI]); }
+const ENDZ = placeCrowd(zp, endzSp, { seedC: 12 }); ENDZ.forEach((c, i) => { c.kind = 'endz'; c.base = [c.root.position.x, c.root.position.z]; c.t0 = S(84); c.dh = (i % 2 ? 1 : -1) * 0.12; scene.add(c.root); CROWD.push(c); });
+function endScene(t) { clearSpot(1.3, 5.5); for (const c of CROWD) if (c.kind === 'road' && Math.abs(c.root.position.x - 1.5) < 7.8 && c.root.position.z < 7.5) hideX(c); DR.hands.visible = true;
+  ENDZ.forEach(c => c.root.visible = t >= S(84));   // only once the drone is down over the picture (they are out of frame then), so nobody pops in
+  const stop = famWalk(t);
+  [dad, jake, mia].forEach(c => c.p.Head.rotation.x = 0.4 * stop); put(momZ, 34, 3.5, -PI / 2 - 0.3, slowWalk(t, 0), 4); endCam(t); }
+add(Wd(82, 3), 'street', 'dawn', '"outside our circle," behind the family, the red picture past the line (start of the one-take drone move)', (t, u) => endScene(t), jake);
+add(Wd(82, 8), 'street', 'dawn', '"there\'s one new picture waiting for us." rising to a 45-degree drone: family + the whole picture', (t, u) => endScene(t), jake);
+add(S(83), 'street', 'dawn', '"Always the same one." wider drone, then gliding down over the picture', (t, u) => endScene(t), jake);
+add(S(84), 'street', 'dawn', '"Our family, holding hands." straight over the picture, the joined hands', (t, u) => endScene(t), jake);
+add(S(85), 'street', 'dawn', '"And Mom always draws herself" close on Mom outside the drawn circle', (t, u) => endScene(t), jake);
+add(Wd(85, 5), 'street', 'dawn', '"just outside the line." the pull-up: family inside, the picture outside, a yellow cardigan far down the street', (t, u) => endScene(t), jake);
+for (let k = SH2.length - 6; k < SH2.length; k++) SH2[k].nofit = true;
+SH2.forEach((s, i) => s.t1 = i + 1 < SH2.length ? SH2[i + 1].t0 : UPTO);
+SCHOOL.forEach(c => c.home = [c.root.position.x, c.root.position.z]);
+
+// ---------- safety framer: no giant close-ups, nobody blocking the lens ----------
+const _f = new THREE.Vector3(), _hp2 = new THREE.Vector3(), _bb = new THREE.Box3(), _sg2 = new THREE.Line3(), _q = new THREE.Vector3(), _q2 = new THREE.Vector3();
+const _zero = new THREE.Matrix4().makeScale(0, 0, 0);
+function subjectPts() {
+  const out = [];
+  for (const c of PEOPLE2) { if (!c.root.visible) continue; c.root.updateMatrixWorld(true); _bb.setFromObject(c.root); if (_bb.isEmpty()) continue;
+    (c.p.Head || c.root).getWorldPosition(_hp2); const h = _bb.max.y - _bb.min.y;
+    const top = V(_hp2.x, _bb.max.y, _hp2.z), waist = V(_hp2.x, _bb.min.y + 0.42 * h, _hp2.z);
+    const d = camera.position.distanceTo(_hp2); if (d > 16) continue;
+    camera.updateMatrixWorld(true); const n = _hp2.clone().project(camera); if (n.z > 1 || Math.abs(n.x) > 1.25 || Math.abs(n.y) > 1.5) continue;
+    out.push({ c, top, waist, head: _hp2.clone() }); }
+  return out;
+}
+const _cu = new THREE.Vector3();
+function fitsAll(S) { camera.updateMatrixWorld(true); _cu.set(0, 1, 0).applyQuaternion(camera.quaternion);
+  for (const s of S) { const a = s.top.clone().project(camera), b = s.waist.clone().project(camera);
+    const h0 = s.head.clone().project(camera), h1 = s.head.clone().addScaledVector(_cu, 0.3).project(camera), hd = 2 * Math.hypot(h1.x - h0.x, h1.y - h0.y);
+    if (a.z > 1 || a.y > 0.86 || b.y < -0.93 || Math.abs(a.x) > 0.9 || a.y - b.y > 0.72 || hd > 0.19) return false; } return true; }
+const inRoof = (p) => p.x > 152.5 && p.x < 179.5 && p.z > -25.5 && p.z < -2.5;
+function measurePull(sh) { if (sh.nofit || sh.place === 'kitchen') return 0; const S = subjectPts(); if (!S.length) return 0;
+  camera.getWorldDirection(_f); const under = sh.place === 'school' && camera.position.y < 4.45; let k = 0;
+  for (; k < 60 && !fitsAll(S); k++) { if (!pullStep(sh, under)) break; }
+  return k; }
+// one pull-back step: back off along the lens axis; in the crowded school yard widen the lens instead, so the camera never backs into the horde
+function pullStep(sh, under) {
+  if (sh.place === 'school') { if (camera.fov >= 78) return false; camera.fov += 1.1; camera.position.addScaledVector(_f, -0.05); if (inRoof(camera.position) && camera.position.y > 4.15 && camera.position.y < 5.2) camera.position.y = 4.15; camera.updateProjectionMatrix(); return true; }   // v4.1: never back up into the roof slab (F3067 blue wall)
+  camera.position.addScaledVector(_f, -0.2); if (blocked(camera.position)) { camera.position.addScaledVector(_f, 0.2); return false; } if (camera.position.y < 0.25) camera.position.y = 0.25; if (under && inRoof(camera.position)) camera.position.y = Math.min(camera.position.y, 4.2); return true; }
+function applyPull(sh, k, t) { if (!k || sh.nofit || sh.place === 'kitchen') return; camera.getWorldDirection(_f); const under = sh.place === 'school' && camera.position.y < 4.45;
+  // v4.7 (Harish: "recheck all the transitions, make them smooth"): where a wall/car stops the pull-back on some frames, the planned pull
+  // follows a smooth curve over the shot (kt) instead of snapping between full pull and none (F2613, F2657)
+  const kt = t !== undefined && sh.plan && sh.plan.kt; let kk = k;
+  if (kt) { let i = 0; while (i + 1 < kt.length && kt[i + 1][0] <= t) i++; const a = kt[i], b = kt[Math.min(i + 1, kt.length - 1)]; kk = b[0] > a[0] ? lerp(a[1], b[1], clamp01((t - a[0]) / (b[0] - a[0]))) : a[1]; }
+  const n = Math.floor(kk + 1e-6), fr = kk - n; let ok = true;
+  for (let i = 0; i < n; i++) if (!pullStep(sh, under)) { ok = false; break; }
+  if (ok && fr > 0.001) { const p0 = camera.position.clone(), f0 = camera.fov; if (pullStep(sh, under)) { camera.position.lerp(p0, 1 - fr); camera.fov = lerp(f0, camera.fov, fr); camera.updateProjectionMatrix(); } }
+  camera.updateMatrixWorld(true); }
+function pullCount(sh, k) { camera.getWorldDirection(_f); const under = sh.place === 'school' && camera.position.y < 4.45; let n = 0; for (; n < k; n++) if (!pullStep(sh, under)) break; return n; }
+function collectHides(sh, hideC, hideH) {
+  if (sh.place === 'kitchen') return; camera.updateMatrixWorld(true);
+  const S = sh.nofit ? [] : subjectPts(), cp = camera.position, NEAR = sh.keepNear ? 1.6 : 2.6;
+  for (const c of CROWD) { if (!c.root.visible) continue; _q.copy(c.root.position); _q.y = Math.min(1.0, Math.max(0.3, cp.y));
+    if (cp.distanceTo(_q) < NEAR || (cp.y < 5 && Math.hypot(_q.x - cp.x, _q.z - cp.z) < NEAR)) { hideC.add(c); continue; }
+    for (const s of S) { _sg2.set(cp, s.head); _sg2.closestPointToPoint(_q, true, _q2); if (_q2.distanceTo(_q) < 0.85 && _q.distanceTo(s.head) > 0.9) { hideC.add(c); break; } } }
+  [HORDE, HORDE2].forEach((H, j) => { if (!H.meshes[0].visible) return; const I = H.info;
+    for (let i = 0; i < I.length; i++) { const p = I[i]; const dx = p.x - cp.x, dz = p.z - cp.z; if (dx * dx + dz * dz > 400) continue;
+      _q.set(p.x, Math.min(1.0, Math.max(0.3, cp.y)), p.z); let hide = cp.distanceTo(_q) < NEAR || (cp.y < 5 && dx * dx + dz * dz < NEAR * NEAR) || (sh.hbox && p.x > sh.hbox[0] && p.x < sh.hbox[1] && p.z > sh.hbox[2] && p.z < sh.hbox[3]);
+      if (!hide) for (const s of S) { _sg2.set(cp, s.head); _sg2.closestPointToPoint(_q, true, _q2); if (_q2.distanceTo(_q) < 0.85 && _q.distanceTo(s.head) > 0.9) { hide = true; break; } }
+      if (hide) hideH[j].add(i); } });
+}
+// v4 (Harish: "smooth, seamless connection between the clips which are in the same place"): a shot that follows one in the
+// same place and mood starts on the previous shot's last camera pose and eases into its own move over min(0.5 s, 40 %).
+const GLIDE = q.get('glide') !== '0';
+function endPose(sh) { if (sh.endPose) return sh.endPose; if (!sh.plan) planShot(sh); const T0 = Tnow, ts = sh.t1 - 0.02; Tnow = ts;
+  CLEAR_SINK = new Set(); stage2(ts, sh, clamp01((ts - sh.t0) / (sh.t1 - sh.t0))); CLEAR_SINK = null; applyPull(sh, sh.plan.k, ts); applyGlide(sh, ts); camera.updateMatrixWorld(true);
+  sh.endPose = { p: camera.position.clone(), q: camera.quaternion.clone(), fov: camera.fov }; Tnow = T0; return sh.endPose; }
+function glideFor(sh) { const i = SH2.indexOf(sh), pr = SH2[i - 1];
+  if (!GLIDE || !pr || sh.noglide || pr.place !== sh.place || pr.mood !== sh.mood || sh.place === 'kitchen' || Math.abs(pr.t1 - sh.t0) > 0.05) return null;
+  const from = endPose(pr), g = Math.min(0.5, 0.4 * (sh.t1 - sh.t0));
+  const T0 = Tnow; Tnow = sh.t0; CLEAR_SINK = new Set(); stage2(sh.t0, sh, 0); CLEAR_SINK = null; applyPull(sh, sh.plan ? sh.plan.k : 0, sh.t0); Tnow = T0;
+  const d = camera.position.distanceTo(from.p), ang = camera.quaternion.angleTo(from.q), mid = camera.position.clone().lerp(from.p, 0.5);
+  if (d > 35 || ang > 2.4 || [0.25, 0.5, 0.75].some(f => blocked(camera.position.clone().lerp(from.p, f)))) return null;
+  return { from, g: glideLen(g, d, ang, sh.t1 - sh.t0) }; }
+// v4.7: a long glide gets more time (top speed ~7 m/s, ~80 deg/s), so it never whips (it read as a "lag" at F1808, F455, F834, F2000...)
+function glideLen(g, d, ang, dur) { if (d / g < 9 && ang / g < 3) return g; return Math.max(g, Math.min(Math.max(0.22 * d, 1.1 * ang), 1.3, 0.6 * dur)); } // only whips get longer; good glides untouched
+function applyGlide(sh, t) { const G = sh.glide; if (!G) return; const w = 1 - ease(clamp01((t - sh.t0) / G.g)); if (w <= 0) return;
+  camera.position.lerp(G.from.p, w); camera.quaternion.slerp(G.from.q, w); camera.fov = lerp(camera.fov, G.from.fov, w); camera.updateProjectionMatrix(); camera.updateMatrixWorld(true); }
+function planShot(sh) {
+  const T0 = Tnow; let k = 0;
+  for (const uu of SAMPLES) { const ts = sh.t0 + uu * (sh.t1 - sh.t0 - 0.02); Tnow = ts; CLEAR_SINK = new Set(); stage2(ts, sh, uu); CLEAR_SINK = null; k = Math.max(k, measurePull(sh)); }
+  sh.plan = { k, hideC: new Set(), hideH: [new Set(), new Set()] };
+  let kt = null; if (k > 0 && !sh.nofit && sh.place !== 'kitchen') { kt = []; let lim = false;
+    for (let ts = sh.t0; ts < sh.t1 - 0.01; ts += 0.1) { Tnow = ts; CLEAR_SINK = new Set(); stage2(ts, sh, clamp01((ts - sh.t0) / (sh.t1 - sh.t0))); CLEAR_SINK = null; const n = pullCount(sh, k); if (n < k) lim = true; kt.push([ts, n]); }
+    if (!lim) kt = null; else { const sm = kt.map((e, i) => [e[0], Math.min(...kt.slice(Math.max(0, i - 2), i + 3).map(x => x[1]))]); kt = sm; } }   // never pull further than any frame close by allows
+  sh.plan.kt = kt; sh.glide = glideFor(sh);
+  const hideC = new Set(), hideH = [new Set(), new Set()], T = SAMPLES.map(uu => sh.t0 + uu * (sh.t1 - sh.t0 - 0.02));
+  if (sh.glide) for (const f of [0, 0.2, 0.4, 0.6, 0.8]) T.push(sh.t0 + f * sh.glide.g);
+  for (const ts of T) { Tnow = ts; CLEAR_SINK = hideC; stage2(ts, sh, clamp01((ts - sh.t0) / (sh.t1 - sh.t0))); CLEAR_SINK = null; applyPull(sh, k, kt ? ts : undefined); applyGlide(sh, ts); collectHides(sh, hideC, hideH); }
+  Tnow = T0; sh.plan = { k, hideC, hideH, kt };
+}
+function applyHides(pl) { for (const c of pl.hideC) c.root.visible = false;
+  [HORDE, HORDE2].forEach((H, j) => { if (!pl.hideH[j].size) return; for (const i of pl.hideH[j]) for (const m of H.meshes) m.setMatrixAt(i, _zero); for (const m of H.meshes) m.instanceMatrix.needsUpdate = true; }); }
+function update2(t) {
+  const sh = SH2.find(s => t >= s.t0 && t < s.t1) || SH2[SH2.length - 1];
+  const u = clamp01((t - sh.t0) / (sh.t1 - sh.t0));
+  if (!sh.plan) planShot(sh);
+  CLEAR_SINK = new Set(); stage2(t, sh, u); CLEAR_SINK = null;
+  applyPull(sh, sh.plan.k, t); applyGlide(sh, t); applyHides(sh.plan);
+  const P = sh.place;
+  if (P !== 'kitchen' && ((sh.mood === 'storm' && t >= S(47)) || sh.mood === 'rain')) RAIN.go(t, camera.position, { R: P === 'school' ? 20 : 16 });
+  faceLight(sh.hero, sh.mood === "night" || sh.mood === "storm" ? { k: 24, r: 22 } : {});
+  for (const c of sticks.keys()) if (!(c === momZ && sh.t0 >= Wd(78, 8))) holdStick(c);
+  cullNearGrass();
+}
+function stage2(t, sh, u) {
+  CUR_T = t; initFaces(); T.grass.forEach(g => g.visible = true); resetPlaces(); PORCH.visible = false; CORNER_L.visible = false;
+  setMood(sh.mood, t);
+  PEOPLE2.forEach(c => c.root.visible = false);
+  const P = sh.place;
+  for (const c of CROWD) { c.root.visible = P === 'street' ? (c.kind === 'line' || c.kind === 'road' || c.kind === 'alley')
+      : P === 'school' ? (c.kind === 'school' && t >= S(67)) : false; if (c.kind === 'corner') c.root.rotation.y = c.h0; if (c.kind === 'school' && c.home) { c.root.position.x = c.home[0]; c.root.position.z = c.home[1]; } }
+  HORDE.meshes.forEach(m => m.visible = P !== 'kitchen'); HORDE2.meshes.forEach(m => m.visible = P === 'street' || (P === 'school' && t >= S(67)));
+  // poses: the line crowd reaches, the school ring presses on the wall, the rest shamble
+  for (const c of CROWD) { if (!c.root.visible) continue; let p;
+    if (c.kind === 'line') p = reach(t * c.sp, c.ph); else if (c.kind === 'school') p = wall(t * c.sp, c.ph); else if (c.kind === 'alley') p = reach(t * c.sp * 1.6, c.ph); else p = shamble(t * c.sp, c.ph, c.tilt);
+    p = wander(c, t, p); p = zReact(c, t, p);
+    for (const j of J) c.parts[j].rotation.set(...(p[j] || [0, 0, 0])); }
+  HORDE.update(t); HORDE2.update(t);
+  // Harish v3: Mom never walks through bodies: a clear lane opens in the school crowd along her path (from "one walked through the crowd")
+  if (P === 'school' && t >= S(71) && t < S(80)) { const zl = SC.z + SR - 0.4;
+    for (const c of SCHOOL) if (c.root.visible && Math.abs(c.root.position.x - MOMX) < 0.95 && c.root.position.z > zl) c.root.visible = false;
+    const I = HORDE2.info; let any = false; for (let i = 0; i < I.length; i++) if (Math.abs(I[i].x - MOMX) < 0.95 && I[i].z > zl && I[i].z < zl + 14) { for (const m of HORDE2.meshes) m.setMatrixAt(i, _zero); any = true; }
+    if (any) for (const m of HORDE2.meshes) m.instanceMatrix.needsUpdate = true; }
+  ourRing.prog.value = 1; ourRing.start.value = 0; ourRing.gapW.value = 0; gapRing.gapW.value = 0;
+  if (sh.mood === 'storm' && t >= S(47)) RAIN.go(t, camera.position);
+  if (sh.mood === 'rain' && sh.place !== 'kitchen') RAIN.go(t, camera.position);   // v4.2: no rain falling indoors
+  sticks.set(momZ, redStick); redStick.scale.setScalar(1.6);   // a chalk stick big enough to read at long-shot distance
+  growlFaces(P === 'school' && t >= S(68) && t < S(71), t);
+  sh.run(t, u);
+  castReact(t); groundAll(PEOPLE2); groundCrowd();   // v4.1: nobody sinks into the floor
+}
+window.SHOTS2 = SH2.map(s => [s.t0, s.t1, s.name]);
+
+// stills check: ?shot=N&u=0.5 freezes one moment
+// ---------- v4.7 REALISM PASS (Harish 17:44: "quality top class ... make everything feel realistic") ----------
+// 1) wet street in the rain/storm: the asphalt/concrete get darker and glossy (env reflections), puddles lie on the road
+const WETM = []; scene.traverse(o => { if (!o.isMesh || !o.material || !o.material.map) return; const src = (o.material.map.source && o.material.map.source.data && o.material.map.source.data.src) || '';
+  if (/asphalt|concrete_floor/.test(src) && !WETM.some(w => w.m === o.material)) WETM.push({ m: o.material, c: o.material.color.clone(), r: o.material.roughness, e: o.material.envMapIntensity }); });
+const PUD = new THREE.Group(); scene.add(PUD); PUD.visible = false;
+{ let s = 91; const r = () => (s = (s * 16807) % 2147483647) / 2147483647; const pm = new THREE.MeshStandardMaterial({ color: 0x56606c, roughness: 0.04, metalness: 0.85, envMapIntensity: 1.6, transparent: true, opacity: 0.6, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
+  for (let i = 0; i < 70; i++) { const x = -40 + r() * 188, z = (r() - 0.5) * 8; if (x > 148) continue;
+    const g = new THREE.CircleGeometry(1, 20); const p = g.attributes.position; for (let k = 1; k < p.count; k++) { const a = Math.atan2(p.getY(k), p.getX(k)), w = 1 + 0.22 * Math.sin(a * 3 + i) + 0.12 * Math.sin(a * 5 + i * 2); p.setXY(k, p.getX(k) * w, p.getY(k) * w); }
+    const m = new THREE.Mesh(g, pm); m.rotation.x = -PI / 2; m.scale.set(0.5 + r() * 1.3, 0.35 + r() * 0.8, 1); m.position.set(x, 0.006, z); m.receiveShadow = true; m.renderOrder = 1; PUD.add(m); } }
+function wetness(on) { if (on && !PUD.placed) { PUD.placed = true; for (const m of PUD.children) m.position.y = floorY(m.position.x, m.position.z) + 0.006; } for (const w of WETM) { w.m.color.copy(w.c); if (on) w.m.color.multiplyScalar(0.62); w.m.roughness = on ? w.r * 0.32 : w.r; w.m.envMapIntensity = on ? 1.9 : w.e; } PUD.visible = on; }
+// 2) rain splashes on the ground around the lens (child of the rain, so they exist only where it rains)
+const SPL = (() => { const N = 900, m = new THREE.InstancedMesh(new THREE.TorusGeometry(0.05, 0.007, 4, 10), new THREE.MeshBasicMaterial({ color: 0xc8d4e2, transparent: true, opacity: 0.55, depthWrite: false }), N);
+  m.frustumCulled = false; RAIN.add(m); let s = 5; const r = () => (s = (s * 16807) % 2147483647) / 2147483647; const d = []; for (let i = 0; i < N; i++) d.push([r() * 2 - 1, r() * 2 - 1, r()]);
+  const m4 = new THREE.Matrix4(), qx = new THREE.Quaternion().setFromEuler(new THREE.Euler(-PI / 2, 0, 0)), v = new THREE.Vector3(), sc = new THREE.Vector3();
+  m.go = (t, c) => { for (let i = 0; i < N; i++) { const [dx, dz, ph] = d[i], cyc = (t * 2.2 + ph * 7) % 1, n = Math.floor(t * 2.2 + ph * 7), x = c.x + dx * 11 + Math.sin(n * 12.9 + i) * 0.6, z = c.z + dz * 11 + Math.cos(n * 7.1 + i) * 0.6;
+      const under = RAIN.roofs.some(b => x > b[0] && x < b[1] && z > b[2] && z < b[3]); const k = cyc < 0.22 ? cyc / 0.22 : 0;
+      m4.compose(v.set(x, 0.05, z), qx, under || k <= 0 ? sc.set(0, 0, 0) : sc.set(0.4 + 1.4 * k, 0.4 + 1.4 * k, 1)); m.setMatrixAt(i, m4); } m.instanceMatrix.needsUpdate = true; };
+  return m; })();
+const _rainGo = RAIN.go; RAIN.go = (t, c, o) => { _rainGo(t, c, o); SPL.go(t, c); wetness(true); };
+// 3) soft contact shadows under every character and rigged zombie, so nobody floats
+const BLOBT = (() => { const cv = document.createElement('canvas'); cv.width = cv.height = 128; const x = cv.getContext('2d'); const g = x.createRadialGradient(64, 64, 4, 64, 64, 62);
+  g.addColorStop(0, 'rgba(0,0,0,0.85)'); g.addColorStop(0.5, 'rgba(0,0,0,0.42)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); const t = new THREE.CanvasTexture(cv); return t; })();
+const BLOBM = new THREE.MeshBasicMaterial({ map: BLOBT, transparent: true, depthWrite: false, opacity: 0.55, polygonOffset: true, polygonOffsetFactor: -4, fog: false });
+const BLOB_LIST = [...CAST, ...ZCAST];
+const BLOBS = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-PI / 2), BLOBM, BLOB_LIST.length + CROWD.length); BLOBS.frustumCulled = false; BLOBS.renderOrder = 2; scene.add(BLOBS);
+const _bm = new THREE.Matrix4(), _bq = new THREE.Quaternion(), _bv = new THREE.Vector3(), _bs = new THREE.Vector3();
+function contactShadows() { let i = 0; const put1 = (x, y, z, s) => { _bm.compose(_bv.set(x, y + 0.012, z), _bq, _bs.set(s, 1, s)); BLOBS.setMatrixAt(i++, _bm); };
+  for (const c of BLOB_LIST) { if (!c.root.visible) continue; const p = c.root.position, f = floorY(p.x, p.z); if (p.y - f > 0.5) continue; put1(p.x, f, p.z, 1.15); }
+  for (const c of CROWD) { if (!c.root.visible) continue; const p = c.root.position; put1(p.x, c.fl !== undefined ? c.fl : p.y, p.z, 1.1); }
+  BLOBS.count = i; BLOBS.instanceMatrix.needsUpdate = true; }
+// 4) camera motion blur (fast pans/glides only) + a finer, animated film grain
+const MBP = new GRADE.constructor({ uniforms: { tDiffuse: { value: null }, dir: { value: new THREE.Vector2() } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+  fragmentShader: `uniform sampler2D tDiffuse; uniform vec2 dir; varying vec2 vUv;
+    void main(){ vec4 c = vec4(0.0); float w = 0.0; for (int i = -4; i <= 4; i++) { float k = float(i) / 4.0, ww = 1.0 - abs(k) * 0.5; c += texture2D(tDiffuse, vUv + dir * k * 0.5) * ww; w += ww; } gl_FragColor = c / w; }` });
+composer.passes.splice(composer.passes.indexOf(GRADE), 0, MBP); MBP.enabled = false;
+GRADE.uniforms.grain.value = 0.024;
+// 5) v4.7b REAL LOOK (Harish 19:18: "It's nothing about the realism") -- a much stronger pass, ?look=old turns it off:
+//   real-world light ratio (strong warm sun, much less flat sky fill, so shapes get real shadows), richer image-based light,
+//   deeper ambient occlusion, a filmic S-curve + teal/warm split grade, edge lens fringe, a sharpening pass for clarity,
+//   and a shallow depth of field that keeps the hero sharp and softens what is far behind (like a real camera lens).
+const REAL = q.get('look') !== 'old';
+if (REAL) {
+  const MZ = { day: [5.2, 0xffe6c4, 0.42, 1.1, 0.95], dawn: [4.8, 0xffd6a8, 0.42, 1.05, 0.98], rain: [1.1, 0xc8d0dc, 0.85, 0.85, 1.0], flash: [2.0, 0xdfe6f0, 0.9, 0.8, 1.05],
+    warmflash: [3.4, 0xffd8a8, 0.55, 1.0, 1.0], night: [1.0, 0x8fa8ff, 0.42, 0.35, 1.3], storm: [1.25, 0xa8b8d0, 0.8, 0.5, 1.35] };
+  for (const k in MZ) { const [si, sc, hi, en, ex] = MZ[k]; Object.assign(MOODS[k], { sun: si, sunC: sc, hemi: hi, env: en, exp: ex, sat: MOODS[k].sat * 0.8, con: 1.0 }); }
+  // SensBlox-style aerial perspective: everything near the lens stays clear, the city far away melts into a cool haze
+  const FZ = { day: [0x9eb0c4, 120, 900], dawn: [0xb3b2b4, 120, 900], warmflash: [0xc8bcaa, 120, 900], flash: [0xaab4c0, 80, 600], rain: [0x7a8693, 60, 420], storm: [0x3c4654, 60, 400], night: [0x1c2434, 60, 420] };   // Harish: no fog in long shots -> only the far skyline softens
+  scene.fog = new THREE.Fog(0x9eb0c4, 28, 230);
+  for (const k in FZ) { MOODS[k].fog = FZ[k][0]; MOODS[k].fogN = FZ[k][1]; MOODS[k].fogF = FZ[k][2]; }
+  // Harish 22:13: "fog here and there, covering short places" -> low ground-fog patches in yards, side streets and between towers,
+  // never on the hero spot: a patch fades out when the lens gets within 9 m of it
+  const fogTex = canvasTex(256, 128, (c) => { const g2 = c.createRadialGradient(128, 64, 6, 128, 64, 126); g2.addColorStop(0, 'rgba(255,255,255,0.75)'); g2.addColorStop(0.5, 'rgba(255,255,255,0.32)'); g2.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g2; c.scale(1, 0.5); c.fillRect(0, 0, 256, 256); });
+  window.FOGP = []; { let r = 77; const R = () => (r = (r * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < 46; i++) { const x = -120 + R() * 300, side = R() < 0.5 ? -1 : 1, z = side * (11 + R() * 30), w = 9 + R() * 12;
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: fogTex, color: 0xdfe6ee, transparent: true, opacity: 0.0, depthWrite: false, fog: false }));
+      sp.position.set(x, 1.1 + R() * 0.8, z); sp.scale.set(w, w * 0.32, 1); sp.userData.op = 0.22 + R() * 0.2; scene.add(sp); FOGP.push(sp); } }
+  if (gtaoPass) { gtaoPass.blendIntensity = 1.0; gtaoPass.updateGtaoMaterial({ radius: 0.6, distanceExponent: 1.4, thickness: 1.2, scale: 1.25 }); }
+  const FILM = new GRADE.constructor({ uniforms: { tDiffuse: { value: null }, px: { value: new THREE.Vector2(1 / (W * scale), 1 / (H * scale)) }, sharp: { value: 0.55 }, ca: { value: 0.0 } },
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+    fragmentShader: `uniform sampler2D tDiffuse; uniform vec2 px; uniform float sharp, ca; varying vec2 vUv;
+      vec3 S(vec2 u){ return texture2D(tDiffuse, u).rgb; }
+      void main(){ vec2 d = vUv - 0.5; float r2 = dot(d, d);
+        vec3 c = vec3(S(vUv + d * ca * r2 * 8.0).r, S(vUv).g, S(vUv - d * ca * r2 * 8.0).b);
+        vec3 b = (S(vUv + vec2(px.x, 0.0)) + S(vUv - vec2(px.x, 0.0)) + S(vUv + vec2(0.0, px.y)) + S(vUv - vec2(0.0, px.y))) * 0.25;
+        c += (c - b) * sharp;
+        c = clamp(c, 0.0, 1.0); c = c * c * (3.0 - 2.0 * c) * 0.55 + c * 0.45;            // filmic S-curve
+        float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
+        c *= mix(vec3(0.94, 1.0, 1.06), vec3(1.05, 1.0, 0.93), smoothstep(0.2, 0.8, l));   // teal shadows, warm highlights
+        gl_FragColor = vec4(clamp(c, 0.0, 1.0), 1.0); }` });
+  composer.passes.splice(composer.passes.indexOf(GRADE), 0, FILM);
+  GRADE.uniforms.vignette.value = 1.18;
+  // photo skies (Poly Haven CC0 "puresky" HDRIs, no ground in them) instead of the painted gradients
+  const ph = async f => { const h = await new RGBELoader().loadAsync(new URL('../assets/hdri/' + f + '_4k.hdr', location.href).href); h.mapping = THREE.EquirectangularReflectionMapping; return h; };
+  const [pDay, pOver, pNight] = await Promise.all(['kloofendal_48d_partly_cloudy_puresky', 'kloofendal_overcast_puresky', 'kloppenheim_07_puresky'].map(ph));
+  const SK = { day: [pDay, Number(q.get('bgd') || 0.55)], dawn: [pDay, 0.5], warmflash: [pDay, 0.55], rain: [pOver, 0.32], flash: [pOver, 0.45], storm: [pOver, 0.16], night: [pNight, 0.35] };
+  for (const k in SK) { MOODS[k].sky = SK[k][0]; MOODS[k].bgI = SK[k][1]; }
+  // real surfaces on every plain-coloured big surface (towers, stores, school, walls, slabs, tree crowns, far ground): a photo texture
+  // projected in world space from 3 sides (no UVs needed) multiplies the old colour, so colours stay, but concrete, dirt and stains show
+  const TL = new THREE.TextureLoader(), tload = f => new Promise(ok => TL.load(new URL('../assets/tex/' + f, location.href).href, t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; ok(t); }));
+  const [tConc, tPlas, tLeaf, tGround] = await Promise.all(['concrete_wall_003_diff_2k.jpg', 'painted_plaster_wall_diff_2k.jpg', 'leafy_grass_diff_2k.jpg', 'concrete_floor_worn_001_diff_2k.jpg'].map(tload));
+  const meanOf = t => { const c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d'); g.drawImage(t.image, 0, 0, 32, 32); const d = g.getImageData(0, 0, 32, 32).data; let r = 0, gg = 0, b = 0; for (let i = 0; i < d.length; i += 4) { r += d[i]; gg += d[i + 1]; b += d[i + 2]; } const n = d.length / 4 * 255; return new THREE.Vector3(Math.pow(r / n, 2.2), Math.pow(gg / n, 2.2), Math.pow(b / n, 2.2)); };
+  function triplanar(mat, tex, sc, k, base = 0) { if (mat.userData.tp) return; mat.userData.tp = 1; const mean = meanOf(tex);
+    mat.onBeforeCompile = sh => { Object.assign(sh.uniforms, { tpMap: { value: tex }, tpS: { value: sc }, tpK: { value: k }, tpMean: { value: mean }, tpBase: { value: base } });
+      sh.vertexShader = 'varying vec3 vTpW; varying vec3 vTpN;\n' + sh.vertexShader.replace('#include <worldpos_vertex>', `#include <worldpos_vertex>
+        vec4 tpw = vec4(transformed, 1.0); vec3 tpn = objectNormal;
+        #ifdef USE_INSTANCING
+          tpw = instanceMatrix * tpw; tpn = mat3(instanceMatrix) * tpn;
+        #endif
+        vTpW = (modelMatrix * tpw).xyz; vTpN = normalize(mat3(modelMatrix) * tpn);`);
+      sh.fragmentShader = 'uniform sampler2D tpMap; uniform float tpS, tpK, tpBase; uniform vec3 tpMean; varying vec3 vTpW; varying vec3 vTpN;\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+        vec3 bw = pow(abs(vTpN), vec3(4.0)); bw /= (bw.x + bw.y + bw.z);
+        vec3 tx = texture2D(tpMap, vTpW.zy * tpS).rgb * bw.x + texture2D(tpMap, vTpW.xz * tpS).rgb * bw.y + texture2D(tpMap, vTpW.xy * tpS).rgb * bw.z;
+        diffuseColor.rgb *= clamp(mix(vec3(1.0), tx / tpMean, tpK), 0.0, 2.2);
+        diffuseColor.rgb *= mix(1.0, mix(0.55, 1.0, smoothstep(0.0, 2.2, vTpW.y)), tpBase);   // damp, dirty foot of every wall`); };
+    mat.customProgramCacheKey = () => 'tp' + sc + k + base; mat.needsUpdate = true; }
+  { const B = new THREE.Box3(), S = new THREE.Vector3(), skip = new Set(); for (const c of [...CAST, ...ZCAST, ...CROWD]) c.root.traverse(o => skip.add(o));
+    scene.traverse(o => { if (!o.isMesh || skip.has(o) || !o.material || Array.isArray(o.material) || (o.material.map && !(o.material.map.image instanceof HTMLCanvasElement)) || !o.material.isMeshStandardMaterial || o.material.transparent) return;   // plain colour or painted (canvas) surfaces
+      B.setFromObject(o); B.getSize(S); const ar = Math.max(S.x * S.y, S.x * S.z, S.y * S.z); if (ar < 6 && !(o.isInstancedMesh && o.geometry.type !== 'BufferGeometry')) return;
+      const g = o.geometry.type, hx = o.material.color.getHSL({}); if (/Ring|Circle/.test(g)) return;
+      if (/Icosahedron/.test(g) || (hx.h > 0.2 && hx.h < 0.42 && hx.s > 0.2)) triplanar(o.material, tLeaf, 0.55, 0.9);   // tree crowns / green ground
+      else if (S.y < 0.8 && Math.max(S.x, S.z) > 3) triplanar(o.material, tConc, 0.18, 1.5);                          // slabs, yards, floors
+      else if (S.y > 12) triplanar(o.material, tConc, 0.09, 1.0, 1);                                                         // towers
+      else triplanar(o.material, tConc, 0.22, 1.1, 1); }); }
+  // gutter debris: dirt, dead leaves, paper and glass bits piled against both curbs, plus oil stains on the lanes (all flat, under the chalk)
+  { const dirt = canvasTex(512, 128, (c) => { let r = 7; const R = () => (r = (r * 16807) % 2147483647) / 2147483647;
+      for (let k = 0; k < 2600; k++) { const x = R() * 512, yb = Math.pow(R(), 1.8) * 128; c.fillStyle = `rgba(${40 + R() * 40 | 0},${34 + R() * 30 | 0},${24 + R() * 20 | 0},${0.25 + R() * 0.5})`; c.beginPath(); c.arc(x, 128 - yb, 1 + R() * 3.5, 0, 6.3); c.fill(); }
+      for (let k = 0; k < 160; k++) { const x = R() * 512, y = 128 - Math.pow(R(), 1.5) * 110; c.save(); c.translate(x, y); c.rotate(R() * 6.3); c.fillStyle = ['#6b4a22', '#8a5a26', '#5a3a1a', '#7a6a30'][k % 4]; c.beginPath(); c.ellipse(0, 0, 5 + R() * 5, 2.5 + R() * 2, 0, 0, 6.3); c.fill(); c.restore(); }
+      for (let k = 0; k < 14; k++) { c.fillStyle = `rgba(220,214,196,${0.5 + R() * 0.4})`; c.save(); c.translate(R() * 512, 128 - R() * 70); c.rotate(R() * 6.3); c.fillRect(-7, -5, 14, 10); c.restore(); }
+      for (let k = 0; k < 60; k++) { c.fillStyle = 'rgba(210,225,235,0.8)'; c.fillRect(R() * 512, 128 - R() * 60, 1.5, 1.5); } });
+    const oil = canvasTex(128, 128, (c) => { const gr = c.createRadialGradient(64, 64, 4, 64, 64, 62); gr.addColorStop(0, 'rgba(8,8,10,0.55)'); gr.addColorStop(0.6, 'rgba(10,10,12,0.3)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = gr; c.beginPath(); c.ellipse(64, 64, 62, 44, 0.3, 0, 6.3); c.fill(); });
+    const dm = new THREE.MeshStandardMaterial({ map: dirt, transparent: true, depthWrite: false, roughness: 0.95, polygonOffset: true, polygonOffsetFactor: -3 });
+    const om = new THREE.MeshStandardMaterial({ map: oil, transparent: true, depthWrite: false, roughness: 0.25, polygonOffset: true, polygonOffsetFactor: -3 });
+    const N = 150, gm = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-PI / 2), dm, N), oim = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-PI / 2), om, 90);
+    let r = 13; const R = () => (r = (r * 16807) % 2147483647) / 2147483647; const m4 = new THREE.Matrix4(), qq = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), v = new THREE.Vector3(), sc = new THREE.Vector3();
+    for (let i = 0; i < N; i++) { const sd = i % 2 ? 1 : -1, len = 2.5 + R() * 4.5, x = -150 + R() * 300, w = 0.5 + R() * 0.35; qq.setFromAxisAngle(up, sd > 0 ? PI : 0);
+      m4.compose(v.set(x, 0.066, sd * (5.25 - w / 2 - 0.12)), qq, sc.set(len, 1, w)); gm.setMatrixAt(i, m4); }
+    for (let i = 0; i < 90; i++) { const x = -150 + R() * 300, z = (R() - 0.5) * 6; qq.setFromAxisAngle(up, R() * 6.3); const k = 0.8 + R() * 1.6; m4.compose(v.set(x, 0.064, z), qq, sc.set(k * 1.4, 1, k)); oim.setMatrixAt(i, m4); }
+    gm.receiveShadow = oim.receiveShadow = true; gm.renderOrder = oim.renderOrder = 1; scene.add(gm, oim); }                                           // stores, school, walls
+}
+const BOKEH = REAL && q.get('dof') !== '0' ? new BokehPass(scene, camera, { focus: 6, aperture: 0.0007, maxblur: 0.005 }) : null;
+if (BOKEH) { const ri = composer.passes.findIndex(p => p === MBP); composer.passes.splice(ri, 0, BOKEH); BOKEH.setSize(W * scale, H * scale); }
+const _fh = new THREE.Vector3();
+function focusHero() { if (!BOKEH) return; const sh = SH2.find(s => Tnow >= s.t0 && Tnow < s.t1);
+  const c = sh && sh.hero && sh.hero.root && sh.hero.root.visible ? sh.hero : null;
+  if (!c) { BOKEH.enabled = false; return; } (c.p.Head || c.root).getWorldPosition(_fh); const d = _fh.distanceTo(camera.position);
+  BOKEH.enabled = d > 1.5 && d < 30; BOKEH.uniforms.focus.value = d; BOKEH.uniforms.aperture.value = 0.0007 * Math.min(1.6, 8 / Math.max(d, 4)); }
+const MB = q.get('mb') !== '0', _vp = new THREE.Matrix4(), _p6 = new THREE.Vector3(), _ndc = new THREE.Vector3();
+function fogPatches() { if (!window.FOGP) return; const c = camera.position, m = scene.fog && scene.fog.color; for (const sp of FOGP) { const d = sp.position.distanceTo(c);
+  sp.material.opacity = sp.userData.op * Math.min(1, Math.max(0, (d - 9) / 10)); if (m) sp.material.color.copy(m).lerp(new THREE.Color(0xffffff), 0.45); sp.visible = sp.material.opacity > 0.01; } }
+function realUpdate(t) {
+  if (!MB) { update(t); contactShadows(); focusHero(); fogPatches(); return; }
+  const dt = 1 / 60; update(Math.max(0, t - dt)); camera.updateMatrixWorld(true); _vp.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+  update(t); contactShadows(); camera.updateMatrixWorld(true); focusHero(); fogPatches();
+  _p6.set(0, 0, -6).applyMatrix4(camera.matrixWorld); _ndc.copy(_p6).project(camera); const a = _ndc.clone(); _ndc.copy(_p6).applyMatrix4(_vp);
+  const dx = (a.x - _ndc.x) / 2, dy = (a.y - _ndc.y) / 2, len = Math.hypot(dx, dy);
+  // shutter = half a frame; skipped across a cut (huge jump) and for slow moves (< ~1.5 px)
+  MBP.enabled = len > 0.0009 && len < 0.06; MBP.uniforms.dir.value.set(dx, dy).multiplyScalar(Math.min(0.5, 0.0022 / Math.max(len, 1e-6))); }   // Harish F57 'blurry': at most ~1 px of smear // clarity first: at most ~2-4 px of smear
+mountCinematic({ duration: UPTO, composer, overlay, update: realUpdate });
+window.SHOTS = SHOTS.map(s => [s.t0, s.t1, s.name]);
+window.GAPDBG = () => { const w = GAPC.mesh.getWorldPosition(new THREE.Vector3()); return { gx: GAPC.x, gz: GAPC.z, R: CIRCLE_R, vis: GAPC.mesh.visible, par: GAPC.mesh.parent && GAPC.mesh.parent.visible, w: w.toArray(), prog: gapRing.prog.value, gw: gapRing.gapW.value, lineZ }; };
+window.DBG = () => ({ plan: (() => { const sh = SH2.find(s => Tnow >= s.t0 && Tnow < s.t1); return sh && sh.plan ? [sh.name.slice(0, 30), sh.plan.k, sh.plan.hideC.size, sh.plan.hideH[0].size, sh.plan.hideH[1].size, sh.nofit] : null; })(), crowd: CROWD.length, horde: farSpots.length, cam: camera.position.toArray().map(v => +v.toFixed(2)) });
+window.UNTEX = () => { const m = new Map(), B = new THREE.Box3(), S = new THREE.Vector3(); scene.traverse(o => { if (!o.isMesh || o.isInstancedMesh || !o.material || Array.isArray(o.material) || o.material.map) return;
+  B.setFromObject(o); B.getSize(S); const ar = Math.max(S.x * S.y, S.x * S.z, S.y * S.z); if (ar < 6) return; const k = o.material.uuid; const e = m.get(k) || { col: '#' + (o.material.color ? o.material.color.getHexString() : '?'), type: o.material.type, geo: o.geometry.type, n: 0, area: 0, name: o.name, par: o.parent && o.parent.name }; e.n++; e.area += ar; m.set(k, e); });
+  return JSON.stringify([...m.values()].sort((a, b) => b.area - a.area).slice(0, 40).map(e => [e.col, e.type, e.geo, e.n, Math.round(e.area), e.name, e.par])); };
+window.GLIDES = () => SH2.map((s, i) => [i, s.name.slice(0, 40), !!s.glide]);
+// floor under a point: the highest low surface (road, sidewalk, curb, steps, the school slab) found by a ray; litter and grass ignored
+let FLOORS = null; const _fr = new THREE.Raycaster();
+function floorY(x, z) { if (!FLOORS) { FLOORS = []; const take = (root) => root.traverse(o => { if (!o.isMesh || o.isInstancedMesh || isLitter(o) || !o.geometry) return;
+      const b = new THREE.Box3().setFromObject(o); if (b.max.y < 0.65 && b.max.y > -0.2 && (b.max.x - b.min.x) * (b.max.z - b.min.z) > 0.3) FLOORS.push(o); }); take(T.group); take(east); }
+  _fr.set(new THREE.Vector3(x, 0.7, z), new THREE.Vector3(0, -1, 0)); _fr.far = 1.5; const h = _fr.intersectObjects(FLOORS, false).find(h => h.object.visible); return h ? h.point.y : 0; }
+const floorMax = (x, z) => Math.max(floorY(x, z), floorY(x + 0.3, z), floorY(x - 0.3, z), floorY(x, z + 0.3), floorY(x, z - 0.3));
+function groundAll(list) { for (const c of list) { if (!c.root.visible) continue; const p = c.root.position, g = Math.max(p.y, floorY(p.x, p.z));
+  const d = g - lowestY(c); if (d > 0.012) { p.y += d; c.root.updateMatrixWorld(true); } } }
+function groundCrowd() { for (const c of CROWD) { if (!c.root.visible) continue; const p = c.root.position; if (c.fl === undefined || Math.hypot(p.x - c.flx, p.z - c.flz) > 0.25) { c.fl = floorMax(p.x, p.z); c.flx = p.x; c.flz = p.z; }
+  p.y = c.fl; const d = c.fl - lowestY(c); if (d > 0.012) p.y += d; } }
+// v4.1 (Harish: "when characters kneel or bend down, their body goes half inside the floor"): lowest visible point of a character
+const _gb = new THREE.Box3(), _gv = new THREE.Vector3();
+function lowestY(c) { let m = Infinity; c.root.updateMatrixWorld(true);
+  c.root.traverseVisible(o => { if (!o.isMesh || !o.geometry) return; if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); const b = o.geometry.boundingBox;
+    for (let i = 0; i < 8; i++) { _gv.set(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).applyMatrix4(o.matrixWorld); if (_gv.y < m) m = _gv.y; } });
+  return m; }
+window.SINK = () => { const out = []; const names = ['jake', 'mia', 'dad', 'kid1', 'kid2', 'kid3', 'kid4', 'kidP', 'zWalker', 'zFoot', 'zGap', 'mom', 'momZ'];
+  PEOPLE2.forEach((c, i) => { if (!c.root.visible) return; let vis = true; for (let o = c.root.parent; o; o = o.parent) if (!o.visible) vis = false; if (!vis) return;
+    const d = floorY(c.root.position.x, c.root.position.z) - lowestY(c); if (d > 0.02) out.push(names[i] + ":" + d.toFixed(2)); }); let nc = 0; for (const c of CROWD) if (c.root.visible && floorY(c.root.position.x, c.root.position.z) - lowestY(c) > 0.02) nc++; if (nc) out.push("crowd:" + nc); return out.join(" "); };
+window.GROUNDAT = (x, z) => { const r = new THREE.Raycaster(new THREE.Vector3(x, 3, z), new THREE.Vector3(0, -1, 0)); return r.intersectObject(scene, true).filter(h => h.object.visible && !h.object.isInstancedMesh).slice(0, 4).map(h => [h.object.name || h.object.type, +h.point.y.toFixed(3)]); };
+window.CAMQ = () => [...camera.position.toArray(), ...camera.quaternion.toArray(), camera.fov];
+window.GEO = () => { const h = T.houses.find(h => h.ours); return { ocx: OC.x, ocz: OC.z, R: CIRCLE_R, RX, lineZ, e56: edgeZ(-5.6), e72: edgeZ(-7.2), hx: h.x, hz: h.z, b: BLOCKB.map(b => [b.min.toArray().map(v => +v.toFixed(1)), b.max.toArray().map(v => +v.toFixed(1))]).filter(b => Math.abs(b[0][0]) < 20 && b[0][2] < 5) }; };
+</script>
+</body>
+</html>

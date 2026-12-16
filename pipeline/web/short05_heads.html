@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Short 05 - cast sheet</title>
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+<script type="importmap">{ "imports": { "three": "../node_modules/three/build/three.module.js", "three/addons/": "../node_modules/three/examples/jsm/" } }</script>
+</head><body>
+<script type="module">
+// Short #5 cast v2 close-ups: new sculpted hair (blender/s5_hair.py) front 3/4 + back, and Jake acting the
+// 16 SensBlox expressions (tools/make_faces_sens2.py). ?part=hair | faces
+import * as THREE from 'three';
+import { loadCharacter, useSensFaces, CLIPS } from './lib/roblox.js';
+import { matteDetail } from './short04/texture.js';
+const q = new URLSearchParams(location.search), scale = parseFloat(q.get('scale') || '1'), part = q.get('part') || 'hair';
+const HAIR = [['s5_jake', 'Jake: curls'], ['s5_mia', 'Mia: pigtails'], ['s5_mom', 'Mom: long layers'], ['s5_dad', 'Dad: neat side part'], ['s5_dad_lost', 'Dad lost'], ['s5_giant', 'Giant kid: bed hair']];
+const FACES = [['surprised_o', 'surprised'], ['laugh', 'laugh'], ['cry_open', 'crying'], ['sad_tear', 'sad + tear'], ['content', 'eyes closed'], ['frown', 'frown'], ['squint', 'suspicious'], ['side_glance', 'side glance'],
+  ['laugh_wink', 'laugh wink'], ['smile_open', 'big smile'], ['awe_up', 'awe, looks up'], ['sob', 'sobbing'], ['terrified_tear', 'terrified'], ['gasp', 'gasp'], ['smirk', 'smirk'], ['hurt', 'hurt']];
+const HEAD_ACT = { surprised_o: [-0.12, 0, 0.05], laugh: [-0.18, 0, 0.1], cry_open: [0.12, 0, -0.08], sad_tear: [0.22, 0.15, 0], content: [-0.1, 0, 0.12], frown: [0.1, -0.15, 0],
+  squint: [0.05, 0.25, -0.08], side_glance: [0, 0.3, 0], laugh_wink: [-0.15, 0, 0.12], smile_open: [-0.08, 0, 0], awe_up: [-0.35, 0, 0], sob: [0.25, 0, 0.1], terrified_tear: [0.05, 0, 0], gasp: [-0.1, 0, 0], smirk: [0, -0.2, 0.1], hurt: [0.25, -0.1, 0] };
+const cells = part === 'hair' ? HAIR.flatMap(([n, l]) => [[n, l, 0.5, 'neutral'], [n, l + ' (back)', Math.PI - 0.6, 'neutral']]) : FACES.map(([f, l]) => ['s5_jake', l, 0.25, f]);
+const COLS = 4, ROWS = Math.ceil(cells.length / COLS), CW = 420, CH = part === 'hair' ? 420 : 440, Wd = COLS * CW, Hd = ROWS * CH + 90;
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); renderer.setSize(Wd * scale, Hd * scale); renderer.setPixelRatio(1);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.outputColorSpace = THREE.SRGBColorSpace; document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x8fa9c4);
+scene.add(new THREE.HemisphereLight(0xdfeaff, 0x6a6258, 1.25));
+const key = new THREE.DirectionalLight(0xfff1dc, 2.6); key.position.set(-2.5, 4, 3); scene.add(key);
+const rim = new THREE.DirectionalLight(0xdfe8ff, 1.6); rim.position.set(2, 3, -3); scene.add(rim);
+await useSensFaces({ zoom: 1.65 });
+const cache = {};
+for (const [n] of cells) if (!cache[n]) { const c = await loadCharacter(scene, n); matteDetail(c.root, { shade: 0.82, plainSkin: true }); c.root.visible = false; cache[n] = c; }
+const cam = new THREE.PerspectiveCamera(22, CW / CH, 0.05, 50);
+const ov = document.createElement('canvas'); ov.width = Wd * scale; ov.height = Hd * scale; const g = ov.getContext('2d');
+function draw() {
+  renderer.setScissorTest(true);
+  cells.forEach(([n, label, yaw, face], i) => {
+    Object.values(cache).forEach(c => c.root.visible = false);
+    const c = cache[n]; c.root.visible = true; c.place(0, 0, yaw);
+    const pose = CLIPS.idle(0.3); pose.Head = HEAD_ACT[face] || [0, 0, 0];
+    c.applyPose(pose); c.setFace(face); c.root.updateMatrixWorld(true);
+    const hb = new THREE.Box3().setFromObject(c.p.Head), hc = hb.getCenter(new THREE.Vector3()), hh = hb.max.y - hb.min.y;
+    const span = part === 'hair' ? hh * 1.9 : hh * 1.75;
+    const d = (span / 2) / Math.tan(THREE.MathUtils.degToRad(11));
+    cam.position.set(hc.x, hc.y + hh * 0.12, hc.z + d); cam.lookAt(hc.x, hc.y - (part === 'hair' ? 0 : hh * 0.2), hc.z);
+    const col = i % COLS, row = Math.floor(i / COLS), x = col * CW * scale, y = (Hd - (row + 1) * CH) * scale;
+    renderer.setViewport(x, y, CW * scale, CH * scale); renderer.setScissor(x, y, CW * scale, CH * scale); renderer.render(scene, cam);
+  });
+  g.drawImage(renderer.domElement, 0, 0);
+  g.font = `bold ${24 * scale}px sans-serif`; g.textAlign = 'center';
+  cells.forEach(([, label], i) => { const col = i % COLS, row = Math.floor(i / COLS);
+    g.fillStyle = 'rgba(0,0,0,0.6)'; g.fillRect((col * CW + 10) * scale, ((row + 1) * CH - 42) * scale, (CW - 20) * scale, 34 * scale);
+    g.fillStyle = '#ffe600'; g.fillText(`${i + 1}. ${label}`, (col * CW + CW / 2) * scale, ((row + 1) * CH - 17) * scale); });
+  g.fillStyle = '#111'; g.fillRect(0, (Hd - 90) * scale, Wd * scale, 90 * scale);
+  g.fillStyle = '#fff'; g.font = `bold ${30 * scale}px sans-serif`;
+  g.fillText(part === 'hair' ? 'Cast v3: SensBlox tall heads + high hairline (front + back)' : 'Jake acting the SensBlox expressions (face changes on key words)', Wd * scale / 2, (Hd - 36) * scale);
+  return ov.toDataURL('image/png');
+}
+window.captureFrame = () => draw(); window.TOTAL_FRAMES = 1; window.READY = true;
+</script></body></html>
