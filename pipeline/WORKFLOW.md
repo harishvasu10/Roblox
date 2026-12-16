@@ -46,9 +46,14 @@ Final videos are not in git (public repo, files over GitHub's 100 MB limit). The
   2) `tools/make_short06_sfx_layer2.py BASE OUT` = "SFX for EVERYTHING": ambience bed per place, a whoosh on every
      whip cut, footsteps/doors/lights/bells/fire foley; then 2-pass loudnorm -14 LUFS / -1.5 dBTP.
 - Music: ElevenLabs music v2.5, instrumental, duration = film length, prompt timed to the story beats (mm:ss).
-  Send options as full-film 720p previews. `tools/add_music_short06.py M1[,M2] MIX VOICE OUT U1[,U2]`:
+  Send options as full-film 720x1280 ~2.5 Mbps previews (~45 MB, load fast); the master goes to his PC. `tools/add_music_short06.py M1[,M2] MIX VOICE OUT U1[,U2]`:
   he could NOT hear music 15 dB under with a hard ducker; final rule = music clearly audible (~4-8 dB under the
   voice RMS), ducking capped at 6 dB, 4 dB presence dip. #6 pick: haunted-bells ambient + "haunted museum" BGM.
+- Short #5 version of the same: `tools/make_short05_audio.py` (SFX auto-ducked >= 3 dB under the voice in 0.4 s
+  windows) + `tools/music/capmix.py` (static N dB under, CAP dB cap while he speaks, presence dip; #5 final 12/9,
+  music-box lullaby +3 dB). Recorded SFX only: code-made whooshes/clicks/chimes sound cheap.
+- Competitor audio can't be fetched here (yt-dlp 403); a real music analysis needs vidiq_video_watch (25 credits
+  per video, ask him first), otherwise work from our competitor notes and say so.
 - Audio-only changes never re-render video: remux with `-c:v copy` (~1 min).
 
 ### B6. Final (4K)
@@ -57,7 +62,8 @@ Final videos are not in git (public repo, files over GitHub's 100 MB limit). The
   x264 medium crf 15 maxrate 80M (~3.5 fps, ~20 min).
 - CAPTIONS ARE NOT IN THE PAGE: Remotion `remotion/src/Root.jsx` comp `ShortNNCaptions` (y 0.545 safe band),
   `npx remotion render ... --sequence --scale=2` (~4 min), overlaid in the 4K encode. Never deliver without them.
-- Deliver: `render/final/zip_parts_for_pc.sh FINAL.mp4 /mnt/project-files/shortNN/final/4k_parts` ->
+- Short #5 finish chain: `render/short05/README` (queue render, reels, flick.py, strip/sheet).
+- Deliver ONE upload-ready file named by the title (not parts): `render/final/zip_parts_for_pc.sh FINAL.mp4 /mnt/project-files/shortNN/final/4k_parts` ->
   device_commit_files to `Downloads\shortNN_4K_parts` (~13 parts per call, 4 calls in parallel) -> join via
   Remote Control (copy /b, tar -xf, check size + MD5). Upload text (title, description, pinned comment) in
   `shortNN/final/upload_text.txt`. ETA in IST for every step.

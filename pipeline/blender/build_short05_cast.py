@@ -46,8 +46,10 @@ LOOKS = {
 }
 for _n, _st in HAIR.items():
     LOOKS[_n] = dict(LOOKS[_n], **NEW_HAIR, ugc_hair=_st)
-for _n, _sk in s5_sens.PALE.items():          # cast v3: pale near-white skin like SensBlox characters
-    LOOKS[_n] = dict(LOOKS[_n], skin=_sk)
+# Harish 2026-12-15 15:07 UTC: "why does our character went back like white color? Keep the body color of our characters
+# as same before. Just work on the texture." -> everyone keeps their ORIGINAL skin; only lost Dad keeps his cold pale skin
+# (story: two years frozen on the glass). The SensBlox head/hair/face shapes (sensify) stay.
+LOOKS["s5_dad_lost"] = dict(LOOKS["s5_dad_lost"], skin=s5_sens.PALE["s5_dad_lost"])
 
 
 def bobbles(name, spec, root, coll):

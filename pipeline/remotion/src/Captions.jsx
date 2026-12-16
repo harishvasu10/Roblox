@@ -16,7 +16,7 @@ const useFont = () => {
   }, [handle]);
 };
 
-export const Captions = ({ words, endAt, y = Y }) => {
+export const Captions = ({ words, endAt, y = Y }) => {   /* y: per-Short caption band (Short #5+: 0.545 = safe-zone mid band) */
   useFont();
   const frame = useCurrentFrame();
   const { fps, height } = useVideoConfig();
