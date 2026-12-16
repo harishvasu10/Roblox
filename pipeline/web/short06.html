@@ -922,6 +922,7 @@ function update(t) {
       if (kind === 'pan') { camera.rotateOnWorldAxis(V(0, 1, 0), -ang * 0.5); WHIPP.uniforms.dir.value.set(0.16 * e, 0); }
       else if (kind === 'tilt') { camera.rotateX(ang * 0.35); WHIPP.uniforms.dir.value.set(0, 0.12 * e); }
       else { camera.fov *= outSide ? 1 - 0.35 * e : 1 + 0.35 * e; camera.updateProjectionMatrix(); WHIPP.uniforms.rad.value = 0.22 * e; } } }
+  if (globalThis.THUMBHOOK) { WHIPP.uniforms.dir.value.set(0, 0); WHIPP.uniforms.rad.value = 0; globalThis.THUMBHOOK({ t, camera, renderer, scene, THREE, V, jake, jakePJ, sam, samPJ, tommy, taker, ALL, GRADE, faceKey, boxGlow, setMask }); }   /* thumbnails: re-frame a film moment (render/thumb6.mjs) */
   if (R.group.visible && HEARTH.want === undefined) HEARTH.want = 1; SOOTG.visible = SOOT.visible && !s.name.startsWith('C10');
   FIRES.forEach(f => { const k = f.want ?? (f.visible ? 1 : 0); if (f.parent && f.parent.visible === false && f !== HEARTH) { f.update(t, camera, 0); return; } f.update(t, camera, k); }); tick(t); SNOWIN.update(t); SNOWST.update(t);
   if (q.get('probe')) { const rc = new THREE.Raycaster(); scene.updateMatrixWorld(true); for (const [px, py] of [[0, 0], [-0.6, 0.4], [0.6, 0.4], [0, -0.6]]) { rc.setFromCamera(new THREE.Vector2(px, py), camera);
