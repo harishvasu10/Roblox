@@ -1,17 +1,71 @@
 # Shorts workflow
 
-**Current reference: Short #4 "Zombies Can't Cross Chalk" (final 2026-12-15), SensBlox-style camera + photoreal look.**
-Harish: "This last video is better than our first video. In the camera movements and all."
-Section A below is the Short #4 way of working and wins wherever it differs from the older Short #2 notes.
-Sections 0-12 (the Short #2 v15 workflow, approved 2026-12-11) still hold for script, voice, captions, export and delivery.
+**Current reference (2026-12-16): Shorts #5 "snow globe" and #6 "My Gift Was Empty" -> section B.**
+Harish 2026-12-16: "whatever we have done [on #5 and #6] ... we should follow same for all our shots hereafter."
+Section B wins wherever it differs from section A (Short #4) or the older Short #2 notes (sections 0-12).
 
-The final Short #2 file is **`short02_FINAL_youtube_v15.mp4`**. It is kept in the project files
-(`short02/final_youtube/`) and in Harish's PC Downloads folder. It is not in git because the repo is public
-and the file is over GitHub's 100 MB limit. Section 11 has everything needed to rebuild it from this repo.
+Final videos are not in git (public repo, files over GitHub's 100 MB limit). They live in the project files
+(`shortNN/final/`) and in Harish's PC Downloads; everything needed to rebuild them is in this repo.
 
 ---
 
-## A. Short #4 workflow (new reference, 2026-12-14)
+## B. Shorts #5/#6 workflow (new reference, 2026-12-16)
+
+### B1. Story, voice, title
+- New story FORMAT every time, taken from competitor hits (nature event, forbidden pair, power object, elimination
+  game, sense rule...). Tone is always horror/thriller. NOT the lost/monster-parent shape again.
+- Pitch 5 trending topics -> he picks -> script (~450 words, hook "In this world, ..." line 1) -> his OK.
+- Voice: ElevenLabs Adam, eleven_v4, ONE take only. cut_pauses 0.12 -> rubberband `-3 -p 4 -T 1.03`, then `-3 -F -p -2`.
+  ASR check every word. Send the voice alone for OK. He trims endings himself ("end on ...").
+- Title: titles.md method (competitor titles + search data), 3-5 words + 1 emoji.
+
+### B2. Cast and look (stills first, his OK before animation)
+- Blender bpy cast (`blender/build_short06_cast.py`); ORIGINAL skin/body colours (pale SensBlox skins OFF);
+  hair tight on the head; mouths never wider than the face; blink on big characters.
+- REAL-WORLD look, copied from SensBlox side by side (`refs/sensblox_stairway/`): textures, real snow, painted
+  lap-siding houses, PBR interiors, real fire shader, starry sky. Compare FIRST, then change. Nothing plain.
+- No flicker: every decal/frame >= 2 cm off its backing; no coplanar box ends; shadow normalBias 0.02.
+
+### B3. Animation (three.js page `web/short06.html`)
+- SensBlox motion (`sensblox_motion` rules): ~3.6 s clips, camera moves from frame 0 at CONSTANT speed
+  (arc-length CatmullRom `camPath`), no ease-to-stop, no wobble; poses held, changes only on key words (0.25 s).
+- Every clip acts out the exact script line under it. Characters centred, eye line ~1/3, no giant faces.
+- Fast whip transitions on cuts (WHIPP pass, half strength), but a clean cut where he asks (shot.noWhipIn).
+- HOOK in the first 3 s: one clear action from frame 1 + a payoff by ~2 s (v12: kid shakes, tears and opens the
+  gift, gold power bursts out), no zoom out, no camera effects; then a clean cut to the wide.
+- Grips touch the prop (`gift.hold`), feet on the ground (`groundY`/`sitOn`), no clipping (props in front of bodies).
+
+### B4. Review rounds
+- Render scale 0.4 (3 workers), `render/review/encode_review.sh FRAMES VOICE N OUT` burns frame numbers.
+- He sends notes by FRAME number. Fix only those; v2+ is LOCKED ("don't change anything from this").
+- Keep only the newest review files in project files (10 GB cap).
+
+### B5. Sound
+- SFX: ElevenLabs sound-effects v3 (Epidemic downloads are forbidden on his account).
+  1) `tools/make_short06_audio.py VOICE OUT` = key spots, approved by him on a numbered screenshot sheet;
+  2) `tools/make_short06_sfx_layer2.py BASE OUT` = "SFX for EVERYTHING": ambience bed per place, a whoosh on every
+     whip cut, footsteps/doors/lights/bells/fire foley; then 2-pass loudnorm -14 LUFS / -1.5 dBTP.
+- Music: ElevenLabs music v2.5, instrumental, duration = film length, prompt timed to the story beats (mm:ss).
+  Send options as full-film 720p previews. `tools/add_music_short06.py M1[,M2] MIX VOICE OUT U1[,U2]`:
+  he could NOT hear music 15 dB under with a hard ducker; final rule = music clearly audible (~4-8 dB under the
+  voice RMS), ducking capped at 6 dB, 4 dB presence dip. #6 pick: haunted-bells ambient + "haunted museum" BGM.
+- Audio-only changes never re-render video: remux with `-c:v copy` (~1 min).
+
+### B6. Final (4K)
+- Full render at scale 1 (1080x1920), 3 workers + 8 GB swap; check no PNG < 300 KB (lost WebGL = black).
+  `render/final/finish_4k_short06.sh` = wait, re-render changed/bad frames, lanczos 2160x3840 + unsharp 0.45,
+  x264 medium crf 15 maxrate 80M (~3.5 fps, ~20 min).
+- CAPTIONS ARE NOT IN THE PAGE: Remotion `remotion/src/Root.jsx` comp `ShortNNCaptions` (y 0.545 safe band),
+  `npx remotion render ... --sequence --scale=2` (~4 min), overlaid in the 4K encode. Never deliver without them.
+- Deliver: `render/final/zip_parts_for_pc.sh FINAL.mp4 /mnt/project-files/shortNN/final/4k_parts` ->
+  device_commit_files to `Downloads\shortNN_4K_parts` (~13 parts per call, 4 calls in parallel) -> join via
+  Remote Control (copy /b, tar -xf, check size + MD5). Upload text (title, description, pinned comment) in
+  `shortNN/final/upload_text.txt`. ETA in IST for every step.
+
+---
+
+## A. Short #4 workflow (reference 2026-12-14, superseded by section B where they differ)
+
 
 ### A1. Story and reference
 - Major competitor now: **SensBlox** (copy his *style*: actions, camera, framing, look; never his stories).
