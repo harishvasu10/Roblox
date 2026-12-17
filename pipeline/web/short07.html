@@ -91,6 +91,8 @@ const show = (c, x, z, hd, pose, face) => { c.root.visible = true; c.place(x, z,
 const showL = (c, x, z, lh, pose, face) => { const p = L(x, 0, z); return show(c, p.x, p.z, LH(lh), pose, face); };
 function handPos(c, side) { const arm = c.p[side + 'Arm']; const v = new THREE.Vector3(0, -0.62 * c.root.scale.y, 0.02); arm.updateMatrixWorld(true); return arm.localToWorld(v); }
 const headOf = (c) => { c.root.updateMatrixWorld(true); return c.p.Head.getWorldPosition(new THREE.Vector3()).add(V(0, 0.25 * c.root.scale.y, 0)); };
+const EYES = new THREE.Group(); for (const s of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.05, 12, 8), new THREE.MeshBasicMaterial({ color: 0xfff2c0, toneMapped: false })); e.scale.set(1, 0.55, 1); e.position.z = s * 0.12; EYES.add(e); } scene.add(EYES); EYES.visible = false;
+const KBACK = new THREE.PointLight(0xffb070, 0, 5, 1.5); KBACK.position.copy(L(2.2, 2.2, -6.0)); scene.add(KBACK);
 const MONEY = makeMoney(); scene.add(MONEY); MONEY.visible = false;
 // years of life: a stream of small cyan sparks from the wrist into the register
 const STREAM = (() => { const n = 180, g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(n * 3), 3));
@@ -122,7 +124,8 @@ function camAt(p, l, fov = 45, f = null) { camera.position.copy(p); camera.up.se
 // constant-speed camera along one path (SensBlox: moving from frame 0, never easing to a stop)
 function camPath(keys, u) { const P = new THREE.CatmullRomCurve3(keys.map(e => e[0]), false, 'centripetal'), Lk = new THREE.CatmullRomCurve3(keys.map(e => e[1]), false, 'centripetal');
   const w = clamp01(u), fs = keys.map(e => e[2] ?? 45), x = w * (fs.length - 1), i = Math.min(fs.length - 2, Math.floor(x));
-  camAt(P.getPointAt(w), Lk.getPointAt(w), fs.length > 1 ? lerp(fs[i], fs[i + 1], x - i) : fs[0]); }
+  camAt(P.getPointAt(w), Lk.getPointAt(w), fs.length > 1 ? lerp(fs[i], fs[i + 1], x - i) : fs[0]);
+  const rs = keys.map(e => e[3] ?? 0); if (rs.some(r => r)) camera.rotateZ(lerp(rs[i], rs[i + 1] ?? rs[i], x - i) * PI / 180); }
 function camTimed(keys, t) { const ts = keys.map(k => k[0]); let x = 0; if (t <= ts[0]) x = 0; else if (t >= ts[ts.length - 1]) x = ts.length - 1; else { const i = ts.findIndex((v, j) => t >= v && t < ts[j + 1]); x = i + (t - ts[i]) / (ts[i + 1] - ts[i]); }
   const n = keys.length - 1, w = x / n, P = new THREE.CatmullRomCurve3(keys.map(k => k[1]), false, 'centripetal'), Lk = new THREE.CatmullRomCurve3(keys.map(k => k[2]), false, 'centripetal');
   const i = Math.min(n - 1, Math.floor(x)), fv = lerp(keys[i][3] ?? 45, keys[i + 1][3] ?? 45, x - i); camAt(P.getPoint(w), Lk.getPoint(w), fv); }
@@ -146,11 +149,11 @@ const SHOTS = [
       const lit = t >= wt(9) + 0.05 ? 1 : 0; SHOP.lit(lit); shopLamps.forEach(l => l.intensity = 0);
       SHOP.clock.userData.set(t < wt(9) + 0.05 ? 59 + Math.min(0.9, t / 2.4 * 0.9) : 60);
       const jp = L(0, 0, 9.5); show(jake, jp.x, jp.z, LH(PI), standP, 'awe_up');
-      camPath([[L(0.6, 2.1, 22), L(0, 3.2, -1), 42], [L(0.35, 1.9, 16.5), L(0, 3.0, -1), 42]], u);
+      camPath([[L(1.6, 2.2, 22), L(0, 3.2, -1), 42, 1.2], [L(-0.4, 1.9, 16.5), L(0, 3.0, -1), 42, -0.8]], u);
       sunAt(L(0, 0, 4)); CL.aim([jp.x, 1.6, jp.z], { keyFrom: [2, 2.4, 3], keyI: 6, rimFrom: [lerp(0, 4, 1), 3, 0], rimI: 10 + 10 * lit, rimCol: 0xffc890 }); } },
   { t0: 3.1, p: 'shop', name: 'C2a "It sells anything you want. A new bike," inside: warm cluttered shop; a constant arc onto the red bike, centred on "bike"', run(t, u) {
       SHOP.lit(1); const b = L(-3.4, 0.75, -2.4);
-      camPath([[L(-0.2, 2.2, -0.6), L(-2.6, 1.3, -3.6), 46], [L(-0.9, 1.75, -1.0), L(-3.4, 0.85, -2.4), 44], [L(-1.25, 1.45, -1.6), L(-3.4, 0.8, -2.4), 42]], u);
+      camPath([[L(0.5, 2.2, -0.9), L(-3.4, 0.9, -2.3), 44], [L(0.25, 1.9, -1.7), L(-3.4, 0.85, -2.4), 44], [L(0.05, 1.7, -2.5), L(-3.4, 0.8, -2.4), 44]], u);
       CL.aim([b.x, 1.0, b.z], { keyFrom: [1.5, 2, 1.5], keyI: 6, keyCol: 0xffd6a8, rimI: 4 }); } },
   { t0: 5.22, p: 'shop', name: 'C2b "a new phone, being the most popular kid in school." a constant truck right along the aisle: the phone in its glass case, then the gold crown under its dome', run(t, u) {
       SHOP.lit(1); const ph = L(-0.95, 1.3, -3.6), cr = L(1.15, 1.32, -3.6), k = ease(clamp01((t - 5.95) / 0.7));
@@ -161,7 +164,7 @@ const SHOTS = [
       SHOP.lit(1); showL(max, 0.95, -5.35, PI, handOver); faceAt(max, 'smile_open', [[34, 'surprised_o']], t);
       const k = ease(clamp01((t - wt(33)) / 0.5)); MONEY.visible = true; MONEY.position.copy(L(0.95 + 0.02 * k, 1.225, lerp(-6.05, -5.55, k))); MONEY.rotation.y = LH(0) + 0.2 * k;
       const m = MONEY.position;
-      camPath([[L(0.45, 3.05, -8.45), V(m.x, 1.55, m.z), 44], [L(0.55, 2.85, -8.05), V(m.x, 1.6, m.z), 44]], u);
+      camPath([[L(1.15, 2.6, -7.3), V(m.x, 1.5, m.z), 44], [L(-0.1, 3.0, -7.9), V(m.x, 1.62, m.z), 46]], u);
       CL.aim([m.x, 1.4, m.z], { keyFrom: [0, 1.6, 0.4], keyI: 5, keyCol: 0xffd6a8, rimI: 6 }); } },
   { t0: 9.32, p: 'shop', name: 'C3b "You pay with years of your life." Max holds his wrist out over the register; cyan sparks of years stream out of the glowing 70 into the register; constant push', run(t, u) {
       SHOP.lit(1); showL(max, 0.95, -5.35, PI, reachOut); faceAt(max, 'surprised_o', [[38, 'worried']], t); NUM.max.on(1); NUM.max.set('70');
@@ -170,42 +173,42 @@ const SHOTS = [
         const p = hp.clone().lerp(rg, s).add(V((rnd0(i, 2) - 0.5) * 0.08 * w, 0.18 * w + (rnd0(i, 3) - 0.5) * 0.06, (rnd0(i, 4) - 0.5) * 0.08 * w)); a.setXYZ(i, p.x, p.y, p.z); }
       a.needsUpdate = true; STREAM.visible = k > 0; STREAM.material.opacity = 0.9 * k;
       const c = hp.clone().lerp(rg, 0.45);
-      camPath([[c.clone().add(LV(-1.9, 0.75, -2.3)), c.clone().add(V(0, 0.15, 0)), 42], [c.clone().add(LV(-1.55, 0.65, -1.9)), c.clone().add(V(0, 0.15, 0)), 42]], u);
+      camPath([[L(-1.2, 2.3, -7.9), c.clone().add(V(0, 0.15, 0)), 42, -1.5], [L(0.1, 2.1, -7.6), c.clone().add(V(0, 0.15, 0)), 40, 1.5]], u);
       CL.aim([c.x, c.y, c.z], { keyFrom: [-1.4, 1.0, -0.8], keyI: 6, keyCol: 0xffd6a8, rimI: 6, rimCol: 0x9ff8ff }); } },
   { t0: 11.32, p: 'street', name: 'C4a "Every kid here has a glowing number on their wrist." three kids under a street lamp lift their glowing wrists; the middle kid centred; constant push', run(t, u) {
       const z = SZ - 4.2, x0 = 18.5; SHOP.lit(1);
       show(kidB, x0, z, 0.05, standP); poseAt(kidB, [[0, standP], [wt(46), lookWrist]], t, 0.3); faceAt(kidB, 'neutral', [[47, 'awe_up']], t); NUM.kidB.on(1);
       show(kidA, x0 - 1.25, z + 0.3, 0.3, standP); poseAt(kidA, [[0, standP], [wt(44), lookWrist]], t, 0.3); faceAt(kidA, 'neutral', [[45, 'content']], t); NUM.kidA.on(1);
       show(kidC, x0 + 1.25, z + 0.3, -0.3, standP); poseAt(kidC, [[0, standP], [wt(48), lookWrist]], t, 0.3); faceAt(kidC, 'neutral', [[49, 'side_glance']], t); NUM.kidC.on(1);
-      camPath([[V(x0 + 0.35, 2.0, z + 5.0), V(x0, 1.45, z), 42], [V(x0 + 0.2, 1.85, z + 4.0), V(x0, 1.5, z), 42]], u);
+      camPath([[V(x0 - 1.4, 2.0, z + 4.9), V(x0, 1.45, z), 42, -1.5], [V(x0 + 0.3, 1.85, z + 4.1), V(x0, 1.5, z), 42, 1.0], [V(x0 + 1.5, 1.8, z + 3.9), V(x0, 1.5, z), 42, 2.0]], u);
       sunAt(V(x0, 0, z)); CL.aim([x0, 1.6, z], { keyFrom: [1.5, 2.2, 3], keyI: 10, rimI: 16 }); } },
   { t0: 13.86, p: 'street', name: 'C4b "That\'s how many years you have left." close on the girl\'s raised wrist: 58; her face beyond; constant push', run(t, u) {
       const z = SZ - 4.2, x0 = 18.5; SHOP.lit(1);
       show(kidB, x0, z, 0.05, showWrist, 'worried'); NUM.kidB.on(1); show(kidA, x0 - 1.25, z + 0.3, 0.3, lookWrist, 'content'); NUM.kidA.on(1);
       const hp = handPos(kidB, 'Left'), hd = headOf(kidB), c = hp.clone().lerp(hd, 0.35);
-      camPath([[c.clone().add(V(0.25, 0.15, 2.4)), c, 40], [c.clone().add(V(0.15, 0.1, 1.85)), c, 40]], u);
+      camPath([[c.clone().add(V(0.6, 0.05, 1.6)), c, 40], [c.clone().add(V(-0.3, 0.2, 2.5)), c, 42]], u);
       sunAt(V(x0, 0, z)); CL.aim([c.x, c.y, c.z], { keyFrom: [1.0, 1.0, 2.0], keyI: 6, rimI: 12 }); } },
   { t0: 15.58, p: 'street', name: 'C5 "Mine says 71." Jake in the centre lifts his wrist: 71; constant push to waist-up', run(t, u) {
       const x0 = 30, z = SZ - 3.6; SHOP.lit(1);
       show(jake, x0, z, 0.1, standP); poseAt(jake, [[0, standP], [wt(59) - 0.1, lookWrist]], t, 0.3); faceAt(jake, 'neutral', [[60, 'frown']], t); NUM.jake.on(1);
       const hd = headOf(jake);
-      camPath([[V(x0 + 0.4, hd.y - 0.2, z + 4.3), V(x0, hd.y - 0.55, z), 40], [V(x0 + 0.25, hd.y - 0.25, z + 3.4), V(x0, hd.y - 0.55, z), 40]], u);
+      camPath([[V(x0 + 1.3, hd.y - 0.2, z + 4.1), V(x0, hd.y - 0.55, z), 40, 1.5], [V(x0 - 0.5, hd.y - 0.3, z + 3.3), V(x0, hd.y - 0.55, z), 40, -1.5]], u);
       sunAt(V(x0, 0, z)); CL.aim([x0, 1.6, z], { keyFrom: [1.4, 1.8, 2.6], keyI: 9, rimI: 14 }); } },
   { t0: 16.88, p: 'street', name: 'C6 "Nobody knows who runs the shop." through the right window: a black shape stands behind the counter in the dim shop; constant push', run(t, u) {
-      SHOP.lit(0.35, { inside: 0.12 }); SHOP.Lw[2].intensity = 22; shopLamps.forEach(l => l.intensity = 25); showL(keeper, 2.6, -7.0, 0, standP); keeper.root.scale.setScalar(1.22); keeper.root.updateMatrixWorld(true);
-      const tg = L(2.75, 2.2, -7.0);
-      camPath([[L(2.9, 2.0, 7.5), tg, 34], [L(2.85, 2.05, 4.6), tg, 34]], u);
+      SHOP.lit(0.35, { inside: 0.12 }); SHOP.Lw[2].intensity = 22; shopLamps.forEach(l => l.intensity = 25); showL(keeper, 2.2, -4.6, 0, standP); EYES.visible = true; { const hb = new THREE.Box3().setFromObject(keeper.p.Head); EYES.position.set(hb.min.x - 0.01, lerp(hb.min.y, hb.max.y, 0.55), (hb.min.z + hb.max.z) / 2); } KBACK.intensity = 30; keeper.root.scale.setScalar(1.22); keeper.root.updateMatrixWorld(true);
+      const tg = L(2.2, 1.75, -4.6);
+      camPath([[L(1.4, 1.9, 7.8), tg, 34], [L(2.6, 1.85, 5.2), tg, 34]], u);
       sunAt(L(0, 0, 3)); CL.off(); } },
   { t0: 18.46, p: 'street', name: 'C7a "The door just opens at 12" behind Jake at the door; the clock says 12; the door swings open by itself; constant push', run(t, u) {
       SHOP.lit(1); shopLamps.forEach(l => l.intensity = 25); SHOP.clock.userData.set(60); SHOP.door.rotation.y = DOOR_OPEN(t);
       showL(jake, 0.05, 2.0, PI, standP); poseAt(jake, [[0, standP], [19.6, scaredP]], t, 0.25); jake.setFace('awe_up');
-      camPath([[L(0.45, 3.4, 8.6), L(0, 4.4, -0.5), 44], [L(0.35, 2.5, 6.4), L(0, 2.6, -0.5), 44]], u);
+      camPath([[L(0.45, 3.4, 8.6), L(0, 4.2, -0.5), 44], [L(0.3, 2.3, 6.6), L(0, 1.75, -0.5), 44]], u);
       sunAt(L(0, 0, 3)); CL.aim([L(0, 0, 2).x, 1.6, SZ], { keyFrom: [2, 2, 2], keyI: 4, rimFrom: [2, 2.5, 0], rimI: 14, rimCol: 0xffc890 }); } },
   { t0: 20.14, p: 'shop', name: 'C7b "and the bell rings," the brass bell above the door swings and rings; constant push', run(t, u) {
       SHOP.lit(1); SHOP.door.rotation.y = DOOR_OPEN(t); SHOP.bell.userData.swing(t - 20.14);
       showL(jake, 0.05, 1.2, PI, scaredP, 'awe_up');
-      SHOP.bell.updateMatrixWorld(true); const b = SHOP.bell.localToWorld(V(0, -0.15, 0.4));
-      camPath([[b.clone().add(LV(-0.5, -0.9, -2.4)), b, 40], [b.clone().add(LV(-0.4, -0.75, -1.9)), b, 40]], u);
+      SHOP.bell.updateMatrixWorld(true); const b = SHOP.bell.children[1].getWorldPosition(new THREE.Vector3()).add(V(0, -0.2, 0));
+      camPath([[b.clone().add(LV(-1.3, -0.9, -2.2)), b, 40, -3], [b.clone().add(LV(0.4, -0.7, -1.9)), b, 40, 2]], u);
       CL.aim([b.x, b.y, b.z], { keyFrom: [0.5, -1, -1.0], keyI: 4, keyCol: 0xffd6a8, rimI: 0 }); } },
   { t0: 20.94, p: 'shop', name: 'C7c "and you hear a voice say, welcome back." from behind the counter (where the voice is): Jake in the open doorway, centred, steps in; scared on "welcome back"; constant push', run(t, u) {
       SHOP.lit(1); SHOP.door.rotation.y = DOOR_OPEN(t); SHOP.bell.userData.swing(t - 20.14);
@@ -213,12 +216,12 @@ const SHOTS = [
       showL(jake, 0.05, jz, PI, k < 1 ? CLIPS.walk(t, { speed: 1.6 }) : standP); poseAt(jake, [[0, k < 1 ? CLIPS.walk(t, { speed: 1.6 }) : standP], [wt(84) - 0.05, scaredP]], t, 0.2);
       faceAt(jake, 'neutral', [[80, 'side_glance'], [84, 'terrified_tear']], t);
       const hd = headOf(jake);
-      camPath([[L(0.35, 2.05, -7.2), V(hd.x, hd.y - 0.65, hd.z), 30], [L(0.3, 2.0, -6.4), V(hd.x, hd.y - 0.6, hd.z), 28]], u);
+      camPath([[L(-0.5, 2.05, -7.2), V(hd.x, hd.y - 0.65, hd.z), 30, 1], [L(0.7, 2.0, -6.4), V(hd.x, hd.y - 0.6, hd.z), 28, -1.5]], u);
       CL.aim([hd.x, hd.y - 0.3, hd.z], { keyFrom: [-1.5, 1.2, 0], keyI: 10, keyCol: 0xffd6a8, rimFrom: [2, 2, 0], rimI: 8, rimCol: 0xa8c4ff }); } },
 ];
 SHOTS.forEach((s, i) => s.t1 = i + 1 < SHOTS.length ? SHOTS[i + 1].t0 : UPTO);
 function reset() {
-  ALL.forEach(c => { c.root.visible = false; c.root.position.y = 0; }); keeper.root.scale.setScalar(1); Object.values(NUM).forEach(n => n.on(0)); MONEY.visible = false; STREAM.visible = false;
+  ALL.forEach(c => { c.root.visible = false; c.root.position.y = 0; }); keeper.root.scale.setScalar(1); Object.values(NUM).forEach(n => n.on(0)); MONEY.visible = false; STREAM.visible = false; EYES.visible = false; KBACK.intensity = 0;
   SHOP.door.rotation.y = 0; SHOP.bell.userData.swing(-1); SHOP.clock.userData.set(60); shopLamps.forEach(l => l.intensity = 25); faceKey.intensity = 0; CL.off(); }
 scene.traverse(o => { if (o.isLight && o.castShadow && o.shadow) { o.shadow.normalBias = Math.max(o.shadow.normalBias, 0.02); o.shadow.bias = Math.min(o.shadow.bias, -0.0004); } });
 function update(t) {
