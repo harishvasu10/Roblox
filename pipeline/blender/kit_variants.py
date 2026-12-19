@@ -454,3 +454,17 @@ _rf = _ilu.module_from_spec(_rf_spec); _rf_spec.loader.exec_module(_rf)
 EXPRESSIONS = _rf.SPECIAL
 SHEETS["expressions"] = ("face", (560, 560), [(f"x{i + 1:02d}", lab, dict(MAIN_CHARACTER, rbx_face=f"{_RF}/{k}.png"))
                                                for i, (k, lab, _cue) in enumerate(EXPRESSIONS)])
+
+# ==== Harish 04:59 IST: MOM = floral blouse outfit (v3 m3) + hair of v3 m2 (62745990). LOCKED ====
+MOM_CHARACTER = dict(MOM5_V3[2][2], rbx_hair=62745990, rbx_tex=None)
+# DAD = hair of v3 d1 (12270145, black) + tweed blazer (v3 d4), "a little colourful": not dark, not bright, subtle.
+def _dad_tweed(tw, tw2, shirt, pants, shoes=(BROWN, BROWN)):
+    return dict(DAD5_V3[3][2], rbx_hair=12270145, rbx_tex="black", shirt=shirt, jacket=tw, pants=pants, shoes=shoes,
+                wear=[("collar", (shirt,)), ("lapels", (_dk(tw, 0.85),))],
+                fabricpat=[("jacket", "herringbone", tw, tw2, 40.0), ("jacketdark", "herringbone", _dk(tw), _dk(tw2), 40.0)])
+DAD_TWEED3 = [
+    ("dA", "Dad - Sage Tweed", _dad_tweed((0.52, 0.60, 0.48), (0.64, 0.71, 0.58), (0.80, 0.87, 0.95), (0.66, 0.60, 0.48))),
+    ("dB", "Dad - Dusty Blue Tweed", _dad_tweed((0.46, 0.55, 0.68), (0.58, 0.66, 0.77), (0.96, 0.95, 0.92), (0.70, 0.62, 0.47))),
+    ("dC", "Dad - Camel Tweed", _dad_tweed((0.70, 0.56, 0.40), (0.80, 0.68, 0.52), (0.78, 0.86, 0.95), (0.50, 0.55, 0.63))),
+]
+SHEETS["mom_dad_pick"] = ("profile", (640, 1040), [("mom", "Mom - Floral Blouse + ponytail hair (locked)", MOM_CHARACTER)] + DAD_TWEED3)

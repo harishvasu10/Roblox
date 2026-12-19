@@ -328,15 +328,18 @@ def _midi(name, col, torso, coll, bottom=-2.5, flare=1.32):
     """Midi skirt (below the knee) hanging from the waist; material '<name>_midi' (paintable)."""
     import bmesh
     m = bc.mat(f"{name}_midi", col, 0.85)
-    bm = bmesh.new(); segs = 72; top, bot = [], []
+    bm = bmesh.new(); segs = 72; top, hip, bot = [], [], []
     for i in range(segs):
         a = 2 * math.pi * i / segs
         pleat = 1 + 0.04 * abs(math.sin(7 * a))
-        top.append(bm.verts.new((math.cos(a) * 1.08 * S, math.sin(a) * 0.58 * S, -0.62 * S)))
-        bot.append(bm.verts.new((math.cos(a) * flare * S * pleat, math.sin(a) * 0.86 * S * pleat, bottom * S)))
+        top.append(bm.verts.new((math.cos(a) * 1.10 * S, math.sin(a) * 0.60 * S, -0.62 * S)))
+        # hip ring: wide enough that the blouse's lower corners stay hidden (Harish 05:00 IST: blouse showed under the skirt)
+        hip.append(bm.verts.new((math.cos(a) * 1.26 * S, math.sin(a) * 0.76 * S, -1.12 * S)))
+        bot.append(bm.verts.new((math.cos(a) * max(flare, 1.36) * S * pleat, math.sin(a) * 0.90 * S * pleat, bottom * S)))
     for i in range(segs):
         j = (i + 1) % segs
-        bm.faces.new((top[i], top[j], bot[j], bot[i]))
+        bm.faces.new((top[i], top[j], hip[j], hip[i]))
+        bm.faces.new((hip[i], hip[j], bot[j], bot[i]))
     me = bpy.data.meshes.new(f"{name}_midi"); bm.to_mesh(me); bm.free()
     for p in me.polygons:
         p.use_smooth = True
@@ -344,7 +347,7 @@ def _midi(name, col, torso, coll, bottom=-2.5, flare=1.32):
     ob = bpy.data.objects.new("Midi", me); coll.objects.link(ob); ob.parent = torso
     ob.modifiers.new("Thickness", "SOLIDIFY").thickness = 0.015
     band = bc.mat(f"{name}_midiband", tuple(c * 0.75 for c in col), 0.8)
-    bc.block("MidiBand", (2.08 * S, 1.1 * S, 0.12 * S), (0, 0, 0), band, torso, loc=(0, 0, -0.62 * S), bevel=0.01, coll=coll)
+    bc.block("MidiBand", (2.14 * S, 1.16 * S, 0.12 * S), (0, 0, 0), band, torso, loc=(0, 0, -0.62 * S), bevel=0.01, coll=coll)
 
 
 def _jacket_buttons(name, col, torso, coll, gap=0.17, depth=0.045, n=4):
