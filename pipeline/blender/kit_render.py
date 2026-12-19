@@ -56,7 +56,11 @@ def bbox(root):
 def fix_face(z=1.65, face_png=None):
     """Show one cell (neutral, top-left) of the SensBlox face atlas, zoomed like the pages (useSensFaces zoom 1.65)."""
     m = bpy.data.materials.get("Face")
-    if not m or m.get("kit_fixed"):
+    if not m:
+        return
+    if m.get("kit_fixed"):                     # already set up: only swap the face picture (emotion sheets)
+        if face_png:
+            next(n for n in m.node_tree.nodes if n.type == "TEX_IMAGE").image = bpy.data.images.load(str(face_png), check_existing=True)
         return
     nt = m.node_tree
     tex = next(n for n in nt.nodes if n.type == "TEX_IMAGE")
@@ -79,10 +83,14 @@ def render_variant(tag, spec, frame, out, cam, coll):
     kit_extras.apply(tag, {k: v for k, v in spec.items() if v is not None}, root, coll)
     if spec.get("pattern"):                    # outfit pattern / signature mark (kit_outfit.py)
         kit_outfit.apply(tag, spec, root, coll)
-    if spec.get("wear"):                       # family pieces: collar, tie, belt, midi skirt, buttons, lapels
+    if spec.get("fabricpat"):                  # mom/dad fabric patterns (dots, floral, gingham, tartan, argyle...)
+        pass
+    if spec.get("wear") or spec.get("bib"):    # family pieces: collar, tie, belt, midi skirt, buttons, lapels
         kit_outfit.apply3(tag, spec, root, coll)
     if spec.get("patterns") or spec.get("paint"):
         kit_outfit.apply2(tag, spec, root, coll)
+    if spec.get("fabricpat"):
+        kit_outfit.fabric_patterns(tag, spec)
     if spec.get("fabric"):                     # subtle knit / denim texture on the clothes
         kit_outfit.fabric(tag, root)
     if spec.get("classic_head"):               # round classic Roblox head (what catalog hair is modelled on)
@@ -108,7 +116,9 @@ def render_variant(tag, spec, frame, out, cam, coll):
         for o in [root] + list(root.children_recursive):
             bpy.data.objects.remove(o, do_unlink=True)
         return
-    if frame == "head":
+    if frame == "face":                        # emotion close-up: straight on, a touch low so the eyes clear the fringe
+        aim(cam, (0, 0, hz + 0.6 * 0.35 * head.matrix_world.to_scale().z), 2.0, yaw=-12, pitch=-6)
+    elif frame == "head":
         aim(cam, (0, 0, hz + 0.25), 3.3, yaw=-25, pitch=6)
     elif frame == "upper":
         aim(cam, (0, 0, (mn.z + mx.z) * 0.64), 5.2, yaw=yaw or -20, pitch=6)

@@ -373,5 +373,13 @@ MAIN_CHARACTER = dict(PAINTED15[7][2])
 SHEETS["main_locked"] = ("profile", (640, 1040), [("main", "Main character - Teal Jacket (locked)", MAIN_CHARACTER)])
 
 # ==== LOCKED SISTER (Harish 2026-12-20 04:12 IST): dress of style 1 (pink pinafore) + hair of style 3 ====
-SISTER_CHARACTER = dict(SISTER5[0][2], rbx_hair=387255459, rbx_tex="blonde")
+SISTER_CHARACTER = dict(SISTER5[0][2], rbx_hair=387255459, rbx_tex="blonde",
+                        shirt=(0.99, 0.82, 0.88))   # 04:15 IST: the white shirt under the pinafore -> light pink
 SHEETS["sister_locked"] = ("profile", (640, 1040), [("sister", "Sister - Pink Pinafore + bow hair (locked)", SISTER_CHARACTER)])
+
+# ---- Harish 04:16 IST: emotion sheet for the main character: real classic Roblox face decals ----
+EMOTIONS = [(144075659, "Happy (Smile)"), (209995366, "Joyful"), (7075434, "Nervous Grin"), (7074729, "Glee"), (7074864, "Wink"),
+            (7074786, "Confident"), (7074991, "Brave"), (7074764, "Chill"), (7076076, "Annoyed"), (7075469, "Unsure"),
+            (7074944, "Worried"), (7075089, "Outraged"), (7074814, "Sad"), (7076224, "Surprised"), (7076159, "Shhh / Secret"),
+            (7075502, "Sleepy"), (12145366, "Freckles Smile"), (7074893, "Drooling")]
+SHEETS["emotions"] = ("face", (560, 560), [(f"e{i + 1:02d}", lab, dict(MAIN_CHARACTER, rbx_face=fid)) for i, (fid, lab) in enumerate(EMOTIONS)])

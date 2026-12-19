@@ -382,3 +382,115 @@ def apply3(name, spec, root, coll):
     bb = bpy.data.materials.get(f"{name}_bibbutton")          # no gold: overall buttons silver
     if bb:
         next(n for n in bb.node_tree.nodes if n.type == "BSDF_PRINCIPLED").inputs["Base Color"].default_value = (0.75, 0.76, 0.8, 1)
+
+
+# ---- fabric patterns for mom + dad (Harish 04:15 IST: not the main character's painted print; no pattern repeats) ----
+class _N:
+    """Tiny node-math helper on a material's tree (object-space coordinates, metres)."""
+    def __init__(self, mat):
+        self.nt = mat.node_tree
+        tc = self.nt.nodes.new("ShaderNodeTexCoord")
+        sep = self.nt.nodes.new("ShaderNodeSeparateXYZ")
+        self.nt.links.new(tc.outputs["Object"], sep.inputs[0])
+        self.vec, self.x, self.y, self.z = tc.outputs["Object"], sep.outputs[0], sep.outputs[1], sep.outputs[2]
+
+    def m(self, op, a, b=None):
+        n = self.nt.nodes.new("ShaderNodeMath"); n.operation = op
+        for i, v in enumerate((a, b)):
+            if v is None:
+                continue
+            if isinstance(v, (int, float)):
+                n.inputs[i].default_value = v
+            else:
+                self.nt.links.new(v, n.inputs[i])
+        return n.outputs[0]
+
+    def band(self, coord, scale, width, phase=0.0):          # 1 inside a stripe, 0 outside
+        return self.m("LESS_THAN", self.m("FRACT", self.m("ADD", self.m("MULTIPLY", coord, scale), phase)), width)
+
+    def mix(self, fac, c1, c2):
+        n = self.nt.nodes.new("ShaderNodeMix"); n.data_type = "RGBA"
+        n.inputs["A"].default_value = (*_lin(c1), 1) if isinstance(c1, tuple) else (0, 0, 0, 1)
+        n.inputs["B"].default_value = (*_lin(c2), 1)
+        if not isinstance(c1, tuple):
+            self.nt.links.new(c1, n.inputs["A"])
+        self.nt.links.new(fac, n.inputs["Factor"])
+        return n.outputs["Result"]
+
+
+def _pattern_shader(mat, kind, c1, c2, scale=10.0, c3=(0.97, 0.97, 0.95)):
+    if mat.get("kit_pattern"):
+        return
+    N = _N(mat)
+    bsdf = next(n for n in N.nt.nodes if n.type == "BSDF_PRINCIPLED")
+    bump_h = None
+    if kind == "stripes_h":                                   # Breton: thin horizontal stripes
+        col = N.mix(N.band(N.z, scale, 0.32), c1, c2)
+    elif kind == "pinstripe":                                 # fine vertical chalk lines
+        col = N.mix(N.band(N.x, scale, 0.07), c1, c2)
+        col2 = N.mix(N.band(N.y, scale, 0.07), c1, c2)
+        n = N.nt.nodes.new("ShaderNodeMix"); n.data_type = "RGBA"; n.blend_type = "LIGHTEN"; n.inputs["Factor"].default_value = 1
+        N.nt.links.new(col, n.inputs["A"]); N.nt.links.new(col2, n.inputs["B"]); col = n.outputs["Result"]
+    elif kind == "gingham":                                   # two crossing bands: light, mid, dark squares
+        a, b = N.band(N.x, scale, 0.5), N.band(N.z, scale, 0.5)
+        ay = N.band(N.y, scale, 0.5)
+        fac = N.m("MULTIPLY", N.m("ADD", N.m("MAXIMUM", a, ay), b), 0.5)
+        col = N.mix(fac, c1, c2)
+    elif kind == "tartan":                                    # wide crossing bands + thin light over-check
+        a, b, ay = N.band(N.x, scale, 0.34), N.band(N.z, scale, 0.34), N.band(N.y, scale, 0.34)
+        col = N.mix(N.m("MULTIPLY", N.m("ADD", N.m("MAXIMUM", a, ay), b), 0.5), c1, c2)
+        thin = N.m("MAXIMUM", N.m("MAXIMUM", N.band(N.x, scale, 0.05, 0.62), N.band(N.y, scale, 0.05, 0.62)), N.band(N.z, scale, 0.05, 0.62))
+        col = N.mix(thin, col, c3) if False else _mix_socket(N, thin, col, c3)
+    elif kind == "argyle":                                    # diamonds from two diagonal bands + thin crossing lines
+        u, v = N.m("ADD", N.x, N.z), N.m("SUBTRACT", N.x, N.z)
+        u2, v2 = N.m("ADD", N.y, N.z), N.m("SUBTRACT", N.y, N.z)
+        dia = N.m("ABSOLUTE", N.m("SUBTRACT", N.band(N.m("ADD", u, u2), scale, 0.5), N.band(N.m("ADD", v, v2), scale, 0.5)))
+        col = N.mix(dia, c1, c2)
+        line = N.m("MAXIMUM", N.band(N.m("ADD", u, u2), scale * 2, 0.05), N.band(N.m("ADD", v, v2), scale * 2, 0.05))
+        col = _mix_socket(N, line, col, c3)
+    elif kind in ("dots", "floral"):                          # Voronoi cell centres: dots / tiny five-petal-ish flowers
+        vo = N.nt.nodes.new("ShaderNodeTexVoronoi"); vo.inputs["Scale"].default_value = scale
+        vo.inputs["Randomness"].default_value = 0.0 if kind == "dots" else 0.75
+        N.nt.links.new(N.vec, vo.inputs["Vector"])
+        d = vo.outputs["Distance"]
+        col = N.mix(N.m("LESS_THAN", d, 0.22 if kind == "dots" else 0.30), c1, c2)
+        if kind == "floral":
+            col = _mix_socket(N, N.m("LESS_THAN", d, 0.11), col, c3)
+    elif kind == "cord":                                      # corduroy: vertical ribs (bump) + soft rib shading
+        w = N.nt.nodes.new("ShaderNodeTexWave"); w.wave_type = "BANDS"; w.bands_direction = "X"
+        w.inputs["Scale"].default_value = scale; N.nt.links.new(N.vec, w.inputs["Vector"])
+        col = N.mix(w.outputs["Fac"], c1, c2); bump_h = w.outputs["Fac"]
+    elif kind == "herringbone":                               # tweed: zig-zag columns, low contrast
+        zig = N.m("ABSOLUTE", N.m("SUBTRACT", N.m("FRACT", N.m("MULTIPLY", N.m("ADD", N.x, N.y), scale * 0.5)), 0.5))
+        col = N.mix(N.band(N.m("ADD", N.z, N.m("MULTIPLY", zig, 1.0 / scale * 2)), scale * 1.5, 0.5), c1, c2)
+        nz = N.nt.nodes.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 300; N.nt.links.new(N.vec, nz.inputs["Vector"])
+        bump_h = nz.outputs["Fac"]
+    elif kind == "cable":                                     # cable knit: braided vertical columns (bump) on one colour
+        w = N.nt.nodes.new("ShaderNodeTexWave"); w.wave_type = "BANDS"; w.bands_direction = "X"
+        w.inputs["Scale"].default_value = scale; w.inputs["Distortion"].default_value = 6.0
+        N.nt.links.new(N.vec, w.inputs["Vector"])
+        col = N.mix(w.outputs["Fac"], c2, c1); bump_h = w.outputs["Fac"]
+    else:
+        return
+    N.nt.links.new(col, bsdf.inputs["Base Color"])
+    if bump_h is not None:
+        bp = N.nt.nodes.new("ShaderNodeBump"); bp.inputs["Strength"].default_value = 0.5; bp.inputs["Distance"].default_value = 0.004
+        N.nt.links.new(bump_h, bp.inputs["Height"]); N.nt.links.new(bp.outputs["Normal"], bsdf.inputs["Normal"])
+    mat["kit_pattern"] = 1
+    mat["kit_fabric"] = 1 if bump_h is not None else 0       # own bump: skip the generic fabric bump
+
+
+def _mix_socket(N, fac, col_socket, c):
+    n = N.nt.nodes.new("ShaderNodeMix"); n.data_type = "RGBA"
+    N.nt.links.new(fac, n.inputs["Factor"]); N.nt.links.new(col_socket, n.inputs["A"])
+    n.inputs["B"].default_value = (*_lin(c), 1)
+    return n.outputs["Result"]
+
+
+def fabric_patterns(name, spec):
+    """spec['fabricpat'] = [(material suffix, kind, colour1, colour2, scale[, colour3]), ...]"""
+    for item in spec.get("fabricpat", []):
+        suf, kind, c1, c2, sc = item[:5]
+        m = bpy.data.materials.get(f"{name}_{suf}")
+        if m:
+            _pattern_shader(m, kind, c1, c2, sc, *(item[5:6]))
