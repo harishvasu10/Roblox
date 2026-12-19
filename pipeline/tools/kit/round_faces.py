@@ -8,9 +8,9 @@ from PIL import Image, ImageDraw
 K = 4; S = 512 * K
 OUT = os.path.join(os.path.dirname(__file__), "..", "..", "assets", "faces_round")
 BLACK = (14, 14, 16, 255); BLUE = (90, 170, 245, 255); PINK = (245, 140, 160, 200); TONGUE = (226, 92, 110, 255); WHITE = (255, 255, 255, 255)
-EYES = ((196.5, 150.0), (312.5, 150.0)); EW, EH = 38, 42          # big round eyes like the reference (05:01 IST)
-EYE_SHIFT = 14                                                     # brows were drawn for the old centres 210.5 / 298.5
-ERX, ERY, EO, PR = 38, 42, 9, 15                                   # eye radii, outline width, pupil radius
+EYES = ((188.0, 160.0), (324.0, 160.0)); EW, EH = 48, 52          # big round eyes like the reference (05:01 IST)
+EYE_SHIFT = 22                                                     # brows were drawn for the old centres 210.5 / 298.5
+ERX, ERY, EO, PR = 48, 52, 10, 19                                   # eye radii, outline width, pupil radius
 BROW_DY = 22                                                       # brows sit just above the eyes (fringe covers the forehead)
 W = 15                                                             # stroke width at 512
 
@@ -49,13 +49,13 @@ def eyes(d, scale=1.0, look=(0.0, 0.0), which=(0, 1)):
 def happy_eyes(d):
     """Closed happy eyes (^ ^): laughing, proud, delighted."""
     for cx, cy in EYES:
-        stroke(d, bez((cx - 30, cy + 12), (cx, cy - 32), (cx + 30, cy + 12)), 12)
+        stroke(d, bez((cx - 38, cy + 14), (cx, cy - 38), (cx + 38, cy + 14)), 13)
 
 
 def brows(d, left, right, w=11):                                   # each brow: ((x0,y0),(x1,y1)) in 512 space
     for b in (left, right):
         sh = -EYE_SHIFT if b[0][0] < 256 else EYE_SHIFT
-        (x0, y0), (x1, y1) = (b[0][0] + sh, b[0][1] + BROW_DY - 8), (b[1][0] + sh, b[1][1] + BROW_DY - 8)
+        (x0, y0), (x1, y1) = (b[0][0] + sh, b[0][1] + BROW_DY + 2), (b[1][0] + sh, b[1][1] + BROW_DY + 2)
         # where a brow comes down over an eye, cut the eye off above the brow line (classic cartoon angry / sad look)
         d.polygon([P(x0 - 6, y0 - 4), P(x1 + 6, y1 - 4), P(x1 + 6, 0), P(x0 - 6, 0)], fill=(0, 0, 0, 0))
         stroke(d, [(x0, y0), (x1, y1)], w)
@@ -156,7 +156,7 @@ def shut(d, which=(0, 1), curve=6):
     """Eyes closed on purpose (script: 'I closed my eyes'): a soft downward line where the oval was."""
     for i in which:
         cx, cy = EYES[i]
-        stroke(d, bez((cx - 30, cy + 4), (cx, cy + 4 + curve * 1.4), (cx + 30, cy + 4)), 12)
+        stroke(d, bez((cx - 38, cy + 4), (cx, cy + 4 + curve * 1.6), (cx + 38, cy + 4)), 13)
 
 
 def squeeze(d):
