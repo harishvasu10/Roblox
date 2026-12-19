@@ -170,7 +170,7 @@ def build(name, spec, coll):
                  loc=(0, 0, 0.335), bevel=0.03, coll=coll)
     if spec.get("taker"):
         taker(name, root, coll)
-    else:
+    elif not spec.get("classic_head"):      # classic_head: keep the classic Roblox head (real catalog hair fits it)
         s5_sens.sensify(name, root)
     return root
 

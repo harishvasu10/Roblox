@@ -150,3 +150,13 @@ PICK = [("w56", "#56 Crazy Game Dev", dict(mesh_hair="rbx_gamedev", hair=(0.24, 
         ("w102", "#102 Aqua Dream", dict(mesh_hair="rbx_aqua", hair=(0.10, 0.52, 0.54))),
         ("w23", "#23 Dreamy Black", dict(mesh_hair="rbx_dreamy", hair=(0.07, 0.08, 0.11)))]
 SHEETS["white"] = ("profile", (640, 1040), [(t, l, dict(_mh, **h)) for t, l, h in PICK])
+
+# ---- Harish 2026-12-20 01:42 IST: "exactly like the Roblox reference" (as Gneef/Baseplate use): the REAL catalog
+# hair meshes + textures (tools/kit/rbx_fetch.py -> ~/rbx_cache), classic Roblox head, white skin, Mustard Hoodie ----
+_ex = dict(_mh, classic_head=True, face_zoom=1.35)
+EXACT = [("x56", "#56 Crazy Game Dev Hair", 248286896), ("x52", "#52 Black Spiked Hair", 3814450142),
+         ("x62", "#62 Blonde Popstar Hair", 835065199), ("x108", "#108 Midnight Flash Anime Hair", 15364595),
+         ("x104", "#104 Great Hair Day", 74174889), ("x102", "#102 Aqua Dream Hair", 168167496),
+         ("x23", "#23 Dreamy Black Hair", 295456068)]
+SHEETS["exact"] = ("profile", (640, 1040), [(t, l, dict(_ex, rbx_hair=a)) for t, l, a in EXACT])
+SHEETS["exact_head"] = ("head", (560, 560), [(t, l, dict(_ex, rbx_hair=a)) for t, l, a in EXACT])

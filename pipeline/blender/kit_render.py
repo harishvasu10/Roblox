@@ -11,6 +11,7 @@ import build_short06_cast as c6   # noqa: E402
 import build_short03_cast as c3   # noqa: E402
 import kit_extras                 # noqa: E402
 import kit_hair                   # noqa: E402,F401
+import rbx_hair                   # noqa: E402
 
 BASE = dict(c6.JAKE)
 for k in ("s3_hair", "hat", "scarf", "vest", "mittens", "earmuffs", "glasses"):
@@ -72,8 +73,12 @@ def render_variant(tag, spec, frame, out, cam, coll):
     bpy.context.view_layer.update()
     root = c6.build(tag, dict(spec), coll)
     kit_extras.apply(tag, {k: v for k, v in spec.items() if v is not None}, root, coll)
+    if spec.get("classic_head"):               # round classic Roblox head (what catalog hair is modelled on)
+        rbx_hair.classic_head(c3.child(root, "Head"))
+    if spec.get("rbx_hair"):                   # the real Roblox catalog hair mesh + texture
+        rbx_hair.attach(c3.child(root, "Head"), spec["rbx_hair"], coll)
     bpy.context.view_layer.update()
-    fix_face()
+    fix_face(spec.get("face_zoom", 1.65))
     mn, mx = bbox(root)
     head = c3.child(root, "Head")
     hz = head.matrix_world.translation.z
