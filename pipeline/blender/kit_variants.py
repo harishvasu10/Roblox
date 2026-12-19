@@ -383,3 +383,74 @@ EMOTIONS = [(144075659, "Happy (Smile)"), (209995366, "Joyful"), (7075434, "Nerv
             (7074944, "Worried"), (7075089, "Outraged"), (7074814, "Sad"), (7076224, "Surprised"), (7076159, "Shhh / Secret"),
             (7075502, "Sleepy"), (12145366, "Freckles Smile"), (7074893, "Drooling")]
 SHEETS["emotions"] = ("face", (560, 560), [(f"e{i + 1:02d}", lab, dict(MAIN_CHARACTER, rbx_face=fid)) for i, (fid, lab) in enumerate(EMOTIONS)])
+
+# ==== v3 MOM + DAD (Harish 04:15 IST): "don't use the same print texture as our main character. Try different dresses
+# for both mom and dad. I don't want the same pattern to repeat." -> no SensBlox paint, no trim, ten different fabric
+# patterns (fabricpat, kit_outfit._pattern_shader), one per outfit; subtle cloth texture (fabric=True) kept. ----
+ROSE2, YEL, GBLUE = (0.88, 0.48, 0.58), (0.98, 0.84, 0.36), (0.36, 0.56, 0.84)
+CORD, TWEED, TWEED2 = (0.50, 0.33, 0.20), (0.47, 0.43, 0.37), (0.60, 0.56, 0.49)
+TGREEN, TNAVY = (0.16, 0.38, 0.26), (0.14, 0.18, 0.34)
+PNAVY, CHALK = (0.15, 0.19, 0.33), (0.66, 0.69, 0.78)
+_dk = lambda c, k=0.72: tuple(v * k for v in c)
+MOM5_V3 = [
+    ("m1", "Mom - Polka Dot Dress", _f(MOM, 74891131, shirt=NAVY, wear=[("midi", (NAVY,)), ("belt", (CREAM, SILVER))],
+        fabricpat=[("shirt", "dots", NAVY, WHITE, 26.0), ("midi", "dots", NAVY, WHITE, 26.0)],
+        pants=NAVY, cut=None, shoes=(CREAM, CREAM), **DRESS)),
+    ("m2", "Mom - Breton Stripes + Jeans", _f(MOM, 62745990, shirt=WHITE, wear=[("belt", (BROWN, SILVER))],
+        fabricpat=[("shirt", "stripes_h", WHITE, NAVY, 15.0)],
+        pants=(0.50, 0.64, 0.84), cut="jeans", shoe="sneaker", shoes=(WHITE, NAVY))),
+    ("m3", "Mom - Floral Blouse + Sage Skirt", _f(MOM, 63688835, "blonde", shirt=CREAM, wear=[("collar", (CREAM, dict(placket=0.22))), ("midi", (SAGE,))],
+        fabricpat=[("shirt", "floral", CREAM, ROSE2, 16.0, YEL)],
+        pants=SAGE, cut=None, shoes=(TAN, TAN), **DRESS)),
+    ("m4", "Mom - Gingham Shirt Dress", _f(MOM, 175136000, "blonde", shirt=LBLUE,
+        wear=[("collar", (WHITE, dict(placket=0.22))), ("midi", (LBLUE,)), ("belt", (NAVY, SILVER))],
+        fabricpat=[("shirt", "gingham", WHITE, GBLUE, 14.0), ("midi", "gingham", WHITE, GBLUE, 14.0)],
+        pants=LBLUE, cut=None, shoes=(WHITE, WHITE), **DRESS)),
+    ("m5", "Mom - Cable Knit Cardigan", _f(MOM, 62678172, shirt=WHITE, jacket=OAT, wear=[("buttons", (BROWN,))],
+        fabricpat=[("jacket", "cable", OAT, _dk(OAT, 0.78), 34.0), ("jacketdark", "cable", _dk(OAT, 0.85), _dk(OAT, 0.66), 34.0)],
+        pants=NAVY, cut=None, bag=BROWN, shoes=(BROWN, BROWN), **DRESS)),
+]
+DAD5_V3 = [
+    ("d1", "Dad - Navy Pinstripe Suit", _f(DAD, 12270145, "black", shirt=WHITE, jacket=PNAVY,
+        wear=[("collar", (WHITE,)), ("tie", ((0.70, 0.12, 0.14),)), ("lapels", (_dk(PNAVY, 0.8),))],
+        fabricpat=[("jacket", "pinstripe", PNAVY, CHALK, 30.0), ("jacketdark", "pinstripe", _dk(PNAVY), _dk(CHALK), 30.0),
+                   ("pants", "pinstripe", PNAVY, CHALK, 30.0)],
+        pants=PNAVY, cut=None, shoes=(BLACK, BLACK), **DRESS)),
+    ("d2", "Dad - Argyle Sweater + Chinos", _f(DAD, 83013207, "black", shirt=NAVY,
+        wear=[("collar", (LBLUE, dict(placket=0))), ("belt", (BROWN, SILVER))],
+        fabricpat=[("shirt", "argyle", NAVY, (0.30, 0.46, 0.66), 7.0, CREAM)],
+        pants=KHAKI, cut=None, shoes=(BROWN, BROWN), **DRESS)),
+    ("d3", "Dad - Corduroy Jacket + Jeans", _f(DAD, 13655562, "black", shirt=CREAM, jacket=CORD,
+        fabricpat=[("jacket", "cord", CORD, _dk(CORD, 0.78), 110.0), ("jacketdark", "cord", _dk(CORD, 0.85), _dk(CORD, 0.66), 110.0)],
+        pants=(0.20, 0.27, 0.42), cut="jeans", **BOOTS)),
+    ("d4", "Dad - Tweed Blazer", _f(DAD, 65941324, "black", shirt=LBLUE, jacket=TWEED,
+        wear=[("collar", (LBLUE,)), ("lapels", (_dk(TWEED, 0.85),))],
+        fabricpat=[("jacket", "herringbone", TWEED, TWEED2, 40.0), ("jacketdark", "herringbone", _dk(TWEED), _dk(TWEED2), 40.0)],
+        pants=(0.42, 0.43, 0.46), cut=None, shoes=(BROWN, BROWN), **DRESS)),
+    ("d5", "Dad - Tartan Flannel", _f(DAD, 188003563, "black", shirt=(0.30, 0.30, 0.33), jacket=TGREEN,
+        fabricpat=[("jacket", "tartan", TGREEN, TNAVY, 9.0, (0.86, 0.72, 0.30)), ("jacketdark", "tartan", _dk(TGREEN), _dk(TNAVY), 9.0, _dk((0.86, 0.72, 0.30)))],
+        pants=DENIM, cut="jeans", **BOOTS)),
+]
+for _t, _l, _sp in MOM5_V3 + DAD5_V3:
+    _sp["paint"] = None; _sp["patterns"] = None
+SHEETS["parents3"] = ("profile", (640, 1040), MOM5_V3 + DAD5_V3)
+
+# ---- Harish 04:31 IST: "I want the round eyes one" -> every emotion keeps the Smile face's round eyes (our own decals,
+# tools/kit/round_faces.py -> assets/faces_round/) ----
+_RF = "/home/user/roblox/pipeline/assets/faces_round"
+EMOTIONS_ROUND = [("happy", "Happy"), ("big_smile", "Big Smile"), ("laughing", "Laughing"), ("grin", "Grin"), ("smirk", "Smirk"),
+                  ("confident", "Confident"), ("determined", "Determined"), ("calm", "Calm"), ("thinking", "Thinking"),
+                  ("unsure", "Unsure"), ("worried", "Worried"), ("scared", "Scared"), ("surprised", "Surprised"), ("sad", "Sad"),
+                  ("crying", "Crying"), ("angry", "Angry"), ("yelling", "Yelling"), ("embarrassed", "Embarrassed")]
+SHEETS["emotions_round"] = ("face", (560, 560), [(f"r{i + 1:02d}", lab, dict(MAIN_CHARACTER, rbx_face=f"{_RF}/{k}.png"))
+                                                  for i, (k, lab) in enumerate(EMOTIONS_ROUND)])
+
+# ---- Harish 04:36 IST: SPECIAL EXPRESSION SHEET, from studying how a hit Short matches each face to its script line.
+# Round Smile eyes kept as the base; eye ACTIONS (shut, one eye, looking up, side-eye, half-lid) only where a line asks.
+# Faces: tools/kit/round_faces.py SPECIAL -> assets/faces_round/<key>.png ----
+import importlib.util as _ilu
+_rf_spec = _ilu.spec_from_file_location("round_faces", "/home/user/roblox/pipeline/tools/kit/round_faces.py")
+_rf = _ilu.module_from_spec(_rf_spec); _rf_spec.loader.exec_module(_rf)
+EXPRESSIONS = _rf.SPECIAL
+SHEETS["expressions"] = ("face", (560, 560), [(f"x{i + 1:02d}", lab, dict(MAIN_CHARACTER, rbx_face=f"{_RF}/{k}.png"))
+                                               for i, (k, lab, _cue) in enumerate(EXPRESSIONS)])

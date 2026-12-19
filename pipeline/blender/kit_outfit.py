@@ -393,6 +393,15 @@ class _N:
         sep = self.nt.nodes.new("ShaderNodeSeparateXYZ")
         self.nt.links.new(tc.outputs["Object"], sep.inputs[0])
         self.vec, self.x, self.y, self.z = tc.outputs["Object"], sep.outputs[0], sep.outputs[1], sep.outputs[2]
+        # u = the horizontal coordinate along the surface: x on faces looking along y, y on faces looking along x
+        # (box-style projection, so stripes and checks run straight on the torso, arms and curved skirts)
+        ns = self.nt.nodes.new("ShaderNodeSeparateXYZ")
+        self.nt.links.new(tc.outputs["Normal"], ns.inputs[0])
+        side = self.m("GREATER_THAN", self.m("ABSOLUTE", ns.outputs[0]), self.m("ABSOLUTE", ns.outputs[1]))
+        self.u = self.m("ADD", self.m("MULTIPLY", self.x, self.m("SUBTRACT", 1.0, side)), self.m("MULTIPLY", self.y, side))
+        cx = self.nt.nodes.new("ShaderNodeCombineXYZ")
+        self.nt.links.new(self.u, cx.inputs[0]); self.nt.links.new(self.z, cx.inputs[1])
+        self.uz = cx.outputs[0]                                  # 2D surface coordinate (u, z) for dots / flowers
 
     def m(self, op, a, b=None):
         n = self.nt.nodes.new("ShaderNodeMath"); n.operation = op
@@ -427,31 +436,24 @@ def _pattern_shader(mat, kind, c1, c2, scale=10.0, c3=(0.97, 0.97, 0.95)):
     if kind == "stripes_h":                                   # Breton: thin horizontal stripes
         col = N.mix(N.band(N.z, scale, 0.32), c1, c2)
     elif kind == "pinstripe":                                 # fine vertical chalk lines
-        col = N.mix(N.band(N.x, scale, 0.07), c1, c2)
-        col2 = N.mix(N.band(N.y, scale, 0.07), c1, c2)
-        n = N.nt.nodes.new("ShaderNodeMix"); n.data_type = "RGBA"; n.blend_type = "LIGHTEN"; n.inputs["Factor"].default_value = 1
-        N.nt.links.new(col, n.inputs["A"]); N.nt.links.new(col2, n.inputs["B"]); col = n.outputs["Result"]
+        col = N.mix(N.band(N.u, scale, 0.07), c1, c2)
     elif kind == "gingham":                                   # two crossing bands: light, mid, dark squares
-        a, b = N.band(N.x, scale, 0.5), N.band(N.z, scale, 0.5)
-        ay = N.band(N.y, scale, 0.5)
-        fac = N.m("MULTIPLY", N.m("ADD", N.m("MAXIMUM", a, ay), b), 0.5)
+        fac = N.m("MULTIPLY", N.m("ADD", N.band(N.u, scale, 0.5), N.band(N.z, scale, 0.5)), 0.5)
         col = N.mix(fac, c1, c2)
     elif kind == "tartan":                                    # wide crossing bands + thin light over-check
-        a, b, ay = N.band(N.x, scale, 0.34), N.band(N.z, scale, 0.34), N.band(N.y, scale, 0.34)
-        col = N.mix(N.m("MULTIPLY", N.m("ADD", N.m("MAXIMUM", a, ay), b), 0.5), c1, c2)
-        thin = N.m("MAXIMUM", N.m("MAXIMUM", N.band(N.x, scale, 0.05, 0.62), N.band(N.y, scale, 0.05, 0.62)), N.band(N.z, scale, 0.05, 0.62))
-        col = N.mix(thin, col, c3) if False else _mix_socket(N, thin, col, c3)
+        col = N.mix(N.m("MULTIPLY", N.m("ADD", N.band(N.u, scale, 0.34), N.band(N.z, scale, 0.34)), 0.5), c1, c2)
+        thin = N.m("MAXIMUM", N.band(N.u, scale, 0.05, 0.62), N.band(N.z, scale, 0.05, 0.62))
+        col = _mix_socket(N, thin, col, c3)
     elif kind == "argyle":                                    # diamonds from two diagonal bands + thin crossing lines
-        u, v = N.m("ADD", N.x, N.z), N.m("SUBTRACT", N.x, N.z)
-        u2, v2 = N.m("ADD", N.y, N.z), N.m("SUBTRACT", N.y, N.z)
-        dia = N.m("ABSOLUTE", N.m("SUBTRACT", N.band(N.m("ADD", u, u2), scale, 0.5), N.band(N.m("ADD", v, v2), scale, 0.5)))
+        u, v = N.m("ADD", N.u, N.z), N.m("SUBTRACT", N.u, N.z)
+        dia = N.m("ABSOLUTE", N.m("SUBTRACT", N.band(u, scale, 0.5), N.band(v, scale, 0.5)))
         col = N.mix(dia, c1, c2)
-        line = N.m("MAXIMUM", N.band(N.m("ADD", u, u2), scale * 2, 0.05), N.band(N.m("ADD", v, v2), scale * 2, 0.05))
+        line = N.m("MAXIMUM", N.band(u, scale * 2, 0.05), N.band(v, scale * 2, 0.05))
         col = _mix_socket(N, line, col, c3)
     elif kind in ("dots", "floral"):                          # Voronoi cell centres: dots / tiny five-petal-ish flowers
-        vo = N.nt.nodes.new("ShaderNodeTexVoronoi"); vo.inputs["Scale"].default_value = scale
+        vo = N.nt.nodes.new("ShaderNodeTexVoronoi"); vo.voronoi_dimensions = "2D"; vo.inputs["Scale"].default_value = scale
         vo.inputs["Randomness"].default_value = 0.0 if kind == "dots" else 0.75
-        N.nt.links.new(N.vec, vo.inputs["Vector"])
+        N.nt.links.new(N.uz, vo.inputs["Vector"])
         d = vo.outputs["Distance"]
         col = N.mix(N.m("LESS_THAN", d, 0.22 if kind == "dots" else 0.30), c1, c2)
         if kind == "floral":

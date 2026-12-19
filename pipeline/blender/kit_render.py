@@ -99,7 +99,8 @@ def render_variant(tag, spec, frame, out, cam, coll):
         rbx_hair.attach(c3.child(root, "Head"), spec["rbx_hair"], coll, spec.get("rbx_tex"))
     bpy.context.view_layer.update()
     fix_face(spec.get("face_zoom", 1.65),
-             rbx_hair.CACHE / "faces" / f"{spec['rbx_face']}.png" if spec.get("rbx_face") else None)
+             (spec["rbx_face"] if str(spec.get("rbx_face", "")).endswith(".png") else rbx_hair.CACHE / "faces" / f"{spec['rbx_face']}.png")
+             if spec.get("rbx_face") else None)
     mn, mx = bbox(root)
     head = c3.child(root, "Head")
     hz = head.matrix_world.translation.z
