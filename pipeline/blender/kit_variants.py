@@ -371,3 +371,7 @@ SHEETS["family_up"] = ("upper", (560, 700), FAMILY)
 # real Roblox #23 Dreamy Black hair with golden streaks, classic Roblox Smile face, white skin, classic round head.
 MAIN_CHARACTER = dict(PAINTED15[7][2])
 SHEETS["main_locked"] = ("profile", (640, 1040), [("main", "Main character - Teal Jacket (locked)", MAIN_CHARACTER)])
+
+# ==== LOCKED SISTER (Harish 2026-12-20 04:12 IST): dress of style 1 (pink pinafore) + hair of style 3 ====
+SISTER_CHARACTER = dict(SISTER5[0][2], rbx_hair=387255459, rbx_tex="blonde")
+SHEETS["sister_locked"] = ("profile", (640, 1040), [("sister", "Sister - Pink Pinafore + bow hair (locked)", SISTER_CHARACTER)])
