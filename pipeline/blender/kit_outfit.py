@@ -180,3 +180,109 @@ def fabric(name, root):
                 continue
             kind = "denim" if suffix.startswith(("pants", "seam")) else "knit"
             _fabric(m, kind, 0.16 if kind == "denim" else 0.22)
+
+
+# ---- Harish 02:10 IST: 15 styles, no gold on clothes; SensBlox blue-jacket look on 3-4 of them ----
+# SensBlox's jacket (refs/sensblox_stairway t029): flat Roblox shirt painted with soft lighter fold blotches, darker
+# creases, thin dark outlines on the open front edges, dashed stitching on cuffs/hem, plain tee underneath.
+def _painted(mat, seed=0.0):
+    """Hand-painted fold shading: soft light blotches + darker creases around the base colour (object space)."""
+    if mat.get("kit_painted"):
+        return
+    nt = mat.node_tree
+    bsdf = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
+    base = tuple(bsdf.inputs["Base Color"].default_value)[:3]
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    mp = nt.nodes.new("ShaderNodeMapping"); mp.inputs["Location"].default_value = (seed, seed * 0.7, seed * 1.3)
+    mp.inputs["Scale"].default_value = (1.0, 1.0, 0.55)           # folds run along the limbs: stretched vertically
+    nz = nt.nodes.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 4.2
+    nz.inputs["Detail"].default_value = 1.5; nz.inputs["Distortion"].default_value = 0.9
+    nt.links.new(tc.outputs["Object"], mp.inputs["Vector"]); nt.links.new(mp.outputs["Vector"], nz.inputs["Vector"])
+    ramp = nt.nodes.new("ShaderNodeValToRGB"); cr = ramp.color_ramp; cr.interpolation = "EASE"
+    dark = tuple(c * 0.70 for c in base); light = tuple(min(1, c * 1.55 + 0.035) for c in base)
+    cr.elements[0].position, cr.elements[0].color = 0.30, (*dark, 1)
+    cr.elements[1].position, cr.elements[1].color = 0.62, (*light, 1)
+    mid = cr.elements.new(0.44); mid.color = (*base, 1)
+    mid2 = cr.elements.new(0.52); mid2.color = (*base, 1)
+    nt.links.new(nz.outputs["Fac"], ramp.inputs["Fac"])
+    nt.links.new(ramp.outputs["Color"], bsdf.inputs["Base Color"])
+    bsdf.inputs["Roughness"].default_value = 0.85
+    mat["kit_painted"] = 1
+
+
+def _stitch_ring(tag, mat, parent, coll, z, hx, hy, out=0.004, dash=0.026, gap=0.018, th=0.006):
+    """Dashed stitch line all round a box section (half sizes hx, hy) at height z, just outside the surface."""
+    k = 0
+    for (x0, y0, x1, y1) in ((-hx, -hy, hx, -hy), (hx, -hy, hx, hy), (hx, hy, -hx, hy), (-hx, hy, -hx, -hy)):
+        L = math.hypot(x1 - x0, y1 - y0); n = int(L / (dash + gap))
+        ux, uy = (x1 - x0) / L, (y1 - y0) / L
+        nx, ny = uy, -ux                                   # outward normal (counter-clockwise walk)
+        for i in range(n):
+            c = (i + 0.5) * (dash + gap) + gap / 2
+            px, py = x0 + ux * c + nx * out, y0 + uy * c + ny * out
+            sx, sy = (dash if abs(ux) > 0.5 else th), (dash if abs(uy) > 0.5 else th)
+            bc.block(f"{tag}St{k}", (sx, sy, th), (0, 0, 0), mat, parent, loc=(px, py, z), bevel=0, coll=coll)
+            k += 1
+
+
+def sensblox_trim(name, spec, root, coll, jacket_suffix, gap, depth_out, sleeve_half=0.535 * S):
+    """Dark outline lines on the open front edges + stitched cuffs and hem, like SensBlox's painted jacket."""
+    torso = c3.child(root, "Torso")
+    jm = bpy.data.materials[f"{name}_{jacket_suffix}"]
+    base = tuple(next(n for n in jm.node_tree.nodes if n.type == "BSDF_PRINCIPLED").inputs["Base Color"].default_value)[:3]
+    line = bc.mat(f"{name}_trimline", (0.06, 0.07, 0.10), 0.7)
+    lin_to_srgb = lambda c: 12.92 * c if c <= 0.0031308 else 1.055 * c ** (1 / 2.4) - 0.055   # noqa: E731
+    st = bc.mat(f"{name}_trimstitch", tuple(min(1, lin_to_srgb(c) * 0.55) for c in base), 0.8)
+    for sx in (-1, 1) if gap is not None else ():
+        bc.block(f"TrimEdge{'L' if sx > 0 else 'R'}", (0.011, 0.008, 2 * HH + 0.02), (0, 0, 0), line, torso,
+                 loc=(sx * (gap / 2 + 0.004), -HD - depth_out - 0.003, 0), bevel=0, coll=coll)
+    _stitch_ring("Hem", st, torso, coll, -HH + 0.035, HW + depth_out + 0.004, HD + depth_out + 0.004)
+    for side in ("Left", "Right"):
+        arm = c3.child(root, f"{side}Arm")
+        _stitch_ring(f"Cuff{side}", st, arm, coll, -1.42 * S, sleeve_half + 0.004, sleeve_half + 0.004)
+
+
+def _yoke(name, col, root, coll):
+    """Colour-block yoke: chest + shoulders + upper sleeves in a second colour, thin white seam line under it."""
+    torso = c3.child(root, "Torso")
+    m, w = bc.mat(f"{name}_yoke", col, 0.8), bc.mat(f"{name}_yokeseam", (0.95, 0.95, 0.93), 0.6)
+    bc.block("YokeT", (2 * HW + 0.012, 2 * HD + 0.012, 0.2), (0, 0, 0), m, torso, loc=(0, 0, HH - 0.1 + 0.003), bevel=0.01, coll=coll)
+    bc.block("YokeSeam", (2 * HW + 0.016, 2 * HD + 0.016, 0.014), (0, 0, 0), w, torso, loc=(0, 0, HH - 0.2), bevel=0.002, coll=coll)
+    for side in ("Left", "Right"):
+        arm = c3.child(root, f"{side}Arm")
+        bc.block(f"Yoke{side}", (0.95 * S + 0.014, 0.95 * S + 0.014, 0.2 + 0.15 * S), (0, 0, 0), m, arm,
+                 loc=(0, 0, 0.15 * S - (0.2 + 0.15 * S) / 2 + 0.003), bevel=0.01, coll=coll)
+        bc.block(f"YokeSeam{side}", (0.95 * S + 0.018, 0.95 * S + 0.018, 0.014), (0, 0, 0), w, arm, loc=(0, 0, -0.2 + 0.0), bevel=0.002, coll=coll)
+
+
+def _chevron2(name, c_out, c_in, torso, coll):
+    """One clean wide two-tone chevron on the chest only (v1's sleeve bands looked odd)."""
+    for k, col in enumerate((c_out, c_in)):
+        m = bc.mat(f"{name}_chev2_{k}", col, 0.6)
+        for sx in (-1, 1):
+            b = bc.block(f"Chev2{k}{'L' if sx > 0 else 'R'}", (0.36, 0.012, 0.06), (0, 0, 0), m, torso,
+                         loc=(sx * 0.15, -HD - 0.008 - 0.002 * k, 0.12 + k * 0.07), bevel=0.003, coll=coll)
+            b.rotation_euler = (0, -sx * math.radians(30), 0)
+
+
+def apply2(name, spec, root, coll):
+    """Several patterns per outfit: spec['patterns'] = [(kind, params), ...]; spec['paint'] = material suffixes."""
+    torso = c3.child(root, "Torso")
+    for kind, p in spec.get("patterns", []):
+        if kind in ("bolt", "chevron", "split", "band", "check", "raglan"):
+            apply(name, dict(spec, pattern=(kind, p)), root, coll)
+        elif kind == "yoke":
+            _yoke(name, p[0], root, coll)
+        elif kind == "chevron2":
+            _chevron2(name, p[0], p[1], torso, coll)
+        elif kind == "checkmat":               # check fabric on another garment: (suffix, colour1, colour2, scale)
+            _check_shader(bpy.data.materials[f"{name}_{p[0]}"], p[1], p[2], p[3] if len(p) > 3 else 16.0)
+        elif kind == "star":
+            m = bc.mat(f"{name}_star", p[0], 0.45)
+            _flat("Star", _star(0.08, 0.033), m, torso, coll, (p[1] if len(p) > 1 else 0.0, -HD - 0.006, 0.12), th=0.012)
+        elif kind == "trim":                   # SensBlox outlines + stitching: (jacket suffix, front gap, depth)
+            sensblox_trim(name, spec, root, coll, *p)
+    for i, suf in enumerate(spec.get("paint", [])):
+        m = bpy.data.materials.get(f"{name}_{suf}")
+        if m:
+            _painted(m, seed=1.7 * i + 0.3)

@@ -76,6 +76,8 @@ def render_variant(tag, spec, frame, out, cam, coll):
     kit_extras.apply(tag, {k: v for k, v in spec.items() if v is not None}, root, coll)
     if spec.get("pattern"):                    # outfit pattern / signature mark (kit_outfit.py)
         kit_outfit.apply(tag, spec, root, coll)
+    if spec.get("patterns") or spec.get("paint"):
+        kit_outfit.apply2(tag, spec, root, coll)
     if spec.get("fabric"):                     # subtle knit / denim texture on the clothes
         kit_outfit.fabric(tag, root)
     if spec.get("classic_head"):               # round classic Roblox head (what catalog hair is modelled on)

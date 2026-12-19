@@ -183,3 +183,45 @@ OUTFITS = [
 ]
 SHEETS["outfits23"] = ("profile", (640, 1040), OUTFITS)
 SHEETS["outfits23_head"] = ("upper", (560, 700), OUTFITS)
+
+# ---- Harish 2026-12-20 02:10 IST: 15 styles, NO gold on clothes, bright-but-soft colours, all different clothes /
+# shoes / designs; SensBlox blue-jacket painted texture on 4 (s01-s04). Hair stays #23 with golden streaks. ----
+COB, TEAL, CORAL, SKY = (0.18, 0.45, 0.85), (0.10, 0.50, 0.52), (0.93, 0.45, 0.38), (0.45, 0.70, 0.92)
+NAVY, MINT, PURP, RED = (0.13, 0.18, 0.34), (0.50, 0.80, 0.68), (0.52, 0.35, 0.78), (0.82, 0.22, 0.24)
+LIME, GREY, DENIM, KHAKI, BLACK = (0.50, 0.70, 0.32), (0.55, 0.56, 0.60), (0.32, 0.47, 0.70), (0.76, 0.66, 0.48), (0.11, 0.11, 0.13)
+BOOTS = dict(shoe="boot", shoes=((0.45, 0.28, 0.14), (0.3, 0.18, 0.09)), sole=(0.2, 0.14, 0.08), lace=(0.85, 0.7, 0.4))
+_s = dict(_ex, rbx_hair=295456068, rbx_tex="gold", backpack=None, fabric=True, hoodie=None, strings_x=0.1)
+def _st(**kw):
+    d = dict(_s); d.update(kw); return d
+HS = 0.475 * 0.35            # bare-arm half width (sleeve stitches on hoodies / vests)
+STYLES15 = [
+    ("s01", "SensBlox Blue Jacket", _st(shirt=WHITE, jacket=COB, paint=["jacket", "jacketdark"], patterns=[("trim", ("jacket", 0.17, 0.045))],
+        pants=BLACK, cut="track", pants_accent=WHITE, shoe="sneaker", shoes=(WHITE, BLACK))),
+    ("s02", "Painted Teal Hoodie", _st(shirt=TEAL, hoodie=TEAL, strings=WHITE, paint=["hd", "shirt"], patterns=[("trim", ("hd", None, 0.0, HS))],
+        pants=(0.90, 0.87, 0.80), cut="joggers", shoe="runner", shoes=(WHITE, TEAL))),
+    ("s03", "Painted Coral Track", _st(shirt=WHITE, track_jacket=(CORAL, WHITE), paint=["tj"], patterns=[("trim", ("tj", 0.08, 0.045))],
+        pants=GREY, cut="jeans", shoe="hightop", shoes=(WHITE, CORAL))),
+    ("s04", "Painted Sky Vest", _st(shirt=NAVY, vest=SKY, paint=["vest"], patterns=[("trim", ("vest", 0.2, 0.07, HS))],
+        pants=KHAKI, cut="cargo", **BOOTS)),
+    ("s05", "Teal Split Hoodie", _st(shirt=TEAL, hoodie=TEAL, strings=WHITE, patterns=[("split", (CREAM, WHITE))],
+        pants=BLACK, cut="cargo", shoe="sneaker", shoes=((0.95, 0.50, 0.15), WHITE))),
+    ("s06", "Navy Chevron", _st(shirt=NAVY, hoodie=NAVY, strings=WHITE, patterns=[("chevron2", (WHITE, SKY))],
+        pants=KHAKI, cut="cuffed", shoe="runner", shoes=(WHITE, NAVY))),
+    ("s07", "Teal Varsity", _st(shirt=WHITE, varsity=(TEAL, CREAM, NAVY), patch=CREAM,
+        pants=BLACK, cut="jeans", shoe="hightop", shoes=(WHITE, TEAL))),
+    ("s08", "Cobalt Rugby", _st(shirt=COB, stripes=(WHITE, 4), pants=KHAKI, cut="cuffed", shoe="slipon", shoes=(WHITE, NAVY))),
+    ("s09", "Purple Track", _st(shirt=WHITE, track_jacket=(PURP, WHITE), pants=BLACK, cut="joggers", shoe="runner", shoes=(PURP, WHITE))),
+    ("s10", "Red Flannel", _st(shirt=WHITE, jacket=RED, patterns=[("checkmat", ("jacket", RED, BLACK, 14.0))],
+        pants=DENIM, cut="jeans", **BOOTS)),
+    ("s11", "Mint Raglan", _st(shirt=WHITE, hoodie=WHITE, strings=MINT, cuffs=MINT, patterns=[("raglan", (MINT, MINT))],
+        pants=(0.45, 0.60, 0.82), cut="jeans", shoe="hightop", shoes=(MINT, WHITE))),
+    ("s12", "Sky Sport Band", _st(shirt=SKY, hoodie=SKY, cuffs=NAVY, patterns=[("band", (NAVY, WHITE))],
+        pants=GREY, cut="joggers", shoe="runner", shoes=(NAVY, WHITE))),
+    ("s13", "Denim Over Hoodie", _st(shirt=GREY, hoodie=GREY, jacket=DENIM, pants=BLACK, cut="ripped", shoe="slipon", shoes=(WHITE, BLACK))),
+    ("s14", "Charcoal Lime Yoke", _st(shirt=CHAR, patterns=[("yoke", (LIME,))], pants=BLACK, cut="track", pants_accent=LIME,
+        shoe="runner", shoes=(LIME, CHAR))),
+    ("s15", "Teal Check Overshirt", _st(shirt=WHITE, jacket=TEAL, patterns=[("checkmat", ("jacket", TEAL, NAVY, 14.0))],
+        pants=NAVY, cut="cuffed", shoe="sneaker", shoes=(WHITE, TEAL))),
+]
+SHEETS["styles15"] = ("profile", (640, 1040), STYLES15)
+SHEETS["styles15_up"] = ("upper", (560, 700), STYLES15)
