@@ -3,19 +3,21 @@ from PIL import Image, ImageDraw, ImageFont
 import os, sys
 sys.path.insert(0, '/home/user/roblox/pipeline/blender')
 F = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'; f = lambda s: ImageFont.truetype(F, s)
-W = '/root/work/fam'; out = '/mnt/project-files/main_character/family'
+V3 = 'v3' in sys.argv[1:]     # Harish 04:15 IST: mom + dad with ten different fabric patterns, no painted print
+W = '/root/work/fam3' if V3 else '/root/work/fam'
+out = '/mnt/project-files/main_character/family' + ('_v3_mom_dad' if V3 else '')
 os.makedirs(out, exist_ok=True)
 import bpy  # noqa: F401  (kit_variants pulls in kit_hair, which needs mathutils)
 import importlib.util
 spec = importlib.util.spec_from_file_location("kv", "/home/user/roblox/pipeline/blender/kit_variants.py")
 # kit_variants imports nothing from bpy, so it can be read here for the labels
 kv = importlib.util.module_from_spec(spec); spec.loader.exec_module(kv)
-GROUPS = [("sister", "HIS SISTER - full blonde hair", kv.SISTER5), ("mom", "MOM - blonde hair", kv.MOM5), ("dad", "DAD - black hair", kv.DAD5)]
+GROUPS = [("mom", "MOM - blonde hair", kv.MOM5_V3), ("dad", "DAD - black hair", kv.DAD5_V3)] if V3 else [("sister", "HIS SISTER - full blonde hair", kv.SISTER5), ("mom", "MOM - blonde hair", kv.MOM5), ("dad", "DAD - black hair", kv.DAD5)]
 for key, title, items in GROUPS:
     cw = 380
     img = Image.new('RGB', (cw * 5 + 20, 130 + 700), (245, 245, 248)); d = ImageDraw.Draw(img)
     d.text((20, 18), f'{title} - 5 styles', font=f(46), fill=(20, 20, 30))
-    d.text((20, 78), 'Real Roblox catalog hair  |  classic Smile face  |  SensBlox painted texture  |  front + side + back',
+    d.text((20, 78), ('Real Roblox catalog hair  |  every outfit a different fabric pattern  |  no painted print  |  front + side + back' if V3 else 'Real Roblox catalog hair  |  classic Smile face  |  SensBlox painted texture  |  front + side + back'),
            font=f(22), fill=(70, 70, 85))
     for i, (t, lab, _) in enumerate(items):
         x = 10 + i * cw; y = 130
