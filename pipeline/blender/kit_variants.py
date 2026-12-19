@@ -1,0 +1,100 @@
+"""Variant lists for kit_render.py sheets (our own original items, not from the Roblox catalog).
+Each entry: (tag, label, spec overrides on the base kid look)."""
+SHEETS = {}
+BROWN, DARK, BLACK, BLONDE, GINGER, CHESTNUT, ASH = (0.30, 0.17, 0.08), (0.16, 0.10, 0.06), (0.06, 0.05, 0.05), \
+    (0.93, 0.78, 0.40), (0.78, 0.36, 0.12), (0.45, 0.24, 0.10), (0.62, 0.60, 0.58)
+PLAIN = dict(print=None, shirt=(0.93, 0.93, 0.92), vest=None, scarf=None)
+H = []
+ugc = [("jake_curls", "Curly Puffs", BROWN), ("ref_flicks", "Flicks", DARK), ("big_wave", "Big Wave", BLONDE),
+       ("side_swoop", "Side Swoop", BLACK), ("messy_top", "Messy Top", GINGER), ("bowl_bob", "Bowl Bob", CHESTNUT),
+       ("spiky_up", "Spiky Up", BLACK), ("curtains", "Curtains", BROWN), ("slick_back", "Slick Back", DARK),
+       ("curly_puffs", "Curly Cloud", BLACK), ("long_fringe", "Long Fringe", BLONDE), ("dad_neat", "Neat Side Part", BROWN),
+       ("mia_pigtails", "Pigtails", GINGER), ("mom_long", "Long Waves", CHESTNUT), ("giant_bedhead", "Bedhead", ASH)]
+for k, (st, lab, col) in enumerate(ugc, 1):
+    H.append((f"h{k:02d}", lab, dict(PLAIN, ugc_hair=st, mesh_hair=None, hair=col)))
+mesh = [("ref_shaggy", "Shaggy", BROWN), ("side_sweep", "Side Sweep", BLONDE), ("middle_part", "Middle Part", BLACK),
+        ("messy_fluffy", "Messy Fluffy", CHESTNUT), ("mullet", "Mullet", DARK), ("emo_fringe", "Emo Fringe", BLACK),
+        ("short_crop", "Short Crop", BROWN), ("wolf_cut", "Wolf Cut", GINGER), ("faux_hawk", "Faux Hawk", DARK),
+        ("spiky_up", "Spiky Blades", BLONDE)]
+for k, (st, lab, col) in enumerate(mesh, len(H) + 1):
+    H.append((f"h{k:02d}", lab, dict(PLAIN, ugc_hair=None, mesh_hair=st, hair=col)))
+SHEETS["hair"] = ("head", (420, 420), H)
+
+O = []
+prints = [("hoodie", "Green Hoodie", (0.13, 0.36, 0.25)), ("leo_hoodie", "Orange Hoodie", (0.85, 0.45, 0.15)),
+          ("kid_tee_a", "Grey Tee", (0.80, 0.84, 0.86)), ("kid_tee_b", "Sage Tee", (0.60, 0.74, 0.60)),
+          ("kid_tee_c", "Purple Tee", (0.62, 0.30, 0.78)), ("cardigan", "Mustard Cardigan", (0.93, 0.70, 0.22)),
+          ("s3_cardigan_lilac", "Lilac Cardigan", (0.65, 0.51, 0.75)), ("s3_flannel_red", "Red Flannel", (0.69, 0.14, 0.14)),
+          ("s3_flannel_blue", "Blue Flannel", (0.18, 0.30, 0.55)), ("s3_knit_red", "Red Knit", (0.69, 0.18, 0.20)),
+          ("s3_knit_cream", "Cream Knit", (0.88, 0.84, 0.74)), ("s3_knit_sky", "Sky Knit", (0.55, 0.70, 0.86)),
+          ("s3_puffer_red", "Red Puffer", (0.78, 0.16, 0.16)), ("s3_puffer_yellow", "Yellow Puffer", (0.94, 0.75, 0.16)),
+          ("s3_puffer_mint", "Mint Puffer", (0.47, 0.80, 0.70)), ("s3_puffer_pink", "Pink Puffer", (0.94, 0.51, 0.67)),
+          ("s3_puffer_black", "Black Puffer", (0.18, 0.19, 0.22)), ("s3_parka_green", "Green Parka", (0.27, 0.37, 0.24)),
+          ("s3_parka_navy", "Navy Parka", (0.16, 0.22, 0.37)), ("s3_parka_purple", "Purple Parka", (0.47, 0.31, 0.63)),
+          ("s3_coat_brown", "Brown Coat", (0.47, 0.31, 0.20)), ("s3_coat_navy", "Navy Coat", (0.14, 0.18, 0.29)),
+          ("s3_vest_grey", "Sweater Vest", (0.59, 0.59, 0.61)), ("s3_overalls", "Overalls", (0.98, 0.96, 0.89)),
+          ("s3_xmas_blue", "Holiday Sweater", (0.16, 0.29, 0.59)), ("pajamas", "Pyjamas", (0.95, 0.59, 0.73))]
+for k, (pr, lab, col) in enumerate(prints, 1):
+    O.append((f"o{k:02d}", lab, dict(print=pr, shirt=col, vest=None, scarf=None)))
+layers = [("Puffer Vest + Knit", dict(print="s3_knit_red", shirt=(0.69, 0.18, 0.20), vest=(0.16, 0.22, 0.40))),
+          ("Canvas Jacket + Tee", dict(print="kid_tee_a", shirt=(0.80, 0.84, 0.86), jacket=(0.55, 0.42, 0.25))),
+          ("Hoodie, Hood Down", dict(print="hoodie", shirt=(0.13, 0.36, 0.25), hood=True)),
+          ("Navy Vest + Flannel", dict(print="s3_flannel_red", shirt=(0.69, 0.14, 0.14), vest=(0.12, 0.13, 0.16))),
+          ("Bib Overalls", dict(print="kid_tee_c", shirt=(0.62, 0.30, 0.78), bib=(0.27, 0.41, 0.65))),
+          ("Hi-Vis Vest", dict(print="kid_tee_a", shirt=(0.80, 0.84, 0.86), hivis=(0.95, 0.85, 0.10)))]
+for k, (lab, sp) in enumerate(layers, len(O) + 1):
+    O.append((f"o{k:02d}", lab, dict(sp, scarf=sp.get("scarf"))))
+for t, l, s in O:
+    s.update(ugc_hair="jake_curls", hair=BROWN)
+SHEETS["outfits"] = ("full", (420, 640), O)
+
+P = []
+DENIM, LDENIM, BLACKP, KHAKI, OLIVE, GREYP, NAVY, RED = (0.22, 0.33, 0.55), (0.45, 0.58, 0.78), (0.13, 0.13, 0.15), \
+    (0.72, 0.62, 0.45), (0.35, 0.40, 0.25), (0.45, 0.46, 0.50), (0.14, 0.17, 0.30), (0.65, 0.14, 0.16)
+pants = [("Blue Jeans", dict(pants=DENIM, cut="jeans")), ("Light Jeans", dict(pants=LDENIM, cut="jeans")),
+         ("Ripped Jeans", dict(pants=DENIM, cut="ripped")), ("Cuffed Jeans", dict(pants=DENIM, cut="cuffed")),
+         ("Black Jeans", dict(pants=BLACKP, cut="jeans")), ("Khaki Cargo", dict(pants=KHAKI, cut="cargo")),
+         ("Olive Cargo", dict(pants=OLIVE, cut="cargo")), ("Grey Joggers", dict(pants=GREYP, cut="joggers")),
+         ("Black Joggers", dict(pants=BLACKP, cut="joggers")), ("Navy Track Pants", dict(pants=NAVY, cut="track")),
+         ("Red Track Pants", dict(pants=RED, cut="track")), ("Denim Shorts", dict(pants=DENIM, cut="shorts")),
+         ("Khaki Shorts", dict(pants=KHAKI, cut="shorts")), ("Black Shorts", dict(pants=BLACKP, cut="shorts")),
+         ("Plaid Skirt Navy", dict(pants=(0.93, 0.93, 0.92), skirt=NAVY, cut=None)),
+         ("Red Skirt", dict(pants=(0.16, 0.17, 0.24), skirt=RED, cut=None))]
+for k, (lab, sp) in enumerate(pants, 1):
+    P.append((f"p{k:02d}", lab, dict(sp, print="kid_tee_a", shirt=(0.80, 0.84, 0.86), vest=None, scarf=None,
+                                     shoe="sneaker", shoes=((0.95, 0.95, 0.93), (0.20, 0.22, 0.26)))))
+SHEETS["pants"] = ("legs", (420, 480), P)
+
+SH = []
+W, K, R, Bl, G, Br = (0.95, 0.95, 0.93), (0.10, 0.10, 0.12), (0.78, 0.14, 0.16), (0.16, 0.34, 0.75), (0.20, 0.55, 0.30), (0.45, 0.28, 0.14)
+shoes = [("White Sneakers", "sneaker", (W, K)), ("Black Sneakers", "sneaker", (K, W)), ("Red Sneakers", "sneaker", (R, W)),
+         ("Blue Sneakers", "sneaker", (Bl, W)), ("Black High-Tops", "hightop", (K, W)), ("Red High-Tops", "hightop", (R, W)),
+         ("White High-Tops", "hightop", (W, K)), ("Green High-Tops", "hightop", (G, W)), ("Brown Boots", "boot", (Br, (0.3, 0.18, 0.09))),
+         ("Black Boots", "boot", (K, (0.25, 0.25, 0.27))), ("Tan Work Boots", "boot", ((0.72, 0.55, 0.32), (0.4, 0.26, 0.12))),
+         ("Grey Runners", "runner", ((0.55, 0.57, 0.62), (0.95, 0.45, 0.10))), ("Blue Runners", "runner", (Bl, (0.95, 0.85, 0.2))),
+         ("Black Slip-Ons", "slipon", (K, W)), ("Checker-Band Slip-Ons", "slipon", (W, K)), ("Pink Runners", "runner", ((0.95, 0.55, 0.70), W))]
+for k, (lab, kind, cols) in enumerate(shoes, 1):
+    sp = dict(shoe=kind, shoes=cols, pants=DENIM, cut="jeans", print="kid_tee_a", shirt=(0.80, 0.84, 0.86), vest=None, scarf=None)
+    if kind == "boot":
+        sp.update(sole=(0.2, 0.14, 0.08), lace=(0.85, 0.7, 0.4))
+    SH.append((f"s{k:02d}", lab, sp))
+SHEETS["shoes"] = ("feet", (420, 360), SH)
+
+A = []
+acc = [("Baseball Cap", dict(cap=(0.78, 0.14, 0.16), ugc_hair=None, mesh_hair="short_crop")), ("Navy Cap", dict(cap=(0.14, 0.17, 0.30), ugc_hair=None, mesh_hair="short_crop")),
+       ("Knit Beanie", dict(hat="beanie", hat_color=(0.16, 0.30, 0.60))), ("Red Beanie", dict(hat="beanie", hat_color=(0.78, 0.14, 0.16))),
+       ("Headphones", dict(phones=True, ugc_hair=None, mesh_hair="short_crop")), ("Round Glasses", dict(glasses=(0.10, 0.10, 0.12))),
+       ("Gold Glasses", dict(glasses=(0.75, 0.60, 0.25))), ("Bike Helmet", dict(helmet=(0.20, 0.55, 0.85), ugc_hair=None, mesh_hair="short_crop")),
+       ("Winter Scarf", dict(scarf=(0.16, 0.44, 0.28))), ("Striped Scarf Red", dict(scarf=(0.80, 0.14, 0.16))),
+       ("Earmuffs", dict(earmuffs=(0.95, 0.55, 0.70))), ("Mittens", dict(mittens=(0.16, 0.30, 0.60))),
+       ("School Backpack", dict(backpack=(0.85, 0.25, 0.20), _yaw=-130)), ("Blue Backpack", dict(backpack=(0.16, 0.34, 0.75), _yaw=-130)),
+       ("Messenger Bag", dict(bag=(0.45, 0.30, 0.16))), ("Wrist Watch", dict(watch=(0.85, 0.85, 0.90))),
+       ("Gold Chain", dict(chain=(0.95, 0.75, 0.25))), ("Bandana", dict(bandana=(0.78, 0.14, 0.16))),
+       ("Flashlight", dict(flashlight=True))]
+for k, (lab, sp) in enumerate(acc, 1):
+    sp = dict(sp)
+    base = dict(print="kid_tee_a", shirt=(0.80, 0.84, 0.86), vest=None, scarf=None, ugc_hair="jake_curls", hair=BROWN)
+    base.update(sp)
+    A.append((f"a{k:02d}", lab, base))
+SHEETS["accessories"] = ("upper", (420, 480), A)
+SHEETS["test"] = ("head", (420, 420), H[:1])
