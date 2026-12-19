@@ -137,3 +137,16 @@ MC = [
 for t, l, s in MC:
     s.pop("_yaw", None)
 SHEETS["main"] = ("profile", (640, 1040), MC)
+
+# ---- Harish 2026-12-20 01:30 IST: Mustard Hoodie, completely white skin, 7 picked hair looks ----
+import kit_hair  # noqa: E402,F401  registers the rbx_* styles
+WSKIN = (0.97, 0.97, 0.96)
+_mh = dict(MC[3][2]); _mh.update(skin=WSKIN, ugc_hair=None, mesh_hair=None)
+PICK = [("w56", "#56 Crazy Game Dev", dict(mesh_hair="rbx_gamedev", hair=(0.24, 0.14, 0.09))),
+        ("w52", "#52 Black Spiked", dict(ugc_hair="rbx_spiked", hair=(0.08, 0.08, 0.09))),
+        ("w62", "#62 Blonde Popstar", dict(mesh_hair="rbx_popstar", hair=(0.90, 0.68, 0.14))),
+        ("w108", "#108 Midnight Flash", dict(mesh_hair="rbx_midnight", hair=(0.16, 0.16, 0.18))),
+        ("w104", "#104 Great Hair Day", dict(ugc_hair="rbx_greathair", hair=(0.44, 0.33, 0.15))),
+        ("w102", "#102 Aqua Dream", dict(mesh_hair="rbx_aqua", hair=(0.10, 0.52, 0.54))),
+        ("w23", "#23 Dreamy Black", dict(mesh_hair="rbx_dreamy", hair=(0.07, 0.08, 0.11)))]
+SHEETS["white"] = ("profile", (640, 1040), [(t, l, dict(_mh, **h)) for t, l, h in PICK])

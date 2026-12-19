@@ -10,6 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_short06_cast as c6   # noqa: E402
 import build_short03_cast as c3   # noqa: E402
 import kit_extras                 # noqa: E402
+import kit_hair                   # noqa: E402,F401
 
 BASE = dict(c6.JAKE)
 for k in ("s3_hair", "hat", "scarf", "vest", "mittens", "earmuffs", "glasses"):
