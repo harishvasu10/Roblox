@@ -80,6 +80,15 @@ def render_variant(tag, spec, frame, out, cam, coll):
     lw = [leg.matrix_world @ Vector(c) for c in leg.bound_box]
     foot, hip = min(v.z for v in lw), max(v.z for v in lw)
     print("KITDBG", tag, round(mn.z, 3), round(mx.z, 3), round(foot, 3), round(hip, 3), flush=True)
+    if frame == "profile":                     # full-body character sheet: front 3/4, side, back 3/4
+        bpy.context.scene.cycles.samples = 48
+        for v, yw in (("f", -24), ("s", -90), ("b", 160)):
+            aim(cam, (0, 0, (mn.z + mx.z) / 2), 6.6, yaw=yw, pitch=4)
+            bpy.context.scene.render.filepath = str(out / f"{tag}_{v}.png")
+            bpy.ops.render.render(write_still=True)
+        for o in [root] + list(root.children_recursive):
+            bpy.data.objects.remove(o, do_unlink=True)
+        return
     if frame == "head":
         aim(cam, (0, 0, hz + 0.25), 3.3, yaw=-25, pitch=6)
     elif frame == "upper":

@@ -98,3 +98,42 @@ for k, (lab, sp) in enumerate(acc, 1):
     A.append((f"a{k:02d}", lab, base))
 SHEETS["accessories"] = ("upper", (420, 480), A)
 SHEETS["test"] = ("head", (420, 420), H[:1])
+
+# ---- 10 main-character designs (2026-12-20, ranked later against Baseplate/SensBlox/Gneef/Volze/HaroTalks) ----
+WHITE, CREAM, NAVYD = (0.95, 0.95, 0.93), (0.93, 0.89, 0.78), (0.12, 0.15, 0.30)
+NONE = dict(print=None, vest=None, scarf=None, jacket=None, hood=False, ugc_hair=None, mesh_hair=None)
+def D(**kw):
+    d = dict(NONE); d.update(kw); return d
+MC = [
+    ("c01", "Varsity Wolf", D(mesh_hair="wolf_cut", hair=(0.78, 0.34, 0.12), shirt=WHITE, print="kid_tee_a",
+        varsity=((0.12, 0.17, 0.36), CREAM, (0.75, 0.16, 0.18)), patch=(0.75, 0.16, 0.18),
+        pants=(0.12, 0.12, 0.14), cut="jeans", shoe="hightop", shoes=(WHITE, (0.75, 0.16, 0.18)))),
+    ("c02", "Rugby Stripes", D(ugc_hair="spiky_up", hair=(0.06, 0.05, 0.05), shirt=(0.10, 0.32, 0.30),
+        stripes=((0.95, 0.93, 0.86), 4), pants=(0.72, 0.62, 0.45), cut="cargo", shoe="boot",
+        shoes=((0.45, 0.28, 0.14), (0.3, 0.18, 0.09)), sole=(0.2, 0.14, 0.08), lace=(0.85, 0.7, 0.4))),
+    ("c03", "Track Jacket", D(ugc_hair="side_swoop", hair=(0.18, 0.11, 0.07), shirt=(0.12, 0.42, 0.48), print="kid_tee_a",
+        track_jacket=((0.12, 0.42, 0.48), WHITE), pants=(0.40, 0.41, 0.45), cut="joggers", shoe="runner",
+        shoes=(WHITE, (0.12, 0.42, 0.48)))),
+    ("c04", "Mustard Hoodie", D(ugc_hair="curly_puffs", hair=(0.06, 0.05, 0.05), skin=(0.56, 0.38, 0.26),
+        shirt=(0.92, 0.66, 0.16), hoodie=(0.92, 0.66, 0.16), pants=(0.45, 0.58, 0.78), cut="cuffed",
+        shoe="hightop", shoes=((0.20, 0.50, 0.30), WHITE), backpack=(0.72, 0.16, 0.16), _yaw=None)),
+    ("c05", "Night Explorer", D(mesh_hair="messy_fluffy", hair=(0.45, 0.24, 0.10), shirt=(0.27, 0.37, 0.24),
+        print="s3_parka_green", pants=(0.35, 0.40, 0.25), cut="cargo", shoe="boot", shoes=((0.16, 0.14, 0.12), (0.3, 0.3, 0.3)),
+        sole=(0.12, 0.1, 0.08), lace=(0.8, 0.6, 0.3), flashlight=True)),
+    ("c06", "Puffer Street", D(mesh_hair="middle_part", hair=(0.80, 0.78, 0.74), shirt=(0.18, 0.19, 0.22),
+        print="s3_puffer_black", pants=(0.14, 0.17, 0.30), cut="track", pants_accent=(0.85, 0.15, 0.18),
+        shoe="runner", shoes=((0.85, 0.15, 0.18), WHITE), watch=(0.9, 0.9, 0.95))),
+    ("c07", "Flannel Layer", D(mesh_hair="short_crop", hair=(0.30, 0.17, 0.08), shirt=WHITE, print="kid_tee_a",
+        jacket=(0.20, 0.33, 0.58), pants=(0.22, 0.33, 0.55), cut="jeans", shoe="boot",
+        shoes=((0.72, 0.55, 0.32), (0.4, 0.26, 0.12)), sole=(0.25, 0.16, 0.08), lace=(0.85, 0.7, 0.4), bag=(0.45, 0.30, 0.16))),
+    ("c08", "Surf Vest", D(ugc_hair="big_wave", hair=(0.93, 0.78, 0.40), shirt=(0.55, 0.70, 0.86), print="s3_knit_sky",
+        vest=(0.12, 0.15, 0.30), pants=(0.72, 0.62, 0.45), cut="shorts", shoe="slipon", shoes=(WHITE, (0.12, 0.15, 0.30)))),
+    ("c09", "Maroon Emo", D(mesh_hair="emo_fringe", hair=(0.07, 0.07, 0.12), shirt=(0.45, 0.10, 0.16), hoodie=(0.45, 0.10, 0.16),
+        pants=(0.12, 0.12, 0.14), cut="ripped", shoe="slipon", shoes=((0.1, 0.1, 0.12), WHITE), chain=(0.82, 0.82, 0.86))),
+    ("c10", "Classic Jake", D(ugc_hair="jake_curls", hair=(0.30, 0.17, 0.08), shirt=(0.69, 0.18, 0.20), print="s3_knit_red",
+        vest=(0.16, 0.22, 0.40), scarf=(0.16, 0.44, 0.28), pants=(0.30, 0.31, 0.34), cut="jeans", shoe="sneaker",
+        shoes=((0.69, 0.18, 0.20), WHITE))),
+]
+for t, l, s in MC:
+    s.pop("_yaw", None)
+SHEETS["main"] = ("profile", (640, 1040), MC)
