@@ -53,17 +53,20 @@ def bbox(root):
             w = o.matrix_world @ Vector(c); mn = Vector(map(min, mn, w)); mx = Vector(map(max, mx, w))
     return mn, mx
 
-def fix_face(z=1.65):
+def fix_face(z=1.65, face_png=None):
     """Show one cell (neutral, top-left) of the SensBlox face atlas, zoomed like the pages (useSensFaces zoom 1.65)."""
     m = bpy.data.materials.get("Face")
     if not m or m.get("kit_fixed"):
         return
     nt = m.node_tree
     tex = next(n for n in nt.nodes if n.type == "TEX_IMAGE")
-    tex.image = bpy.data.images.load(str(Path(__file__).resolve().parent.parent / "assets/faces_sens.png"), check_existing=True)
     uv = nt.nodes.new("ShaderNodeTexCoord"); mp = nt.nodes.new("ShaderNodeMapping")
-    mp.inputs["Scale"].default_value = (0.25 / z, 0.5 / z, 1)
-    mp.inputs["Location"].default_value = (0.125 - 0.125 / z, 0.75 - 0.25 / z, 0)
+    if face_png:                               # a real Roblox catalog face decal, filling the face plane
+        tex.image = bpy.data.images.load(str(face_png), check_existing=True)
+    else:
+        tex.image = bpy.data.images.load(str(Path(__file__).resolve().parent.parent / "assets/faces_sens.png"), check_existing=True)
+        mp.inputs["Scale"].default_value = (0.25 / z, 0.5 / z, 1)
+        mp.inputs["Location"].default_value = (0.125 - 0.125 / z, 0.75 - 0.25 / z, 0)
     tex.extension = "CLIP"
     nt.links.new(uv.outputs["UV"], mp.inputs["Vector"]); nt.links.new(mp.outputs["Vector"], tex.inputs["Vector"])
     m["kit_fixed"] = 1
@@ -76,6 +79,8 @@ def render_variant(tag, spec, frame, out, cam, coll):
     kit_extras.apply(tag, {k: v for k, v in spec.items() if v is not None}, root, coll)
     if spec.get("pattern"):                    # outfit pattern / signature mark (kit_outfit.py)
         kit_outfit.apply(tag, spec, root, coll)
+    if spec.get("wear"):                       # family pieces: collar, tie, belt, midi skirt, buttons, lapels
+        kit_outfit.apply3(tag, spec, root, coll)
     if spec.get("patterns") or spec.get("paint"):
         kit_outfit.apply2(tag, spec, root, coll)
     if spec.get("fabric"):                     # subtle knit / denim texture on the clothes
@@ -85,7 +90,8 @@ def render_variant(tag, spec, frame, out, cam, coll):
     if spec.get("rbx_hair"):                   # the real Roblox catalog hair mesh + texture
         rbx_hair.attach(c3.child(root, "Head"), spec["rbx_hair"], coll, spec.get("rbx_tex"))
     bpy.context.view_layer.update()
-    fix_face(spec.get("face_zoom", 1.65))
+    fix_face(spec.get("face_zoom", 1.65),
+             rbx_hair.CACHE / "faces" / f"{spec['rbx_face']}.png" if spec.get("rbx_face") else None)
     mn, mx = bbox(root)
     head = c3.child(root, "Head")
     hz = head.matrix_world.translation.z

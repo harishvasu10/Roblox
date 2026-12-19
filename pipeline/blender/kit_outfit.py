@@ -286,3 +286,99 @@ def apply2(name, spec, root, coll):
         m = bpy.data.materials.get(f"{name}_{suf}")
         if m:
             _painted(m, seed=1.7 * i + 0.3)
+
+
+# ---- family wardrobe (Harish 02:36 IST: "overall style should suit the character": dad / mom / sister) ----
+def _collar(name, col, torso, coll, depth=0.0, placket=0.42, buttons=(0.95, 0.95, 0.93), flap=0.13):
+    """Shirt / polo collar: two pointed flaps + back band, a placket strip and buttons down the front."""
+    m, b = bc.mat(f"{name}_collar", col, 0.7), bc.mat(f"{name}_button", buttons, 0.4)
+    y = -HD - 0.010 - depth
+    for sx in (-1, 1):
+        f = bc.block(f"Collar{'L' if sx > 0 else 'R'}", (flap, 0.014, 0.075), (0, 0, 0), m, torso,
+                     loc=(sx * 0.055, y, HH - 0.035), bevel=0.006, coll=coll)
+        f.rotation_euler = (0, sx * math.radians(38), 0)
+    bc.block("CollarBack", (0.34, 0.05, 0.06), (0, 0, 0), m, torso, loc=(0, HD - 0.05, HH + 0.02), bevel=0.012, coll=coll)
+    if placket:
+        bc.block("Placket", (0.034, 0.008, placket), (0, 0, 0), m, torso, loc=(0, y + 0.004, HH - 0.06 - placket / 2), bevel=0.002, coll=coll)
+        n = max(2, int(placket / 0.1))
+        for k in range(n):
+            bc.block(f"Button{k}", (0.016, 0.008, 0.016), (0, 0, 0), b, torso, loc=(0, y - 0.002, HH - 0.1 - k * 0.1), bevel=0.004, coll=coll)
+
+
+def _tie(name, col, torso, coll, depth=0.0):
+    m = bc.mat(f"{name}_tie", col, 0.5)
+    y = -HD - 0.018 - depth
+    bc.block("TieKnot", (0.05, 0.018, 0.045), (0, 0, 0), m, torso, loc=(0, y, HH - 0.06), bevel=0.008, coll=coll)
+    tie = bc.block("Tie", (0.055, 0.012, 0.36), (0, 0, 0), m, torso, loc=(0, y, HH - 0.27), bevel=0.006, coll=coll)
+    tip = bc.block("TieTip", (0.04, 0.012, 0.04), (0, 0, 0), m, torso, loc=(0, y, HH - 0.455), bevel=0.004, coll=coll)
+    tip.rotation_euler = (0, math.radians(45), 0)
+
+
+def _belt(name, col, buckle, torso, coll, z=None):
+    """Belt at the hips, or at the waist (z) over a dress's skirt band."""
+    m, b = bc.mat(f"{name}_belt", col, 0.5), bc.mat(f"{name}_buckle", buckle, 0.3)
+    z = -HH + 0.025 if z is None else z
+    w = 2 * HW + 0.018 if z < -HH + 0.1 else 2.08 * S + 0.012
+    d = 2 * HD + 0.018 if z < -HH + 0.1 else 1.1 * S + 0.012
+    bc.block("Belt", (w, d, 0.045), (0, 0, 0), m, torso, loc=(0, 0, z), bevel=0.006, coll=coll)
+    bc.block("Buckle", (0.06, 0.014, 0.045), (0, 0, 0), b, torso, loc=(0, -d / 2 - 0.004, z), bevel=0.004, coll=coll)
+
+
+def _midi(name, col, torso, coll, bottom=-2.5, flare=1.32):
+    """Midi skirt (below the knee) hanging from the waist; material '<name>_midi' (paintable)."""
+    import bmesh
+    m = bc.mat(f"{name}_midi", col, 0.85)
+    bm = bmesh.new(); segs = 72; top, bot = [], []
+    for i in range(segs):
+        a = 2 * math.pi * i / segs
+        pleat = 1 + 0.04 * abs(math.sin(7 * a))
+        top.append(bm.verts.new((math.cos(a) * 1.08 * S, math.sin(a) * 0.58 * S, -0.62 * S)))
+        bot.append(bm.verts.new((math.cos(a) * flare * S * pleat, math.sin(a) * 0.86 * S * pleat, bottom * S)))
+    for i in range(segs):
+        j = (i + 1) % segs
+        bm.faces.new((top[i], top[j], bot[j], bot[i]))
+    me = bpy.data.meshes.new(f"{name}_midi"); bm.to_mesh(me); bm.free()
+    for p in me.polygons:
+        p.use_smooth = True
+    me.materials.append(m)
+    ob = bpy.data.objects.new("Midi", me); coll.objects.link(ob); ob.parent = torso
+    ob.modifiers.new("Thickness", "SOLIDIFY").thickness = 0.015
+    band = bc.mat(f"{name}_midiband", tuple(c * 0.75 for c in col), 0.8)
+    bc.block("MidiBand", (2.08 * S, 1.1 * S, 0.12 * S), (0, 0, 0), band, torso, loc=(0, 0, -0.62 * S), bevel=0.01, coll=coll)
+
+
+def _jacket_buttons(name, col, torso, coll, gap=0.17, depth=0.045, n=4):
+    b = bc.mat(f"{name}_jbutton", col, 0.4)
+    for k in range(n):
+        bc.block(f"JButton{k}", (0.02, 0.01, 0.02), (0, 0, 0), b, torso, loc=(gap / 2 + 0.03, -HD - depth - 0.006, 0.2 - k * 0.12),
+                 bevel=0.005, coll=coll)
+
+
+def _lapels(name, col, torso, coll, gap=0.17, depth=0.045):
+    m = bc.mat(f"{name}_lapel", col, 0.6)
+    for sx in (-1, 1):
+        lp = bc.block(f"Lapel{'L' if sx > 0 else 'R'}", (0.085, 0.014, 0.22), (0, 0, 0), m, torso,
+                      loc=(sx * (gap / 2 + 0.03), -HD - depth - 0.008, HH - 0.12), bevel=0.006, coll=coll)
+        lp.rotation_euler = (0, sx * math.radians(18), 0)
+
+
+def apply3(name, spec, root, coll):
+    """Family pieces: spec['wear'] = [(kind, params), ...]."""
+    torso = c3.child(root, "Torso")
+    for kind, p in spec.get("wear", []):
+        if kind == "collar":
+            _collar(name, *p[:1], torso, coll, **(p[1] if len(p) > 1 else {}))
+        elif kind == "tie":
+            _tie(name, p[0], torso, coll, **(p[1] if len(p) > 1 else {}))
+        elif kind == "belt":                   # over a midi skirt: sits on its waistband
+            midi = any(k == "midi" for k, _ in spec.get("wear", []))
+            _belt(name, p[0], p[1], torso, coll, z=-0.62 * S if midi else None)
+        elif kind == "midi":
+            _midi(name, p[0], torso, coll, **(p[1] if len(p) > 1 else {}))
+        elif kind == "buttons":
+            _jacket_buttons(name, p[0], torso, coll, **(p[1] if len(p) > 1 else {}))
+        elif kind == "lapels":
+            _lapels(name, p[0], torso, coll)
+    bb = bpy.data.materials.get(f"{name}_bibbutton")          # no gold: overall buttons silver
+    if bb:
+        next(n for n in bb.node_tree.nodes if n.type == "BSDF_PRINCIPLED").inputs["Base Color"].default_value = (0.75, 0.76, 0.8, 1)

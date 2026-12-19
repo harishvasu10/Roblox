@@ -225,3 +225,143 @@ STYLES15 = [
 ]
 SHEETS["styles15"] = ("profile", (640, 1040), STYLES15)
 SHEETS["styles15_up"] = ("upper", (560, 700), STYLES15)
+
+# ---- Harish 2026-12-20 02:24 IST: "I like that SensBlox texture... 15 more different outfits", separate image each ----
+ORNG, FOREST, MAROON, LAV, OLIVE = (0.95, 0.55, 0.24), (0.30, 0.62, 0.42), (0.55, 0.16, 0.22), (0.70, 0.60, 0.88), (0.45, 0.52, 0.30)
+SLATE = (0.42, 0.45, 0.52)
+def _pj(col, tee, **kw):          # painted open jacket over a tee, SensBlox trim
+    return _st(shirt=tee, jacket=col, paint=["jacket", "jacketdark"], patterns=[("trim", ("jacket", 0.17, 0.045))], **kw)
+def _ph(col, **kw):               # painted hoodie
+    return _st(shirt=col, hoodie=col, strings=WHITE, paint=["hd", "shirt"], patterns=[("trim", ("hd", None, 0.0, HS))], **kw)
+def _pt(col, tee, **kw):          # painted track jacket
+    return _st(shirt=tee, track_jacket=(col, WHITE), paint=["tj"], patterns=[("trim", ("tj", 0.08, 0.045))], **kw)
+def _pv(col, tee, **kw):          # painted puffer vest
+    return _st(shirt=tee, vest=col, paint=["vest"], patterns=[("trim", ("vest", 0.2, 0.07, HS))], **kw)
+PAINTED15 = [
+    ("p01", "Orange Jacket", _pj(ORNG, GREY, pants=NAVY, cut="jeans", shoe="sneaker", shoes=(WHITE, NAVY))),
+    ("p02", "Green Hoodie", _ph(FOREST, pants=BLACK, cut="track", pants_accent=WHITE, shoe="runner", shoes=(WHITE, FOREST))),
+    ("p03", "Purple Jacket", _pj(PURP, BLACK, pants=(0.45, 0.60, 0.82), cut="jeans", shoe="hightop", shoes=(PURP, WHITE))),
+    ("p04", "Red Track", _pt(RED, WHITE, pants=BLACK, cut="joggers", shoe="runner", shoes=(WHITE, RED))),
+    ("p05", "Navy Vest", _pv(NAVY, SKY, pants=GREY, cut="cargo", **BOOTS)),
+    ("p06", "Sky Hoodie Shorts", _ph(SKY, pants=KHAKI, cut="shorts", shoe="slipon", shoes=(WHITE, NAVY))),
+    ("p07", "Maroon Varsity", _st(shirt=WHITE, varsity=(MAROON, CREAM, BLACK), patch=CREAM, paint=["vbody", "vsleeve"],
+        patterns=[("trim", ("vbody", 0.15, 0.05))], pants=BLACK, cut="jeans", shoe="hightop", shoes=(WHITE, MAROON))),
+    ("p08", "Teal Jacket", _pj(TEAL, WHITE, pants=BLACK, cut="track", pants_accent=WHITE, shoe="sneaker", shoes=(WHITE, BLACK))),
+    ("p09", "Coral Hoodie", _ph(CORAL, pants=DENIM, cut="jeans", shoe="sneaker", shoes=(WHITE, CORAL))),
+    ("p10", "Cobalt Vest", _pv(COB, WHITE, pants=BLACK, cut="cargo", shoe="runner", shoes=(COB, WHITE))),
+    ("p11", "Slate Jacket", _pj(SLATE, RED, pants=BLACK, cut="ripped", shoe="hightop", shoes=(RED, WHITE))),
+    ("p12", "Mint Track", _pt(MINT, NAVY, pants=NAVY, cut="joggers", shoe="runner", shoes=(MINT, WHITE))),
+    ("p13", "Lavender Hoodie", _ph(LAV, pants=GREY, cut="joggers", shoe="slipon", shoes=(WHITE, LAV))),
+    ("p14", "Olive Jacket", _pj(OLIVE, CREAM, pants=KHAKI, cut="cargo", **BOOTS)),
+    ("p15", "Black Jacket", _pj((0.16, 0.17, 0.20), TEAL, pants=GREY, cut="jeans", shoe="sneaker", shoes=(TEAL, WHITE))),
+]
+SHEETS["painted15"] = ("profile", (640, 1040), PAINTED15)
+SHEETS["painted15_up"] = ("upper", (560, 700), PAINTED15)
+# Harish 02:24 IST: "give his normal smiling face" -> the classic Roblox "Smile" face (catalog 144075659)
+for _t, _l, _sp in PAINTED15:
+    _sp["rbx_face"] = 144075659
+SHEETS["face_test"] = ("head", (560, 560), PAINTED15[:2])
+
+# ---- Harish 2026-12-20 02:30 IST: his SISTER (full blonde), DAD (black hair), MOM (blonde): 5 styles each, real Roblox
+# catalog hair (same method as the main character), 5 different dress styles each; SensBlox painted texture kept ----
+PINK, LILAC, BURG, ROSE = (0.93, 0.52, 0.66), (0.72, 0.62, 0.90), (0.55, 0.15, 0.24), (0.86, 0.40, 0.50)
+TIGHTS = (0.16, 0.16, 0.20)
+_fam = dict(_s, rbx_face=144075659, rbx_tex=None, cut=None, pants_accent=None)
+def _f(scale, hair, tex=None, **kw):
+    d = dict(_fam, scale=scale, rbx_hair=hair, rbx_tex=tex); d.update(kw); return d
+def _skirt(col, top=None, **kw):     # skirt (painted) over tights; top colour may match for a dress
+    return dict(skirt=col, pants=kw.pop("legs", TIGHTS), cut=None, **kw)
+SIS, MOM, DAD = 0.88, 1.05, 1.12
+SISTER5 = [
+    ("g1", "Sister - Pink Hoodie + Denim Skirt", _f(SIS, 376526888, shirt=PINK, hoodie=PINK, strings=WHITE,
+        paint=["hd", "shirt", "skirt"], patterns=[("trim", ("hd", None, 0.0, HS))], **_skirt(DENIM), shoe="slipon", shoes=(WHITE, PINK))),
+    ("g2", "Sister - Lilac Jacket + Navy Skirt", _f(SIS, 398673196, shirt=WHITE, jacket=LILAC, paint=["jacket", "jacketdark", "skirt"],
+        patterns=[("trim", ("jacket", 0.17, 0.045))], **_skirt(NAVY), shoe="hightop", shoes=(WHITE, LILAC))),
+    ("g3", "Sister - Mint Dress", _f(SIS, 185812297, shirt=MINT, paint=["shirt", "skirt"], **_skirt(MINT, legs=WSKIN),
+        shoe="slipon", shoes=(WHITE, MINT))),
+    ("g4", "Sister - Coral Track + Leggings", _f(SIS, 2222561889, shirt=WHITE, track_jacket=(CORAL, WHITE), paint=["tj"],
+        patterns=[("trim", ("tj", 0.08, 0.045))], pants=BLACK, cut="joggers", shoe="runner", shoes=(WHITE, CORAL))),
+    ("g5", "Sister - Cream Sweater + Plaid Skirt", _f(SIS, 1772372988, "blonde", shirt=CREAM, paint=["shirt"],
+        patterns=[("checkmat", ("skirt", RED, NAVY, 18.0))], **_skirt(RED), **BOOTS)),
+]
+MOM5 = [
+    ("m1", "Mom - Teal Cardigan + Navy Skirt", _f(MOM, 77800073, shirt=WHITE, jacket=TEAL, paint=["jacket", "jacketdark", "skirt"],
+        patterns=[("trim", ("jacket", 0.17, 0.045))], **_skirt(NAVY), shoe="slipon", shoes=(NAVY, WHITE))),
+    ("m2", "Mom - Burgundy Dress", _f(MOM, 62745990, shirt=BURG, paint=["shirt", "skirt"], **_skirt(BURG, legs=WSKIN),
+        shoe="slipon", shoes=(BLACK, BLACK))),
+    ("m3", "Mom - Sky Vest + Jeans", _f(MOM, 12819326, "blonde", shirt=WHITE, vest=SKY, paint=["vest"], patterns=[("trim", ("vest", 0.2, 0.07, HS))],
+        pants=DENIM, cut="jeans", shoe="sneaker", shoes=(WHITE, SKY))),
+    ("m4", "Mom - Olive Jacket + Khakis", _f(MOM, 3814496544, "blonde", shirt=CREAM, jacket=OLIVE, paint=["jacket", "jacketdark"],
+        patterns=[("trim", ("jacket", 0.17, 0.045))], pants=KHAKI, cut="cuffed", **BOOTS)),
+    ("m5", "Mom - Lavender Hoodie + Joggers", _f(MOM, 2956239660, "blonde", shirt=LAV, hoodie=LAV, strings=WHITE,
+        paint=["hd", "shirt"], patterns=[("trim", ("hd", None, 0.0, HS))], pants=GREY, cut="joggers", shoe="runner", shoes=(WHITE, LAV))),
+]
+DAD5 = [
+    ("d1", "Dad - Navy Work Jacket", _f(DAD, 13655562, shirt=GREY, jacket=NAVY, paint=["jacket", "jacketdark"],
+        patterns=[("trim", ("jacket", 0.17, 0.045))], pants=(0.18, 0.24, 0.38), cut="jeans", **BOOTS)),
+    ("d2", "Dad - Red Flannel", _f(DAD, 553918777, "black", shirt=WHITE, jacket=RED, patterns=[("checkmat", ("jacket", RED, BLACK, 14.0))],
+        pants=KHAKI, cut="cuffed", shoe="sneaker", shoes=(WHITE, BLACK))),
+    ("d3", "Dad - Forest Vest", _f(DAD, 398672920, shirt=SKY, vest=FOREST, paint=["vest"], patterns=[("trim", ("vest", 0.2, 0.07, HS))],
+        pants=GREY, cut="jeans", **BOOTS)),
+    ("d4", "Dad - Charcoal Hoodie", _f(DAD, 3814450142, shirt=CHAR, hoodie=CHAR, strings=WHITE, paint=["hd", "shirt"],
+        patterns=[("trim", ("hd", None, 0.0, HS))], pants=BLACK, cut="track", pants_accent=WHITE, shoe="runner", shoes=(WHITE, CHAR))),
+    ("d5", "Dad - Cobalt Track Jacket", _f(DAD, 343584973, "black", shirt=WHITE, track_jacket=(COB, WHITE), paint=["tj"],
+        patterns=[("trim", ("tj", 0.08, 0.045))], pants=NAVY, cut="jeans", shoe="slipon", shoes=(WHITE, NAVY))),
+]
+FAMILY = SISTER5 + MOM5 + DAD5
+SHEETS["family"] = ("profile", (640, 1040), FAMILY)
+SHEETS["family_up"] = ("upper", (560, 700), FAMILY)
+# hair audition (Harish 02:34 IST: hair that suits a dad / a mom / a sister)
+_aud = [("D", DAD, a, "black") for a in (29781229, 12270145, 83013207, 62692030, 188003563, 915265974, 65941324, 29715001, 376548738, 13655562)] + \
+       [("M", MOM, a, t) for a, t in ((74891131, None), (46302558, None), (62678172, None), (63688835, "blonde"), (12519986, "blonde"),
+                                       (175136000, "blonde"), (77799917, "blonde"), (77800073, None), (62745990, None), (12819326, "blonde"))] + \
+       [("S", SIS, a, t) for a, t in ((11721349, None), (212971294, None), (280658331, None), (387255459, "blonde"), (376526888, None),
+                                       (398673196, None), (2222561889, None), (185812297, None), (1772372988, "blonde"), (185812332, None))]
+SHEETS["hair_aud"] = ("head", (420, 420), [(f"{k}{a}", f"{k} {a}", _f(sc, a, t, shirt=GREY)) for k, sc, a, t in _aud])
+
+# ---- v2 (Harish 02:34-02:36 IST): hair AND clothes that suit each character: dad / mom / sister ----
+LBLUE, OAT, TAN, SAGE, BROWN = (0.70, 0.80, 0.92), (0.72, 0.62, 0.48), (0.66, 0.52, 0.32), (0.55, 0.68, 0.55), (0.40, 0.26, 0.15)
+SILVER = (0.78, 0.79, 0.82)
+DRESS = dict(shoe="slipon")
+DAD5 = [
+    ("d1", "Dad - Office Blazer + Tie", _f(DAD, 12270145, "black", shirt=LBLUE, jacket=(0.45, 0.47, 0.52), paint=["jacket", "jacketdark"],
+        patterns=[("trim", ("jacket", 0.17, 0.045))], wear=[("collar", (LBLUE,)), ("tie", (NAVY,)), ("lapels", ((0.36, 0.38, 0.43),))],
+        pants=CHAR, cut=None, shoes=(BLACK, BLACK), **DRESS)),
+    ("d2", "Dad - Weekend Polo + Chinos", _f(DAD, 188003563, "black", shirt=NAVY, paint=["shirt"],
+        wear=[("collar", (NAVY, dict(placket=0.14))), ("belt", (BROWN, SILVER))], pants=KHAKI, cut=None, shoe="sneaker", shoes=(WHITE, NAVY))),
+    ("d3", "Dad - Flannel + Jeans", _f(DAD, 13655562, "black", shirt=GREY, jacket=RED, patterns=[("checkmat", ("jacket", RED, BLACK, 14.0))],
+        pants=DENIM, cut="jeans", **BOOTS)),
+    ("d4", "Dad - Cardigan + Shirt", _f(DAD, 83013207, "black", shirt=WHITE, jacket=OAT, paint=["jacket", "jacketdark"],
+        patterns=[("trim", ("jacket", 0.17, 0.045))], wear=[("collar", (WHITE,)), ("buttons", (BROWN,))],
+        pants=GREY, cut=None, shoes=(BROWN, BROWN), **DRESS)),
+    ("d5", "Dad - Canvas Work Jacket", _f(DAD, 65941324, "black", shirt=NAVY, jacket=TAN, paint=["jacket", "jacketdark"],
+        patterns=[("trim", ("jacket", 0.17, 0.045))], pants=(0.18, 0.24, 0.38), cut="jeans", **BOOTS)),
+]
+MOM5 = [
+    ("m1", "Mom - Cardigan + Midi Skirt", _f(MOM, 63688835, "blonde", shirt=WHITE, jacket=TEAL, paint=["jacket", "jacketdark", "midi"],
+        patterns=[("trim", ("jacket", 0.17, 0.045))], wear=[("buttons", (WHITE,)), ("midi", (NAVY,))],
+        pants=WSKIN, cut=None, shoes=(NAVY, NAVY), **DRESS)),
+    ("m2", "Mom - Blouse + Jeans", _f(MOM, 62745990, shirt=CORAL, paint=["shirt"], wear=[("collar", (CORAL, dict(placket=0.22))), ("belt", (BROWN, SILVER))],
+        pants=(0.45, 0.60, 0.82), cut="jeans", shoe="sneaker", shoes=(WHITE, CORAL))),
+    ("m3", "Mom - Burgundy Dress", _f(MOM, 74891131, shirt=BURG, paint=["shirt", "midi"], wear=[("midi", (BURG,)), ("belt", (BLACK, SILVER))],
+        pants=WSKIN, cut=None, shoes=(BLACK, BLACK), **DRESS)),
+    ("m4", "Mom - Denim Jacket + Sage Skirt", _f(MOM, 175136000, "blonde", shirt=WHITE, jacket=DENIM, paint=["jacket", "jacketdark", "midi"],
+        patterns=[("trim", ("jacket", 0.17, 0.045))], wear=[("midi", (SAGE,))], pants=WSKIN, cut=None, shoes=(WHITE, WHITE), **DRESS)),
+    ("m5", "Mom - Sweater + Trousers", _f(MOM, 62678172, shirt=LAV, paint=["shirt"], pants=GREY, cut=None, bag=BROWN,
+        shoe="sneaker", shoes=(WHITE, LAV))),
+]
+SISTER5 = [
+    ("g1", "Sister - Pink Pinafore", _f(SIS, 11721349, shirt=WHITE, bib=PINK, paint=["bib", "skirt"], **_skirt(PINK, legs=WSKIN),
+        shoe="slipon", shoes=(PINK, WHITE))),
+    ("g2", "Sister - Lilac Hoodie + Denim Skirt", _f(SIS, 212971294, shirt=LILAC, hoodie=LILAC, strings=WHITE, paint=["hd", "shirt", "skirt"],
+        patterns=[("trim", ("hd", None, 0.0, HS))], **_skirt(DENIM), shoe="hightop", shoes=(WHITE, LILAC))),
+    ("g3", "Sister - Mint Sundress", _f(SIS, 387255459, "blonde", shirt=MINT, paint=["shirt", "skirt"], wear=[("collar", (WHITE, dict(placket=0)))],
+        **_skirt(MINT, legs=WSKIN), shoe="slipon", shoes=(WHITE, MINT))),
+    ("g4", "Sister - Overalls + Striped Tee", _f(SIS, 280658331, shirt=WHITE, stripes=(CORAL, 4), bib=DENIM, paint=["bib"],
+        pants=DENIM, cut="jeans", shoe="sneaker", shoes=(CORAL, WHITE))),
+    ("g5", "Sister - Sweater + Plaid Skirt", _f(SIS, 376526888, shirt=CREAM, paint=["shirt"],
+        patterns=[("checkmat", ("skirt", RED, NAVY, 18.0))], **_skirt(RED), **BOOTS)),
+]
+FAMILY = SISTER5 + MOM5 + DAD5
+SHEETS["family"] = ("profile", (640, 1040), FAMILY)
+SHEETS["family_up"] = ("upper", (560, 700), FAMILY)

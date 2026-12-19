@@ -46,6 +46,27 @@ def fetch(aid):
     (d / "meta.json").write_text(json.dumps(meta, indent=1))
     return meta
 
+def fetch_face(aid):
+    """Classic catalog face (a Decal): its texture, upscaled 4x for close-ups -> ~/rbx_cache/faces/<id>.png"""
+    xml = asset(aid).decode("utf-8", "replace")
+    tex = re.search(r'name="Texture"><url>[^<]*?(\d+)\s*</url>', xml).group(1)
+    d = CACHE / "faces"; d.mkdir(parents=True, exist_ok=True)
+    raw = d / f"{aid}_raw.png"; raw.write_bytes(asset(tex))
+    try:
+        from PIL import Image
+        im = Image.open(raw).convert("RGBA"); im.resize((im.width * 4, im.height * 4), Image.LANCZOS).save(d / f"{aid}.png")
+    except ImportError:
+        (d / f"{aid}.png").write_bytes(raw.read_bytes())
+    return str(d / f"{aid}.png")
+
 if __name__ == "__main__":
-    for a in sys.argv[1:]:
-        print(json.dumps(fetch(a)))
+    args = sys.argv[1:]
+    if args and args[0] == "face":           # python3 tools/kit/rbx_fetch.py face 144075659   (Roblox "Smile")
+        for a in args[1:]:
+            print(fetch_face(a))
+    else:
+        for a in args:
+            try:
+                print(json.dumps(fetch(a)))
+            except Exception as e:          # e.g. newer MeshPart accessories (binary model) are not handled yet
+                print(json.dumps({"asset_id": a, "error": repr(e)[:120]}))

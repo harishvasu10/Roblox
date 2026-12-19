@@ -19,8 +19,29 @@ HEAD_HAIR_ATT = 0.6            # studs above the head centre (Roblox R6 Head.Hai
 FLIP_V = False                  # text meshes already store V bottom-up for Blender (flipping put spikes on the white margin)
 
 
+def _read_mesh_v2(raw):
+    """Binary "version 2.00": header sizes, then vertices (pos, normal, uvw[, rgba]) and uint32 triangle indices."""
+    import struct
+    off = raw.index(b"\n") + 1
+    hsize, vsize, fsize, nv, nf = struct.unpack_from("<HBBII", raw, off)
+    off += hsize
+    verts = []
+    for i in range(nv):
+        px, py, pz, nx, ny, nz, u, v, w = struct.unpack_from("<9f", raw, off + i * vsize)
+        verts.append(((px, py, pz), (nx, ny, nz), (u, 1.0 - v)))   # v2 stores V top-down (unlike text 1.00)
+    off += nv * vsize
+    out = []
+    for i in range(nf):
+        a, b, c = struct.unpack_from("<3I", raw, off + i * fsize)
+        out += [verts[a], verts[b], verts[c]]
+    return out
+
+
 def read_mesh(path):
-    txt = Path(path).read_text(errors="replace")
+    raw = Path(path).read_bytes()
+    if raw.startswith(b"version 2."):
+        return _read_mesh_v2(raw)
+    txt = raw.decode(errors="replace")
     head, rest = txt.split("\n", 1)
     if not head.startswith("version 1."):
         raise ValueError(f"{path}: only text meshes (version 1.xx) handled, got {head!r}")
