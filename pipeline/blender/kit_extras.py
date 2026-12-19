@@ -204,13 +204,16 @@ def hoodie(name, spec, root, coll):
     col = spec["hoodie"]
     torso = c3.child(root, "Torso")
     m, d = bc.mat(f"{name}_hd", col, 0.9), bc.mat(f"{name}_hdd", tuple(c * 0.72 for c in col), 0.9)
-    w = bc.mat(f"{name}_hdw", (0.95, 0.95, 0.93), 0.6)
+    w = bc.mat(f"{name}_hdw", spec.get("strings", (0.95, 0.95, 0.93)), 0.6)
+    if spec.get("cuffs"):                    # contrast ribbing (outfit patterns, 2026-12-20)
+        d = bc.mat(f"{name}_hdd", spec["cuffs"], 0.9)
+    sxs = spec.get("strings_x", 0.06)
     bc.block("HoodRest", (1.5 * S, 0.45 * S, 0.62 * S), (0, 0, 0), m, torso, loc=(0, HD + 0.05, HH + 0.02), bevel=0.06, coll=coll)
     bc.block("HoodRim", (1.2 * S, 0.3 * S, 0.18 * S), (0, 0, 0), m, torso, loc=(0, -HD + 0.02, HH + 0.03), bevel=0.04, coll=coll)
     bc.block("Pocket", (0.42, 0.03, 0.2), (0, 0, 0), m, torso, loc=(0, -HD - 0.015, -0.17), bevel=0.02, coll=coll)
     bc.block("PocketLip", (0.42, 0.032, 0.012), (0, 0, 0), d, torso, loc=(0, -HD - 0.016, -0.07), bevel=0.004, coll=coll)
     for sx in (-1, 1):
-        bc.block(f"String{'L' if sx > 0 else 'R'}", (0.016, 0.016, 0.2), (0, 0, 0), w, torso, loc=(sx * 0.06, -HD - 0.012, HH - 0.12), bevel=0.004, coll=coll)
+        bc.block(f"String{'L' if sx > 0 else 'R'}", (0.016, 0.016, 0.2), (0, 0, 0), w, torso, loc=(sx * sxs, -HD - 0.012, HH - 0.12), bevel=0.004, coll=coll)
     bc.block("HoodieHem", (2 * HW + 0.012, 2 * HD + 0.012, 0.07), (0, 0, 0), d, torso, loc=(0, 0, -HH + 0.035), bevel=0.01, coll=coll)
     for side in ("Left", "Right"):
         arm = c3.child(root, f"{side}Arm")

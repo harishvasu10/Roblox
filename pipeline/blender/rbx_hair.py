@@ -48,8 +48,9 @@ def _material(name, tex_path):
     return m
 
 
-def attach(head, asset_id, coll, tint=None):
-    """Build the hair object as a child of `head` (our R6 Head object). Returns it."""
+def attach(head, asset_id, coll, tex=None):
+    """Build the hair object as a child of `head` (our R6 Head object). tex: recoloured texture name
+    (tools/kit/rbx_tint.py -> tex_<name>.png). Returns it."""
     d = CACHE / str(asset_id)
     meta = json.loads((d / "meta.json").read_text())
     corners = read_mesh(d / "mesh.bin")
@@ -76,7 +77,7 @@ def attach(head, asset_id, coll, tint=None):
                                       corners[l.vertex_index][1][1]) for l in me.loops])
     except Exception as e:                       # older/newer API differences: smooth shading is still fine
         print("rbx_hair: custom normals skipped:", e)
-    me.materials.append(_material(f"RbxHair_{asset_id}", d / "tex.png"))
+    me.materials.append(_material(f"RbxHair_{asset_id}_{tex or 'orig'}", d / (f"tex_{tex}.png" if tex else "tex.png")))
     ob = bpy.data.objects.new("RbxHair", me)
     coll.objects.link(ob)
     ob.parent = head

@@ -160,3 +160,26 @@ EXACT = [("x56", "#56 Crazy Game Dev Hair", 248286896), ("x52", "#52 Black Spike
          ("x23", "#23 Dreamy Black Hair", 295456068)]
 SHEETS["exact"] = ("profile", (640, 1040), [(t, l, dict(_ex, rbx_hair=a)) for t, l, a in EXACT])
 SHEETS["exact_head"] = ("head", (560, 560), [(t, l, dict(_ex, rbx_hair=a)) for t, l, a in EXACT])
+
+# ---- Harish 2026-12-20 02:00 IST: #23 Dreamy Black with GOLDEN streaks, no backpack, new hoodie/pants/shoe colours,
+# unique professional patterns, strong identification, subtle SensBlox-like fabric texture ----
+GOLD, CHAR = (0.98, 0.74, 0.16), (0.17, 0.18, 0.21)
+_o = dict(_ex, rbx_hair=295456068, rbx_tex="gold", backpack=None, fabric=True, strings_x=0.1)
+def _hood(col, **kw):
+    d = dict(_o, shirt=col, hoodie=col); d.update(kw); return d
+OUTFITS = [
+    ("o1", "Gold Bolt", _hood(CHAR, pattern=("bolt", (GOLD,)), cuffs=GOLD, strings=GOLD,
+        pants=(0.20, 0.27, 0.42), cut="jeans", shoe="hightop", shoes=(WHITE, GOLD))),
+    ("o2", "Navy Chevron", _hood((0.12, 0.17, 0.33), pattern=("chevron", ((0.95, 0.93, 0.86), GOLD)), strings=(0.95, 0.93, 0.86),
+        pants=(0.76, 0.66, 0.48), cut="cuffed", shoe="runner", shoes=(WHITE, (0.12, 0.17, 0.33)))),
+    ("o3", "Split Teal", _hood((0.10, 0.45, 0.47), pattern=("split", ((0.93, 0.89, 0.78), GOLD)), strings=GOLD,
+        pants=(0.12, 0.12, 0.14), cut="cargo", shoe="sneaker", shoes=((0.95, 0.50, 0.15), WHITE))),
+    ("o4", "Crimson Racer", _hood((0.70, 0.13, 0.17), pattern=("band", ((0.10, 0.10, 0.12), GOLD)), cuffs=(0.10, 0.10, 0.12),
+        pants=(0.42, 0.43, 0.47), cut="joggers", shoe="runner", shoes=((0.12, 0.12, 0.14), (0.70, 0.13, 0.17)))),
+    ("o5", "Forest Check", _hood((0.16, 0.36, 0.24), pattern=("check", ((0.08, 0.09, 0.09), GOLD)), strings=GOLD,
+        pants=(0.14, 0.15, 0.18), cut="ripped", shoe="hightop", shoes=(WHITE, (0.16, 0.36, 0.24)))),
+    ("o6", "Purple Raglan", _hood((0.92, 0.92, 0.90), pattern=("raglan", ((0.40, 0.22, 0.62), GOLD)), cuffs=(0.40, 0.22, 0.62),
+        pants=(0.16, 0.20, 0.32), cut="jeans", shoe="hightop", shoes=((0.40, 0.22, 0.62), WHITE))),
+]
+SHEETS["outfits23"] = ("profile", (640, 1040), OUTFITS)
+SHEETS["outfits23_head"] = ("upper", (560, 700), OUTFITS)
