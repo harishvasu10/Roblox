@@ -12,7 +12,7 @@ cols, cw, rh = 6, 320, 420
 rows = (len(SPECIAL) + cols - 1) // cols
 img = Image.new('RGB', (cols * cw + 20, 210 + rows * rh + 10), (245, 245, 248)); d = ImageDraw.Draw(img)
 d.text((20, 16), 'MAIN CHARACTER - SPECIAL EXPRESSION SHEET', font=f(46), fill=(20, 20, 30))
-d.text((20, 74), 'Round Smile eyes on every face  |  grey line = the script moment each face is for', font=f(22), fill=(70, 70, 85))
+d.text((20, 74), 'Round eyes with moving pupils on every face  |  grey line = the script moment each face is for', font=f(22), fill=(70, 70, 85))
 for k, t in enumerate(['Rules: change the face on the line that causes it (on the key word, or at the cut)  |  act the words literally',
                        '("I closed my eyes" = eyes shut, "opened one eye" = one eye)  |  the other character shows the opposite reaction',
                        '|  sweat drop = nervous, tears = sad  |  his face reads at phone size: waist-up framing for every face change']):

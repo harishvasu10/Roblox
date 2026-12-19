@@ -468,3 +468,9 @@ DAD_TWEED3 = [
     ("dC", "Dad - Camel Tweed", _dad_tweed((0.70, 0.56, 0.40), (0.80, 0.68, 0.52), (0.78, 0.86, 0.95), (0.50, 0.55, 0.63))),
 ]
 SHEETS["mom_dad_pick"] = ("profile", (640, 1040), [("mom", "Mom - Floral Blouse + ponytail hair (locked)", MOM_CHARACTER)] + DAD_TWEED3)
+
+# ==== LOCKED DAD (Harish 05:03 IST): dusty blue tweed blazer + first hairstyle (12270145 black) ====
+# 05:03 IST: black trousers; "not dusty blue, a little bit of royal blue" -> soft royal-blue tweed
+DAD_CHARACTER = _dad_tweed((0.27, 0.37, 0.64), (0.38, 0.48, 0.74), (0.96, 0.95, 0.92), (0.10, 0.10, 0.12), shoes=(BLACK, BLACK))
+SHEETS["family_locked"] = ("profile", (640, 1040), [("sister", "Sister (locked)", SISTER_CHARACTER), ("mom", "Mom (locked)", MOM_CHARACTER),
+                                                    ("dad", "Dad (locked)", DAD_CHARACTER), ("main", "Main character (locked)", MAIN_CHARACTER)])

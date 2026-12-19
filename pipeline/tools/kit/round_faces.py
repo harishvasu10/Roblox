@@ -8,7 +8,9 @@ from PIL import Image, ImageDraw
 K = 4; S = 512 * K
 OUT = os.path.join(os.path.dirname(__file__), "..", "..", "assets", "faces_round")
 BLACK = (14, 14, 16, 255); BLUE = (90, 170, 245, 255); PINK = (245, 140, 160, 200); TONGUE = (226, 92, 110, 255); WHITE = (255, 255, 255, 255)
-EYES = ((210.5, 149.5), (298.5, 149.5)); EW, EH = 16, 34          # Smile's ovals: 32 x 68 px at 512
+EYES = ((196.5, 150.0), (312.5, 150.0)); EW, EH = 38, 42          # big round eyes like the reference (05:01 IST)
+EYE_SHIFT = 14                                                     # brows were drawn for the old centres 210.5 / 298.5
+ERX, ERY, EO, PR = 38, 42, 9, 15                                   # eye radii, outline width, pupil radius
 BROW_DY = 22                                                       # brows sit just above the eyes (fringe covers the forehead)
 W = 15                                                             # stroke width at 512
 
@@ -30,14 +32,30 @@ def stroke(d, pts, w=W, col=BLACK):
         d.ellipse((x - r, y - r, x + r, y + r), fill=col)
 
 
-def eyes(d, scale=1.0):
+def eyes(d, scale=1.0, look=(0.0, 0.0), which=(0, 1)):
+    """Round white eyes with a thick black outline and a dot pupil (Harish 05:01 IST: eyes like the reference Short).
+    look = pupil offset in 512 px (eyes stay put, the pupil moves: looking up, side-eye...)."""
+    rx, ry = ERX * scale, ERY * scale
+    pr = PR * (0.8 if scale > 1.1 else 1.0)
+    for i in which:
+        cx, cy = EYES[i]
+        d.ellipse((*P(cx - rx, cy - ry), *P(cx + rx, cy + ry)), fill=BLACK)
+        o = EO
+        d.ellipse((*P(cx - rx + o, cy - ry + o), *P(cx + rx - o, cy + ry - o)), fill=WHITE)
+        px, py = cx + look[0], cy + 3 + look[1]
+        d.ellipse((*P(px - pr, py - pr), *P(px + pr, py + pr)), fill=BLACK)
+
+
+def happy_eyes(d):
+    """Closed happy eyes (^ ^): laughing, proud, delighted."""
     for cx, cy in EYES:
-        d.ellipse((*P(cx - EW * scale, cy - EH * scale), *P(cx + EW * scale, cy + EH * scale)), fill=BLACK)
+        stroke(d, bez((cx - 30, cy + 12), (cx, cy - 32), (cx + 30, cy + 12)), 12)
 
 
 def brows(d, left, right, w=11):                                   # each brow: ((x0,y0),(x1,y1)) in 512 space
     for b in (left, right):
-        (x0, y0), (x1, y1) = (b[0][0], b[0][1] + BROW_DY), (b[1][0], b[1][1] + BROW_DY)
+        sh = -EYE_SHIFT if b[0][0] < 256 else EYE_SHIFT
+        (x0, y0), (x1, y1) = (b[0][0] + sh, b[0][1] + BROW_DY - 8), (b[1][0] + sh, b[1][1] + BROW_DY - 8)
         # where a brow comes down over an eye, cut the eye off above the brow line (classic cartoon angry / sad look)
         d.polygon([P(x0 - 6, y0 - 4), P(x1 + 6, y1 - 4), P(x1 + 6, 0), P(x0 - 6, 0)], fill=(0, 0, 0, 0))
         stroke(d, [(x0, y0), (x1, y1)], w)
@@ -57,7 +75,7 @@ SMILE = bez((162, 313), (255, 445), (349, 313))
 
 def face(key):
     im = Image.new("RGBA", (S, S), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-    eyes(d)
+    happy_eyes(d) if key == "laughing" else eyes(d)
     if key == "happy":
         stroke(d, SMILE)
     elif key == "big_smile":                                      # open D mouth
@@ -91,7 +109,7 @@ def face(key):
     elif key == "scared":                                         # raised brows, small open mouth, sweat drop
         brows(d, ((188, 92), (230, 78)), ((282, 78), (324, 92)))
         d.ellipse((*P(234, 336), *P(278, 392)), fill=BLACK)
-        tear(d, 352, 96, 44)
+        tear(d, 372, 96, 44)
     elif key == "surprised":                                      # high brows, round O mouth
         brows(d, ((190, 86), (230, 78)), ((282, 78), (322, 86)))
         d.ellipse((*P(228, 330), *P(284, 400)), outline=BLACK, width=13 * K)
@@ -119,10 +137,8 @@ def face(key):
 
 # ---- special expression sheet helpers (Harish 04:36 IST, from studying how a hit Short matches faces to script lines) ----
 def eyes_at(d, dx=0.0, dy=0.0, scale=1.0, which=(0, 1)):
-    for i in which:
-        cx, cy = EYES[i]
-        cx += dx; cy += dy
-        d.ellipse((*P(cx - EW * scale, cy - EH * scale), *P(cx + EW * scale, cy + EH * scale)), fill=BLACK)
+    """Eyes stay in place; the pupils look by (dx, dy)."""
+    eyes(d, scale, (dx * 0.8, dy * 0.8), which)
 
 
 def lids(d, drop=0.42, tilt=0.0, w=10, dx=0.0):
@@ -140,17 +156,17 @@ def shut(d, which=(0, 1), curve=6):
     """Eyes closed on purpose (script: 'I closed my eyes'): a soft downward line where the oval was."""
     for i in which:
         cx, cy = EYES[i]
-        stroke(d, bez((cx - 20, cy + 4), (cx, cy + 4 + curve), (cx + 20, cy + 4)), 11)
+        stroke(d, bez((cx - 30, cy + 4), (cx, cy + 4 + curve * 1.4), (cx + 30, cy + 4)), 12)
 
 
 def squeeze(d):
     """Eyes squeezed tight (strain, bracing, 'shut my eyes as tight as they would go'): > <"""
     (lx, ly), (rx, ry) = EYES
-    stroke(d, [(lx - 18, ly - 16), (lx + 14, ly + 2), (lx - 18, ly + 20)], 11)
-    stroke(d, [(rx + 18, ry - 16), (rx - 14, ry + 2), (rx + 18, ry + 20)], 11)
+    stroke(d, [(lx - 24, ly - 22), (lx + 20, ly + 2), (lx - 24, ly + 26)], 12)
+    stroke(d, [(rx + 24, ry - 22), (rx - 20, ry + 2), (rx + 24, ry + 26)], 12)
 
 
-def sweat(d, x=344, y=118):
+def sweat(d, x=372, y=104):
     tear(d, x, y, 50)
 
 
@@ -175,7 +191,7 @@ def special(key):
     if key == "talking":                                   # telling the story on camera
         eyes(d); talk_mouth(d, 46, 46, 340)
     elif key == "proud_grin":                              # pleased with his own trick ('so I turned on the shower')
-        eyes(d); brows(d, ((190, 96), (230, 90)), ((282, 90), (322, 96)), 10)
+        happy_eyes(d); brows(d, ((190, 96), (230, 90)), ((282, 90), (322, 96)), 10)
         top = [(166, 312), (346, 312)]; filled(d, top + bez((346, 312), (256, 430), (166, 312)), WHITE)
         stroke(d, top + bez((346, 312), (256, 430), (166, 312))[1:] + [top[0]], 12)
     elif key == "scheming":                                # half-lid sly smirk ('I went to search the bathroom')
@@ -196,7 +212,7 @@ def special(key):
         eyes_at(d, scale=1.2); brows(d, ((186, 84), (230, 72)), ((282, 72), (326, 84)), 11)
         filled(d, bez((196, 326), (256, 312), (316, 326)) + bez((316, 326), (256, 450), (196, 326)))
     elif key == "straining":                               # lifting something heavy ('it weighed about 40 pounds')
-        squeeze(d); teeth(d, 60, 30, 356); sweat(d, 350, 110)
+        squeeze(d); teeth(d, 60, 30, 356); sweat(d, 376, 100)
     elif key == "annoyed":                                 # arms-crossed, unimpressed (the other character's reaction)
         eyes(d); lids(d, 0.46, -6, 12)
         stroke(d, bez((214, 364), (256, 350), (298, 364)))
@@ -211,17 +227,17 @@ def special(key):
     elif key == "eyes_shut_tight":                         # 'I shut my eyes as tight as they would go'
         squeeze(d); stroke(d, [(226, 352), (286, 352)], 12)
     elif key == "eyes_shut_smile":                         # eyes closed but cheeky ('must be the wind')
-        shut(d, curve=-6); stroke(d, bez((206, 340), (276, 384), (330, 326)))
+        happy_eyes(d); stroke(d, bez((206, 340), (276, 384), (330, 326)))
     elif key == "one_eye_open":                            # 'I opened one eye'
         shut(d, which=(0,)); eyes_at(d, which=(1,)); stroke(d, bez((226, 352), (262, 344), (296, 356)))
     elif key == "looking_up":                              # 'I kept my eyes on the ceiling' / 'looked up'
         eyes_at(d, dy=-18); brows(d, ((190, 82), (230, 76)), ((282, 76), (322, 82)), 10)
         d.ellipse((*P(238, 338), *P(274, 378)), fill=BLACK)
     elif key == "side_eye":                                # suspicious glance sideways
-        eyes_at(d, dx=-16); lids(d, 0.40, dx=-16); stroke(d, bez((220, 356), (256, 348), (292, 352)))
+        eyes_at(d, dx=-16); lids(d, 0.40); stroke(d, bez((220, 356), (256, 348), (292, 352)))
     elif key == "dizzy":                                   # hit the gate with his face
         shut(d, curve=-4); stroke(d, bez((216, 352), (236, 336), (256, 352)) + bez((256, 352), (276, 368), (296, 352))[1:], 12)
-        tear(d, 360, 110, 40)
+        tear(d, 372, 104, 40)
     else:
         return face(key)
     return im.resize((512, 512), Image.LANCZOS)
