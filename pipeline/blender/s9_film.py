@@ -142,13 +142,17 @@ def setup(res, samples):
     env = nt.nodes.new("ShaderNodeTexEnvironment"); env.name = "Env"
     bg = nt.nodes.new("ShaderNodeBackground"); bg.name = "Background"
     nt.links.new(tc.outputs["Generated"], mp.inputs["Vector"]); nt.links.new(mp.outputs["Vector"], env.inputs["Vector"])
-    nt.links.new(env.outputs["Color"], bg.inputs["Color"]); nt.links.new(bg.outputs[0], out.inputs[0])
+    hs = nt.nodes.new("ShaderNodeHueSaturation"); hs.name = "EnvHS"
+    tint = nt.nodes.new("ShaderNodeMix"); tint.name = "EnvTint"; tint.data_type = "RGBA"; tint.blend_type = "MULTIPLY"
+    tint.inputs[0].default_value = 1.0; tint.inputs[7].default_value = (1, 1, 1, 1)
+    nt.links.new(env.outputs["Color"], hs.inputs["Color"]); nt.links.new(hs.outputs["Color"], tint.inputs[6])
+    nt.links.new(tint.outputs[2], bg.inputs["Color"]); nt.links.new(bg.outputs[0], out.inputs[0])
     return cam
 
 LOOKS = {   # hdri, strength, sun energy, sun colour, sun rotation, moon energy, lamps, windows lit, fog
     "day": ("kloofendal_48d_partly_cloudy_puresky_4k.hdr", 1.0, 4.6, (1, 0.96, 0.9), (48, 0, 30), 0, False, False, False),
-    "night": ("moonless_golf_1k.hdr", 1.6, 0.0, (1, 1, 1), (48, 0, 30), 0.9, True, True, False),
-    "dark": ("moonless_golf_1k.hdr", 1.2, 0.0, (1, 1, 1), (48, 0, 30), 0.7, False, False, False),
+    "night": ("moonless_golf_1k.hdr", 1.1, 0.0, (1, 1, 1), (48, 0, 30), 0.9, True, True, False),
+    "dark": ("moonless_golf_1k.hdr", 0.7, 0.0, (1, 1, 1), (48, 0, 30), 0.7, False, False, False),
     "fog": ("kloofendal_overcast_puresky_4k.hdr", 1.0, 0.8, (1, 1, 1), (48, 0, 30), 0, False, False, True),
     "dusk": ("industrial_sunset_puresky_1k.hdr", 1.1, 3.2, (1.0, 0.62, 0.36), (78, 0, -60), 0, True, False, False),
 }
@@ -159,6 +163,9 @@ def look(mode):
     hd, st, se, scol, srot, me, lamps, wins, fog = LOOKS[mode]
     nt = bpy.context.scene.world.node_tree
     nt.nodes["Env"].image = _img(HDRI / hd); nt.nodes["Background"].inputs["Strength"].default_value = st
+    nightish = mode in ("night", "dark")
+    nt.nodes["EnvHS"].inputs["Saturation"].default_value = 0.15 if nightish else 1.0
+    nt.nodes["EnvTint"].inputs[7].default_value = (0.45, 0.58, 1.0, 1) if nightish else (1, 1, 1, 1)
     s = bpy.data.objects["Sun"]; s.data.energy = se; s.data.color = scol; s.rotation_euler = [math.radians(a) for a in srot]
     bpy.data.objects["Moon"].data.energy = me
     for l in B.LAMPS: l.data.energy = 900 if lamps else 0
@@ -183,7 +190,7 @@ def room(name, c, w, d, h, floor_tex, wall_tex, wall_tint=None, ceiling=True, wi
         trim = mat(f"{name}_wtrim", (0.95, 0.95, 0.94), 0.4)
         box(f"{name}Sill", (ww + 0.3, 0.4, 0.1), (c.x + wx, by - 0.1, wz), trim)
         box(f"{name}Mul", (0.08, 0.1, wh), (c.x + wx, by, wz + wh / 2), trim)
-        box(f"{name}MulH", (ww, 0.1, 0.08), (c.x + wx, by, wz + wh / 2), trim)
+        box(f"{name}MulH", (ww, 0.1, 0.08), (c.x + wx, by - 0.012, wz + wh / 2), trim)
     else:
         box(f"{name}B", (w, 0.25, h), (c.x, by, h / 2), wa)
     for sx in (-1, 1):
@@ -220,9 +227,9 @@ def build_bedroom():
     box("BedDesk", (1.8, 0.9, 0.08), (c.x + 3.0, c.y + 2.9, 1.4), wood); box("BedDeskL", (1.7, 0.8, 1.36), (c.x + 3.0, c.y + 2.9, 0.68), pbr("desk_body", "white_planks_clean", 0.9))
     box("BedRug", (3.0, 2.0, 0.02), (c.x + 0.6, c.y + 0.2, 0.01), pbr("rug", "knitted_fleece", 1.0, (0.85, 0.45, 0.35)))
     ph("vintage_suitcase", (c.x - 1.6, c.y + 0.9, 1.04), 0.3, height=0.5)
-    area("BedMoonL", (c.x + 1.6, c.y + 5, 2.8), 120, 2.5, (90, 0, 180), (0.6, 0.7, 1.0))
+    area("BedMoonL", (c.x + 1.6, c.y + 5, 2.8), 200, 2.5, (90, 0, 180), (0.6, 0.7, 1.0))
     point("BedLamp", (c.x + 2.9, c.y + 2.6, 1.95), 25)
-    area("BedFill", (c.x, c.y - 4, 3.0), 60, 4, (-75, 0, 0), (0.7, 0.78, 1.0))
+    area("BedFill", (c.x, c.y - 4, 3.0), 150, 4, (-75, 0, 0), (0.7, 0.78, 1.0))
 
 def build_classroom():
     c = CLS
@@ -243,10 +250,10 @@ def build_treehouse():
     c = TRE
     box("TreGround", (120, 120, 0.2), (c.x, c.y, -0.1), bpy.data.materials["grass"])
     bark = bpy.data.materials["trunk"]
-    cyl("TreTrunk", 0.75, 5.0, (c.x, c.y + 2.0, 2.5), bark); cyl("TreTrunkTop", 0.6, 2.0, (c.x, c.y + 2.0, 10.0), bark)
+    cyl("TreTrunk", 0.75, 5.0, (c.x, c.y + 2.0, 2.5), bark); cyl("TreTrunkTop", 0.6, 2.6, (c.x, c.y + 2.0, 10.9), bark)
     leaf = bpy.data.materials["leaf"]
     for k, (dx, dy, dz, r) in enumerate([(0, 2, 10.5, 3.2), (2.2, 3, 9.6, 2.4), (-2.4, 1, 9.8, 2.5), (0.5, 0.0, 11.6, 2.2), (-1, 4, 11, 2.3)]):
-        ball(f"TreLeaf{k}", r, (c.x + dx, c.y + dy, dz), leaf)
+        ball(f"TreLeaf{k}", r, (c.x + dx, c.y + dy, dz + 1.4), leaf)
     pl = pbr("tre_planks", "old_planks_02", 0.8); sid = pbr("tre_siding", "weathered_plank_siding", 0.6)
     fz = 5.0
     box("TreFloor", (5.0, 5.0, 0.25), (c.x, c.y, fz), pl)
@@ -268,8 +275,8 @@ def build_treehouse():
     rr = nt.nodes.new("ShaderNodeMapRange"); rr.inputs["To Min"].default_value = 0.04; rr.inputs["To Max"].default_value = 0.6
     nt.links.new(t.outputs["Color"], rr.inputs["Value"]); nt.links.new(rr.outputs[0], b.inputs["Roughness"])
     bpy.ops.mesh.primitive_plane_add(size=1, location=(c.x + 0.2, c.y + 2.32, fz + 1.55), rotation=(math.radians(84), 0, 0))
-    mo = bpy.context.active_object; mo.name = "TreMirror"; mo.scale = (1.1, 1.6, 1); mo.data.materials.append(mm)
-    box("TreMirrorFrame", (1.24, 0.06, 1.74), (c.x + 0.2, c.y + 2.36, fz + 1.55), pbr("mframe", "dark_planks", 1.0), rot=(math.radians(-6), 0, 0))
+    mo = bpy.context.active_object; mo.name = "TreMirror"; mo.scale = (1.8, 1.6, 1); mo.data.materials.append(mm)
+    box("TreMirrorFrame", (1.94, 0.06, 1.74), (c.x + 0.2, c.y + 2.36, fz + 1.55), pbr("mframe", "dark_planks", 1.0), rot=(math.radians(-6), 0, 0))
     ph("vintage_flashlight", (c.x - 1.4, c.y + 0.8, fz + 0.13), 0.8, height=0.18)
     point("TreFlash", (c.x - 0.4, c.y + 0.2, fz + 1.2), 150, (1, 0.9, 0.7), 0.1)
     area("TreFill", (c.x, c.y - 1.9, fz + 2.4), 140, 2.2, (60, 0, 0), (1.0, 0.86, 0.66))
@@ -363,17 +370,17 @@ def build_dog():
     root = bpy.data.objects.new("Dog", None); bpy.context.scene.collection.objects.link(root)
     def part(n, s, l):
         o = box(n, s, l, fur, bevel=0.04); o.parent = root; return o
-    part("DogBody", (0.55, 1.1, 0.5), (0, 0.1, 0.62)); head = part("DogHead", (0.62, 0.55, 0.55), (0, -0.62, 0.95))
-    part("DogSnout", (0.36, 0.25, 0.26), (0, -0.98, 0.86))
-    for k, (x, y) in enumerate([(-0.18, -0.3), (0.18, -0.3), (-0.18, 0.5), (0.18, 0.5)]):
-        part(f"DogLeg{k}", (0.16, 0.16, 0.42), (x, y, 0.21))
+    part("DogBody", (0.55, 1.1, 0.5), (0, 0.1, 0.55)); head = part("DogHead", (0.62, 0.55, 0.55), (0, -0.62, 0.85))
+    part("DogSnout", (0.36, 0.25, 0.26), (0, -0.98, 0.76))
+    for k, (x, y) in enumerate([(-0.18, -0.42), (0.18, -0.42), (-0.18, 0.5), (0.18, 0.5)]):
+        part(f"DogLeg{k}", (0.16, 0.16, 0.52), (x, y, 0.26))
     for x in (-0.22, 0.22):
-        part(f"DogEar{x}", (0.14, 0.08, 0.26), (x, -0.62, 1.3))
-    tail = part("DogTail", (0.1, 0.1, 0.45), (0, 0.72, 0.95)); tail.rotation_euler = (math.radians(-35), 0, 0)
+        part(f"DogEar{x}", (0.14, 0.08, 0.26), (x, -0.62, 1.2))
+    tail = part("DogTail", (0.1, 0.1, 0.45), (0, 0.72, 0.88)); tail.rotation_euler = (math.radians(-35), 0, 0)
     fm = bpy.data.materials.new("dog_face"); fm.use_nodes = True; nt = fm.node_tree; b = nt.nodes["Principled BSDF"]
     t = nt.nodes.new("ShaderNodeTexImage"); t.image = _img(B.RF / "smiler_w2.png"); t.extension = "CLIP"
     nt.links.new(t.outputs["Color"], b.inputs["Base Color"]); nt.links.new(t.outputs["Alpha"], b.inputs["Alpha"])
-    bpy.ops.mesh.primitive_plane_add(size=1, location=(0, -1.115, 0.93), rotation=(math.radians(90), 0, 0))
+    bpy.ops.mesh.primitive_plane_add(size=1, location=(0, -1.115, 0.83), rotation=(math.radians(90), 0, 0))
     f = bpy.context.active_object; f.name = "DogFace"; f.scale = (0.62, 0.55, 1); f.data.materials.append(fm); f.parent = root
     root.location = (0, 0, -80); return root
 
@@ -535,7 +542,7 @@ def world(f, A, cam, X):
         frame(cam, A["t2"], u, d=(3.0, 2.7), ang=(10, -6))
     elif name == "c04":                                # Not because they're happy.
         look("day"); seat_kitchen(A); m.set_face("nervous_grin"); m.head.rotation_euler = (0, 0, 0.25 * min(1, ts / 0.5))
-        frame(cam, m, u, d=(2.7, 2.3), ang=(-14, 4), h=(0.2, 0.15))
+        frame(cam, m, u, d=(2.7, 2.3), ang=(-14, 4), h=(0.55, 0.45))
     elif name == "c05":                                # Because the Smilers are watching.
         look("day"); n = A["t1"]; n.place(-9.6, 0.6, math.pi / 2); n.set_face("smiler_w0" if ts > 1.3 else "big_smile")
         for tg, x, yy in (("t2", -10.0, -13.0), ("t6", -9.8, 14.5)):
@@ -583,7 +590,7 @@ def world(f, A, cam, X):
         look("day"); a8, a1 = A["t8"], A["t1"]
         a8.place(4.4, 6.0, 0.35); a1.place(5.9, 6.4, -0.6); a8.set_face("sad"); a1.set_face("smiler_w0" if ts > 0.6 else "big_smile")
         a1.head.rotation_euler = (0, 0, -0.3 * min(1, ts / 0.6))
-        frame2(cam, a8, a1, u, d=(3.4, 3.0), ang=(-25, -8))
+        frame2(cam, a8, a1, u, d=(4.3, 3.9), ang=(-44, -30))
     elif name == "c16":                                # and by morning, you're one of them.
         look("day"); a8 = A["t8"]; a8.place(10.6, 28.5, -math.pi / 2 + 0.25); a8.set_face("smiler_w1")
         frame(cam, a8, u, d=(3.0, 2.5), ang=(18, 4))
@@ -592,23 +599,23 @@ def world(f, A, cam, X):
     elif name == "c18":                                # When I eat breakfast.
         look("day"); seat_kitchen(A); m.set_face("nervous_grin")
         m.parts["RightArm"].rotation_euler = (-1.35 - 0.35 * abs(math.sin(ts * 5)), 0, 0)
-        frame(cam, m, u, d=(2.2, 2.0), ang=(-26, -10), h=(0.2, 0.15))
+        frame(cam, m, u, d=(2.3, 2.1), ang=(-20, -6), h=(0.6, 0.5))
     elif name == "c19":                                # When I walk to school.
         look("day"); y = -2 - 1.45 * ts; m.place(5.2, y, 0.0); m.walk(t); m.set_face("happy"); lawn_watchers(A, t)
-        frame(cam, m, u, d=(3.0, 3.0), ang=(62, 48))
+        frame(cam, m, u, d=(3.0, 3.0), ang=(-62, -48))
     elif name in ("c20", "c21"):                       # Mrs. Kemp's dog ... with forty teeth.
         look("day"); D = X["dog"]; D.location = (-10.9, 14.0, 0.3); D.rotation_euler = (0, 0, math.pi / 2)
-        D.children[0].location.z = 0.62 + 0.01 * math.sin(t * 3)
-        hx = Vector((-10.9 + 1.0, 14.0, 1.25))
+        bpy.data.objects["DogBody"].location.z = 0.55 + 0.01 * math.sin(t * 3)
+        hx = Vector((-10.9 + 1.0, 14.0, 1.15))
         if name == "c20":
             m.place(5.2, 14 - 1.4 * ts, 0.0); m.walk(t); m.set_face("nervous_grin")
             cam_at(cam, L((-4.6, 11.8, 0.85), (-6.4, 13.2, 0.95), u), hx, 32, 1.0)
         else:
-            cam_at(cam, L((-8.3, 13.6, 1.12), (-8.75, 14.1, 1.12), u), hx, 32)
+            cam_at(cam, L((-8.05, 12.45, 1.15), (-8.45, 12.85, 1.2), u), hx + Vector((-0.55, 0.0, -0.25)), 30)
     elif name == "c22":                                # My cheeks hurt so bad I can't sleep.
         look("night"); m.place(BED.x - 2.0, BED.y + 0.75, 0.0, 1.12); m.root.rotation_euler = (-math.pi / 2, 0, 0)
         m.set_face("sad"); m.pose(la=0.1, ra=-0.1)
-        e = eye(m); cam_at(cam, e + Vector(L((0.25, -1.55, 1.55), (0.1, -1.2, 1.3), u)), e - Vector((0, 0.35, 0)), 32, 2)
+        e = eye(m); cam_at(cam, e + Vector(L((0.2, -1.2, 1.2), (0.08, -0.95, 1.0), u)), e - Vector((0, 0.3, 0)), 32, 2)
     elif name == "c23":                                # The only one who gets it is Lily.
         look("day"); ly.place(-5.2, -4.0, 0.25); ly.wave(t); ly.set_face("happy")
         frame(cam, ly, u, d=(2.5, 2.1), ang=(-16, 10))
@@ -633,7 +640,7 @@ def world(f, A, cam, X):
         if name == "c27":                              # practice in a cracked mirror (we see them in it)
             m.place(TRE.x - 0.15, TRE.y + 0.9, math.pi, fz); ly.place(TRE.x + 0.65, TRE.y + 0.95, math.pi, fz)
             m.set_face("big_smile"); ly.set_face("happy")
-            cam_at(cam, L((TRE.x - 1.15, TRE.y - 0.65, fz + 1.75), (TRE.x - 0.9, TRE.y - 0.3, fz + 1.7), u), (TRE.x + 0.0, TRE.y + 1.9, fz + 1.45), 26)
+            cam_at(cam, L((TRE.x - 2.0, TRE.y - 0.35, fz + 1.65), (TRE.x - 1.85, TRE.y - 0.05, fz + 1.6), u), (TRE.x - 0.4, TRE.y + 1.45, fz + 1.5), 26)
         elif name in ("c28", "c29"):                   # Higher... Eyes too. They check the eyes.
             m.place(TRE.x - 0.45, TRE.y + 0.4, math.pi / 2, fz); ly.place(TRE.x + 0.55, TRE.y + 0.4, -math.pi / 2, fz)
             if name == "c28":
@@ -642,7 +649,7 @@ def world(f, A, cam, X):
                 frame2(cam, m, ly, u, d=(2.6, 2.3), ang=(-80, -66))
             else:
                 ly.pose(ra=-2.2); flap(ly, ts); m.set_face("happy")
-                frame(cam, ly, u, d=(1.7, 1.45), ang=(-64, -54))
+                frame(cam, ly, u, d=(1.7, 1.5), ang=(50, 40))
         else:                                          # the crying night: both sit on the floor
             m.place(TRE.x - 0.5, TRE.y + 0.2, 0.35, fz); ly.place(TRE.x + 0.55, TRE.y + 0.3, -0.35, fz)
             m.sit(fz, arms=-0.6); ly.sit(fz, arms=-0.6); m.set_face("sad"); ly.set_face("happy")
@@ -666,7 +673,7 @@ def world(f, A, cam, X):
                 m.set_face("eyes_shut"); ly.set_face("smirk")
                 if name == "c61": flap(ly, ts, "talking", "smirk")
                 if name == "c62": flap(ly, ts, "talking", "scheming")
-                frame(cam, ly, u, d=(2.3, 2.0), ang=(-44, -32) if name == "c60" else (-38, -28))
+                frame(cam, ly, u, d=(2.0, 1.8), ang=(-56, -46) if name == "c60" else (-52, -42), h=(0.55, 0.5))
     elif name in ("c30", "c32", "c33", "c35", "c36"):  # Grandpa in his basement room
         look("dark"); g = BAS + Vector((0, 7.5, 0)); gp.place(g.x, g.y + 1.45, 0.0); gp.sit(0.55, arms=-0.4); gp.set_face("sad")
         if name == "c30": frame(cam, gp, u, d=(3.1, 2.6), ang=(-15, 0), h=(0.25, 0.15))
@@ -734,7 +741,8 @@ def world(f, A, cam, X):
                 frame(cam, ly, u, d=(1.9, 1.7), ang=(12, -2))
             elif name == "c49":
                 ly.set_face("happy"); ly.pose(ra_side=0.3 * min(1, ts / 0.4)); m.pose(la_side=-0.3 * min(1, ts / 0.4))
-                hx_ = mx + 0.65; cam_at(cam, L((hx_ + 0.35, LINE_Y + 1.8, 1.3), (hx_ - 0.1, LINE_Y + 1.45, 1.2), u), (hx_, LINE_Y - 0.6, 0.85), 30, 1)
+                my.root.location.z = -60; X['lantern_light'].data.energy = 0
+                frame2(cam, m, ly, u, d=(2.7, 2.45), ang=(-8, 6), h=(-0.3, -0.35), lens=24)
             elif name == "c50":
                 ly.pose(ra_side=0.3); m.pose(la_side=-0.3); flap(ly, ts); ly.head.rotation_euler = (0, 0, -0.2)
                 frame(cam, ly, u, d=(2.0, 1.8), ang=(16, 4))
@@ -782,12 +790,12 @@ def world(f, A, cam, X):
         cam_at(cam, L((BAS.x + 0.35, BAS.y - 2.4, 1.75), (BAS.x + 0.2, BAS.y - 1.1, 1.65), u), (BAS.x, BAS.y + 4.5, 1.35), 30)
     elif name in ("c72", "c73", "c74"):                # Hi, Lily. / Hi, Grandpa... / Smile.
         look("dark"); g = BAS + Vector((0, 7.5, 0)); gp.place(g.x, g.y + 1.45, 0.0); gp.sit(0.55, arms=-0.4)
-        ly.place(g.x + 0.15, g.y - 0.35, math.pi + 0.1); ly.set_face("happy")
+        ly.place(g.x - 0.35, g.y - 0.35, math.pi + 0.1); ly.set_face("happy")
         if name == "c72":
             gp.set_face("scared" if t < 129.5 else ("speechless" if int(ts * 6) % 2 else "scared"))
-            frame(cam, gp, u, d=(2.7, 2.2), ang=(24, 10))
+            frame(cam, gp, u, d=(2.7, 2.3), ang=(36, 26))
         else:
-            ly.root.rotation_euler.z = math.pi + 0.1
+            ly.root.rotation_euler.z = math.pi + 0.1; gp.root.location.z = -60   # POV: we are Grandpa
             if name == "c73":
                 flap(ly, ts); frame(cam, ly, u, d=(1.9, 1.6), ang=(-6, 6), h=(-0.15, -0.2))
             else:
