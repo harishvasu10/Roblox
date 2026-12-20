@@ -6,7 +6,7 @@ by world(f) (same idea as the three.js pages), faces swap on the key words.
 """
 import math, random, sys
 from pathlib import Path
-import bpy
+import bpy, bmesh
 from mathutils import Vector
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import kit_render as kr          # noqa: E402
@@ -53,10 +53,18 @@ def obj(name, me, m=None, loc=(0, 0, 0), rot=(0, 0, 0), parent=None):
     if parent: o.parent = parent
     return o
 
+def _prim(name, build, loc, rot):
+    """Make a primitive mesh with bmesh (no bpy.ops: each op rebuilt the whole depsgraph, O(n^2) on big sets)."""
+    me = bpy.data.meshes.new(name); bm = bmesh.new(); bm.loops.layers.uv.new("UVMap")
+    build(bm); bm.to_mesh(me); bm.free()
+    o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o)
+    o.location = loc; o.rotation_euler = rot
+    return o
+
 def box(name, size, loc, m, rot=(0, 0, 0), bevel=0.0, parent=None):
-    bpy.ops.mesh.primitive_cube_add(size=1, location=loc, rotation=rot)
-    o = bpy.context.active_object; o.name = name; o.scale = size
-    bpy.ops.object.transform_apply(scale=True)
+    def b(bm):
+        bmesh.ops.create_cube(bm, size=1, calc_uvs=True); bmesh.ops.scale(bm, vec=size, verts=bm.verts)
+    o = _prim(name, b, loc, rot)
     if bevel:
         md = o.modifiers.new("b", "BEVEL"); md.width = bevel; md.segments = 2
     o.data.materials.append(m)
@@ -64,14 +72,16 @@ def box(name, size, loc, m, rot=(0, 0, 0), bevel=0.0, parent=None):
     return o
 
 def cyl(name, r, h, loc, m, rot=(0, 0, 0), verts=24):
-    bpy.ops.mesh.primitive_cylinder_add(radius=r, depth=h, location=loc, rotation=rot, vertices=verts)
-    o = bpy.context.active_object; o.name = name; o.data.materials.append(m)
+    o = _prim(name, lambda bm: bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=False, segments=verts, radius1=r,
+                                                       radius2=r, depth=h, calc_uvs=True), loc, rot)
+    o.data.materials.append(m)
     for p in o.data.polygons: p.use_smooth = True
     return o
 
 def ball(name, r, loc, m, scale=(1, 1, 1)):
-    bpy.ops.mesh.primitive_uv_sphere_add(radius=r, location=loc, segments=24, ring_count=12)
-    o = bpy.context.active_object; o.name = name; o.scale = scale; o.data.materials.append(m)
+    o = _prim(name, lambda bm: bmesh.ops.create_uvsphere(bm, u_segments=24, v_segments=12, radius=r, calc_uvs=True),
+              loc, (0, 0, 0))
+    o.scale = scale; o.data.materials.append(m)
     for p in o.data.polygons: p.use_smooth = True
     return o
 

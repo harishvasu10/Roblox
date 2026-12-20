@@ -18,7 +18,7 @@ SRC = Path(__file__).resolve().parents[1] / "blender" / "s9_film.py"
 def clips():
     s = SRC.read_text()
     body = re.search(r"CLIPS = \[(.*?)\]\n", s, re.S).group(1)
-    cl = [(n, float(t)) for n, t in re.findall(r'\("(c\d+)", ([\d.]+)\)', body)]
+    cl = [(n, float(t)) for n, t in re.findall(r'\("([cs]\d+)", ([\d.]+)\)', body)]
     end = float(re.search(r"END_S = ([\d.]+)", s).group(1))
     out = []
     for i, (n, t) in enumerate(cl):

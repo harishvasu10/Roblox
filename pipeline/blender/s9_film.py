@@ -6,7 +6,7 @@ Framing = Baseplate (acting character centred, eyes on the upper third, medium/k
 competitor moves (constant-speed slide/orbit + push or pull, ~2 s clips).
   ~/.roblox-bvenv/bin/python blender/s9_film.py OUTDIR [--frames a-b,c-d] [--scale 0.45] [--samples 10] [--list ..] [--skip 1] [--threads N]
 """
-import math, sys
+import math, random, sys
 from pathlib import Path
 import bpy
 from mathutils import Vector, Matrix
@@ -87,10 +87,10 @@ def realism_pass():
         elif n.startswith("found"): pbr_into(m, "concrete_wall_008", 0.6)
         elif n.startswith("brick") or n == "kcereal_": pbr_into(m, "red_brick_03", 0.8)
         elif n.startswith("door") and n[4:].isdigit(): pbr_into(m, "white_planks_clean", 0.9, col_of(n))
-    for name, tex, sc, tint in (("grass", "leafy_grass", 0.35, None), ("asphalt", "asphalt_02", 0.22, None),
+    for name, tex, sc, tint in (("grass", "leafy_grass", 0.35, (0.36, 0.62, 0.20)), ("asphalt", "asphalt_02", 0.22, None),
                                 ("sidewalk", "concrete_floor_worn_001", 0.45, None), ("curb", "concrete_wall_003", 0.8, None),
-                                ("trunk", "bark_brown_02", 0.9, None), ("leaf", "leafy_grass", 0.9, (0.55, 0.85, 0.45)),
-                                ("hill", "leafy_grass", 0.06, None), ("kfloor", "wood_floor", 0.45, None),
+                                ("trunk", "bark_brown_02", 0.9, None), ("leaf", "leafy_grass", 0.9, (0.40, 0.74, 0.30)),
+                                ("hill", "leafy_grass", 0.06, (0.34, 0.58, 0.22)), ("kfloor", "wood_floor", 0.45, None),
                                 ("kwall", "painted_plaster_wall", 0.5, (1.0, 0.95, 0.86)), ("ktable", "rough_wood", 0.6, None),
                                 ("kstone", "concrete_wall_004", 0.9, (0.45, 0.45, 0.48)), ("ktile", "white_planks_clean", 1.2, None),
                                 ("mailbox", "rusty_metal_02", 1.2, (0.4, 0.55, 1.0))):
@@ -364,24 +364,54 @@ def build_square():
         B.streetlamp(f"SqLamp{k}", c.x + x, c.y + y, 1 if x > 0 else -1)
     ph("Lantern_01", (0, 0, -150), 0, height=0.4)
 
-def build_dog():
-    """Mrs. Kemp's dog: blocky Roblox dog, a grin of forty teeth (Smiler)."""
-    fur = pbr("dog_fur", "knitted_fleece", 2.0, (0.62, 0.42, 0.24))
-    root = bpy.data.objects.new("Dog", None); bpy.context.scene.collection.objects.link(root)
-    def part(n, s, l):
-        o = box(n, s, l, fur, bevel=0.04); o.parent = root; return o
-    part("DogBody", (0.55, 1.1, 0.5), (0, 0.1, 0.55)); head = part("DogHead", (0.62, 0.55, 0.55), (0, -0.62, 0.85))
-    part("DogSnout", (0.36, 0.25, 0.26), (0, -0.98, 0.76))
-    for k, (x, y) in enumerate([(-0.18, -0.42), (0.18, -0.42), (-0.18, 0.5), (0.18, 0.5)]):
-        part(f"DogLeg{k}", (0.16, 0.16, 0.52), (x, y, 0.26))
-    for x in (-0.22, 0.22):
-        part(f"DogEar{x}", (0.14, 0.08, 0.26), (x, -0.62, 1.2))
-    tail = part("DogTail", (0.1, 0.1, 0.45), (0, 0.72, 0.88)); tail.rotation_euler = (math.radians(-35), 0, 0)
-    fm = bpy.data.materials.new("dog_face"); fm.use_nodes = True; nt = fm.node_tree; b = nt.nodes["Principled BSDF"]
-    t = nt.nodes.new("ShaderNodeTexImage"); t.image = _img(B.RF / "smiler_w2.png"); t.extension = "CLIP"
+def decal(name, img, w, h, loc, parent, rot=(math.radians(90), 0, 0)):
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; b = nt.nodes["Principled BSDF"]
+    t = nt.nodes.new("ShaderNodeTexImage"); t.image = _img(img); t.extension = "CLIP"
     nt.links.new(t.outputs["Color"], b.inputs["Base Color"]); nt.links.new(t.outputs["Alpha"], b.inputs["Alpha"])
-    bpy.ops.mesh.primitive_plane_add(size=1, location=(0, -1.115, 0.83), rotation=(math.radians(90), 0, 0))
-    f = bpy.context.active_object; f.name = "DogFace"; f.scale = (0.62, 0.55, 1); f.data.materials.append(fm); f.parent = root
+    b.inputs["Roughness"].default_value = 0.6
+    bpy.ops.mesh.primitive_plane_add(size=1, location=loc, rotation=rot)
+    o = bpy.context.active_object; o.name = name; o.scale = (w, h, 1); o.data.materials.append(m); o.parent = parent
+    return o
+
+def build_dog():
+    """Mrs. Kemp's dog (v2, Harish 15:38 IST "doesn't even look like a dog"): a Roblox pet-style puppy:
+    big head, cream muzzle + black nose, floppy dark ears, red collar with a gold tag, white paws, tail up.
+    The Smiler part = round staring eyes and a forty-tooth grin across the muzzle."""
+    fur = pbr("dog_fur", "knitted_fleece", 2.2, (0.80, 0.52, 0.24))
+    cream = pbr("dog_cream", "knitted_fleece", 2.2, (0.97, 0.90, 0.78))
+    ear = pbr("dog_ear", "knitted_fleece", 2.2, (0.36, 0.20, 0.10))
+    nose = mat("dog_nose", (0.03, 0.03, 0.03), 0.25)
+    collar = mat("dog_collar", (0.75, 0.06, 0.08), 0.45); tag = mat("dog_tag", (0.95, 0.75, 0.25), 0.25)
+    for mm in (tag,):
+        mm.node_tree.nodes["Principled BSDF"].inputs["Metallic"].default_value = 1.0
+    root = bpy.data.objects.new("Dog", None); bpy.context.scene.collection.objects.link(root)
+    def part(n, sz, l, m, par=root, bev=0.035):
+        o = box(n, sz, l, m, bevel=bev); o.parent = par; return o
+    part("DogBody", (0.50, 0.92, 0.46), (0, 0.12, 0.56), fur)
+    part("DogBelly", (0.42, 0.50, 0.12), (0, -0.05, 0.33), cream, bev=0.03)
+    part("DogChest", (0.40, 0.10, 0.36), (0, -0.33, 0.58), cream, bev=0.03)
+    for k, (x, y) in enumerate([(-0.15, -0.22), (0.15, -0.22), (-0.15, 0.44), (0.15, 0.44)]):
+        part(f"DogLeg{k}", (0.15, 0.15, 0.34), (x, y, 0.25), fur, bev=0.03)
+        part(f"DogPaw{k}", (0.17, 0.19, 0.09), (x, y - 0.02, 0.045), cream, bev=0.025)
+    tail = part("DogTail", (0.09, 0.09, 0.40), (0, 0.66, 0.86), fur, bev=0.03); tail.rotation_euler = (math.radians(-40), 0, 0)
+    part("DogCollar", (0.46, 0.12, 0.40), (0, -0.40, 0.84), collar, bev=0.02)
+    part("DogTag", (0.09, 0.03, 0.11), (0, -0.47, 0.66), tag, bev=0.01)
+    hg = bpy.data.objects.new("DogHeadGrp", None); bpy.context.scene.collection.objects.link(hg)
+    hg.parent = root; hg.location = (0, -0.45, 0.9)
+    def hp(n, sz, l, m, bev=0.04):          # head parts in head-group space
+        o = box(n, sz, (0, 0, 0), m, bevel=bev); o.parent = hg; o.location = l; return o
+    hp("DogHead", (0.58, 0.52, 0.52), (0, -0.12, 0.14), fur)
+    hp("DogMuzzle", (0.38, 0.30, 0.25), (0, -0.50, 0.02), cream, bev=0.035)
+    hp("DogNose", (0.15, 0.08, 0.10), (0, -0.66, 0.11), nose, bev=0.025)
+    for sx in (-1, 1):
+        e = hp(f"DogEar{sx}", (0.10, 0.22, 0.36), (sx * 0.33, -0.10, 0.12), ear, bev=0.03)
+        e.rotation_euler = (0, sx * math.radians(14), 0)
+    # Smiler face: staring eyes on the brow, forty teeth across the muzzle (wraps a little round the sides)
+    decal("DogEyes", S9 / "dog_eyes.png", 0.46, 0.22, (0, 0, 0), hg).location = (0, -0.385, 0.28)
+    decal("DogGrin", S9 / "dog_grin.png", 0.37, 0.12, (0, 0, 0), hg).location = (0, -0.652, -0.02)
+    for sx in (-1, 1):
+        g = decal(f"DogGrinSide{sx}", S9 / "dog_grin.png", 0.26, 0.10, (0, 0, 0), hg, rot=(math.radians(90), 0, sx * math.radians(90)))
+        g.location = (sx * 0.192, -0.47, -0.02)
     root.location = (0, 0, -80); return root
 
 def build_posters():
@@ -406,6 +436,47 @@ def street_props():
         ph("metal_trash_can", (x, y, 0.05), 0.0, height=1.0)
     for k, (x, y) in enumerate([(13.0, 4.2), (-13.0, -4.2), (13.0, 18.2), (-13.0, 28.2), (13.0, -9.8)]):
         ph("shrub_01" if k % 2 else "shrub_02", (x, y, 0), k * 0.7, height=1.1)
+
+def dress_town():
+    """v2 (Harish 15:38 IST: "the place shouldn't feel so empty ... like a desert"): green lawns to the horizon,
+    a back row of houses + tree lines for the aerial/high shots, and real props on every lawn and porch."""
+    gm = bpy.data.materials["grass"]
+    box("FarGround", (3000, 3000, 0.2), (0, 40, -0.13), gm)
+    rr = random.Random(9)
+    ys = [-56, -42, -28, -14, 0, 14, 28, 42, 56, 70, 84]
+    k = 100
+    for y in ys:                                       # back row of houses (seen from the high angles)
+        for sx in (-1, 1):
+            B.house(k, sx * 33.0, y + 7, 0 if sx > 0 else math.pi); k += 1
+    for sx in (-1, 1):                                 # tree lines behind both rows + far woods
+        for j in range(60):
+            B.tree(f"BkTree{sx}_{j}", sx * (23.5 + rr.random() * 2.5), -64 + j * 2.6 + rr.random(), 0.9 + 0.5 * rr.random())
+        for j in range(70):
+            B.tree(f"FarTree{sx}_{j}", sx * (42 + rr.random() * 30), -80 + j * 2.8 + rr.random() * 2, 1.2 + 0.8 * rr.random())
+    for j in range(40):                                # woods closing the far end of the street
+        B.tree(f"EndTree{j}", -40 + j * 2.1 + rr.random(), 100 + rr.random() * 25, 1.3 + 0.7 * rr.random())
+        B.tree(f"BegTree{j}", -40 + j * 2.1 + rr.random(), -70 - rr.random() * 20, 1.3 + 0.7 * rr.random())
+    watchers = [(x, y) for _, x, y in B.LAWN]
+    def free(x, y, r=1.1):
+        return all((x - a) ** 2 + (y - b) ** 2 > r * r for a, b in watchers) and abs(x) > 6.6
+    i = 0
+    for y in ys:
+        for sx in (-1, 1):
+            rz = 0.0 if sx > 0 else math.pi
+            for dy in (-4.1, 4.1):
+                if free(sx * 11.0, y + dy): ph("shrub_03" if (i + int(dy > 0)) % 2 else "shrub_04", (sx * 11.0, y + dy, 0), rr.random() * 6, height=1.25)
+            for dy in (-2.9, 2.9):
+                if free(sx * 11.25, y + dy): ph("planter_box_01" if i % 2 else "planter_box_02", (sx * 11.25, y + dy, 0), rz + math.pi / 2, height=0.55)
+            for dy in (-1.7, 1.7):
+                if free(sx * 10.6, y + dy, 0.8): ph("flower_gazania", (sx * 10.6, y + dy, 0), rr.random() * 6, height=0.35)
+            if free(sx * 11.15, y + 1.05, 0.8): ph("potted_plant_02", (sx * 11.15, y + 1.05, 0.3), rr.random() * 6, height=0.8)
+            if i % 3 == 0 and free(sx * 9.6, y - 3.6, 2.0): ph("covered_car", (sx * 9.6, y - 3.6, 0.08), rz, height=1.45)
+            if i % 4 == 1 and free(sx * 8.1, y + 2.6, 0.9): ph("garden_gnome", (sx * 8.1, y + 2.6, 0), rz + math.pi / 2 + 0.3, height=0.45)
+            if i % 4 == 3 and free(sx * 7.7, y + 3.2, 1.2): ph("painted_wooden_bench", (sx * 7.7, y + 3.2, 0), rz + math.pi / 2, height=0.9)
+            if i % 5 == 2 and free(sx * 9.0, y + 2.0, 0.9): ph("garden_sprinkler_01", (sx * 9.0, y + 2.0, 0), 0.0, height=0.2)
+            if i % 6 == 4 and free(sx * 10.9, y - 1.6, 0.8): ph("watering_can_metal_01", (sx * 10.9, y - 1.6, 0), rr.random() * 6, height=0.3)
+            if i % 4 == 2: ph("utility_box_01", (sx * 6.95, y - 5.5, 0), rz + math.pi / 2, height=1.0)
+            i += 1
 
 # ------------------------------------------------------------------ cast additions
 FAM = dict(B.FAMILY)
@@ -465,9 +536,10 @@ def frame2(cam, a1, a2, u, **kw):
     cam_at(cam, pos, mid - Vector((0, 0, dist * (18.0 / lens) / 3.0)), lens, kw.get("roll", 0))
 
 # ------------------------------------------------------------------ the film (times = voice V2 word starts, s)
-CLIPS = [("c01", 0.00), ("c02", 2.10), ("c03", 3.05), ("c04", 3.90), ("c05", 5.00), ("c06", 7.05), ("c07", 9.00),
-         ("c08", 10.40), ("c09", 11.60), ("c10", 13.50), ("c11", 16.15), ("c12", 17.00), ("c13", 18.40), ("c14", 19.95),
-         ("c15", 21.65), ("c16", 22.90), ("c17", 24.70), ("c18", 25.95), ("c19", 26.95), ("c20", 27.80), ("c21", 30.40),
+CLIPS = [("s01", 0.00), ("s02", 1.00), ("s03", 2.20), ("s04", 3.05), ("s05", 3.95), ("s06", 5.05), ("s07", 6.00),
+         ("s08", 7.10), ("s09", 8.05), ("s10", 9.00), ("s11", 10.45), ("s12", 11.65), ("s13", 12.60), ("s14", 13.55),
+         ("s15", 14.60), ("s16", 16.20), ("s17", 17.05), ("s18", 18.45), ("s19", 20.00), ("s20", 21.70), ("s21", 22.90),
+         ("s22", 23.75), ("s23", 24.70), ("s24", 25.95), ("s25", 26.95), ("s26", 27.85), ("s27", 29.00), ("s28", 30.45),
          ("c22", 31.50), ("c23", 33.80), ("c24", 35.45), ("c25", 36.80), ("c26", 38.60), ("c27", 41.00), ("c28", 42.55),
          ("c29", 45.40), ("c30", 47.30), ("c31", 48.40), ("c32", 50.70), ("c33", 53.35), ("c34", 54.35), ("c35", 56.10),
          ("c36", 58.10), ("c37", 60.40), ("c38", 62.30), ("c39", 64.85), ("c40", 67.90), ("c41", 70.00), ("c42", 72.05),
@@ -509,6 +581,146 @@ def square_line(A, t, skip=()):
         ac = A[tg]; ac.place(line_x(tg), LINE_Y, 0.0); ac.idle(t); ac.set_face("big_smile")
     A["main"].set_face("nervous_grin"); A["lily"].set_face("happy")
 
+# ------------------------------------------------------------------ v2 opening (0-31.5 s), Harish 15:38 IST notes:
+# ~1 s shots, never the same framing twice, town-wide watcher angles (aerial, high, low, OTS), a new face on each key word.
+def _main_walk_y(t): return 9.0 - 1.45 * t
+def _all_lawns(A, t, face="big_smile", wave_every=0):
+    for k, (tg, x, yy) in enumerate(B.LAWN):
+        ac = A[tg]; ac.place(x, yy, (math.pi / 2 if x < 0 else -math.pi / 2)); ac.set_face(face)
+        (ac.wave if wave_every and k % wave_every == 0 else ac.idle)(t)
+def _fog_walkers(A, t0):
+    for k, tg in enumerate(("t3", "t5", "t2", "t8", "t10", "t11")):
+        x = [-1.4, 1.6, -3.2, 3.3, 0.1, -0.2][k]; y0 = [19, 21, 24, 23.5, 27, 31][k]
+        A[tg].place(x, y0 - 1.25 * t0 * (1 + 0.05 * k), 0.0); A[tg].walk(t0 + k * 0.2, 0.85); A[tg].set_face("big_smile")
+def _crowd(A, t):
+    for k, (tg, _, _) in enumerate(B.LAWN):
+        gx = [-2.4, 2.2, -0.4, 1.0, -3.0, 3.2, -1.6, 0.4, 2.6, -2.2, 1.6, -0.8][k]
+        gy = [-6, -4, -2, 0, 2, 4, 6, 8, 10, -9, -11, 12][k] + 2
+        A[tg].place(gx, gy, 0.15 * math.sin(k)); A[tg].idle(t); A[tg].set_face("big_smile")
+def _kemp(A, X, t, track=None):
+    D = X["dog"]; D.location = (-10.9, 14.0, 0.3); D.rotation_euler = (0, 0, math.pi / 2)
+    hg = bpy.data.objects["DogHeadGrp"]
+    if track is not None:                              # the dog's head follows the hero ("stares at me")
+        yaw = math.atan2(track[1] - 14.0, track[0] + 10.9); hg.rotation_euler = (0.1, 0, max(-0.9, min(0.9, yaw)))
+    else:
+        hg.rotation_euler = (0.1, 0, 0)
+    k = A["t10"]; k.place(-10.55, 12.75, math.pi / 2 + 0.25, 0.3); k.idle(t); k.set_face("big_smile")
+    return D, hg
+def _ots(cam, near, far, back=0.95, side=0.42, up=0.12, lens=32, u=0.0, slide=0.25):
+    """Over-the-shoulder from behind `near` onto `far`, sliding sideways at constant speed."""
+    e1, e2 = eye(near), eye(far); d = (e1 - e2); d.z = 0; d.normalize()
+    perp = Vector((-d.y, d.x, 0))
+    pos = e1 + d * back + perp * (side + slide * u) + Vector((0, 0, up))
+    cam_at(cam, pos, e2 - Vector((0, 0, 0.12)), lens)
+
+def v2_s01(A, X, cam, t, ts, u):      # In this world, (aerial, the whole town, the hero walking toward us)
+    look("day"); m = A["main"]; m.place(5.2, _main_walk_y(t), 0.0); m.walk(t); m.set_face("happy"); _all_lawns(A, t, wave_every=3)
+    y = _main_walk_y(t); cam_at(cam, L((-9.0, y - 20, 25), (-5.0, y - 13, 15.5), u), (5.2, y - 1.0, 0.6), 24, 2)
+def v2_s02(A, X, cam, t, ts, u):      # everybody smiles. (low-angle tracking, face to a big grin on "smiles")
+    look("day"); m = A["main"]; m.place(5.2, _main_walk_y(t), 0.0); m.walk(t); _all_lawns(A, t, wave_every=2)
+    m.set_face("big_smile" if t >= 1.38 else "happy")
+    frame(cam, m, u, d=(2.7, 2.35), ang=(-24, -8), h=(-0.85, -0.75), lens=24, roll=(-2, 1))
+def v2_s03(A, X, cam, t, ts, u):      # all day. (high angle over a waving neighbour, sunny lawns)
+    look("day"); _all_lawns(A, t, wave_every=2); n = A["t3"]; n.place(5.0, -21.0, -0.2); n.wave(t); n.set_face("big_smile")
+    cam_at(cam, L((1.2, -16.6, 5.8), (2.4, -17.4, 4.7), u), eye(n) - Vector((0, 0, 0.5)), 26, -2)
+def v2_s04(A, X, cam, t, ts, u):      # all night. (night, every lawn has a Smiler standing still under the lamps)
+    look("night"); _all_lawns(A, t)
+    cam_at(cam, L((0.6, 33, 10.5), (-0.4, 28.5, 8.6), u), (0, -2, 1.0), 22)
+def v2_s05(A, X, cam, t, ts, u):      # Not because they're happy, (kitchen from the ceiling corner, the hero sweats)
+    look("day"); seat_kitchen(A); A["main"].set_face("nervous_grin")
+    for tg in ("mom", "dad", "sis"): A[tg].set_face("big_smile")
+    cam_at(cam, L((KX + 2.9, -2.3, 3.45), (KX + 2.3, -1.9, 3.25), u), (KX + 0.35, 1.25, 0.85), 22, 3)
+def v2_s06(A, X, cam, t, ts, u):      # because the Smilers (low wide: the lawns across the street all stare at us)
+    look("day"); _all_lawns(A, t)
+    for tg, x, yy in B.LAWN:
+        if x < 0: A[tg].place(x, yy, math.pi / 2 + 0.35 * math.copysign(1, 2 - yy))
+    cam_at(cam, L((-5.6, -4.8, 0.35), (-6.2, -3.6, 0.4), u), (-9.8, 8.0, 1.6), 28, 1)
+def v2_s07(A, X, cam, t, ts, u):      # are watching. (fast push on Mr. Smiler at his door, grin starts on "watching")
+    look("day"); n = A["t1"]; n.place(-9.6, 0.6, math.pi / 2); n.set_face("smiler_w0" if t >= 6.40 else "big_smile")
+    frame(cam, n, u, d=(3.9, 2.5), ang=(-16, 2), h=(-0.55, -0.4), lens=28)
+def v2_s08(A, X, cam, t, ts, u):      # Three years ago, (fog: shapes come out of it)
+    look("fog"); _fog_walkers(A, t - 7.05)
+    cam_at(cam, L((0.6, 9.0, 1.1), (-0.4, 10.6, 1.4), u), (0.0, 30, 2.3), 30)
+def v2_s09(A, X, cam, t, ts, u):      # they came out of the fog (ground level, they walk right at us)
+    look("fog"); _fog_walkers(A, t - 7.05)
+    cam_at(cam, L((0.5, 12.0, 0.3), (0.0, 13.3, 0.35), u), (-0.3, 22.0, 1.9), 24, -2)
+def v2_s10(A, X, cam, t, ts, u):      # and took over the world. (huge aerial pulling up over the crowded street)
+    look("day"); _crowd(A, t)
+    cam_at(cam, L((-14, -22, 13), (-26, -40, 30), u), (0, 4, 0.5), 22, 3)
+def v2_s11(A, X, cam, t, ts, u):      # They look just like us, (low two-shot: kid grins, hero side-eyes on "us")
+    look("day"); _all_lawns(A, t); m, k_ = A["main"], A["t7"]; m.place(4.6, 2.0, 0.12); k_.place(5.9, 2.0, -0.12); m.idle(t); k_.idle(t)
+    m.set_face("side_eye" if t >= 11.05 else "happy"); k_.set_face("big_smile")
+    m.root.location.z = 0; k_.root.location.z = 0
+    frame2(cam, m, k_, u, d=(3.4, 3.0), ang=(-34, -18), h=(-0.85, -0.75), lens=26)
+def v2_s12(A, X, cam, t, ts, u):      # same clothes, (fast dolly past the row)
+    look("day")
+    for k, tg in enumerate(("t2", "t3", "t6", "t5", "t10", "t8", "t4")):
+        A[tg].place(-5.4, -6 + 1.5 * k, math.pi / 2 + 0.05 * math.sin(k)); A[tg].set_face("big_smile")
+    cy = -7.4 + 4.4 * u; cam_at(cam, (-2.4, cy, 1.15), (-5.4, cy + 1.6, 1.0), 26, 2)
+def v2_s13(A, X, cam, t, ts, u):      # same faces. (high angle down the row of identical grins)
+    look("day")
+    for k, tg in enumerate(("t2", "t3", "t6", "t5", "t10", "t8", "t4")):
+        A[tg].place(-5.4, -6 + 1.5 * k, math.pi / 2 + 0.05 * math.sin(k)); A[tg].set_face("big_smile")
+    cy = -8.6 + 2.2 * u; cam_at(cam, (-2.6, cy, 3.9), (-5.4, cy + 5.0, 1.55), 30, -2)
+def v2_s14(A, X, cam, t, ts, u):      # But when they're hungry, (wide low from the street, he waits on his porch)
+    look("day"); n = A["t1"]; n.place(-9.6, 0.6, math.pi / 2); n.set_face("big_smile"); _all_lawns(A, t)
+    A["t1"].place(-9.6, 0.6, math.pi / 2); A["t4"].root.location.z = -60
+    cam_at(cam, L((-1.2, -3.6, 0.55), (-2.4, -2.0, 0.65), u), eye(n) - Vector((0, 0, 0.45)), 26, -1)
+def v2_s15(A, X, cam, t, ts, u):      # their smile keeps going, (push in; grin widens on each word)
+    look("day"); n = A["t1"]; n.place(-9.6, 0.6, math.pi / 2)
+    n.set_face("big_smile" if t < 14.76 else "smiler_w0" if t < 15.18 else "smiler_w1" if t < 15.46 else "smiler_w2")
+    frame(cam, n, u, d=(3.5, 2.8), ang=(16, 4), h=(-0.25, -0.3), lens=30)
+def v2_s16(A, X, cam, t, ts, u):      # ear to ear, (front, the grin reaches the ears on "ear")
+    look("day"); n = A["t1"]; n.place(-9.6, 0.6, math.pi / 2); n.set_face("smiler_eyes")
+    n.show_band(190 if t < 16.52 else 230); frame(cam, n, u, d=(4.3, 3.9), ang=(-28, -18), h=(-0.95, -0.85), lens=24, roll=(1, -1), third=False)
+def v2_s17(A, X, cam, t, ts, u):      # then past the ears. (low orbit round the side as it wraps)
+    look("day"); n = A["t1"]; n.place(-9.6, 0.6, math.pi / 2); n.set_face("smiler_eyes")
+    n.show_band(230 if t < 17.26 else 270 if t < 17.6 else 310 if t < 17.82 else 345)
+    frame(cam, n, u, d=(3.0, 2.6), ang=(-40, -78), h=(-0.35, -0.2), lens=26, third=False)
+def v2_s18(A, X, cam, t, ts, u):      # There's only one rule here, (high crane down onto the hero, Smilers on every side)
+    look("day"); m = A["main"]; m.place(5.0, -2.0, -0.15); m.idle(t); m.set_face("worried" if t < 19.1 else "looking_up"); _all_lawns(A, t)
+    cam_at(cam, L((1.0, -10.5, 8.5), (2.2, -8.0, 5.6), u), (5.0, -1.6, 0.9), 26, 2)
+def v2_s19(A, X, cam, t, ts, u):      # never stop smiling. (medium; he forces the grin on "smiling")
+    look("day"); m = A["main"]; m.place(5.0, -2.0, -0.15); m.idle(t); _all_lawns(A, t)
+    m.set_face("nervous_grin" if t < 20.62 else "big_smile")
+    frame(cam, m, u, d=(2.3, 1.95), ang=(24, 8), h=(0.15, 0.05), lens=30)
+def v2_s20(A, X, cam, t, ts, u):      # Frown in front of a Smiler, (over the Smiler's shoulder onto the frowner)
+    look("day"); a8, a1 = A["t8"], A["t1"]
+    a8.place(4.4, 6.0, math.pi - 0.75); a1.place(5.9, 7.6, -0.75)
+    a8.set_face("sad"); a1.set_face("smiler_w0" if t >= 22.36 else "big_smile")
+    _ots(cam, a1, a8, back=1.6, side=0.75, up=0.1, lens=32, u=u)
+def v2_s21(A, X, cam, t, ts, u):      # and by morning, (sunrise over the whole street)
+    look("dusk"); a8 = A["t8"]; a8.place(10.6, 28.5, -math.pi / 2 + 0.25); a8.set_face("smiler_w1")
+    cam_at(cam, L((-13, 46, 12.5), (-9.5, 41, 9.5), u), (2, 22, 0.5), 22, -2)
+def v2_s22(A, X, cam, t, ts, u):      # you're one of them. (low angle push on his new grin)
+    look("dusk"); a8 = A["t8"]; a8.place(10.6, 28.5, -math.pi / 2 + 0.25); a8.set_face("smiler_w1" if t < 23.98 else "smiler_w2")
+    frame(cam, a8, u, d=(3.2, 2.4), ang=(22, 8), h=(-0.75, -0.6), lens=26)
+def v2_s23(A, X, cam, t, ts, u):      # So, I smile. (waist-up: worried, then the forced grin on "smile")
+    look("day"); m = A["main"]; m.place(5.1, -9.5, 0.0); m.idle(t)
+    m.set_face("worried" if t < 25.15 else "eyes_shut" if t < 25.36 else "big_smile")
+    frame(cam, m, u, d=(2.8, 2.45), ang=(-30, -40), h=(1.1, 0.95), lens=28, third=False)
+def v2_s24(A, X, cam, t, ts, u):      # When I eat breakfast, (from above the table)
+    look("day"); seat_kitchen(A); m = A["main"]; m.set_face("nervous_grin")
+    for tg in ("mom", "dad", "sis"): A[tg].set_face("big_smile")
+    m.parts["RightArm"].rotation_euler = (-1.35 - 0.35 * abs(math.sin(ts * 5)), 0, 0)
+    cam_at(cam, L((KX + 0.2, -0.4, 3.9), (KX + 0.55, -0.1, 3.6), u), (KX + 0.75, 1.45, 0.85), 26, -2)
+def v2_s25(A, X, cam, t, ts, u):      # when I walk to school, (high crane following him past the waving lawns)
+    look("day"); m = A["main"]; y = -2 - 1.45 * ts; m.place(5.2, y, 0.0); m.walk(t); m.set_face("happy"); _all_lawns(A, t, wave_every=2)
+    cam_at(cam, Vector((5.2, y, 0)) + Vector(L((-7.5, -8.5, 7.0), (-6.4, -7.4, 6.0), u)), (5.2, y - 0.8, 0.8), 26, 1)
+def v2_s26(A, X, cam, t, ts, u):      # when Mrs. Kemp's dog (her porch: Mrs. Kemp and her dog)
+    look("day"); _kemp(A, X, t)
+    cam_at(cam, L((-3.6, 10.6, 1.25), (-5.0, 11.7, 1.15), u), (-10.6, 13.6, 0.85), 30, 1)
+def v2_s27(A, X, cam, t, ts, u):      # stares at me from the porch (the hero's walking POV, the dog's head turns with him)
+    look("day"); mp = (5.2, 15.2 - 1.4 * (t - 29.0)); _kemp(A, X, t, track=mp)
+    m = A["main"]; m.place(mp[0], mp[1], -0.55); m.walk(t); m.set_face("worried")
+    e = eye(m); tg = Vector((-10.7, 13.9, 0.8)); d = e - tg; d.z = 0; d.normalize(); perp = Vector((-d.y, d.x, 0))
+    cam_at(cam, e + d * 1.3 - perp * (0.2 + 0.08 * u) + Vector((0, 0, 0.12)), tg, 40)
+def v2_s28(A, X, cam, t, ts, u):      # with forty teeth. (low front three-quarter on the grin)
+    look("day"); _kemp(A, X, t, track=(5.2, 9.5))
+    cam_at(cam, L((-8.35, 12.6, 0.8), (-8.75, 13.15, 0.85), u), (-10.15, 13.85, 1.0), 32, -2)
+
+V2_SHOTS = {n[3:]: f for n, f in list(globals().items()) if n.startswith("v2_s")}
+
 def world(f, A, cam, X):
     t = f / FPS
     name, a, b = clip_at(t); u = min(max((t - a) / max(b - a, 1e-3), 0), 1); ts = t - a
@@ -525,93 +737,8 @@ def world(f, A, cam, X):
     def lantern_on(strength=60):
         X["lantern"].hide_render = False; X["lantern_light"].data.energy = strength
 
-    if name == "c01":                                  # In this world, everybody smiles.
-        look("day"); y = 9.0 - 1.45 * ts; m.place(5.2, y, 0.0); m.walk(t); m.set_face("happy"); lawn_watchers(A, t)
-        frame(cam, m, u, d=(2.9, 2.6), ang=(-12, 6), roll=(1, -1))
-    elif name == "c02":                                # All day.
-        look("day")
-        for k, (tg, _, _) in enumerate(B.LAWN):
-            sx, sy = B.SIDE[k]; A[tg].place(sx, sy, 0.0); A[tg].idle(t); A[tg].set_face("happy")
-        A["t3"].place(5.0, -21.0, -0.2); A["t3"].wave(t); A["t3"].set_face("big_smile")
-        frame(cam, A["t3"], u, d=(2.8, 2.5), ang=(-16, 4))
-    elif name == "c03":                                # All night.
-        look("night")
-        for k, (tg, _, _) in enumerate(B.LAWN):
-            sx, sy = B.SIDE[k]; A[tg].place(sx, sy, 0.0); A[tg].set_face("big_smile")
-        A["t2"].place(-5.3, -21.4, 0.0); A["t2"].set_face("big_smile")
-        frame(cam, A["t2"], u, d=(3.0, 2.7), ang=(10, -6))
-    elif name == "c04":                                # Not because they're happy.
-        look("day"); seat_kitchen(A); m.set_face("nervous_grin"); m.head.rotation_euler = (0, 0, 0.25 * min(1, ts / 0.5))
-        frame(cam, m, u, d=(2.7, 2.3), ang=(-14, 4), h=(0.55, 0.45))
-    elif name == "c05":                                # Because the Smilers are watching.
-        look("day"); n = A["t1"]; n.place(-9.6, 0.6, math.pi / 2); n.set_face("smiler_w0" if ts > 1.3 else "big_smile")
-        for tg, x, yy in (("t2", -10.0, -13.0), ("t6", -9.8, 14.5)):
-            A[tg].place(x, yy, math.pi / 2); A[tg].set_face("big_smile")
-        frame(cam, n, u, d=(4.4, 3.3), ang=(-20, -8), h=(-0.6, -0.45))
-    elif name == "c06":                                # Three years ago, they came out of the fog
-        look("fog")
-        for k, tg in enumerate(("t3", "t5", "t2", "t8", "t10", "t11")):
-            x = [-1.4, 1.6, -3.2, 3.3, 0.1, -0.2][k]; y0 = [19, 21, 24, 23.5, 27, 31][k]
-            A[tg].place(x, y0 - 1.25 * ts * (1 + 0.05 * k), 0.0); A[tg].walk(t + k * 0.2, 0.85); A[tg].set_face("big_smile")
-        cam_at(cam, L((0.6, 9.0, 1.1), (-0.4, 10.4, 1.3), u), (0.0, 30, 2.3), 34)
-    elif name == "c07":                                # and took over the world.
-        look("day")
-        for k, (tg, _, _) in enumerate(B.LAWN):
-            gx = [-2.4, 2.2, -0.4, 1.0, -3.0, 3.2, -1.6, 0.4, 2.6, -2.2, 1.6, -0.8][k]
-            gy = [-6, -4, -2, 0, 2, 4, 6, 8, 10, -9, -11, 12][k] + 2
-            A[tg].place(gx, gy, 0.15 * math.sin(k)); A[tg].idle(t); A[tg].set_face("big_smile")
-        cam_at(cam, L((-16, -26, 15), (-12.5, -22.5, 12.5), u), (0, 4, 0.8), 30)
-    elif name == "c08":                                # They look just like us.
-        look("day"); k_ = A["t7"]; m.place(4.6, 2.0, 0.12); k_.place(5.9, 2.0, -0.12); m.idle(t); k_.idle(t)
-        m.set_face("side_eye" if ts > 0.7 else "happy"); k_.set_face("happy")
-        frame2(cam, m, k_, u, d=(3.6, 3.2), ang=(-22, 0))
-    elif name == "c09":                                # Same clothes. Same faces.
-        look("day")
-        for k, tg in enumerate(("t2", "t3", "t6", "t5", "t10", "t8", "t4")):
-            A[tg].place(-5.4, -6 + 1.5 * k, math.pi / 2 + 0.05 * math.sin(k)); A[tg].set_face("big_smile")
-        cy = -7.2 + 9.5 * u; cam_at(cam, (-1.6, cy, 2.0), (-5.4, cy + 1.6, 1.75), 30)
-    elif name in ("c10", "c11", "c12"):                # But when they're hungry... ear to ear... past the ears.
-        look("day"); n = A["t1"]; n.place(-9.6, 0.6, math.pi / 2)
-        if name == "c10":
-            n.set_face("big_smile" if ts < 1.3 else "smiler_w0" if ts < 1.75 else "smiler_w1" if ts < 2.15 else "smiler_w2")
-            frame(cam, n, u, d=(3.3, 2.6), ang=(8, -4))
-        elif name == "c11":
-            n.set_face("smiler_eyes"); n.show_band(190 if ts < 0.35 else 230)
-            frame(cam, n, u, d=(2.0, 1.8), ang=(-6, 6))
-        else:
-            n.set_face("smiler_eyes"); n.show_band(230 if ts < 0.4 else 270 if ts < 0.7 else 310 if ts < 1.0 else 345)
-            frame(cam, n, u, d=(2.5, 2.0), ang=(-10, -42), h=(-0.7, -0.5), third=False)
-    elif name == "c13":                                # There's only one rule here:
-        look("day"); m.place(5.0, -2.0, -0.15); m.idle(t); m.set_face("worried"); lawn_watchers(A, t)
-        frame(cam, m, u, d=(2.8, 2.4), ang=(22, 6))
-    elif name == "c14":                                # never stop smiling.
-        look("day"); m.place(5.0, -2.0, -0.15); m.set_face("big_smile"); frame(cam, m, u, d=(2.0, 1.6), ang=(-6, 6), roll=(-1, 1))
-    elif name == "c15":                                # Frown in front of a Smiler,
-        look("day"); a8, a1 = A["t8"], A["t1"]
-        a8.place(4.4, 6.0, 0.35); a1.place(5.9, 6.4, -0.6); a8.set_face("sad"); a1.set_face("smiler_w0" if ts > 0.6 else "big_smile")
-        a1.head.rotation_euler = (0, 0, -0.3 * min(1, ts / 0.6))
-        frame2(cam, a8, a1, u, d=(4.3, 3.9), ang=(-44, -30))
-    elif name == "c16":                                # and by morning, you're one of them.
-        look("day"); a8 = A["t8"]; a8.place(10.6, 28.5, -math.pi / 2 + 0.25); a8.set_face("smiler_w1")
-        frame(cam, a8, u, d=(3.0, 2.5), ang=(18, 4))
-    elif name == "c17":                                # So I smile.
-        look("day"); m.place(5.1, -9.5, 0.0); m.set_face("big_smile"); frame(cam, m, u, d=(1.9, 1.65), ang=(6, -6))
-    elif name == "c18":                                # When I eat breakfast.
-        look("day"); seat_kitchen(A); m.set_face("nervous_grin")
-        m.parts["RightArm"].rotation_euler = (-1.35 - 0.35 * abs(math.sin(ts * 5)), 0, 0)
-        frame(cam, m, u, d=(2.3, 2.1), ang=(-20, -6), h=(0.6, 0.5))
-    elif name == "c19":                                # When I walk to school.
-        look("day"); y = -2 - 1.45 * ts; m.place(5.2, y, 0.0); m.walk(t); m.set_face("happy"); lawn_watchers(A, t)
-        frame(cam, m, u, d=(3.0, 3.0), ang=(-62, -48))
-    elif name in ("c20", "c21"):                       # Mrs. Kemp's dog ... with forty teeth.
-        look("day"); D = X["dog"]; D.location = (-10.9, 14.0, 0.3); D.rotation_euler = (0, 0, math.pi / 2)
-        bpy.data.objects["DogBody"].location.z = 0.55 + 0.01 * math.sin(t * 3)
-        hx = Vector((-10.9 + 1.0, 14.0, 1.15))
-        if name == "c20":
-            m.place(5.2, 14 - 1.4 * ts, 0.0); m.walk(t); m.set_face("nervous_grin")
-            cam_at(cam, L((-4.6, 11.8, 0.85), (-6.4, 13.2, 0.95), u), hx, 32, 1.0)
-        else:
-            cam_at(cam, L((-8.05, 12.45, 1.15), (-8.45, 12.85, 1.2), u), hx + Vector((-0.55, 0.0, -0.25)), 30)
+    if name in V2_SHOTS:
+        V2_SHOTS[name](A, X, cam, t, ts, u)
     elif name == "c22":                                # My cheeks hurt so bad I can't sleep.
         look("night"); m.place(BED.x - 2.0, BED.y + 0.75, 0.0, 1.12); m.root.rotation_euler = (-math.pi / 2, 0, 0)
         m.set_face("sad"); m.pose(la=0.1, ra=-0.1)
@@ -817,17 +944,18 @@ def main():
             a, b = (int(x) for x in rg.split("-")); frames += list(range(a, b + 1))
     bpy.ops.wm.read_factory_settings(use_empty=True)
     cam = setup((int(1080 * scale) // 2 * 2, int(1920 * scale) // 2 * 2), samples)
-    B.build_town(); B.build_kitchen()
-    build_bedroom(); build_classroom(); build_treehouse(); build_basement(); build_square()
-    X = {"dog": build_dog(), "posters": build_posters()}
-    street_props()
-    realism_pass()
+    # cast first: building actors in an empty scene is ~5x faster than after the dressed town
     coll = bpy.data.collections.new("Cast"); bpy.context.scene.collection.children.link(coll)
     A = {}
     for tag, spec in list(FAM.items()) + list(TOWN.items()) + list(EXTRA.items()):
         A[tag] = Actor(tag, spec, coll)
         A[tag].hip_local = A[tag].parts["LeftLeg"].matrix_world.translation.z - A[tag].root.matrix_world.translation.z
         print("built", tag, flush=True)
+    B.build_town(); B.build_kitchen()
+    build_bedroom(); build_classroom(); build_treehouse(); build_basement(); build_square()
+    X = {"dog": build_dog(), "posters": build_posters()}
+    street_props(); dress_town()
+    realism_pass()
     A["t1"].make_band(); A["lily"].make_band(); tophat(A["mayor"])
     hands = {k: (hand_of(A[k], "Left"), hand_of(A[k], "Right")) for k in ("main", "mayor")}
     lant = ph("Lantern_01", (0, 0, 0), 0.0, height=0.42); lant.parent = hands["mayor"][1]; lant.location = (0, 0, -0.3)
