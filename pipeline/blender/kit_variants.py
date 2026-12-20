@@ -480,3 +480,9 @@ SHEETS["family_locked"] = ("profile", (640, 1040), [("sister", "Sister (locked)"
 _PLAIN = dict(MAIN_CHARACTER, rbx_hair=None, rbx_tex=None, jacket=None, paint=None, patterns=None, shirt=(0.62, 0.64, 0.68))
 SHEETS["expressions_plain"] = ("face", (560, 560), [(f"p{i + 1:02d}", lab, dict(_PLAIN, rbx_face=f"{_RF}/{k}.png"))
                                                      for i, (k, lab, _cue) in enumerate(EXPRESSIONS)])
+
+# ---- Harish 05:40 IST: "golden streaks on his hair ... what colour now? Yellow?" -> streak gold options (rbx_tint STREAKS) ----
+GOLD_OPTS = [("now", "Now - golden yellow", "gold"), ("g1", "1 Rich Gold", "gold_rich"),
+             ("g2", "2 Honey Gold", "gold_honey"), ("g3", "3 Antique Gold", "gold_antique")]
+SHEETS["gold_head"] = ("head", (640, 640), [(t, l, dict(MAIN_CHARACTER, rbx_tex=x, rbx_face=f"{_RF}/happy.png")) for t, l, x in GOLD_OPTS])
+SHEETS["gold_back"] = ("upper", (560, 700), [(t + "b", l, dict(MAIN_CHARACTER, rbx_tex=x, _yaw=160, rbx_face=f"{_RF}/happy.png")) for t, l, x in GOLD_OPTS])

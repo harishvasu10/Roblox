@@ -1,6 +1,7 @@
 """Recolour the light streaks of a Roblox hair texture (Harish 2026-12-20: #23 Dreamy Black with GOLDEN streaks
 instead of white). Dark base stays as it is; pixels brighter than the base fade into the new colour.
   ~/.roblox-bvenv/bin/python tools/kit/rbx_tint.py <assetId> <name> <r> <g> <b>  -> ~/rbx_cache/<id>/tex_<name>.png
+  ~/.roblox-bvenv/bin/python tools/kit/rbx_tint.py <assetId> gold_rich|gold_honey|gold_antique  (streak ramps)
   ~/.roblox-bvenv/bin/python tools/kit/rbx_tint.py <assetId> blonde|black            (whole texture recolour)
 """
 import sys
@@ -11,6 +12,11 @@ from PIL import Image
 RAMPS = {   # "full" recolours: whole texture by its own shading (dark -> mid -> light), keeps every painted strand
     "blonde": [(0.66, 0.48, 0.20), (0.96, 0.80, 0.44), (1.00, 0.95, 0.76)],
     "black": [(0.025, 0.025, 0.03), (0.09, 0.09, 0.10), (0.30, 0.30, 0.33)],
+}
+STREAKS = {  # Harish 05:40 IST: "golden streaks, not yellow" -> streak-only ramps (shadow amber -> gold -> pale highlight)
+    "gold_rich": [(0.48, 0.30, 0.06), (0.85, 0.63, 0.18), (1.00, 0.86, 0.50)],
+    "gold_honey": [(0.55, 0.33, 0.08), (0.93, 0.66, 0.24), (1.00, 0.84, 0.56)],
+    "gold_antique": [(0.40, 0.28, 0.08), (0.74, 0.57, 0.20), (0.92, 0.80, 0.48)],
 }
 aid, name = sys.argv[1], sys.argv[2]
 d = Path.home() / "rbx_cache" / aid
@@ -23,10 +29,16 @@ if name in RAMPS:                     # rbx_tint.py <id> blonde|black
     im[..., :3] = np.where(t < 0.5, a + (b - a) * (t / 0.5), b + (c - b) * ((t - 0.5) / 0.5))
     Image.fromarray((np.clip(im, 0, 1) * 255 + 0.5).astype(np.uint8)).save(d / f"tex_{name}.png")
     print(d / f"tex_{name}.png"); sys.exit()
-col = np.array([float(v) for v in sys.argv[3:6]], np.float32)
 rgb, L = im[..., :3], im[..., :3].max(-1, keepdims=True)
 t = np.clip((L - 0.12) / (0.6 - 0.12), 0, 1); t = t * t * (3 - 2 * t)          # smoothstep: only the streaks
-out = rgb * (1 - t) + col * (0.35 + 0.75 * L) * t
+if name in STREAKS:                   # rbx_tint.py <id> gold_rich|gold_honey|gold_antique
+    a, b, c = (np.array(x, np.float32) for x in STREAKS[name])
+    u = np.clip((L - 0.12) / 0.83, 0, 1)
+    col = np.where(u < 0.5, a + (b - a) * (u / 0.5), b + (c - b) * ((u - 0.5) / 0.5))
+    out = rgb * (1 - t) + col * t
+else:
+    col = np.array([float(v) for v in sys.argv[3:6]], np.float32)
+    out = rgb * (1 - t) + col * (0.35 + 0.75 * L) * t
 im[..., :3] = np.clip(out, 0, 1)
 Image.fromarray((im * 255 + 0.5).astype(np.uint8)).save(d / f"tex_{name}.png")
 print(d / f"tex_{name}.png")
