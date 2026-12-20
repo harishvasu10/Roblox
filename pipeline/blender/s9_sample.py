@@ -94,7 +94,7 @@ def setup(res, samples):
     sc.cycles.samples = samples; sc.cycles.use_adaptive_sampling = True; sc.cycles.adaptive_threshold = 0.04
     sc.cycles.use_denoising = True
     sc.cycles.max_bounces = 4; sc.cycles.diffuse_bounces = 2; sc.cycles.glossy_bounces = 2
-    sc.cycles.transmission_bounces = 2; sc.cycles.transparent_max_bounces = 16; sc.cycles.caustics_reflective = False
+    sc.cycles.transmission_bounces = 2; sc.cycles.transparent_max_bounces = 32; sc.cycles.caustics_reflective = False
     sc.cycles.caustics_refractive = False
     sc.render.resolution_x, sc.render.resolution_y = res
     sc.render.fps = FPS
@@ -255,12 +255,12 @@ def build_town():
     em.inputs["Color"].default_value = (0.80, 0.82, 0.85, 1); em.inputs["Strength"].default_value = 0.9
     mx = nt.nodes.new("ShaderNodeMixShader"); ns = nt.nodes.new("ShaderNodeTexNoise"); ns.inputs["Scale"].default_value = 0.6
     ns.inputs["Detail"].default_value = 3; tc = nt.nodes.new("ShaderNodeTexCoord")
-    mr = nt.nodes.new("ShaderNodeMapRange"); mr.inputs["To Min"].default_value = 0.04; mr.inputs["To Max"].default_value = 0.20
+    mr = nt.nodes.new("ShaderNodeMapRange"); mr.inputs["To Min"].default_value = 0.02; mr.inputs["To Max"].default_value = 0.11
     nt.links.new(tc.outputs["Object"], ns.inputs["Vector"]); nt.links.new(ns.outputs["Fac"], mr.inputs["Value"])
     nt.links.new(mr.outputs["Result"], mx.inputs["Fac"]); nt.links.new(tr.outputs[0], mx.inputs[1]); nt.links.new(em.outputs[0], mx.inputs[2])
     nt.links.new(mx.outputs[0], out.inputs[0])
-    for k in range(9):
-        o = box(f"Fog{k}", (60, 0.02, 14), (0, 13 + k * 3.6, 6.5), fogm); o.hide_render = True; FOG.append(o)
+    for k in range(16):                    # many thin cards = smooth depth fog (few thick ones banded on the road)
+        o = box(f"Fog{k}", (80, 0.02, 60), (0, 12 + k * 2.0, 29.0), fogm); o.hide_render = True; FOG.append(o)
 
 # ------------------------------------------------------------------ kitchen (family breakfast)
 KX = 300.0
@@ -491,7 +491,7 @@ def world(f, A, cam):
         for k, (tg, x, yy) in enumerate(LAWN[:6]):
             ac = A[tg]; ac.place(x, yy, math.atan2(x - 5.2, -(yy - (y - 6))) if False else (math.pi / 2 if x < 0 else -math.pi / 2) + (-0.5 if x < 0 else 0.5))
             (ac.wave if k % 2 == 0 else ac.idle)(t); ac.set_face("big_smile" if k % 2 else "happy")
-        cam_at(cam, (5.0, y - 6.4, 1.75), (5.15, y, 1.45), 30)
+        cam_at(cam, (5.15, y - 2.9, 1.45), (5.2, y, 1.2), 30)
     elif name in ("s2", "s3", "s7"):
         for k, (tg, x, yy) in enumerate(LAWN):
             ac = A[tg]
@@ -510,12 +510,15 @@ def world(f, A, cam):
                 ac.set_face("happy" if k % 2 else "big_smile")
             else:                                             # night: they stand on the lawns, smiling at the street
                 sx, sy = SIDE[k]; ac.place(sx, sy, 0.0); ac.pose(); ac.set_face("big_smile")
+        if name == "s2":                                      # Baseplate framing: one neighbour centred, mid shot, street behind
+            A["t3"].place(5.0, -21.0, -0.2); A["t3"].wave(t); A["t3"].set_face("big_smile")
+            cam_at(cam, lerp((4.75, -24.1, 1.45), (4.8, -23.7, 1.45), u), (5.0, -21.0, 1.25), 30)
+        elif name == "s3":                                    # night: one of them under the street lamp, still smiling
+            A["t2"].place(-5.3, -21.4, 0.0); A["t2"].pose(); A["t2"].set_face("big_smile")
+            cam_at(cam, lerp((-5.05, -24.4, 1.4), (-5.1, -24.0, 1.42), u), (-5.3, -21.4, 1.25), 30)
         if name == "s7":
-            for tg, x, yy in (("t4", -11, 20), ("t6", 11, 24)):
-                pass
             cam_at(cam, lerp((-16, -26, 15), (-13.5, -22, 13), u), (0, 4, 0.8), 30)
-        else:
-            cam_at(cam, lerp((0.4, -29, 3.0), (0.4, -26.5, 2.8), u), (0.0, 0, 1.4), 28)
+
     elif name == "s4":                                         # breakfast: everyone smiles, he forces it
         seats = {"mom": (-0.95, 1.6, 0.0), "main": (0.95, 1.6, 0.0), "dad": (-2.85, 0.35, math.pi / 2 - 0.45),
                  "sis": (2.85, 0.35, -math.pi / 2 + 0.45)}
@@ -524,12 +527,12 @@ def world(f, A, cam):
             ac.set_face("big_smile" if tg in ("mom", "dad") else "happy")
         A["main"].set_face("nervous_grin")
         A["main"].head.rotation_euler = (0, 0, 0.25 * min(1, ts / 0.6))
-        cam_at(cam, lerp((KX + 0.1, -5.4, 2.7), (KX + 0.45, -4.4, 2.5), u), lerp((KX + 0.0, 1.0, 1.75), (KX + 0.4, 1.3, 1.85), u), 22)
+        cam_at(cam, lerp((KX + 0.95, -1.7, 2.3), (KX + 0.95, -1.1, 2.2), u), (KX + 0.95, 1.6, 1.62), 30)
     elif name == "s5":                                         # the Smilers are watching: neighbour on his lawn, staring
-        n = A["t1"]; n.place(-9.6, 0.6, math.pi / 2 + 0.25); n.pose(); n.set_face("smiler_w0" if ts > 0.9 else "big_smile")
+        n = A["t1"]; n.place(-9.6, 0.6, math.pi / 2); n.pose(); n.set_face("smiler_w0" if ts > 0.9 else "big_smile")
         for tg, x, yy in (("t2", -10.0, -13.0), ("t6", -9.8, 14.5)):
             ac = A[tg]; ac.place(x, yy, math.pi / 2 + (0.6 if yy < 0 else -0.6)); ac.pose(); ac.set_face("big_smile")
-        cam_at(cam, lerp((-1.0, -1.6, 0.9), (-3.4, -0.6, 1.25), u), (-9.6, 0.6, 2.0), 32)
+        cam_at(cam, lerp((-5.5, 0.1, 1.2), (-6.1, 0.35, 1.3), u), (-9.6, 0.6, 1.5), 32)
     elif name == "s6":                                         # out of the fog
         for k, tg in enumerate(("t3", "t5", "t2", "t8", "t10", "t11")):
             x = [-1.4, 1.6, -3.2, 3.3, 0.1, -0.2][k]; y0 = [19, 21, 24, 23.5, 27, 31][k]
@@ -542,7 +545,7 @@ def world(f, A, cam):
         m.set_face("happy"); k_.set_face("happy")
         if ts > 0.7: m.set_face("side_eye")
         a0 = math.radians(-24 + 22 * u)
-        cam_at(cam, (5.25 + 5.6 * math.sin(a0), 2.0 - 5.6 * math.cos(a0), 1.7), (5.25, 2.0, 1.35), 32)
+        cam_at(cam, (5.25 + 3.7 * math.sin(a0), 2.0 - 3.7 * math.cos(a0), 1.5), (5.25, 2.0, 1.15), 32)
     elif name == "s9":                                         # same clothes, same faces: a row of smiles
         row = ("t2", "t3", "t6", "t5", "t10", "t8", "t4")
         for k, tg in enumerate(row):
@@ -554,16 +557,16 @@ def world(f, A, cam):
         if name == "s10":
             key = "big_smile" if f < 470 else "smiler_w0" if f < 482 else "smiler_w1" if f < 492 else "smiler_w2"
             n.set_face(key)
-            cam_at(cam, lerp((-4.6, 0.6, 2.35), (-5.6, 0.6, 2.45), u), (-9.6, 0.6, 2.25), 32)
+            cam_at(cam, lerp((-4.6, 0.6, 2.05), (-5.6, 0.6, 2.1), u), (-9.6, 0.6, 1.3), 32)
         elif name == "s11":
             n.set_face("smiler_eyes"); n.show_band(190 if f < 515 else 230)
-            cam_at(cam, lerp((-6.4, 0.2, 2.55), (-6.9, 0.25, 2.58), u), (-9.6, 0.6, 2.45), 34)
+            cam_at(cam, lerp((-6.4, 0.2, 2.0), (-6.9, 0.25, 2.0), u), (-9.6, 0.6, 1.5), 34)
         else:
             n.set_face("smiler_eyes")
             sp = 230 if f < 548 else 270 if f < 556 else 310 if f < 564 else 345
             n.show_band(sp)
             a0 = math.radians(-6 - 26 * u)
-            cam_at(cam, (-9.6 + 3.2 * math.cos(a0), 0.6 + 3.2 * math.sin(a0), 1.55 + 0.25 * u), (-9.6, 0.6, 2.4), 30)
+            cam_at(cam, (-9.6 + 3.2 * math.cos(a0), 0.6 + 3.2 * math.sin(a0), 1.15 + 0.25 * u), (-9.6, 0.6, 1.72), 30)
 
 # ------------------------------------------------------------------ main
 def main():
