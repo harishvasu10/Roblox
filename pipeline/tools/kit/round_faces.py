@@ -46,6 +46,17 @@ def eyes(d, scale=1.0, look=(0.0, 0.0), which=(0, 1)):
         d.ellipse((*P(px - pr, py - pr), *P(px + pr, py + pr)), fill=BLACK)
 
 
+def smiling_eyes(d):
+    """Really happy open eyes (Harish 05:36 IST: the old Happy 'looks a little terrifying'): round eyes whose lower part is
+    pushed up by the cheeks into a soft curve, pupil looking slightly up, smaller and friendlier than a stare."""
+    eyes(d, 0.9, (0, -6))
+    for cx, cy in EYES:
+        rx = ERX * 0.9 + 4
+        cheek = bez((cx - rx, cy + 34), (cx, cy + 8), (cx + rx, cy + 34))
+        d.polygon([P(*q) for q in cheek] + [P(cx + rx, cy + 70), P(cx - rx, cy + 70)], fill=(0, 0, 0, 0))
+        stroke(d, bez((cx - rx + 8, cy + 30), (cx, cy + 10), (cx + rx - 8, cy + 30)), 10)
+
+
 def happy_eyes(d):
     """Closed happy eyes (^ ^): laughing, proud, delighted."""
     for cx, cy in EYES:
@@ -75,9 +86,10 @@ SMILE = bez((162, 313), (255, 445), (349, 313))
 
 def face(key):
     im = Image.new("RGBA", (S, S), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-    happy_eyes(d) if key == "laughing" else eyes(d)
-    if key == "happy":
-        stroke(d, SMILE)
+    happy_eyes(d) if key == "laughing" else (smiling_eyes(d) if key == "happy" else eyes(d))
+    if key == "happy":                                            # warm open smile, soft raised brows
+        top = [(176, 312), (336, 312)]; arc = bez((336, 312), (256, 412), (176, 312))
+        filled(d, top + arc); filled(d, bez((220, 348), (256, 334), (292, 348)) + bez((292, 348), (256, 372), (220, 348)), TONGUE)
     elif key == "big_smile":                                      # open D mouth
         top = [(170, 310), (342, 310)]; arc = bez((342, 310), (256, 430), (170, 310))
         filled(d, top + arc); filled(d, bez((214, 345), (256, 330), (298, 345)) + bez((298, 345), (256, 382), (214, 345)), TONGUE)

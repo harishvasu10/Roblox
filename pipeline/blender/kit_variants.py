@@ -474,3 +474,9 @@ SHEETS["mom_dad_pick"] = ("profile", (640, 1040), [("mom", "Mom - Floral Blouse 
 DAD_CHARACTER = _dad_tweed((0.27, 0.37, 0.64), (0.38, 0.48, 0.74), (0.96, 0.95, 0.92), (0.10, 0.10, 0.12), shoes=(BLACK, BLACK))
 SHEETS["family_locked"] = ("profile", (640, 1040), [("sister", "Sister (locked)", SISTER_CHARACTER), ("mom", "Mom (locked)", MOM_CHARACTER),
                                                     ("dad", "Dad (locked)", DAD_CHARACTER), ("main", "Main character (locked)", MAIN_CHARACTER)])
+
+# ---- Harish 05:34 IST: the expression set is for ALL characters -> a universal sheet on a plain classic Roblox head
+# (no hair, plain grey top), white skin like our cast ----
+_PLAIN = dict(MAIN_CHARACTER, rbx_hair=None, rbx_tex=None, jacket=None, paint=None, patterns=None, shirt=(0.62, 0.64, 0.68))
+SHEETS["expressions_plain"] = ("face", (560, 560), [(f"p{i + 1:02d}", lab, dict(_PLAIN, rbx_face=f"{_RF}/{k}.png"))
+                                                     for i, (k, lab, _cue) in enumerate(EXPRESSIONS)])
