@@ -1,0 +1,45 @@
+{
+ "source": "12 Baseplate Shorts (10 most viewed of all time + You Won + Act NPC), every cut measured frame by frame, 2026-12-22 IST",
+ "measured": {
+  "average": 1.18,
+  "median": 1.12,
+  "clips_per_minute": 51,
+  "hold_limit": 2.0,
+  "share_over_hold_limit": 4
+ },
+ "planner": {
+  "min": 0.45,
+  "max": 3.0
+ },
+ "hold_over": 2.2,
+ "sections": [
+  {
+   "name": "Hook",
+   "until": 0.03,
+   "target": 0.88,
+   "measured_avg": 1.09,
+   "note": "fastest part: first change by 0.7-1.0 s"
+  },
+  {
+   "name": "Setup",
+   "until": 0.1,
+   "target": 0.9,
+   "measured_avg": 1.15,
+   "note": "one picture per example"
+  },
+  {
+   "name": "Story",
+   "until": 0.94,
+   "target": 0.95,
+   "measured_avg": 1.18,
+   "note": "steady beat, never slows down"
+  },
+  {
+   "name": "Ending",
+   "until": 1.0,
+   "target": 0.88,
+   "measured_avg": 1.09,
+   "note": "quick again, last line gets its own clip"
+  }
+ ]
+}

@@ -13,3 +13,12 @@ Rulebooks they read:
 
 How to use in a Claude Code session on this repo: ask "use the script-writer agent to pitch Short #10" or "use the channel-analyst agent on @somechannel".
 In claude.ai chats, the same rules are saved as the skill `roblox-horror-script-writer`.
+
+## Clip timing agent
+
+| Agent | File | Use it for |
+|---|---|---|
+| clip-timer | `.claude/agents/clip-timer.md` | How many seconds each clip lasts and the word it changes on (Baseplate's timing), plus a check of finished videos. |
+
+Files in `clip_timing/`: `BASEPLATE_CLIP_RULES.md` (the findings from 1,609 cuts), `plan_clips.mjs` (planner), `check_cuts.py` (video check).
+Example: "use the clip-timer agent on the Short #7 script".

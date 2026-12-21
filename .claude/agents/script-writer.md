@@ -50,3 +50,5 @@ Survival + Game Show is the BASE HOOK, not a template: hero in a game/survival s
 
 ## Before you deliver
 Read the voice copy out loud in your head once. Cut any sentence that repeats an earlier beat, any "And then something crazy happened" bridge, and any adjective doing a detail's job. Check the last line is under 10 words and calls back to something planted.
+
+When Harish approves the script, the next step is the `clip-timer` agent: it splits the script into clips of about 1.2 s.
