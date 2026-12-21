@@ -14,18 +14,38 @@ Sources (project files, not in git):
 
 ---
 
-## 0. OUR FORMAT: Survival + Game Show (Harish, 2026-12-22, default for EVERY Short)
+## 0. OUR FORMAT: Survival + Game Show (Harish, 2026-12-22, every Short)
 
-Every Short is a **survival game**: the town/world runs a deadly game or survival test, and our hero has to get through it.
-Fixed story spine (Harish's words, in order):
-1. **Tough situation from second 1.** The game/survival rule and the hero's problem start at once ("In this town, every Friday the Host picks one kid to play...").
-2. **Something is wrong with the hero.** A useless skill, a broken power, a silly tool, a weakness everybody knows about.
-3. **He is mocked for it.** Kids, family or the game host laugh at it, with a nickname.
-4. **The game gets harder.** Rounds, eliminations, a countdown; others with "good" powers fail.
-5. **The useless thing wins the game.** The exact flaw/tool/skill from step 2 is what beats the final round (by the game's own rules).
-6. **Viewers get what they want.** The hero wins, saves the person he loves, and the mockers eat their words. Last line is a callback.
+**The base promise (Harish's words):** our hero is in a game or survival situation; something is wrong with him (a useless skill, power or tool); he is mocked; it gets tough; at the end he wins with that useless thing, or gets what viewers want for that video. The story stays on the main character.
 
-Defaults that follow from this: the ending is a WIN (not dark); the story stays on the main character in every beat; game words in titles (power/rule/game titles get ~2x views). Engines C (deadly game), H (broken one) and F (survive the night) are the main engines; the others can only flavour a game, not replace it. Closest references: Blocko (Slowpoke, Off Switch, Ten No's), Gneef (1,000,000 Steps, Your Superpower Is Your Opposite), Baseplate (One Sentence, Fair Is Fair, Shadow Tag), SensBlox (Animal Powers).
+**This is the base hook, not a template (Harish 02:21 IST: "not every story should be the same, it will be boring").** Two Shorts in a row must differ on at least 4 of these 6 dials:
+
+| Dial | Options (mix freely) |
+|---|---|
+| The game | elimination rounds, survive one night, race, hide and seek, tag, quiz/riddle show, auction or deal, vote, maze/escape, build-off, talent show, sports match, chase, treasure hunt |
+| The world | school, whole town, TV studio, theme park, island, school bus, hospital, mall, space, under the sea, inside a video game, a castle, the weather |
+| The useless thing | a weak power, a broken body gadget, a silly tool (spoon, kazoo, umbrella), a habit (talks too much, sneezes, sleeps), a fear, being tiny or slow, a hobby kids laugh at |
+| Who mocks him | classmates, a sibling, the game host, the champion, his own dad, the whole town |
+| The twist type | the flaw beats the game's own rule; the host is cheating and the flaw exposes it; the game was a test of something else; a mocker becomes his ally; the prize is not what it seemed; he loses the round but wins the real goal |
+| The ending flavour | big triumphant win; funny button; bittersweet win (wins, pays a price); win with a small spooky sting in the last line |
+
+Structure can change too: straight rounds, a countdown night, a whodunit inside the game, a told-backwards opening ("I won the game nobody survives. Here's how."), a sequel that flips an old hit.
+
+**Pseudo hooks (mini hooks) to hold viewers to the payoff.** The base hook pulls them in; pseudo hooks stop them leaving. Put one every 15-20 s (at least 6 per Short), each a different kind, ending on the loop it opens. Kinds, all seen in the 50 top scripts:
+1. **Countdown / numbers:** "300 steps left." "11:55." "100 of us, then 43, then 3."
+2. **"But here's the weird part"** / "There's one more thing everybody knows about it."
+3. **Strange clue:** "Every letter from Earth said the exact same words." "Its crank was slowing down."
+4. **Foreshadow line:** "I didn't know that was the last time anyone laughed at it."
+5. **Failed stronger player:** the cheetah kid slips, the eagle girl is blown back: if they can't, how can he?
+6. **Ticking deal or threat:** a voice under the bed, "See you tomorrow."
+7. **Planted object:** a match, a bracelet, Grandpa's conch: viewers wait to see it used.
+8. **A mocking line that must be paid off:** "You're going to fly into the deep someday."
+9. **Mid-story rule reveal:** a new rule that changes everything ("It never takes sleepwalkers.").
+10. **Betrayal or ally tease:** "He'd been crying for days. I thought it was because of Benji."
+11. **Hard cut on danger:** end a beat on the worst moment, start the next beat somewhere else.
+12. **Question in the hero's head:** "So where were the guards going?"
+
+Closest references for the format: Blocko (Slowpoke, Off Switch, Ten No's), Gneef (1,000,000 Steps, Your Superpower Is Your Opposite), Baseplate (One Sentence, Fair Is Fair), SensBlox (Animal Powers).
 
 ---
 
@@ -130,7 +150,7 @@ Target total: **560 words** at 210 wpm (about 2:40). Never pad to hit a length; 
 
 ## 5. Self-check scorecard (agent grades every draft before showing Harish)
 
-Score each 0-2. Ship only at **22+ out of 26**, no zero, and check 13 = 2.
+Score each 0-2. Ship only at **24+ out of 28**, no zero, and check 13 = 2.
 
 1. Hook: rule is clear, strange and showable in the first 5 seconds.
 2. Proof: 2+ concrete examples in the first 20 seconds.
@@ -144,7 +164,8 @@ Score each 0-2. Ship only at **22+ out of 26**, no zero, and check 13 = 2.
 10. Length on budget (540-580 words at 210 wpm, or 650-720 at a faster read).
 11. Engine differs from the last two Shorts; premise not a competitor's.
 12. Title-ready: the premise can be named as a power, rule or game in 1-3 words.
-13. FORMAT (must be 2): survival game from second 1, hero has a useless/broken thing, he is mocked, the useless thing wins the final round, viewers get the win. Scorecard is now /26; ship at 22+.
+13. FORMAT (must be 2): the base promise is there (game/survival, useless thing, mocked, wins with it or gets what viewers want).
+14. VARIETY + PSEUDO HOOKS: differs from each of the last 2 Shorts on 4+ of the 6 dials, and has 6+ pseudo hooks of different kinds, one every 15-20 s. Scorecard is now /28; ship at 24+.
 
 ---
 
