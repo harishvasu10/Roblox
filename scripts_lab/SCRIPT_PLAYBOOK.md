@@ -14,6 +14,21 @@ Sources (project files, not in git):
 
 ---
 
+## 0. OUR FORMAT: Survival + Game Show (Harish, 2026-12-22, default for EVERY Short)
+
+Every Short is a **survival game**: the town/world runs a deadly game or survival test, and our hero has to get through it.
+Fixed story spine (Harish's words, in order):
+1. **Tough situation from second 1.** The game/survival rule and the hero's problem start at once ("In this town, every Friday the Host picks one kid to play...").
+2. **Something is wrong with the hero.** A useless skill, a broken power, a silly tool, a weakness everybody knows about.
+3. **He is mocked for it.** Kids, family or the game host laugh at it, with a nickname.
+4. **The game gets harder.** Rounds, eliminations, a countdown; others with "good" powers fail.
+5. **The useless thing wins the game.** The exact flaw/tool/skill from step 2 is what beats the final round (by the game's own rules).
+6. **Viewers get what they want.** The hero wins, saves the person he loves, and the mockers eat their words. Last line is a callback.
+
+Defaults that follow from this: the ending is a WIN (not dark); the story stays on the main character in every beat; game words in titles (power/rule/game titles get ~2x views). Engines C (deadly game), H (broken one) and F (survive the night) are the main engines; the others can only flavour a game, not replace it. Closest references: Blocko (Slowpoke, Off Switch, Ten No's), Gneef (1,000,000 Steps, Your Superpower Is Your Opposite), Baseplate (One Sentence, Fair Is Fair, Shadow Tag), SensBlox (Animal Powers).
+
+---
+
 ## 1. What the competitors actually do
 
 ### Baseplate (@itsbaseplate, MAIN competitor, horror Roblox, ~10M views per Short)
@@ -115,7 +130,7 @@ Target total: **560 words** at 210 wpm (about 2:40). Never pad to hit a length; 
 
 ## 5. Self-check scorecard (agent grades every draft before showing Harish)
 
-Score each 0-2. Ship only at **20+ out of 24** and no zero.
+Score each 0-2. Ship only at **22+ out of 26**, no zero, and check 13 = 2.
 
 1. Hook: rule is clear, strange and showable in the first 5 seconds.
 2. Proof: 2+ concrete examples in the first 20 seconds.
@@ -129,6 +144,7 @@ Score each 0-2. Ship only at **20+ out of 24** and no zero.
 10. Length on budget (540-580 words at 210 wpm, or 650-720 at a faster read).
 11. Engine differs from the last two Shorts; premise not a competitor's.
 12. Title-ready: the premise can be named as a power, rule or game in 1-3 words.
+13. FORMAT (must be 2): survival game from second 1, hero has a useless/broken thing, he is mocked, the useless thing wins the final round, viewers get the win. Scorecard is now /26; ship at 22+.
 
 ---
 
