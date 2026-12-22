@@ -1,0 +1,5 @@
+{
+  "names": ["Rex", "Mia", "Leo", "Lily", "Bubble Boy"],
+  "speakers": ["lily", "host", "host", "host", "rex", "lily", "hero"],
+  "colors": {"hero": "yellow", "lily": "pink", "rex": "blue", "host": "red"}
+}
