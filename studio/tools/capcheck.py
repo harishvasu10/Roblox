@@ -1,4 +1,4 @@
-﻿from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont
 import json, os
 R = r"C:\Users\Admin\Downloads\roblox_studio_sample" + "\\"; C = json.load(open(R + "captions_kit/bubble_boy_captions.json", encoding="utf-8")); cut = json.load(open(R + "source/cuts.json"))
 S = []

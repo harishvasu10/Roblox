@@ -139,12 +139,15 @@ local function set(n)
 end
 function SL.apply(m) if SL.P[m] then base = m now = nil else warn("SensLight: no light called " .. tostring(m)) end end
 
+-- extra exposure (in stops) for single clips
+SL.CLIP = {[12] = .7, [13] = .7, [14] = .7, [22] = .5, [107] = .8, [108] = .8, [109] = 1.1, [110] = .8, [111] = .8, [112] = .8}
 local function ss(a, b, x) x = math.clamp((x - a) / (b - a), 0, 1) return x * x * (3 - 2 * x) end
 -- cf = camera, focus = the point it looks at, fov = workspace camera FieldOfView (picture is recorded sideways), i = clip number
 function SL.follow(cf, focus, fov, i)
 	if not base then return end if not rigs then build() end
 	local n = base for _, r in SL.ROOMS do if r[2] == base and math.abs(focus.X - r[3]) < r[5] and math.abs(focus.Z - r[4]) < r[5] then n = r[1] end end
 	local new = n ~= now if new then set(n) local p = SL.P[n] night(p.moon and n ~= "bedroom", focus) end
+	L.ExposureCompensation = SL.P[n].exp + ((SL.T[n] or {}).exp or 0) + (SL.CLIP[i] or 0)
 	local p, F = SL.P[n], cf.LookVector local flat = V3(F.X, 0, F.Z)
 	if p.free and (new or sunClip ~= i) then sunClip = i findSun(n, p, focus, flat.Magnitude > .05 and flat.Unit or V3(0, 0, -1)) end
 	-- the hero's own light: close to him, narrow and short, so the people behind him stay darker

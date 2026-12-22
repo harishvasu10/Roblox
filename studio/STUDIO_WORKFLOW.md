@@ -90,3 +90,9 @@ Copy this `studio/` folder to the PC first. For the hair, make an empty `assets_
 - `ParticleEmitter` does not work in slow motion. Use picture sprites.
 - Studio stops a recording after 30 seconds, so `fast.py` records in parts of 25 seconds or less. A blank part is recorded again.
 - Do not run the old `history/patches/patchNN.py` files. They are history, and some rebuild files from old backups.
+
+## Corrections, music and 4K (23 Dec)
+- Record single clips again: `python redo.py 60-70,12-14 <tag>` with SENS=1 (old pictures are kept in `frames_before_<tag>`), then `python finish.py`.
+- Flicker = two parts in exactly the same surface. Let them differ by a few hundredths of a stud; test in motion before the full recording.
+- Music: `music_mix.py` (15 dB under the voice), then `audio_track.py`, then `python swap_audio.py film.mp4 ..\source\audio_track.mp4 out.mp4`; check with `chk_music.py`.
+- 4K: `encode_4k.py` scales the captioned 1080p film up to 2160 x 3840, about 60 Mbps, about 40 minutes.

@@ -1,10 +1,10 @@
-﻿import json, math, os
+import json, math, os
 from PIL import Image
 R = r"C:\Users\Admin\Downloads\roblox_studio_sample" + "\\"; cut = json.load(open(R + "source/cuts.json")); S = [math.ceil(c * 30 - 1e-3) for c in cut]
 P = {}
 def m(f):
     if f not in P:
-        p = R + f"frames_full/{f:04d}.jpg"; P[f] = Image.open(p).convert("RGB").resize((9, 16), Image.BOX).tobytes() if os.path.exists(p) else None
+        p = R + f"frames_final/{f:04d}.jpg"; P[f] = Image.open(p).convert("RGB").resize((9, 16), Image.BOX).tobytes() if os.path.exists(p) else None
     return P[f]
 def df(a, b): return sum(abs(x - y) for x, y in zip(a, b)) / len(a)
 for k in range(122):
