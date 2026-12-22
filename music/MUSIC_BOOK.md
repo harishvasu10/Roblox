@@ -24,7 +24,8 @@ These numbers were taken with the voice playing, so the exact notes are not cert
 An earlier vidIQ description of one Baseplate Short says: low eerie drone, a sting on the twist, silence at the very end.
 
 ## Our settings
-- Music sits **10 dB** under the voice. Harish approved this level on Short #6, and effects are added on top.
+- Music sits **15 dB** under the voice, measured as RMS over the whole film, and drops up to 6 dB more while someone speaks. This matches Short #6, as Harish asked. Effects are added on top. `studio/tools/music_mix.py` does this.
+- The "10" in older notes was the setting in the old Short #6 mix script, not the measured result. `music/tools/score.py` still starts at `under_voice_db: 10`. It measures loudness in LUFS, not RMS, and does not lower the music during speech, so check its result against the 15 dB before using it.
 - A 4 dB dip from 1 to 4 kHz in the music, where speech is clearest.
 - Every piece is set to the same loudness first, so one cue never jumps out.
 - Music starts on the first word. No silent intro.
