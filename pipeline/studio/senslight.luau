@@ -10,17 +10,17 @@ shared.SL = SL -- so light_tune.py talks to the same copy the film uses
 
 SL.P = {
 	day = {free = true, clock = {8, 11}, from = {.8, .6}, up = 42, sun = 2.4, amb = C(44, 47, 54), out = C(96, 103, 118), exp = -.25, soft = .15, tint = C(255, 251, 245), sat = -.08, con = .1,
-		key = {C(255, 244, 228), 1.1, up = 35}, rim = {C(214, 230, 255), 1.2}},
-	dusk = {free = true, clock = {16.8, 17.9}, from = {.95, .3}, up = 20, air = {C(255, 176, 128), C(236, 112, 84), .3, 1.4}, sun = 3.2, amb = C(42, 38, 48), out = C(88, 78, 96), exp = -.3, soft = .25, tint = C(255, 244, 232), sat = -.06, con = .12,
-		key = {C(255, 208, 164), 1.3, up = 30}, rim = {C(255, 186, 130), 1.8}},
+		key = {C(255, 244, 228), .25, up = 35}, rim = {C(214, 230, 255), .5}},
+	dusk = {free = true, clock = {16.8, 17.9}, from = {.95, .3}, up = 20, air = {C(255, 176, 128), C(236, 112, 84), .34, 2.4}, sun = 3.2, amb = C(42, 38, 48), out = C(88, 78, 96), exp = -.3, soft = .25, tint = C(255, 236, 218), sat = -.04, con = .12,
+		key = {C(255, 208, 164), .3, up = 30}, rim = {C(255, 186, 130), .9}},
 	night = {free = true, clock = {18.6, 20.6}, moon = true, from = {-.7, -.7}, up = 35, sun = 1.3, amb = C(26, 28, 44), out = C(46, 50, 76), exp = -.1, soft = .3, tint = C(250, 250, 255), sat = -.06, con = .12,
 		key = {C(255, 206, 150), 2.4, up = 38}, rim = {C(150, 180, 255), 2}},
 	stars = {free = true, clock = {22, 26}, moon = true, from = {-.7, -.7}, up = 38, sun = 1.7, amb = C(28, 32, 50), out = C(50, 58, 88), exp = 0, soft = .25, tint = C(246, 249, 255), sat = -.04, con = .12,
 		key = {C(255, 208, 156), 2.2, up = 32}, rim = {C(160, 192, 255), 2.2}},
 	lava = {free = true, clock = {17, 17.8}, from = {-.9, -.45}, up = 16, sun = 1.6, amb = C(34, 26, 28), out = C(64, 48, 52), exp = -.2, soft = .3, tint = C(255, 244, 236), sat = -.1, con = .14,
-		key = {C(255, 224, 200), 2, up = 38}, rim = {C(255, 108, 40), 3.2, up = -20}},
+		key = {C(255, 224, 200), .5, up = 38}, rim = {C(255, 108, 40), 3.2, up = -20}},
 	final = {free = true, clock = {17.3, 17.9}, from = {-.85, .5}, up = 26, sun = 1.9, amb = C(36, 34, 50), out = C(70, 64, 90), exp = -.25, soft = .25, tint = C(252, 249, 255), sat = -.08, con = .12,
-		key = {C(255, 232, 210), 1.7, up = 38}, rim = {C(176, 150, 255), 2.2}},
+		key = {C(255, 232, 210), .5, up = 38}, rim = {C(176, 150, 255), 2.2}},
 	booths = {like = "final", free = false, key = {C(170, 214, 255), 1.6, up = 30, max = 9}, rim = {C(120, 190, 255), 1.6}},
 	maze = {clock = {23, 25}, moon = true, from = {-.4, .9}, up = 62, sun = 1.2, amb = C(26, 29, 42), out = C(44, 50, 72), exp = 0, soft = .3, tint = C(246, 249, 255), sat = -.1, con = .14,
 		key = {C(206, 222, 255), 2.4, up = 60, max = 13}, rim = {C(255, 226, 176), 2}},
@@ -105,7 +105,7 @@ local base, now, clip, side, sunClip
 local function set(n)
 	local p, t = SL.P[n], SL.T[n] or {} now = n
 	L.LightingStyle = Enum.LightingStyle.Realistic L.GlobalShadows = true pcall(function() L.PrioritizeLightingQuality = true end)
-	L.EnvironmentDiffuseScale = .6 L.EnvironmentSpecularScale = .7 pcall(function() L.ShadowSoftness = p.soft end)
+	L.EnvironmentDiffuseScale = p.diff or .15 L.EnvironmentSpecularScale = .7 pcall(function() L.ShadowSoftness = p.soft end)
 	if not p.free then aim(n, p) end
 	L.Brightness = p.sun L.Ambient = scale(p.amb, t.fill or 1) L.OutdoorAmbient = scale(p.out, t.fill or 1) L.ExposureCompensation = p.exp + (t.exp or 0)
 	cc.TintColor = p.tint cc.Saturation = p.sat + (t.sat or 0) cc.Contrast = p.con cc.Brightness = 0 cc.Enabled = true
@@ -144,6 +144,9 @@ function SL.follow(cf, focus, fov, i)
 		part.CFrame = CFrame.lookAt(focus + dir * d, focus) l.Color = q[1] l.Brightness = q[2] * k * ((SL.T[n] or {}).key or 1) l.Range = math.min(60, d * 2.6)
 	end
 	k *= 1 - .35 * solo -- the shared light steps back a little when the hero has his own
-	put(rigs.key, rigs.keyL, p.key, false, 50, side) put(rigs.rim, rigs.rimL, p.rim, true, 40, -side)
+	-- in sunlight the shared light only softens faces and bodies (Harish: shadows on the ground, not too much on the face and body):
+	-- it comes flat from the shaded side, so it lights people and hardly touches the ground, where it would wash the shadow out
+	rigs.keyL.Shadows = not p.free
+	if p.free then put(rigs.key, rigs.keyL, {p.key[1], p.fillup or 1, up = 4}, false, 35, -side) else put(rigs.key, rigs.keyL, p.key, false, 50, side) end put(rigs.rim, rigs.rimL, p.rim, true, 40, -side)
 end
 return SL
