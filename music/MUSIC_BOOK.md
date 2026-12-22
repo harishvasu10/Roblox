@@ -11,7 +11,17 @@ SensBlox, one full Short (Stairway, 120 s), 22 December 2026. The voice was sepa
 | Holes with no music or effects | none found, in 5-second blocks |
 | Whole film | -14.3 LUFS |
 
-This is one video from one channel. Baseplate, Gneef and Volze are not measured. An earlier vidIQ description of one Baseplate Short says: low eerie drone, a sting on the twist, silence at the very end.
+### Music under six competitor Shorts, 22 December 2026
+Baseplate "You Won" and "Undefeated", Blocko "Hard Mode" and "Birthday Thief", Volze "The Last Chair" (28 s each, from second 8, measured while they played) and SensBlox "Stairway".
+
+- No clear, strong beat in any of them. No tempo stood out.
+- Bass (40 to 120 Hz) is 13 to 26 dB quieter than the band from 120 to 1500 Hz.
+- The two Blocko Shorts have almost the same notes and levels underneath, and so do the two Baseplate Shorts. Each channel probably reuses one house track. That is our reading, not a fact.
+- No song names are shown on the videos.
+
+These numbers were taken with the voice playing, so the exact notes are not certain. Gneef is not measured.
+
+An earlier vidIQ description of one Baseplate Short says: low eerie drone, a sting on the twist, silence at the very end.
 
 ## Our settings
 - Music sits **10 dB** under the voice. Harish approved this level on Short #6, and effects are added on top.
@@ -33,7 +43,15 @@ This is one video from one channel. Baseplate, Gneef and Volze are not measured.
 
 Dark rooms: use GAME again with `"lowpass": 700`, so it sounds muffled, then let it open up when the hero finds the way.
 
+## House theme: the default since 22 December 2026
+Harish did not like 10 ready-made tracks. He asked for one unique, original tune inspired by competitors (not "Numbers", which everybody uses): **not too scary, not too happy, not funky**.
+
+One steady theme under the whole Short: 84 BPM, B minor with hopeful chords, soft piano, light marimba pulse, warm pad, a quiet clock, no drums. It is waiting for his approval. Files and the script that writes it are in the project folder `music/house_theme/`. Set it 12 dB under the voice.
+
+The six kinds of music above are the other way to score a Short. Use them only if he asks for music that changes with the story.
+
 ## Where music may come from, in this order
+0. **Our own tune, written as notes in code** and played with FluidSynth and the FluidR3 sound set (MIT licence). No credits, no credit line. Setup: `apt-get install fluidsynth fluid-soundfont-gm`, plus `mido pedalboard pyloudnorm soundfile` in Python.
 1. **ElevenLabs Music**, on Harish's Creator plan. Its current terms allow online commercial use on that plan, except film, TV, radio and studio games, and need no credit. They do not mention Content ID. They cap music at 62 minutes made per month. Cost measured on 22 December 2026: 7.5 credits per second.
 2. **Kevin MacLeod (incompetech.com)**, free, but the credit line is required, and his tracks are registered in Content ID. Seven horror tracks with credit text are in the project folder `music/horror/`.
 3. **Music Harish licenses himself**, with the licence saved next to the file.
