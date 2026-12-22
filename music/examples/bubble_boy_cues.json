@@ -1,0 +1,20 @@
+{
+  "voice": "../voice/bubble_boy_full_voice_adam_1.35x.wav",
+  "captions": "../captions/bubble_boy_captions.json",
+  "length": 135.766667,
+  "under_voice_db": 10,
+  "cues": [
+    {"name": "SHOW: the deadly TV show", "file": "show.mp3", "start": 0, "end": 10.9},
+    {"name": "HERO: the useless power", "file": "hero.mp3", "start": 10.9, "end": 36.78},
+    {"name": "SHOW: the host picks on him", "file": "show.mp3", "start": 36.78, "end": 45.33},
+    {"name": "GAME: the floor is lava", "file": "game.mp3", "start": 46.56, "end": 64.39},
+    {"name": "GAME: the dark maze, muffled", "file": "game.mp3", "start": 64.39, "end": 70.59, "lowpass": 700},
+    {"name": "GAME: following the bubbles", "file": "game.mp3", "from": 8, "start": 70.59, "end": 80.27},
+    {"name": "REVEAL: the trapped kids", "file": "reveal.mp3", "start": 80.27, "end": 94.89},
+    {"name": "SHOW: the final round", "file": "show.mp3", "start": 94.89, "end": 103.14},
+    {"name": "HERO: the bubble saves him", "file": "hero.mp3", "start": 105.0, "end": 112.78},
+    {"name": "WIN: every screen cracks", "file": "win.mp3", "start": 112.78, "end": 128.16},
+    {"name": "HOME: Lily and Rex", "file": "hero.mp3", "start": 128.16, "end": 134.27, "fade_out": 0.6}
+  ],
+  "silences": [[22.74, 24.36], [56.33, 57.0], [70.15, 70.59]]
+}
