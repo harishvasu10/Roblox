@@ -1,5 +1,6 @@
 // Compares the light in a finished video with SensBlox, clip by clip.
-// node tools/light_check/check.mjs video.mp4 --cuts 0,1.27,... --places light/bubble_boy_places.json [--json out.json]
+// node tools/light_check/check.mjs video.mp4 --cuts 0,1.27,... --places light/bubble_boy_places.json [--json out.json] [--skip 65-71] [--at .6]
+// --skip leaves out a band of the picture (percent of its height, for burned-in captions); --at = where in each clip to look (0-1)
 import { createRequire } from 'node:module';
 import { execFile } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -8,8 +9,10 @@ const [file, ...rest] = process.argv.slice(2), opt = (k) => { const i = rest.ind
 if (!file || !opt('--cuts')) { console.log('usage: node tools/light_check/check.mjs video.mp4 --cuts 0,1.27,... [--places places.json]'); process.exit(1); }
 const G = JSON.parse(readFileSync(new URL('../../light/sens_light_targets.json', import.meta.url))), cuts = opt('--cuts').split(',').map(Number), place = {};
 if (opt('--places')) for (const [p, r] of Object.entries(JSON.parse(readFileSync(opt('--places'))))) for (const x of r.split(',')) { const [a, b = a] = x.split('-').map(Number); for (let i = a; i <= b; i++) place[i] = p; }
-const W = 90, H = 160, grab = (t) => new Promise((ok, no) => execFile('ffmpeg', ['-v', 'error', '-ss', t.toFixed(3), '-i', file, '-frames:v', '1', '-vf', `scale=${W}:${H}:flags=area`, '-f', 'rawvideo', '-pix_fmt', 'rgba', '-'], { encoding: 'buffer', maxBuffer: 1e7 }, (e, o) => e ? no(e) : ok(lightStats(o, W, H))));
-const out = [], q = cuts.slice(0, -1).map((c, i) => [i, c + .6 * (cuts[i + 1] - c)]);
+const W = 90, H = 160, [s0, s1] = (opt('--skip') ?? '0-0').split('-').map((v) => Math.round(v / 100 * H)), at = Number(opt('--at') ?? .6);
+const cut = (o) => s1 > s0 ? Buffer.concat([o.subarray(0, s0 * W * 4), o.subarray(s1 * W * 4)]) : o;
+const grab = (t) => new Promise((ok, no) => execFile('ffmpeg', ['-v', 'error', '-ss', t.toFixed(3), '-i', file, '-frames:v', '1', '-vf', `scale=${W}:${H}:flags=area`, '-f', 'rawvideo', '-pix_fmt', 'rgba', '-'], { encoding: 'buffer', maxBuffer: 1e7 }, (e, o) => e ? no(e) : ok(lightStats(cut(o), W, H - (s1 - s0)))));
+const out = [], q = cuts.slice(0, -1).map((c, i) => [i, c + at * (cuts[i + 1] - c)]);
 await Promise.all([0, 1, 2, 3].map(async () => { for (let j; (j = q.shift());) out[j[0]] = { clip: j[0] + 1, place: place[j[0] + 1] ?? 'all', ...await grab(j[1]) }; }));
 for (const s of out) { const g = G[s.place] ?? G.all; s.notes = [];
   if (s.white > g.white_max + 1) s.notes.push(`BLOWN OUT: ${s.white}% pure white (his: under ${g.white_max}%)`);
