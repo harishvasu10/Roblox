@@ -1,0 +1,25 @@
+{
+  "slug": "bubble_boy_studio_sample",
+  "fps": 30,
+  "size": [1080, 1920],
+  "timing": "ESTIMATED from the 250 wpm plan. Re-time to the real voice before rendering.",
+  "end": 14.59,
+  "end_reason": "ends right after 'Rex can run faster than a car.' so no line is cut in half",
+  "cast": {
+    "hero": {"hair": 295456068, "hair_note": "black with rich gold streaks", "scale": 1.0, "skin": [0.97, 0.97, 0.96], "outfit": "teal open jacket, white tee, black track pants with white side stripes, white/black sneakers"},
+    "others": "normal Roblox skin tones; only the family is pure white"
+  },
+  "frame_rules": {"hero_eyes_y_pct": [32, 37], "key_objects_x_pct": [26, 73], "keep_clear_pct": {"top": 11, "sides": 14, "bottom": 17}, "closest_framing": "waist-up", "no_bloom_haze": true, "no_dof_blur": true},
+  "sets": ["town square at dusk with giant TV", "hero bedroom window at night", "birthday table", "town street in daylight"],
+  "takes": [
+    {"clips": [1, 2], "t": [0.0, 2.5], "words": "In this world, once a year, / a giant TV lands in town,", "set": "town square", "move": "launch_back", "A": "hero", "B": "giant TV", "action": "hero looks up; TV drops from the sky and lands on 'lands' with dust and a ground shake", "face": ["curious", "startled"]},
+    {"clips": [3, 4], "t": [2.5, 4.55], "words": "and every kid / has to play its game show.", "set": "town square", "move": "truck_past", "A": "row of kids facing the TV", "action": "kids look up one after another, TV light on their faces", "face": ["worried", "nervous grin"]},
+    {"clips": [5], "t": [4.55, 5.84], "words": "It's called Last Kid Standing.", "set": "town square", "move": "worm_push", "A": "TV screen title", "action": "title LAST KID STANDING readable from the first frame; crowd silhouettes below"},
+    {"clips": [6, 7], "t": [5.84, 7.79], "words": "Lose a round, / and the host clicks his clicker,", "set": "town square stage", "move": "turn_to", "A": "kid who lost", "B": "host with clicker", "action": "kid stumbles; host's thumb presses on 'clicks'", "face": ["scared", "wide grin"]},
+    {"clips": [8], "t": [7.79, 9.07], "words": "and you turn into static.", "set": "town square stage", "move": "crash_in", "A": "same kid", "action": "body breaks into flickering grey static blocks and collapses", "face": ["panic yell"]},
+    {"clips": [9], "t": [9.07, 10.13], "words": "Tonight, it's my turn.", "set": "bedroom window", "move": "face_drift", "A": "hero, waist-up", "action": "TV light flickers on him, he gulps", "face": ["nervous"]},
+    {"clips": [10], "t": [10.13, 11.53], "words": "You see, every kid here gets", "set": "birthday table", "move": "detail_in", "A": "cake with 10 candles", "action": "candle flames flicker, a kid leans in"},
+    {"clips": [11], "t": [11.53, 13.01], "words": "a power on their tenth birthday.", "set": "birthday table", "move": "magic_push", "A": "birthday kid", "action": "hands lift and light up on 'power'", "face": ["amazed"]},
+    {"clips": [12], "t": [13.01, 14.59], "words": "Rex can run faster than a car.", "set": "town street", "move": "side_run", "A": "Rex", "action": "Rex overtakes a moving car on 'faster'", "face": ["proud grin"]}
+  ]
+}

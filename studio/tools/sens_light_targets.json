@@ -1,0 +1,12 @@
+{
+ "_about": "SensBlox light, measured 2026-12-22 on 2410 pictures (one every 1.5 s) from all 28 of his 'In this world' Shorts. Ranges are the middle half of the pictures. Luma 0-100 as seen on screen. head = his pure white head (0-255 RGB luma): lit side and shaded side, read on 11 close pictures. Rooms, night and dark places have a small floor added so they stay readable on a TV (the owner's rule).",
+ "all":    {"p5": [3, 14], "p50": [22, 50], "p95": [61, 81], "white_max": 1.0, "chroma": [10, 22]},
+ "day":    {"p5": [12, 36], "p50": [48, 60], "p95": [74, 84], "white_max": 1.0, "chroma": [13, 18], "head": {"lit": 230, "shade": 193}, "seen": "Stone Gives You Animal Powers 0:17, Pets Turn Into Ghosts 0:18 and 0:27, Ocean Pulls Back 1:02"},
+ "dusk":   {"p5": [4, 14], "p50": [34, 50], "p95": [66, 78], "white_max": 1.0, "chroma": [16, 27], "head": {"lit": 208, "shade": 150}, "seen": "Ocean Pulls Back 0:02, Zombies Chase Sounds 0:11 and 0:48, The Train Never Stops 0:00"},
+ "night":  {"p5": [6, 11], "p50": [22, 32], "p95": [59, 72], "white_max": 1.5, "chroma": [15, 28], "head": {"lit": 203, "shade": 144}, "seen": "Don't Get Chased By The Horse 0:00 and 0:24"},
+ "stars":  {"p5": [4, 9], "p50": [21, 30], "p95": [59, 70], "white_max": 1.0, "chroma": [15, 24], "head": {"lit": 200, "shade": 140}, "seen": "Guess It Right 1:20, Powers Come From Stars 0:26"},
+ "room":   {"p5": [8, 26], "p50": [45, 71], "p95": [82, 91], "white_max": 2.5, "chroma": [14, 24], "head": {"lit": 232, "shade": 176}, "seen": "Guess It Right 0:59, Ocean Pulls Back 0:35, Animal Powers 0:35, Water And Fire 0:42"},
+ "lava":   {"p5": [2, 8], "p50": [16, 32], "p95": [47, 72], "white_max": 1.0, "chroma": [15, 32], "head": {"lit": 207, "shade": 178}, "seen": "Water And Fire 1:14 and 1:24"},
+ "maze":   {"p5": [2, 8], "p50": [18, 28], "p95": [54, 74], "white_max": 1.5, "chroma": [10, 22], "head": {"lit": 205, "shade": 165}, "seen": "Midnight Radio Tower 0:44 and 1:18, Never Sleep With A Controller 1:20"},
+ "final":  {"p5": [7, 15], "p50": [32, 49], "p95": [74, 86], "white_max": 1.5, "chroma": [15, 28], "head": {"lit": 215, "shade": 160}, "seen": "A Rank Above Your Head 0:38 and 1:17 (his only big game arena)"}
+}

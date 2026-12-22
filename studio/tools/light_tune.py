@@ -8,7 +8,7 @@ sys.stdout.reconfigure(encoding="utf-8")
 from studio import Studio
 from filmio import *
 from PIL import Image, ImageDraw
-T = json.load(open("sens_light_targets.json", encoding="utf-8")); ONLY = len(sys.argv) > 1 and sys.argv[1] == "check"
+T = json.load(open("sens_light_targets.json", encoding="utf-8")); PICK = sys.argv[2].split(',') if len(sys.argv) > 2 else None; ONLY = len(sys.argv) > 1 and sys.argv[1] == "check"
 # place in SensLight: (clip with the hero facing us, target to match)
 TEST = {"dusk": (1, "dusk"), "party": (19, "room"), "day": (21, "day"), "hall": (24, "room"), "lily": (28, "room"), "night": (43, "night"),
         "lava": (54, "lava"), "maze": (68, "maze"), "final": (80, "final"), "stars": (122, "stars")}
@@ -41,8 +41,9 @@ try:
     if not play(s): raise SystemExit("film did not load, see the message above")
     s.luau('''game:GetService("RunService"):BindToRenderStep("Film",3000,function() local F=shared.F if F.cf then local c=workspace.CurrentCamera c.CameraType=Enum.CameraType.Scriptable c.CFrame=F.cf end end)''', "Client")
     for n, (clipn, tg) in TEST.items():
-        G = T[tg]; t = CUT[clipn - 1] + .5 * (CUT[clipn] - CUT[clipn - 1]); m = re.search(r'\n\t' + n + r' = \{exp = ([-\d.]+), fill = ([-\d.]+), key = ([-\d.]+)\}', src)
-        v = dict(zip(("exp", "fill", "key"), map(float, m.groups()))) if m else {"exp": 0., "fill": 1., "key": 1.}; best = None
+        if PICK and n not in PICK: continue
+        G = T[tg]; t = CUT[clipn - 1] + .5 * (CUT[clipn] - CUT[clipn - 1]); m = re.search(r'\n\t' + n + r' = \{([^}]*)\}', src)
+        o = {k: float(x) for k, x in re.findall(r'(\w+) = (-?[\d.]+)', m[1])} if m else {}; v = {'exp': o.get('exp', 0), 'fill': o.get('up' if n in SUN else 'fill', 1), 'key': o.get('key', 1)}; best = None
         for k in range(1 if ONLY else 6):
             setT(n, v); im, box = shot(t, 8 if k == 0 else 1.5)
             try: r = read(im, box)
@@ -60,6 +61,7 @@ try:
         out[n] = best[1]; d = ImageDraw.Draw(best[3]); d.rectangle((0, 0, 200, 16), fill=(0, 0, 0)); d.text((4, 2), f"{n}  clip {clipn}", fill=(255, 255, 0)); pics.append(best[3])
     W = Image.new("RGB", (360 * 6, 640 * 2)); [W.paste(p, ((i % 6) * 360, (i // 6) * 640)) for i, p in enumerate(pics)]; W.save("../light_sheet.jpg", quality=90)
     if not ONLY:
-        a, b = src.index("--TUNED"), src.index("--END"); L = "--TUNED (light_tune.py writes this table)\nSL.T = {" + "".join(f'\n\t{n} = {{exp = {v["exp"]:.3f}, fill = {1 if n in SUN else v["fill"]:.3f}, up = {v["fill"] if n in SUN else 1:.3f}, key = {v["key"]:.3f}}},' for n, v in out.items()) + "\n}\n"
-        open(SRC, "w", encoding="utf-8", newline="").write(src[:a] + L + src[b:]); print("numbers written into senslight.luau")
+        from shadow_check import merge
+        src = merge(src, {n: {'exp': v['exp'], ('up' if n in SUN else 'fill'): v['fill'], 'key': v['key']} for n, v in out.items()})
+        open(SRC, "w", encoding="utf-8", newline="").write(src); print("numbers written into senslight.luau")
 finally: stop(s); s.close()

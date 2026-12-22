@@ -1,0 +1,179 @@
+{
+ "slug": "short07_bubble_boy",
+ "covers": "hook and setup, clips 1 to 28",
+ "takes": [
+  {
+   "clips": [
+    1,
+    2
+   ],
+   "move": "launch_back",
+   "A": "hero in the town square",
+   "B": "giant TV",
+   "why": "Line 1 opens on the hero, then the whole town and the giant TV land in frame on \"giant TV\""
+  },
+  {
+   "clips": [
+    3,
+    4
+   ],
+   "move": "truck_past",
+   "A": "row of kids looking up at the TV",
+   "why": "\"every kid\" is a list of people"
+  },
+  {
+   "clips": [
+    5
+   ],
+   "move": "worm_push",
+   "A": "TV screen with the title LAST KID STANDING",
+   "why": "the giant thing gets a look-up shot"
+  },
+  {
+   "clips": [
+    6,
+    7
+   ],
+   "move": "turn_to",
+   "A": "kid who lost",
+   "B": "host with the clicker",
+   "why": "effect first, then who did it; lands on \"clicks\""
+  },
+  {
+   "clips": [
+    8
+   ],
+   "move": "crash_in",
+   "A": "kid turning into static",
+   "why": "shock on \"static\""
+  },
+  {
+   "clips": [
+    9
+   ],
+   "move": "face_drift",
+   "A": "hero in his window",
+   "why": "rest after two big moves, his face does the acting"
+  },
+  {
+   "clips": [
+    10
+   ],
+   "move": "detail_in",
+   "A": "cake with 10 candles",
+   "why": "one object"
+  },
+  {
+   "clips": [
+    11
+   ],
+   "move": "magic_push",
+   "A": "kid whose hands start to glow",
+   "why": "a power switching on"
+  },
+  {
+   "clips": [
+    12
+   ],
+   "move": "side_run",
+   "A": "Rex",
+   "why": "a run needs a tracking shot"
+  },
+  {
+   "clips": [
+    13,
+    14
+   ],
+   "move": "pull_reveal",
+   "A": "Mia",
+   "B": "school bus over her head",
+   "why": "the size joke: girl first, then the bus"
+  },
+  {
+   "clips": [
+    15,
+    16
+   ],
+   "move": "arc",
+   "A": "Leo",
+   "why": "goes round him while he fades, ends on the shoes"
+  },
+  {
+   "clips": [
+    17
+   ],
+   "move": "fly_in_settle",
+   "A": "hero at his birthday cake",
+   "why": "new scene, lands on him"
+  },
+  {
+   "clips": [
+    18
+   ],
+   "move": "push_steady",
+   "A": "hero hiccuping",
+   "why": "plain reaction beat"
+  },
+  {
+   "clips": [
+    19,
+    20
+   ],
+   "move": "rise_over",
+   "A": "hero",
+   "B": "bubble floating up",
+   "why": "the camera climbs with the bubble"
+  },
+  {
+   "clips": [
+    21,
+    22
+   ],
+   "move": "face_drift",
+   "A": "hero shrugging",
+   "why": "the joke needs a still camera"
+  },
+  {
+   "clips": [
+    23
+   ],
+   "move": "truck_past",
+   "A": "Rex and the laughing kids",
+   "why": "slides along the mockers"
+  },
+  {
+   "clips": [
+    24
+   ],
+   "move": "fly_away",
+   "A": "hero alone in the hallway",
+   "why": "\"everyone else\": he gets small"
+  },
+  {
+   "clips": [
+    25
+   ],
+   "move": "over_shoulder",
+   "A": "hero",
+   "B": "bubble",
+   "why": "hero looks at the bubble, so do we"
+  },
+  {
+   "clips": [
+    26
+   ],
+   "move": "magic_push",
+   "A": "bubble with his face in it",
+   "why": "plant: shiny as a mirror. Slow enough to read, full 2 s"
+  },
+  {
+   "clips": [
+    27,
+    28
+   ],
+   "move": "push_steady",
+   "A": "Lily poking the bubble",
+   "why": "plant: it never pops. Keep it readable"
+  }
+ ]
+}

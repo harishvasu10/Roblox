@@ -33,7 +33,7 @@ The night, maze and room rows are a little brighter than his, because Harish wan
 
 ## How to get it in Roblox Studio
 
-`pipeline/studio/senslight.luau` does this. By hand it is:
+`studio/src/senslight.luau` does this. By hand it is:
 
 1. **Lighting > Ambient and OutdoorAmbient: low** (about 30 to 100). High values fill every shadow with light, and the shadows disappear. This was our biggest mistake (110 to 178).
 2. **GlobalShadows on, LightingStyle Realistic.** ShadowSoftness about 0.15 outside, 0.35 inside.

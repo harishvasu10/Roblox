@@ -1,0 +1,8 @@
+{
+ "_about": "SensBlox shadows, measured 2026-12-22. 448 pictures from all 28 'In this world' Shorts were looked at; 11 clear shadows were measured along a line across the shadow edge (table in lighting_lab/SENSBLOX_SHADOW_BOOK.md). ratio = shadow brightness / lit ground beside it (screen luma 0-255). Small sample: use the ranges, not the decimals.",
+ "sun":  {"ratio": [0.47, 0.75], "aim": 0.62, "soft": 0.08},
+ "dusk": {"ratio": [0.5, 0.75], "aim": 0.62, "soft": 0.12, "note": "chosen by us, not measured one by one"},
+ "room": {"ratio": [0.76, 0.88], "aim": 0.82, "soft": 0.35},
+ "night_lamp": {"ratio": [0.80, 0.90], "aim": 0.84, "soft": 0.3, "note": "one shadow measured, range chosen by us"},
+ "face": {"shade_of_lit": [0.80, 0.85], "note": "the owner's rule 2026-12-22, softer than SensBlox (0.60-0.85)"}
+}

@@ -22,7 +22,7 @@ In Roblox Studio, in this order:
 5. In rooms, one soft light from above with Shadows on, so people and tables stand on a soft dark patch.
 6. Soften the face with a weak light without shadows from the shaded side, close to flat, so it hardly touches the ground.
 
-The kit does this: `pipeline/studio/senslight.luau` (v5). After `light_tune.py`, copy `shadow_check.py` and `pipeline/light/sens_shadow_targets.json` to the film's `tools/` and run `python shadow_check.py tune`. It finds ground inside and beside the hero's shadow, corrects each place up to 5 times and saves `shadow_sheet.jpg` with red dots (shadow) and green dots (lit ground). **Look at the dots.** If they sit on the wrong ground, the number means nothing. Then run `light_tune.py check` to see that faces and brightness are still right.
+The kit does this: `studio/src/senslight.luau` (v5, tuned on Bubble Boy). After `light_tune.py`, run `python shadow_check.py tune` in `studio/tools/`. It finds ground inside and beside the hero's shadow, corrects each place up to 5 times and saves `shadow_sheet.jpg` with red dots (shadow) and green dots (lit ground). **Look at the dots.** If they sit on the wrong ground, the number means nothing. On tiles, patterned rugs and coloured light patches the number is not usable: judge those by eye. Wait 8 seconds after a jump to another place, the light needs that to settle. Then run `light_tune.py check` to see that faces and brightness are still right.
 
 Change the light of a film only when Harish has asked for it. Show him pictures or a short sample before a full recording.
 
