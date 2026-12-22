@@ -1,0 +1,108 @@
+# SensBlox camera book
+
+How SensBlox moves the camera, and how we copy it. Read by the `camera-director` agent. The code version of every move is `pipeline/camera/sens_moves.json`.
+
+## How this was measured (22 December 2026)
+
+- Seven top Shorts sampled 10 to 15 times a second: The Ocean Pulls Back, Water And Fire Don't Mix, Don't Cross The Blue Line, Midnight Radio Tower, Zombies Chase Sounds, The Thunder Scares Me, Guess It Right. An eighth, A Stairway Rises, was used for the timing of single moves.
+- A tracker (`pipeline/tools/camera_check/track.cjs`) follows small patches of the picture from frame to frame and works out zoom, slide, tilt and roll. It found 293 shots; 244 of them were clear enough to classify.
+- The move names, and what each move is used for, come from looking at frame strips, not from the tracker.
+- Limits: the tracker sees how the picture changes, so it cannot tell a zoom from a camera that travels forward. Very fast sweeps, crowds and water are often unreadable. A fast sweep between two places can hide a cut, so some "shots" are really two joined shots.
+
+## What the numbers say
+
+| | SensBlox |
+|---|---|
+| Shot length | middle value 2.5 s, half of all shots 1.7 to 3.9 s, longest ones about 8 s |
+| Main direction | moving in 56%, sliding sideways 23%, pulling out 9%, tilting 8%, almost still 4% |
+| Speed over a whole shot (zoom, slide and tilt together) | middle value 20% of the frame per second, half between 12 and 31 |
+| Moving in | middle value 20% per second, fast ones 37 to 45 |
+| Roll | usually about 1 degree per second, over 6 in one shot out of ten |
+| Speed inside a shot (shots of 1 s or more) | even 43%, slows down 31%, speeds up 26% |
+| Across a cut | where both sides are zooming, 74% keep going the same way (in after in, out after out) |
+
+**This corrects our older note** that every SensBlox clip moves at one constant speed. That came from two samples a second. At 10 to 15 a second, more than half of the shots clearly change speed.
+
+## The five rules
+
+1. **Fast, then drift.** The signature. The camera covers the distance in the first half (often over 100% of the frame per second) and then creeps for the rest. It almost never stops dead.
+2. **Or drift, then fast.** Pushes that build tension speed up and the cut comes at top speed.
+3. **One camera, several beats.** Instead of cutting between two things in the same place, the camera flies, turns or tilts from one to the other.
+4. **After a big move, a rest.** A wide drift, a steady push or a face. Never three big moves in a row.
+5. **The ending mirrors the opening.** Water And Fire opens and closes on the same launch from the hero up to the whole world.
+
+## Fitting our clip length
+
+SensBlox shots are about twice as long as the 1.2 s clips our clip timer plans (Baseplate's pace). Two ways to fit a move:
+
+- **Let one move cover 2 or 3 clips** when they happen in the same place. The words change, the camera keeps flying. This is closest to SensBlox.
+- **Play the short version** (`part: "short"`): only the best stretch of the move, at its normal speed. Do not squeeze a whole 2.4 s move into 1.2 s.
+
+`one_take`, `launch_back` and `boom_to_top` always need more than one clip.
+
+## The 28 moves
+
+A is who or what the shot is about. B is the second thing, for moves that travel or turn.
+
+### Openings
+
+| Move | What the camera does | Use it for | Seconds | Seen in SensBlox |
+|---|---|---|---|---|
+| **Launch back** `launch_back` (needs A and B) | Starts close on the hero from above, holds a blink, then shoots backwards and up until the whole world fits, and settles into a slow drift. | Line 1 ("In this world..."), and again on the last line so the ending mirrors the opening. | 2.4 to 4.6, usually 3.2 | Water And Fire 0:00.0, Water And Fire 1:56.6, Ocean Pulls Back 1:37.6 |
+| **One-take flight** `one_take` (needs A and B) | Drifts over the hero's shoulder, takes off across the place, swings round and lands on the second subject. No cut. | Line 1 or a rule that needs two places ("the ocean pulls back... and you can walk on the bottom of the sea"). | 5 to 8, usually 6.5 | Ocean Pulls Back 0:00.0 |
+
+### Places and big things
+
+| Move | What the camera does | Use it for | Seconds | Seen in SensBlox |
+|---|---|---|---|---|
+| **World drift** `wide_drift` | A big wide that slides gently sideways while creeping in. Never frozen, never busy. | The rest beat after a fast move: a place, a horizon, a crowd, the giant thing standing there. | 1.8 to 4, usually 2.4 | Ocean Pulls Back 0:14.1, Ocean Pulls Back 1:16.1, Water And Fire 0:01.6 |
+| **Rise over** `rise_over` (needs A and B) | Holds on a near object (sign, wall, rock), then climbs over the top of it and shows what is behind. | Reveal lines: "where the sea comes home", a sign's rule and then the danger it is about. | 1.6 to 3, usually 2.4 | Ocean Pulls Back 0:25.2, Ocean Pulls Back 0:15.9, Water And Fire 0:16.0 |
+| **Truck past** `truck_past` | Slides sideways at one speed. Things close to the lens sweep past, far things barely move. | Lists ("a new bike, a new phone"), rows of people, ships, shop shelves. | 1.4 to 3, usually 2.2 | Ocean Pulls Back 0:55.7, Water And Fire 0:10.2 |
+| **Dive** `dive` | Straight down from above, falling and turning. | Pits, wells, spirals, stairs, a boat in a whirlpool; "all the way down". | 1.4 to 2.6, usually 2 | A Stairway Rises 0:13.2, Ocean Pulls Back 1:48.6 |
+| **Top-down turn** `top_turn` | Looks straight down and turns slowly while pulling away. | Trapped heroes, crowds, a tiny person in a huge place. | 1.5 to 3, usually 2.2 | A Stairway Rises 1:40.3, Ocean Pulls Back 1:52.7 |
+| **Look-up push** `worm_push` | From the ground, looking up, creeping in with a slight lean so the thing towers over us. | Anything giant: tower, monster, wave, gate. | 1.6 to 3.4, usually 2.4 | Ocean Pulls Back 1:43.4, A Stairway Rises 0:09.4 |
+| **Sink through** `sink_through` (needs A and B) | Starts above the surface looking across it, then drops straight through (water, ground, floor, clouds) and finds what is underneath. B = the thing below. | Two worlds, one above the other; secret places; "under the arena...". | 1.8 to 3.6, usually 2.6 | Blue Line 0:00.0, Water And Fire 1:14.8 |
+
+### On the hero
+
+| Move | What the camera does | Use it for | Seconds | Seen in SensBlox |
+|---|---|---|---|---|
+| **Fly in and settle** `fly_in_settle` | Starts far and low, swoops to the subject in the first half while swinging round it, then almost stops and drifts. | The workhorse. Any new person, prize or clue named in the line; land exactly on the key word. | 1.6 to 3, usually 2.2 | Ocean Pulls Back 0:18.4, Ocean Pulls Back 0:05.4, Water And Fire 0:04.8 |
+| **Push that speeds up** `push_ramp` | Creeps in, then keeps getting faster until the cut. The cut lands at top speed. | Rising worry, "and then...", the line before a reveal. | 1.4 to 2.8, usually 2 | A Stairway Rises 0:23.2, A Stairway Rises 0:39.1, A Stairway Rises 1:41.9 |
+| **Steady push** `push_steady` | One even push with a small arc. Already moving on the first frame, still moving on the last. | Talking beats, reactions, short lines under 2 seconds. | 1.2 to 2.6, usually 1.8 | A Stairway Rises 0:42.0, Water And Fire 0:28.8, Water And Fire 0:34.0 |
+| **Crash in** `crash_in` | From tiny to waist-up in half a second, then a short drift. | Coming back to the hero after a wide; a shock; "until...". | 0.7 to 1.4, usually 1.0 | Ocean Pulls Back 1:00.8, Water And Fire 0:34.6 |
+| **Pull-back reveal** `pull_reveal` (needs A and B) | Backs away from the hero quickly at first and lets the huge thing behind him come into frame, then drifts. | "...and it was a giant whale bone", the size joke, the hero finding out where he really is. | 1.8 to 3.4, usually 2.4 | Ocean Pulls Back 0:53.3, Ocean Pulls Back 0:33.2, A Stairway Rises 1:20.9 |
+| **Fly away** `fly_away` | Leaves the hero behind, climbing and backing off until he is a dot, then hangs there. | Loneliness, distance, time passing: "I walked further than anyone". | 1.8 to 3.6, usually 2.6 | Ocean Pulls Back 0:58.1, Ocean Pulls Back 1:03.3, Ocean Pulls Back 1:19.0 |
+| **Arc** `arc` | Circles about a fifth of the way round the hero, quick for the first two thirds, then easing into a slow drift. The background streams sideways. | Thinking, deciding, power building up, two people face to face. | 1.6 to 3, usually 2.2 | Ocean Pulls Back 0:18.2, Water And Fire 1:26.6, A Stairway Rises 0:37.6 |
+| **Face drift** `face_drift` | Waist-up and almost still, only a slow creep in. The face does the acting. | Jokes, tears, a face change on a key word. | 1 to 3, usually 1.8 | A Stairway Rises 1:32.0, Ocean Pulls Back 0:36.4, Water And Fire 1:13.8 |
+| **Slow awe push** `magic_push` | A smooth level push towards a face or a glowing thing. | A power switching on, a memory, something beautiful. | 1.4 to 3, usually 2 | Ocean Pulls Back 1:02.4, A Stairway Rises 1:55.3 |
+| **Follow behind** `follow_behind` | Trails the walking hero from behind and above, slowly catching up. Feed it the hero's position every frame. | Walking into danger, climbing, entering a place. | 1.6 to 4, usually 2.4 | Ocean Pulls Back 0:50.8, A Stairway Rises 1:03.5, A Stairway Rises 1:49.0 |
+| **Run alongside** `side_run` | Keeps level with a running hero from the side, swinging to the front. Feed it the hero's position every frame. | Chases, races, "everyone ran". | 1.4 to 3.4, usually 2.2 | Ocean Pulls Back 1:33.0, Water And Fire 1:21.4 |
+| **Drop with him** `drop_with` | Goes down (or up) with the hero from above, the ground rushing in below. Feed it the hero's position every frame. | Ladders, falls, ropes, lifts. | 1.6 to 3.4, usually 2.4 | Ocean Pulls Back 1:48.6, Ocean Pulls Back 0:50.8 |
+| **Detail close-up** `detail_in` | A quick close look at one object, small push, slight tilt of the horizon. A = the object, not the person. | The useless tool, a key, a number, a cracked necklace. Show it, then get out. | 0.7 to 1.6, usually 1.1 | Blue Line 1:29.0, Blue Line 0:11.0, Ocean Pulls Back 0:20.0 |
+| **Boom to the sky view** `boom_to_top` | Backs off the hero at eye level, then climbs until it looks straight down and he is one dot in the crowd. | Surrounded, outnumbered, trapped in the middle: "they were everywhere". | 2.4 to 4.5, usually 3.4 | Radio Tower 0:49.8 |
+
+### From one thing to another
+
+| Move | What the camera does | Use it for | Seconds | Seen in SensBlox |
+|---|---|---|---|---|
+| **Turn to it** `turn_to` (needs A and B) | Holds on the hero, then swings off him to what he is looking at, and keeps creeping towards it. | "Then I saw it", a clue, a door, a number on a wall. Replaces a cut. | 1.2 to 2.6, usually 1.8 | Ocean Pulls Back 0:38.0, Ocean Pulls Back 1:08.2, Water And Fire 1:31.8 |
+| **Tilt up to it** `tilt_up_to` (needs A and B) | Starts on the hero and tips up to the huge thing above or behind him while he slides out of the bottom. | "The volcano woke up", first look at the monster. | 1.2 to 2.6, usually 1.8 | Water And Fire 0:59.4, A Stairway Rises 0:01.1, A Stairway Rises 0:30.7 |
+| **Past the shoulder** `over_shoulder` (needs A and B) | From behind the hero, slides past his shoulder and pushes on to the thing in front of him. | Hero meets the challenge: the door, the judge, the wave. | 1.4 to 2.8, usually 2 | A Stairway Rises 1:17.2, Water And Fire 0:38.2, A Stairway Rises 0:23.2 |
+| **Go through the door** `go_through` (needs A and B) | Flies through an opening (A = the door or gate, B = the person or thing inside) and settles on what is inside. | Entering any new place without a cut. | 1.6 to 3.2, usually 2.4 | A Stairway Rises 0:33.0, Ocean Pulls Back 1:47.5, Water And Fire 0:40.2 |
+| **Looking-through scan** `pov_scan` | What the hero sees through a scope, keyhole or camera: a level sweep that finds the target and closes in. Add the round black mask in the edit. | Spying, searching, "I counted them", the first far look at a rival. | 1.6 to 4, usually 2.6 | Radio Tower 0:35.4 |
+
+## Cuts and joins
+
+- **Hard cut while moving** is the normal cut. Keep the direction: a push cuts to a push, a slide right to a slide right.
+- **Whip:** the camera swings away at the end of one shot and arrives with the same swing in the next. Use `applyWhip` with the same direction on both sides, about 0.17 s each. At most one in every four or five cuts; Harish has said too many transitions hurt.
+- **Hidden join:** something crosses the lens (leaves, splash, a wall, a doorway) and the place has changed behind it.
+- **Flash to white** only for magic or an explosion, warm and short.
+
+## Where Harish's rules win over SensBlox
+
+- The person or thing doing the action is in the centre. SensBlox sometimes lets the hero slide off; we only do that in the hand-over moves.
+- No head filling the screen. SensBlox does go that close; our tightest framing is waist-up (`face_drift`).
+- Nothing passes through walls, props or people, and nothing blocks the hero. Check with `findClear`.
+- Eyes about a third of the way down, captions in the middle band, nothing important behind the buttons.
+- Signs and notes start with all the text visible and only get a small push.
