@@ -46,7 +46,20 @@ Dark rooms: use GAME again with `"lowpass": 700`, so it sounds muffled, then let
 ## House theme: what Harish wants
 Harish did not like 10 ready-made tracks. He asked for one unique, original tune inspired by competitors (not "Numbers", which everybody uses): **not too scary, not too happy, not funky**.
 
-No theme is approved yet. The first try (84 BPM, soft piano and marimba, no drums) was rejected on 22 December 2026, so do not use it or that sound again. Next step: he picks from three short samples in the project folder `music/samples_round2/`.
+No original theme is approved yet. Harish chose the "Numbers" loop for Bubble Boy, see the rights warning below.
+
+**The tones he likes:** Baseplate "Only Monster" and SensBlox "The Last Hug". Copy the tone, never the notes or the sound.
+
+| | Only Monster | The Last Hug |
+|---|---|---|
+| Repeats every | 62 s | 22 s |
+| New chord | about every 3 s | about every 5.5 s |
+| Feel | soft, a little sad, chords slide by half steps | very slow, warm, wide, hardly any tune |
+| Drums | none found | none found |
+
+Samples in both tones wait for a later Short in the project folder `music/samples_round3/`.
+
+**Rejected, do not offer again:** the 10 Kevin MacLeod tracks in `music/game_show_free/`, and the soft piano and marimba theme in `music/house_theme/`. The three samples in `music/samples_round2/` were not picked.
 
 The six kinds of music above are the other way to score a Short. Use them only if he asks for music that changes with the story.
 
