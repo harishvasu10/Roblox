@@ -14,6 +14,8 @@ Measured 2026-12-22 from all 28 of his "In this world" Shorts: 2,410 pictures, o
 6. **Colours are calm (measured).** Colour strength 15 (middle half of his pictures: 10 to 22). Ours was 24. Only one thing per picture is strongly coloured.
 7. **A light edge from behind (seen).** A thin bright edge on hair and shoulders separates people from the background. Cool by day, warm at sunset, orange in lava.
 
+**Harish's rule (2026-12-22):** in dark places only the main character is a little brighter than everyone and everything else.
+
 ## Targets for each place
 
 | Place | Darkest | Middle | Brightest | Colour | White head: lit / shaded (RGB) | Watch it here |

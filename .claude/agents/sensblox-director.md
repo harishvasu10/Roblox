@@ -39,6 +39,7 @@ YouTube has to be played in the Claude app's built-in browser on Harish's PC. **
 ## Harish's rules that win over SensBlox
 - No glow or haze: bloom off, lights bright but crisp. No blur.
 - Rooms and night are always readable, never pitch dark.
+- In dark places only the main character is a little brighter than everyone and everything else (a small light of his own).
 - Hero in the centre with space around, no head filling the screen.
 - Compare side by side with SensBlox before sending him anything.
 

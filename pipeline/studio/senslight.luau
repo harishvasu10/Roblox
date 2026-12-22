@@ -32,6 +32,8 @@ SL.P = {
 	lily = {like = "room", amb = C(74, 62, 64), key = {C(255, 238, 214), 2.6, up = 42, max = 13}},
 	bedroom = {like = "night", free = false, exp = 0, key = {C(255, 206, 150), 2, up = 35, max = 10}},
 }
+-- dark places: a small light that reaches only the hero, so he is a little brighter than everyone else (Harish, 2026-12-22)
+for n, h in {night = 1.3, stars = 1.3, maze = 1.3, bedroom = 1.1, lava = .9, final = .8, booths = .8} do SL.P[n].hero = h end
 --TUNED (light_tune.py writes this table)
 SL.T = {}
 --END
@@ -56,6 +58,7 @@ local function build()
 	local f = workspace:FindFirstChild("SensRig") if f then f:Destroy() end
 	f = Instance.new("Folder") f.Name = "SensRig" rigs = {}
 	rigs.key, rigs.keyL = lamp("Key", true) rigs.rim, rigs.rimL = lamp("Rim", false)
+	rigs.hero, rigs.heroL = lamp("HeroLight", false) rigs.heroL.Angle = 50 rigs.hero.Parent = f
 	rigs.key.Parent = f rigs.rim.Parent = f f.Parent = workspace
 end
 
@@ -120,6 +123,17 @@ function SL.follow(cf, focus, fov, i)
 	local new = n ~= now if new then set(n) end
 	local p, F = SL.P[n], cf.LookVector local flat = V3(F.X, 0, F.Z)
 	if p.free and (new or sunClip ~= i) then sunClip = i findSun(n, p, focus, flat.Magnitude > .05 and flat.Unit or V3(0, 0, -1)) end
+	-- the hero's own light: close to him, narrow and short, so the people behind him stay darker
+	local cast = workspace:FindFirstChild("Cast") local hero = cast and cast:FindFirstChild("Hero") local head = hero and hero:FindFirstChild("Head") local solo = 0
+	if p.hero and head and flat.Magnitude > .05 then
+		local at = head.Position - V3(0, head.Size.Y * .7, 0) local v = cf:PointToObjectSpace(at) local far = (at - cf.Position).Magnitude
+		if v.Z < 0 and (at - focus).Magnitude < 16 then solo = 1 - ss(30, 60, far) end
+		if solo > 0 then
+			local b = -flat.Unit local dir = (b + b:Cross(V3(0, 1, 0)) * .5 + V3(0, .55, 0)).Unit
+			rigs.hero.CFrame = CFrame.lookAt(at + dir * 7, at) rigs.heroL.Color = p.key and p.key[1] or C(255, 240, 220) rigs.heroL.Range = 11
+		end
+	end
+	rigs.heroL.Brightness = (p.hero or 0) * solo * ((SL.T[n] or {}).key or 1)
 	-- small light rig only for shots of people; a wide or a top view is lit by the sun, the moon and the lamps in the set
 	local tall = 2 * (focus - cf.Position).Magnitude * math.tan(rad(fov) / 2) * 16 / 9 local k = 1 - ss(20, 40, tall)
 	if not p.key or k <= 0 or flat.Magnitude < .4 then rigs.keyL.Brightness = 0 rigs.rimL.Brightness = 0 return end
@@ -129,6 +143,7 @@ function SL.follow(cf, focus, fov, i)
 		local u = rad(q.up or 35) local dir = (flat * (back and 1 or -1) * math.cos(rad(turn)) + R * s * math.sin(rad(turn))) * math.cos(u) + V3(0, math.sin(u), 0)
 		part.CFrame = CFrame.lookAt(focus + dir * d, focus) l.Color = q[1] l.Brightness = q[2] * k * ((SL.T[n] or {}).key or 1) l.Range = math.min(60, d * 2.6)
 	end
+	k *= 1 - .35 * solo -- the shared light steps back a little when the hero has his own
 	put(rigs.key, rigs.keyL, p.key, false, 50, side) put(rigs.rim, rigs.rimL, p.rim, true, 40, -side)
 end
 return SL
