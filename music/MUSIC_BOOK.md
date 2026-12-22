@@ -43,10 +43,10 @@ An earlier vidIQ description of one Baseplate Short says: low eerie drone, a sti
 
 Dark rooms: use GAME again with `"lowpass": 700`, so it sounds muffled, then let it open up when the hero finds the way.
 
-## House theme: the default since 22 December 2026
+## House theme: what Harish wants
 Harish did not like 10 ready-made tracks. He asked for one unique, original tune inspired by competitors (not "Numbers", which everybody uses): **not too scary, not too happy, not funky**.
 
-One steady theme under the whole Short: 84 BPM, B minor with hopeful chords, soft piano, light marimba pulse, warm pad, a quiet clock, no drums. It is waiting for his approval. Files and the script that writes it are in the project folder `music/house_theme/`. Set it 12 dB under the voice.
+No theme is approved yet. The first try (84 BPM, soft piano and marimba, no drums) was rejected on 22 December 2026, so do not use it or that sound again. Next step: he picks from three short samples in the project folder `music/samples_round2/`.
 
 The six kinds of music above are the other way to score a Short. Use them only if he asks for music that changes with the story.
 
