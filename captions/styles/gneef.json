@@ -1,0 +1,17 @@
+{
+  "source": "Measured 2026-12-22 on 180 full-size frames from 60 Gneef Shorts (1080x1920)",
+  "fontFamily": "Tahoma Bold",
+  "fontSize": 90,
+  "centerX": 539.5,
+  "baselineY": 1335,
+  "outline": {"color": "#000000", "width": 7},
+  "shadow": {"x": 4, "y": 5, "blur": 5, "color": "rgba(0,0,0,0.65)"},
+  "maxWidth": 780,
+  "colors": {
+    "narrator": "#ffffff",
+    "yellow": "#fccd37",
+    "blue": "#7dc8fc",
+    "pink": "#fa89ac",
+    "red": "#fc7176"
+  }
+}
