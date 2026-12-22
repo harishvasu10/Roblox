@@ -45,6 +45,6 @@ The night, maze and room rows are a little brighter than his, because Harish wan
 
 ## What is not known
 
-- How dark his shadows on the ground are. The hand-picked spots were not reliable.
+- Ground shadows are now measured in `SENSBLOX_SHADOW_BOOK.md`.
 - His exact light set-up. He does not publish it; rules 3, 4, 5 and 7 come from looking.
 - Captions are in his pictures and add a tiny bit of white.
