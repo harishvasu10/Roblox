@@ -146,7 +146,7 @@ function SL.follow(cf, focus, fov, i)
 	k *= 1 - .35 * solo -- the shared light steps back a little when the hero has his own
 	-- in sunlight the shared light only softens faces and bodies (Harish: shadows on the ground, not too much on the face and body):
 	-- it comes flat from the shaded side, so it lights people and hardly touches the ground, where it would wash the shadow out
-	rigs.keyL.Shadows = not p.free
-	if p.free then put(rigs.key, rigs.keyL, {p.key[1], p.fillup or 1, up = 4}, false, 35, -side) else put(rigs.key, rigs.keyL, p.key, false, 50, side) end put(rigs.rim, rigs.rimL, p.rim, true, 40, -side)
+	local sunny = p.free and not p.moon rigs.keyL.Shadows = not sunny
+	if sunny then put(rigs.key, rigs.keyL, {p.key[1], p.fillup or 1, up = 4}, false, 35, -side) else put(rigs.key, rigs.keyL, p.key, false, 50, side) end put(rigs.rim, rigs.rimL, p.rim, true, 40, -side)
 end
 return SL
