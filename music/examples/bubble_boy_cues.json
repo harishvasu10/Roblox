@@ -6,7 +6,7 @@
   "cues": [
     {"name": "SHOW: the deadly TV show", "file": "show.mp3", "start": 0, "end": 10.9},
     {"name": "HERO: the useless power", "file": "hero.mp3", "start": 10.9, "end": 36.78},
-    {"name": "SHOW: the host picks on him", "file": "show.mp3", "start": 36.78, "end": 45.33},
+    {"name": "SHOW: the host picks on him", "file": "show.mp3", "start": 36.78, "end": 45.33, "level": -1},
     {"name": "GAME: the floor is lava", "file": "game.mp3", "start": 46.56, "end": 64.39},
     {"name": "GAME: the dark maze, muffled", "file": "game.mp3", "start": 64.39, "end": 70.59, "lowpass": 700},
     {"name": "GAME: following the bubbles", "file": "game.mp3", "from": 8, "start": 70.59, "end": 80.27},
