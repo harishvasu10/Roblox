@@ -9,7 +9,7 @@ Output: 1080 x 1920, 30 fps. Bubble Boy is 122 clips, 4073 pictures, 135.77 s.
 
 | Step | Agent (`.claude/agents/`) | What it gives |
 |---|---|---|
-| 1. Script | `script-writer`, with `channel-analyst` for studying competitors | The story, 2:00 to 3:00 long |
+| 1. Script | `script-writer`, with `channel-analyst` for studying competitors | The story, scored before it goes on |
 | 2. Voice | Harish makes it in ElevenLabs | The final voice file |
 | 3. Clip lengths | `clip-timer` | Clip list and cut times |
 | 4. Camera | `camera-director` | One SensBlox move for each clip |
