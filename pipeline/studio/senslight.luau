@@ -9,28 +9,28 @@ local SL = {}
 shared.SL = SL -- so light_tune.py talks to the same copy the film uses
 
 SL.P = {
-	day = {clock = {8, 11}, from = {.8, .6}, up = 42, sun = 2.4, amb = C(44, 47, 54), out = C(96, 103, 118), exp = -.25, soft = .15, tint = C(255, 251, 245), sat = -.08, con = .1,
+	day = {free = true, clock = {8, 11}, from = {.8, .6}, up = 42, sun = 2.4, amb = C(44, 47, 54), out = C(96, 103, 118), exp = -.25, soft = .15, tint = C(255, 251, 245), sat = -.08, con = .1,
 		key = {C(255, 244, 228), 1.1, up = 35}, rim = {C(214, 230, 255), 1.2}},
-	dusk = {clock = {16.4, 17.6}, from = {.95, .3}, up = 24, sun = 2.6, amb = C(42, 38, 48), out = C(88, 78, 96), exp = -.3, soft = .25, tint = C(255, 244, 232), sat = -.06, con = .12,
+	dusk = {free = true, clock = {16.8, 17.9}, from = {.95, .3}, up = 20, air = {C(255, 176, 128), C(236, 112, 84), .3, 1.4}, sun = 3.2, amb = C(42, 38, 48), out = C(88, 78, 96), exp = -.3, soft = .25, tint = C(255, 244, 232), sat = -.06, con = .12,
 		key = {C(255, 208, 164), 1.3, up = 30}, rim = {C(255, 186, 130), 1.8}},
-	night = {clock = {18.6, 20.6}, moon = true, from = {-.7, -.7}, up = 35, sun = 1.3, amb = C(26, 28, 44), out = C(46, 50, 76), exp = -.1, soft = .3, tint = C(250, 250, 255), sat = -.06, con = .12,
+	night = {free = true, clock = {18.6, 20.6}, moon = true, from = {-.7, -.7}, up = 35, sun = 1.3, amb = C(26, 28, 44), out = C(46, 50, 76), exp = -.1, soft = .3, tint = C(250, 250, 255), sat = -.06, con = .12,
 		key = {C(255, 206, 150), 2.4, up = 38}, rim = {C(150, 180, 255), 2}},
-	stars = {clock = {22, 26}, moon = true, from = {-.7, -.7}, up = 38, sun = 1.7, amb = C(28, 32, 50), out = C(50, 58, 88), exp = 0, soft = .25, tint = C(246, 249, 255), sat = -.04, con = .12,
+	stars = {free = true, clock = {22, 26}, moon = true, from = {-.7, -.7}, up = 38, sun = 1.7, amb = C(28, 32, 50), out = C(50, 58, 88), exp = 0, soft = .25, tint = C(246, 249, 255), sat = -.04, con = .12,
 		key = {C(255, 208, 156), 2.2, up = 32}, rim = {C(160, 192, 255), 2.2}},
-	lava = {clock = {17, 17.8}, from = {-.9, -.45}, up = 16, sun = 1.6, amb = C(34, 26, 28), out = C(64, 48, 52), exp = -.2, soft = .3, tint = C(255, 244, 236), sat = -.1, con = .14,
+	lava = {free = true, clock = {17, 17.8}, from = {-.9, -.45}, up = 16, sun = 1.6, amb = C(34, 26, 28), out = C(64, 48, 52), exp = -.2, soft = .3, tint = C(255, 244, 236), sat = -.1, con = .14,
 		key = {C(255, 224, 200), 2, up = 38}, rim = {C(255, 108, 40), 3.2, up = -20}},
-	final = {clock = {17.3, 17.9}, from = {-.85, .5}, up = 26, sun = 1.9, amb = C(36, 34, 50), out = C(70, 64, 90), exp = -.25, soft = .25, tint = C(252, 249, 255), sat = -.08, con = .12,
+	final = {free = true, clock = {17.3, 17.9}, from = {-.85, .5}, up = 26, sun = 1.9, amb = C(36, 34, 50), out = C(70, 64, 90), exp = -.25, soft = .25, tint = C(252, 249, 255), sat = -.08, con = .12,
 		key = {C(255, 232, 210), 1.7, up = 38}, rim = {C(176, 150, 255), 2.2}},
-	booths = {like = "final", key = {C(170, 214, 255), 1.6, up = 30, max = 9}, rim = {C(120, 190, 255), 1.6}},
+	booths = {like = "final", free = false, key = {C(170, 214, 255), 1.6, up = 30, max = 9}, rim = {C(120, 190, 255), 1.6}},
 	maze = {clock = {23, 25}, moon = true, from = {-.4, .9}, up = 62, sun = 1.2, amb = C(26, 29, 42), out = C(44, 50, 72), exp = 0, soft = .3, tint = C(246, 249, 255), sat = -.1, con = .14,
 		key = {C(206, 222, 255), 2.4, up = 60, max = 13}, rim = {C(255, 226, 176), 2}},
 	mazetop = {clock = {23, 25}, moon = true, from = {-.6, .7}, up = 40, sun = 1.6, amb = C(26, 29, 42), out = C(44, 50, 72), exp = -.6, soft = .2, tint = C(246, 249, 255), sat = -.1, con = .14},
 	room = {clock = {13, 15}, from = {-.8, -.6}, up = 38, sun = 1.6, amb = C(74, 68, 64), out = C(78, 76, 78), exp = -.2, soft = .35, tint = C(255, 250, 243), sat = -.12, con = .1,
 		key = {C(255, 240, 218), 2.6, up = 42, max = 13}, rim = {C(220, 232, 255), 1.4}},
 	party = {like = "room", amb = C(66, 56, 48), key = {C(255, 226, 184), 2.6, up = 42, max = 13}},
-	hall = {like = "room", amb = C(78, 80, 84), key = {C(255, 250, 240), 2.4, up = 55, max = 12}},
+	hall = {like = "room", amb = C(104, 100, 94), exp = .3, tint = C(255, 249, 240), key = {C(255, 250, 240), 2.4, up = 55, max = 12}},
 	lily = {like = "room", amb = C(74, 62, 64), key = {C(255, 238, 214), 2.6, up = 42, max = 13}},
-	bedroom = {like = "night", exp = 0, key = {C(255, 206, 150), 2, up = 35, max = 10}},
+	bedroom = {like = "night", free = false, exp = 0, key = {C(255, 206, 150), 2, up = 35, max = 10}},
 }
 --TUNED (light_tune.py writes this table)
 SL.T = {}
@@ -43,6 +43,8 @@ SL.ROOMS = {{"party", "room", -600, 0, 60}, {"hall", "room", 0, -1460, 110}, {"l
 
 SL.BASE = {} for n in SL.P do SL.BASE[n] = n end for _, r in SL.ROOMS do SL.BASE[r[1]] = r[2] end
 
+local sky = L:FindFirstChildOfClass("Sky") local ownSky = not sky
+if ownSky then sky = Instance.new("Sky") sky.Name = "SensSky" sky.StarCount = 4000 sky.MoonAngularSize = 14 end
 local cc = L:FindFirstChild("Grade") or Instance.new("ColorCorrectionEffect") cc.Name = "Grade" cc.Parent = L
 local rigs
 local function lamp(name, shadows)
@@ -57,32 +59,55 @@ local function build()
 	rigs.key.Parent = f rigs.rim.Parent = f f.Parent = workspace
 end
 
--- turn the sky until the sun (or moon) really comes from the wanted side
+-- turn the sky until the sun (or moon) really comes from direction d
 local aimed = {}
-local function aim(n, p)
-	local a = aimed[n]
+local function aim(id, p, d)
+	local a = aimed[id]
 	if not a then
-		local u = rad(p.up) local d = V3(p.from[1], 0, p.from[2]).Unit * math.cos(u) + V3(0, math.sin(u), 0) a = {-2, 12, 0}
-		for t = p.clock[1], p.clock[2], .2 do for lat = -80, 80, 4 do
+		a = {-2, 12, 0} local t0, t1 = p.clock[1], p.clock[2] if d then if p.moon then t0, t1 = 18.4, 29.6 else t0, t1 = 6.2, 17.8 end end
+		if not d then local u = rad(p.up) d = V3(p.from[1], 0, p.from[2]).Unit * math.cos(u) + V3(0, math.sin(u), 0) end
+		for t = t0, t1, .2 do for lat = -80, 80, 5 do
 			L.ClockTime = t % 24 L.GeographicLatitude = lat
 			local s = (p.moon and L:GetMoonDirection() or L:GetSunDirection()):Dot(d) if p.moon and L:GetSunDirection().Y > -.1 then s = -3 end -- the moon only lights the set once the sun is down
 			if s > a[1] then a = {s, t % 24, lat} end
 		end end
-		aimed[n] = a
+		aimed[id] = a
 	end
 	L.ClockTime = a[2] L.GeographicLatitude = a[3]
+end
+
+-- outdoors: find a side for the sun where nothing stands between it and the hero, so he is in real sunlight and throws a real shadow
+local trees, sunSide
+local function clear(from, d)
+	if not trees then trees = {} for _, m in workspace:GetDescendants() do if m:IsA("SpecialMesh") and string.find(m.MeshId, "tree") and m.Parent:IsA("BasePart") then trees[#trees + 1] = {m.Parent.Position, m.Scale.X} end end end
+	if workspace:Raycast(from + d * 5, d * 300) then return false end
+	for _, q in trees do local c = q[1] + V3(0, 13 * q[2], 0) - from local along = c:Dot(d) if along > 0 and (c - d * along).Magnitude < 9 * q[2] then return false end end
+	return true
+end
+local function findSun(n, p, focus, flat)
+	local u = rad(p.up) local back = -flat
+	local function dir(deg) return V3(math.sin(rad(deg)), 0, math.cos(rad(deg))) * math.cos(u) + V3(0, math.sin(u), 0) end
+	local best, bestS for deg = 0, 345, 15 do
+		local d = dir(deg) local h = V3(d.X, 0, d.Z).Unit local a = math.deg(math.acos(math.clamp(h:Dot(back), -1, 1))) -- 0 = behind the camera, 90 = from the side, 180 = into the lens
+		local s = -math.abs(a - 75) / 90 if sunSide and sunSide[1] == n and sunSide[2] == deg and a > 30 and a < 130 then s += .8 end -- keep the sun where it was
+		if not clear(focus, d) then s -= 3 end
+		if not bestS or s > bestS then best, bestS = deg, s end
+	end
+	sunSide = {n, best} aim(n .. best, p, dir(best)) SL.sunNow = {n, best, bestS > -2}
 end
 SL.aimed = aimed
 
 local function scale(c, k) return Color3.new(math.min(1, c.R * k), math.min(1, c.G * k), math.min(1, c.B * k)) end
-local base, now, clip, side
+local base, now, clip, side, sunClip
 local function set(n)
 	local p, t = SL.P[n], SL.T[n] or {} now = n
 	L.LightingStyle = Enum.LightingStyle.Realistic L.GlobalShadows = true pcall(function() L.PrioritizeLightingQuality = true end)
 	L.EnvironmentDiffuseScale = .6 L.EnvironmentSpecularScale = .7 pcall(function() L.ShadowSoftness = p.soft end)
-	aim(n, p)
+	if not p.free then aim(n, p) end
 	L.Brightness = p.sun L.Ambient = scale(p.amb, t.fill or 1) L.OutdoorAmbient = scale(p.out, t.fill or 1) L.ExposureCompensation = p.exp + (t.exp or 0)
 	cc.TintColor = p.tint cc.Saturation = p.sat + (t.sat or 0) cc.Contrast = p.con cc.Brightness = 0 cc.Enabled = true
+	if ownSky then sky.Parent = p.moon and L or nil end -- stars and a moon, at night only
+	local atm = L:FindFirstChildOfClass("Atmosphere") if atm and p.air then atm.Color = p.air[1] atm.Decay = p.air[2] atm.Density = p.air[3] atm.Haze = p.air[4] end
 	for _, e in L:GetChildren() do if e:IsA("BloomEffect") or e:IsA("DepthOfFieldEffect") then e.Enabled = false end end
 end
 function SL.apply(m) if SL.P[m] then base = m now = nil else warn("SensLight: no light called " .. tostring(m)) end end
@@ -92,12 +117,13 @@ local function ss(a, b, x) x = math.clamp((x - a) / (b - a), 0, 1) return x * x 
 function SL.follow(cf, focus, fov, i)
 	if not base then return end if not rigs then build() end
 	local n = base for _, r in SL.ROOMS do if r[2] == base and math.abs(focus.X - r[3]) < r[5] and math.abs(focus.Z - r[4]) < r[5] then n = r[1] end end
-	if n ~= now then set(n) end
+	local new = n ~= now if new then set(n) end
 	local p, F = SL.P[n], cf.LookVector local flat = V3(F.X, 0, F.Z)
+	if p.free and (new or sunClip ~= i) then sunClip = i findSun(n, p, focus, flat.Magnitude > .05 and flat.Unit or V3(0, 0, -1)) end
 	-- small light rig only for shots of people; a wide or a top view is lit by the sun, the moon and the lamps in the set
 	local tall = 2 * (focus - cf.Position).Magnitude * math.tan(rad(fov) / 2) * 16 / 9 local k = 1 - ss(20, 40, tall)
 	if not p.key or k <= 0 or flat.Magnitude < .4 then rigs.keyL.Brightness = 0 rigs.rimL.Brightness = 0 return end
-	flat = flat.Unit local R = flat:Cross(V3(0, 1, 0)) if clip ~= i then clip = i side = R:Dot(V3(p.from[1], 0, p.from[2])) >= 0 and 1 or -1 end
+	flat = flat.Unit local R = flat:Cross(V3(0, 1, 0)) if clip ~= i then clip = i local w = V3(p.from[1], 0, p.from[2]) if p.free then local q = rad(sunSide[2]) w = V3(math.sin(q), 0, math.cos(q)) end side = R:Dot(w) >= 0 and 1 or -1 end
 	local d = math.clamp(tall * .95, 7, p.key.max or 17)
 	local function put(part, l, q, back, turn, s)
 		local u = rad(q.up or 35) local dir = (flat * (back and 1 or -1) * math.cos(rad(turn)) + R * s * math.sin(rad(turn))) * math.cos(u) + V3(0, math.sin(u), 0)
