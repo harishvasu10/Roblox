@@ -16,6 +16,7 @@ Output: 1080 x 1920, 30 fps. Bubble Boy is 122 clips, 4073 pictures, 135.77 s.
 | 5. Light and camera check | `sensblox-director` | The light for each place |
 | 6. Shadows | `sensblox-shadows` | Ground, room and face shadows |
 | 7. Captions | `caption-maker` | Gneef-style words, one at a time |
+| 8. Background music | `music-director` | A cue plan and music under the voice, see `../music/` |
 
 Get Harish's yes on the short sample before the full recording.
 
