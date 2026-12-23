@@ -2,7 +2,7 @@
 variant (Cycles, headless). Only ADDS objects; run headless:
   ~/.roblox-bvenv/bin/python blender/kit_render.py <sheet> <outdir>
 """
-import json, math, sys
+import json, math, os, sys
 from pathlib import Path
 import bpy
 from mathutils import Vector
@@ -35,7 +35,12 @@ def setup_scene(res):
         l = bpy.data.lights.new(name, "SUN"); l.energy = e; l.angle = math.radians(8)
         o = bpy.data.objects.new(name, l); o.rotation_euler = [math.radians(a) for a in rot]
         sc.collection.objects.link(o)
-    sun("Key", (50, 0, -35), 3.2); sun("Fill", (60, 0, 140), 1.0)
+    if os.environ.get("KIT_DUSK"):                      # evening check (glowing hair streaks): dim blue light
+        w.node_tree.nodes["Background"].inputs[0].default_value = (0.16, 0.2, 0.32, 1)
+        w.node_tree.nodes["Background"].inputs[1].default_value = 0.35
+        sun("Key", (50, 0, -35), 0.55); sun("Fill", (60, 0, 140), 0.15)
+    else:
+        sun("Key", (50, 0, -35), 3.2); sun("Fill", (60, 0, 140), 1.0)
     cam = bpy.data.cameras.new("KitCam"); cam.lens = 85
     co = bpy.data.objects.new("KitCam", cam); sc.collection.objects.link(co); sc.camera = co
     return co

@@ -20,6 +20,9 @@ STREAKS = {  # Harish 05:40 IST: "golden streaks, not yellow" -> streak-only ram
     "gold_rich": [(0.48, 0.30, 0.06), (0.85, 0.63, 0.18), (1.00, 0.86, 0.50)],
     "gold_honey": [(0.55, 0.33, 0.08), (0.93, 0.66, 0.24), (1.00, 0.84, 0.56)],
     "gold_antique": [(0.40, 0.28, 0.08), (0.74, 0.57, 0.20), (0.92, 0.80, 0.48)],
+    # Harish 2026-12-24: "not too much, a little glowing gold" -> warmer metallic gold; glow comes from the mask
+    # (tex_<name>_mask.png) that rbx_hair turns into a soft emission (spec rbx_tex="gold_glow@<strength>")
+    "gold_glow": [(0.58, 0.36, 0.07), (0.98, 0.72, 0.22), (1.00, 0.90, 0.60)],
 }
 aid, name = sys.argv[1], sys.argv[2]
 d = Path.home() / "rbx_cache" / aid
@@ -39,6 +42,7 @@ if name in STREAKS:                   # rbx_tint.py <id> gold_rich|gold_honey|go
     u = np.clip((L - 0.12) / 0.83, 0, 1)
     col = np.where(u < 0.5, a + (b - a) * (u / 0.5), b + (c - b) * ((u - 0.5) / 0.5))
     out = rgb * (1 - t) + col * t
+    Image.fromarray((np.clip(t[..., 0], 0, 1) * 255 + 0.5).astype(np.uint8)).save(d / f"tex_{name}_mask.png")
 else:
     col = np.array([float(v) for v in sys.argv[3:6]], np.float32)
     out = rgb * (1 - t) + col * (0.35 + 0.75 * L) * t

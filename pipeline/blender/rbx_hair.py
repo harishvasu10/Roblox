@@ -52,7 +52,8 @@ def read_mesh(path):
     return [((v[0] * half, v[1] * half, v[2] * half), (v[3], v[4], v[5]), (v[6], v[7])) for v in verts]
 
 
-def _material(name, tex_path):
+def _material(name, tex_path, glow=0.0, mask_path=None):
+    """glow > 0: the streaks (mask_path) softly emit their own gold colour at that strength."""
     m = bpy.data.materials.new(name)
     m.use_nodes = True
     nt = m.node_tree
@@ -62,6 +63,14 @@ def _material(name, tex_path):
     nt.links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
     nt.links.new(tex.outputs["Alpha"], bsdf.inputs["Alpha"])
     bsdf.inputs["Roughness"].default_value = 0.62
+    if glow > 0 and mask_path and Path(mask_path).exists():
+        mk = nt.nodes.new("ShaderNodeTexImage"); mk.image = bpy.data.images.load(str(mask_path), check_existing=True)
+        mk.image.colorspace_settings.name = "Non-Color"
+        mul = nt.nodes.new("ShaderNodeMath"); mul.operation = "MULTIPLY"; mul.inputs[1].default_value = glow
+        nt.links.new(mk.outputs["Color"], mul.inputs[0])
+        nt.links.new(tex.outputs["Color"], bsdf.inputs["Emission Color"])
+        nt.links.new(mul.outputs["Value"], bsdf.inputs["Emission Strength"])
+        bsdf.inputs["Roughness"].default_value = 0.45
     try:
         m.surface_render_method = "DITHERED"
     except AttributeError:
@@ -98,7 +107,9 @@ def attach(head, asset_id, coll, tex=None):
                                       corners[l.vertex_index][1][1]) for l in me.loops])
     except Exception as e:                       # older/newer API differences: smooth shading is still fine
         print("rbx_hair: custom normals skipped:", e)
-    me.materials.append(_material(f"RbxHair_{asset_id}_{tex or 'orig'}", d / (f"tex_{tex}.png" if tex else "tex.png")))
+    tname, glow = (tex.split("@") + ["0"])[:2] if tex else (None, "0")
+    me.materials.append(_material(f"RbxHair_{asset_id}_{tex or 'orig'}", d / (f"tex_{tname}.png" if tname else "tex.png"),
+                                  float(glow), d / f"tex_{tname}_mask.png" if tname else None))
     ob = bpy.data.objects.new("RbxHair", me)
     coll.objects.link(ob)
     ob.parent = head

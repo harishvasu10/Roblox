@@ -486,3 +486,9 @@ GOLD_OPTS = [("now", "Now - golden yellow", "gold"), ("g1", "1 Rich Gold", "gold
              ("g2", "2 Honey Gold", "gold_honey"), ("g3", "3 Antique Gold", "gold_antique")]
 SHEETS["gold_head"] = ("head", (640, 640), [(t, l, dict(MAIN_CHARACTER, rbx_tex=x, rbx_face=f"{_RF}/happy.png")) for t, l, x in GOLD_OPTS])
 SHEETS["gold_back"] = ("upper", (560, 700), [(t + "b", l, dict(MAIN_CHARACTER, rbx_tex=x, _yaw=160, rbx_face=f"{_RF}/happy.png")) for t, l, x in GOLD_OPTS])
+
+# ---- Harish 2026-12-24 03:48 IST: "not too much, a little glowing gold" -> warm gold streaks with a soft glow ----
+GLOW_OPTS = [("now", "Now - Rich Gold", "gold_rich"), ("w1", "1 Soft Glow", "gold_glow@0.35"),
+             ("w2", "2 Warm Glow", "gold_glow@0.7"), ("w3", "3 Bright Glow", "gold_glow@1.2")]
+SHEETS["glow_head"] = ("head", (640, 640), [(t, l, dict(MAIN_CHARACTER, rbx_tex=x, rbx_face=f"{_RF}/happy.png")) for t, l, x in GLOW_OPTS])
+SHEETS["glow_back"] = ("upper", (560, 700), [(t + "b", l, dict(MAIN_CHARACTER, rbx_tex=x, _yaw=160, rbx_face=f"{_RF}/happy.png")) for t, l, x in GLOW_OPTS])
