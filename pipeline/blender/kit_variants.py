@@ -369,7 +369,7 @@ SHEETS["family_up"] = ("upper", (560, 700), FAMILY)
 # ==== LOCKED MAIN CHARACTER (Harish 2026-12-20 04:11 IST: "for our main character, fix teal") ====
 # Teal painted jacket (SensBlox texture) over white tee, black track pants with white stripes, white/black sneakers,
 # real Roblox #23 Dreamy Black hair with golden streaks, classic Roblox Smile face, white skin, classic round head.
-MAIN_CHARACTER = dict(PAINTED15[7][2])
+MAIN_CHARACTER = dict(PAINTED15[7][2], rbx_tex="gold_glow@1.2")   # Harish 2026-12-24 03:54 IST: "3 Bright Glow" streaks
 SHEETS["main_locked"] = ("profile", (640, 1040), [("main", "Main character - Teal Jacket (locked)", MAIN_CHARACTER)])
 
 # ==== LOCKED SISTER (Harish 2026-12-20 04:12 IST): dress of style 1 (pink pinafore) + hair of style 3 ====

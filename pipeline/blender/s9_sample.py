@@ -354,7 +354,7 @@ def town(tag, base, skin, hair, tex, scale=None):
     return s
 
 FAMILY = {
-    "main": dict(kv.MAIN_CHARACTER, rbx_tex="gold_rich"),
+    "main": dict(kv.MAIN_CHARACTER),
     "sis": dict(kv.SISTER_CHARACTER), "mom": dict(kv.MOM_CHARACTER), "dad": dict(kv.DAD_CHARACTER),
 }
 TOWN = {   # townsfolk Smilers: normal Roblox skin tones, their own catalog hair (never the family's hair)
