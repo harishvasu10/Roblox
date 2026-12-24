@@ -18,6 +18,8 @@ Output: 1080 x 1920, 30 fps. Bubble Boy is 122 clips, 4073 pictures, 135.77 s.
 | 7. Captions | `caption-maker` | Gneef-style words, one at a time |
 | 8. Background music | `music-director` | A cue plan and music under the voice, see `../music/` |
 
+**Newest film: [LOCKER_MAN_GUIDE.md](LOCKER_MAN_GUIDE.md) (Short #8).** Camera style, where the creature's head goes (the 25% line), every correction with its cause, and the order of work. Where it differs from this page, the guide wins.
+
 Get Harish's yes on the short sample before the full recording.
 
 ## What is in this folder
