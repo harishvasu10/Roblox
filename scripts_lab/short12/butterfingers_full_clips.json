@@ -8,7 +8,7 @@
   "picture": "A girl stands in the ring with the music box glowing warm in her hands; the kids beside her lean away.",
   "faces": "kids scared",
   "camera": "Hip height at the edge of the ring, slow push in, one near kid's shoulder on the left. FOV 60",
-  "reference": "LM 53",
+  "reference": "LM 51",
   "endFrame": 34,
   "start": 0.0,
   "end": 1.133
@@ -22,7 +22,7 @@
   "picture": "The little dancer on the lid stops turning; every kid steps back at once, she is alone.",
   "faces": "girl startled",
   "camera": "Hip height at the edge of the ring, slow push in, one near kid's shoulder on the left. FOV 60",
-  "reference": "LM 53",
+  "reference": "LM 51",
   "endFrame": 84,
   "start": 1.133,
   "end": 2.8
@@ -190,7 +190,7 @@
   "picture": "The mayor hands hero a gold trophy with a dropping hand on top, people laugh.",
   "faces": "hero happy",
   "camera": "Low, looking up at the small stage, town clapping behind. FOV 62",
-  "reference": "LM 78",
+  "reference": "LM 150",
   "endFrame": 533,
   "start": 16.4,
   "end": 17.767
@@ -204,7 +204,7 @@
   "picture": "The cup part falls away and rolls off, hero holds only the base.",
   "faces": "hero nervgrin",
   "camera": "Low, looking up at the small stage, town clapping behind. FOV 62",
-  "reference": "LM 78",
+  "reference": "LM 150",
   "endFrame": 563,
   "start": 17.767,
   "end": 18.767
@@ -218,7 +218,7 @@
   "picture": "Hero and Lily hand in hand from behind push between still, silent people.",
   "faces": "crowd scared",
   "camera": "Starts behind hero and Lily, walks with them through the crowd, ends on the lid. FOV 65",
-  "reference": "LM 36",
+  "reference": "LM 32",
   "endFrame": 580,
   "start": 18.767,
   "end": 19.333
@@ -232,7 +232,7 @@
   "picture": "The open box alone on the fountain edge, a wide empty ring of stones round it.",
   "faces": "",
   "camera": "Starts behind hero and Lily, walks with them through the crowd, ends on the lid. FOV 65",
-  "reference": "LM 36",
+  "reference": "LM 32",
   "endFrame": 615,
   "start": 19.333,
   "end": 20.5
@@ -246,7 +246,7 @@
   "picture": "Lid from the front: old faded dancers in the middle, twelve bare pegs around them.",
   "faces": "",
   "camera": "Starts behind hero and Lily, walks with them through the crowd, ends on the lid. FOV 65",
-  "reference": "LM 36",
+  "reference": "LM 32",
   "endFrame": 652,
   "start": 20.5,
   "end": 21.733
@@ -260,7 +260,7 @@
   "picture": "Townspeople count each other with their eyes, the baker swallows.",
   "faces": "crowd scared",
   "camera": "Starts behind hero and Lily, walks with them through the crowd, ends on the lid. FOV 65",
-  "reference": "LM 36",
+  "reference": "LM 32",
   "endFrame": 693,
   "start": 21.733,
   "end": 23.1
@@ -302,7 +302,7 @@
   "picture": "The plate in clear light: LILY.",
   "faces": "",
   "camera": "Front, both centred, eyes on the 1/3 line, slow push. FOV 58",
-  "reference": "LM 101",
+  "reference": "LM 88",
   "endFrame": 766,
   "start": 25.133,
   "end": 25.533
@@ -316,7 +316,7 @@
   "picture": "Lily on tiptoe at the box, reading it, her smile goes away.",
   "faces": "Lily scared",
   "camera": "Front, both centred, eyes on the 1/3 line, slow push. FOV 58",
-  "reference": "LM 101",
+  "reference": "LM 88",
   "endFrame": 791,
   "start": 25.533,
   "end": 26.367
@@ -330,7 +330,7 @@
   "picture": "Her small hand grabs his, both of them full body.",
   "faces": "Lily scared, hero worried",
   "camera": "Front, both centred, eyes on the 1/3 line, slow push. FOV 58",
-  "reference": "LM 101",
+  "reference": "LM 88",
   "endFrame": 824,
   "start": 26.367,
   "end": 27.467
@@ -344,7 +344,7 @@
   "picture": "She looks up at him and holds with both hands.",
   "faces": "Lily scared",
   "camera": "Lily's side, a little lower than her, hero above, slow drift. FOV 58",
-  "reference": "LM 46",
+  "reference": "LM 89",
   "endFrame": 854,
   "start": 27.467,
   "end": 28.467
@@ -358,7 +358,7 @@
   "picture": "He nods to her, serious, in his other hand an ice cream.",
   "faces": "hero determined",
   "camera": "Lily's side, a little lower than her, hero above, slow drift. FOV 58",
-  "reference": "LM 46",
+  "reference": "LM 89",
   "endFrame": 894,
   "start": 28.467,
   "end": 29.8
@@ -372,7 +372,7 @@
   "picture": "The ice cream slides off the cone onto his shoe; both look at it.",
   "faces": "hero nervgrin, Lily curious",
   "camera": "Lily's side, a little lower than her, hero above, slow drift. FOV 58",
-  "reference": "LM 46",
+  "reference": "LM 89",
   "endFrame": 918,
   "start": 29.8,
   "end": 30.6
@@ -414,7 +414,7 @@
   "picture": "Hero leans over to look, Lily's hand still in his.",
   "faces": "hero curious",
   "camera": "Over Grandma's shoulder to hero, then reverse. FOV 58",
-  "reference": "LM 46",
+  "reference": "LM 14",
   "endFrame": 1068,
   "start": 34.3,
   "end": 35.6
@@ -428,7 +428,7 @@
   "picture": "Grandma straightens the fork and does not look up, her hand shakes.",
   "faces": "Grandma sad",
   "camera": "Over Grandma's shoulder to hero, then reverse. FOV 58",
-  "reference": "LM 46",
+  "reference": "LM 14",
   "endFrame": 1123,
   "start": 35.6,
   "end": 37.433
@@ -442,7 +442,7 @@
   "picture": "The water in every glass shivers.",
   "faces": "",
   "camera": "Table height, hard stop, tiny shake on every tick. FOV 55",
-  "reference": "LM 5",
+  "reference": "new",
   "endFrame": 1151,
   "start": 37.433,
   "end": 38.367
@@ -456,7 +456,7 @@
   "picture": "All four turn to the dark window at once.",
   "faces": "all startled",
   "camera": "Table height, hard stop, tiny shake on every tick. FOV 55",
-  "reference": "LM 5",
+  "reference": "new",
   "endFrame": 1180,
   "start": 38.367,
   "end": 39.333
@@ -498,7 +498,7 @@
   "picture": "Far off between dark shops a tall thin shape crosses one street lamp.",
   "faces": "",
   "camera": "Ground level looking up the street, camera steps back each time he steps. FOV 65",
-  "reference": "LM 38",
+  "reference": "new",
   "endFrame": 1286,
   "start": 42.0,
   "end": 42.867
@@ -512,7 +512,7 @@
   "picture": "Step. Stop. Step. His head clicks round too far.",
   "faces": "",
   "camera": "Ground level looking up the street, camera steps back each time he steps. FOV 65",
-  "reference": "LM 38",
+  "reference": "new",
   "endFrame": 1306,
   "start": 42.867,
   "end": 43.533
@@ -526,7 +526,7 @@
   "picture": "Nearer now, he sways at each stop, night cap swinging, elbows behind him.",
   "faces": "",
   "camera": "Ground level looking up the street, camera steps back each time he steps. FOV 65",
-  "reference": "LM 38",
+  "reference": "new",
   "endFrame": 1351,
   "start": 43.533,
   "end": 45.033
@@ -582,7 +582,7 @@
   "picture": "Side view: long sleeves bent behind him, the hands hidden by the gown.",
   "faces": "",
   "camera": "Slow quarter circle from front to side, stops before the back shows. FOV 60",
-  "reference": "LM 45",
+  "reference": "LM 39",
   "endFrame": 1528,
   "start": 49.4,
   "end": 50.933
@@ -596,7 +596,7 @@
   "picture": "Kids lean to peek, his head snaps to them and they jump back.",
   "faces": "kids scared",
   "camera": "Slow quarter circle from front to side, stops before the back shows. FOV 60",
-  "reference": "LM 45",
+  "reference": "LM 39",
   "endFrame": 1564,
   "start": 50.933,
   "end": 52.133
@@ -652,7 +652,7 @@
   "picture": "The box jumps into the first hands, warm light under the chin.",
   "faces": "kid scared",
   "camera": "Travels with the box round the ring at chest height. FOV 65",
-  "reference": "LM 42",
+  "reference": "LM 72",
   "endFrame": 1678,
   "start": 55.367,
   "end": 55.933
@@ -666,7 +666,7 @@
   "picture": "Side track: the box goes along the row, each person throws it on.",
   "faces": "crowd scared",
   "camera": "Travels with the box round the ring at chest height. FOV 65",
-  "reference": "LM 42",
+  "reference": "LM 72",
   "endFrame": 1725,
   "start": 55.933,
   "end": 57.5
@@ -680,7 +680,7 @@
   "picture": "The box flies at us over hero's shoulder, his eyes go wide.",
   "faces": "hero startled",
   "camera": "Travels with the box round the ring at chest height. FOV 65",
-  "reference": "LM 42",
+  "reference": "LM 72",
   "endFrame": 1755,
   "start": 57.5,
   "end": 58.5
@@ -736,7 +736,7 @@
   "picture": "Lily dives flat along the stones, arms out.",
   "faces": "Lily determined",
   "camera": "Stone level, slides with Lily as she dives. FOV 65",
-  "reference": "LM 53",
+  "reference": "LM 99",
   "endFrame": 1852,
   "start": 61.2,
   "end": 61.733
@@ -750,7 +750,7 @@
   "picture": "Box on her fingertips just above the stones; she flips it on to the baker.",
   "faces": "Lily determined",
   "camera": "Stone level, slides with Lily as she dives. FOV 65",
-  "reference": "LM 53",
+  "reference": "LM 99",
   "endFrame": 1889,
   "start": 61.733,
   "end": 62.967
@@ -764,7 +764,7 @@
   "picture": "The baker holds the box, looks down at it, people step away.",
   "faces": "baker scared",
   "camera": "Front on the baker, slow push, ring opens round him. FOV 58",
-  "reference": "LM 33",
+  "reference": "LM 51",
   "endFrame": 1933,
   "start": 62.967,
   "end": 64.433
@@ -778,7 +778,7 @@
   "picture": "He is gone in a puff of flour and wood dust.",
   "faces": "",
   "camera": "Front on the baker, slow push, ring opens round him. FOV 58",
-  "reference": "LM 33",
+  "reference": "LM 51",
   "endFrame": 1946,
   "start": 64.433,
   "end": 64.867
@@ -792,7 +792,7 @@
   "picture": "His tall white hat rolls in a half circle and falls over.",
   "faces": "",
   "camera": "Front on the baker, slow push, ring opens round him. FOV 58",
-  "reference": "LM 33",
+  "reference": "LM 51",
   "endFrame": 1987,
   "start": 64.867,
   "end": 66.233
@@ -806,7 +806,7 @@
   "picture": "A tiny wooden baker turns on the first peg.",
   "faces": "tiny baker scared",
   "camera": "Front on the baker, slow push, ring opens round him. FOV 58",
-  "reference": "LM 33",
+  "reference": "LM 51",
   "endFrame": 2030,
   "start": 66.233,
   "end": 67.667
@@ -876,7 +876,7 @@
   "picture": "Hero sits down on the curb, the black grate at his shoes, water shining below.",
   "faces": "hero sad",
   "camera": "Low on the road, both small and centred, slow push. FOV 60",
-  "reference": "LM 101",
+  "reference": "LM 99",
   "endFrame": 2225,
   "start": 72.467,
   "end": 74.167
@@ -890,7 +890,7 @@
   "picture": "Lily sits close and takes his hand, the ring small behind them.",
   "faces": "Lily worried, hero sad",
   "camera": "Low on the road, both small and centred, slow push. FOV 60",
-  "reference": "LM 101",
+  "reference": "LM 99",
   "endFrame": 2281,
   "start": 74.167,
   "end": 76.033
@@ -904,7 +904,7 @@
   "picture": "Hero lifts his head.",
   "faces": "hero curious",
   "camera": "Over hero's shoulder to the square. FOV 60",
-  "reference": "LM 36",
+  "reference": "LM 104",
   "endFrame": 2294,
   "start": 76.033,
   "end": 76.467
@@ -918,7 +918,7 @@
   "picture": "Over his shoulder, the ring far off with the tall thin shape in it.",
   "faces": "hero curious",
   "camera": "Over hero's shoulder to the square. FOV 60",
-  "reference": "LM 36",
+  "reference": "LM 104",
   "endFrame": 2345,
   "start": 76.467,
   "end": 78.167
@@ -1002,7 +1002,7 @@
   "picture": "A mail bag drops, letters fly up where he stood.",
   "faces": "crowd scared",
   "camera": "Fast side slide along the ring, a gap where each one stood. FOV 62",
-  "reference": "LM 88",
+  "reference": "LM 72",
   "endFrame": 2542,
   "start": 83.5,
   "end": 84.733
@@ -1016,7 +1016,7 @@
   "picture": "A pair of round glasses falls onto an open book.",
   "faces": "crowd scared",
   "camera": "Fast side slide along the ring, a gap where each one stood. FOV 62",
-  "reference": "LM 88",
+  "reference": "LM 72",
   "endFrame": 2571,
   "start": 84.733,
   "end": 85.7
@@ -1072,7 +1072,7 @@
   "picture": "Bang of dust, only his shadow stays a moment.",
   "faces": "",
   "camera": "Road level past the grate. FOV 60",
-  "reference": "LM 95",
+  "reference": "new",
   "endFrame": 2684,
   "start": 89.0,
   "end": 89.467
@@ -1086,7 +1086,7 @@
   "picture": "The two gloves flop down beside hero's and Lily's shoes, by the grate.",
   "faces": "hero speechless, Lily scared",
   "camera": "Road level past the grate. FOV 60",
-  "reference": "LM 95",
+  "reference": "new",
   "endFrame": 2722,
   "start": 89.467,
   "end": 90.733
@@ -1100,7 +1100,7 @@
   "picture": "The lid turns: ten, eleven little dancers.",
   "faces": "",
   "camera": "High down the street, quick pull back. FOV 65",
-  "reference": "LM 10",
+  "reference": "new",
   "endFrame": 2760,
   "start": 90.733,
   "end": 92.0
@@ -1114,7 +1114,7 @@
   "picture": "People run away, doors slam and lights go out one by one down the street.",
   "faces": "crowd yell",
   "camera": "High down the street, quick pull back. FOV 65",
-  "reference": "LM 10",
+  "reference": "new",
   "endFrame": 2794,
   "start": 92.0,
   "end": 93.133
@@ -1170,7 +1170,7 @@
   "picture": "Hero and Lily run hand in hand towards us over the empty stones.",
   "faces": "both yell",
   "camera": "In front of them, moving back as they run. FOV 65",
-  "reference": "LM 38",
+  "reference": "LM 97",
   "endFrame": 2902,
   "start": 96.067,
   "end": 96.733
@@ -1184,7 +1184,7 @@
   "picture": "Behind them the box scrapes after them by itself.",
   "faces": "",
   "camera": "In front of them, moving back as they run. FOV 65",
-  "reference": "LM 38",
+  "reference": "LM 97",
   "endFrame": 2947,
   "start": 96.733,
   "end": 98.233
@@ -1198,7 +1198,7 @@
   "picture": "Low: the box turns a corner round the fountain.",
   "faces": "",
   "camera": "Stone level behind the box, then up to Lily. FOV 62",
-  "reference": "LM 95",
+  "reference": "new",
   "endFrame": 2971,
   "start": 98.233,
   "end": 99.033
@@ -1212,7 +1212,7 @@
   "picture": "It hops up and claps into Lily's free hand, she stares.",
   "faces": "Lily startled",
   "camera": "Stone level behind the box, then up to Lily. FOV 62",
-  "reference": "LM 95",
+  "reference": "new",
   "endFrame": 3013,
   "start": 99.033,
   "end": 100.433
@@ -1254,7 +1254,7 @@
   "picture": "Grandma runs in with her arms out.",
   "faces": "Grandma yell",
   "camera": "Side view, Grandma left, Lily centre, hero right. FOV 60",
-  "reference": "LM 107",
+  "reference": "LM 88",
   "endFrame": 3083,
   "start": 102.067,
   "end": 102.767
@@ -1268,7 +1268,7 @@
   "picture": "Grandma takes the box and pulls.",
   "faces": "Grandma determined",
   "camera": "Side view, Grandma left, Lily centre, hero right. FOV 60",
-  "reference": "LM 107",
+  "reference": "LM 88",
   "endFrame": 3106,
   "start": 102.767,
   "end": 103.533
@@ -1282,7 +1282,7 @@
   "picture": "Lily's palm is stuck to it, all of them jerk forward.",
   "faces": "Lily scared",
   "camera": "Side view, Grandma left, Lily centre, hero right. FOV 60",
-  "reference": "LM 107",
+  "reference": "LM 88",
   "endFrame": 3135,
   "start": 103.533,
   "end": 104.5
@@ -1296,7 +1296,7 @@
   "picture": "Lily looks at hero, tears in her eyes, his face over them behind.",
   "faces": "Lily crying, hero scared",
   "camera": "Front on Lily and hero, very slow push. FOV 55",
-  "reference": "LM 46",
+  "reference": "LM 110",
   "endFrame": 3176,
   "start": 104.5,
   "end": 105.867
@@ -1310,7 +1310,7 @@
   "picture": "Her hand on the box: the skin goes stiff and brown.",
   "faces": "",
   "camera": "Front on Lily and hero, very slow push. FOV 55",
-  "reference": "LM 46",
+  "reference": "LM 110",
   "endFrame": 3202,
   "start": 105.867,
   "end": 106.733
@@ -1324,7 +1324,7 @@
   "picture": "Wood grain runs up to her wrist, her other hand still in his.",
   "faces": "Lily crying",
   "camera": "Front on Lily and hero, very slow push. FOV 55",
-  "reference": "LM 46",
+  "reference": "LM 110",
   "endFrame": 3229,
   "start": 106.733,
   "end": 107.633
@@ -1366,7 +1366,7 @@
   "picture": "Ping: first tooth lifts, light jumps on both faces.",
   "faces": "both scared",
   "camera": "Level with the hands, both faces in frame above. FOV 55",
-  "reference": "LM 107",
+  "reference": "LM 89",
   "endFrame": 3330,
   "start": 110.467,
   "end": 111.0
@@ -1380,7 +1380,7 @@
   "picture": "Ping: he takes one jerky step to them.",
   "faces": "",
   "camera": "Level with the hands, both faces in frame above. FOV 55",
-  "reference": "LM 107",
+  "reference": "LM 89",
   "endFrame": 3347,
   "start": 111.0,
   "end": 111.567
@@ -1394,7 +1394,7 @@
   "picture": "His fingers slide along her fingers, only the tips hold.",
   "faces": "hero scared",
   "camera": "Level with the hands, both faces in frame above. FOV 55",
-  "reference": "LM 107",
+  "reference": "LM 89",
   "endFrame": 3374,
   "start": 111.567,
   "end": 112.467
@@ -1408,7 +1408,7 @@
   "picture": "He grabs her wrist with his whole hand.",
   "faces": "hero determined",
   "camera": "Behind them, running low towards his legs. FOV 68",
-  "reference": "LM 38",
+  "reference": "LM 73",
   "endFrame": 3391,
   "start": 112.467,
   "end": 113.033
@@ -1422,7 +1422,7 @@
   "picture": "Ping: he stoops down at them, jaw open.",
   "faces": "",
   "camera": "Behind them, running low towards his legs. FOV 68",
-  "reference": "LM 38",
+  "reference": "LM 73",
   "endFrame": 3400,
   "start": 113.033,
   "end": 113.333
@@ -1436,7 +1436,7 @@
   "picture": "The hands locked together, both leaning in.",
   "faces": "both determined",
   "camera": "Behind them, running low towards his legs. FOV 68",
-  "reference": "LM 38",
+  "reference": "LM 73",
   "endFrame": 3429,
   "start": 113.333,
   "end": 114.3
@@ -1450,7 +1450,7 @@
   "picture": "From behind them, they run right at the giant, he fills the top.",
   "faces": "(backs)",
   "camera": "Behind them, running low towards his legs. FOV 68",
-  "reference": "LM 38",
+  "reference": "LM 73",
   "endFrame": 3478,
   "start": 114.3,
   "end": 115.933
@@ -1464,7 +1464,7 @@
   "picture": "Front: hero's face as the note rings, his shadow on them.",
   "faces": "hero yell",
   "camera": "Behind them, running low towards his legs. FOV 68",
-  "reference": "LM 38",
+  "reference": "LM 73",
   "endFrame": 3491,
   "start": 115.933,
   "end": 116.367
@@ -1604,7 +1604,7 @@
   "picture": "Hero jumps, one foot on the bony back, hand on the key; Lily holds on below.",
   "faces": "hero determined",
   "camera": "Side view, hero climbs in from the low side. FOV 60",
-  "reference": "LM 53",
+  "reference": "new",
   "endFrame": 3842,
   "start": 126.433,
   "end": 128.067
@@ -1618,7 +1618,7 @@
   "picture": "He leans back with all his weight, the key pops out, sparks of dust.",
   "faces": "hero yell",
   "camera": "Side view, hero climbs in from the low side. FOV 60",
-  "reference": "LM 53",
+  "reference": "new",
   "endFrame": 3860,
   "start": 128.067,
   "end": 128.667
@@ -1632,7 +1632,7 @@
   "picture": "His head turns all the way round to us, teeth ring lower and lower.",
   "faces": "",
   "camera": "Front, he turns his head right round to them. FOV 60",
-  "reference": "LM 45",
+  "reference": "LM 102",
   "endFrame": 3899,
   "start": 128.667,
   "end": 129.967
@@ -1646,7 +1646,7 @@
   "picture": "The jaw drops open crooked, the face comes down.",
   "faces": "",
   "camera": "Front, he turns his head right round to them. FOV 60",
-  "reference": "LM 45",
+  "reference": "LM 102",
   "endFrame": 3935,
   "start": 129.967,
   "end": 131.167
@@ -1660,7 +1660,7 @@
   "picture": "Wide: the giant bends over two small kids.",
   "faces": "both scared",
   "camera": "Front, he turns his head right round to them. FOV 60",
-  "reference": "LM 45",
+  "reference": "LM 102",
   "endFrame": 3953,
   "start": 131.167,
   "end": 131.767
@@ -1730,7 +1730,7 @@
   "picture": "He holds the key up politely, the giant reaches with his neck.",
   "faces": "hero smirk",
   "camera": "Low front, monster over him behind. FOV 62",
-  "reference": "LM 46",
+  "reference": "LM 137",
   "endFrame": 4118,
   "start": 136.333,
   "end": 137.267
@@ -1744,7 +1744,7 @@
   "picture": "He opens his fingers one by one, the key tips.",
   "faces": "hero proud",
   "camera": "Low front, monster over him behind. FOV 62",
-  "reference": "LM 46",
+  "reference": "LM 137",
   "endFrame": 4154,
   "start": 137.267,
   "end": 138.467
@@ -1758,7 +1758,7 @@
   "picture": "The key hits the iron grate.",
   "faces": "",
   "camera": "Road level at the grate. FOV 55",
-  "reference": "LM 95",
+  "reference": "new",
   "endFrame": 4167,
   "start": 138.467,
   "end": 138.9
@@ -1772,7 +1772,7 @@
   "picture": "It stands on end, tips between the bars.",
   "faces": "",
   "camera": "Road level at the grate. FOV 55",
-  "reference": "LM 95",
+  "reference": "new",
   "endFrame": 4184,
   "start": 138.9,
   "end": 139.467
@@ -1786,7 +1786,7 @@
   "picture": "Black water jumps, the shine of the key sinks away.",
   "faces": "",
   "camera": "Road level at the grate. FOV 55",
-  "reference": "LM 95",
+  "reference": "new",
   "endFrame": 4199,
   "start": 139.467,
   "end": 139.967
@@ -1870,7 +1870,7 @@
   "picture": "Hero opens one eye and looks down.",
   "faces": "hero curious",
   "camera": "Front low on both, tilt down to the hands and stay. FOV 55",
-  "reference": "LM 101",
+  "reference": "LM 88",
   "endFrame": 4393,
   "start": 145.767,
   "end": 146.433
@@ -1884,7 +1884,7 @@
   "picture": "Their two hands, the wood fades back to skin; Lily smiles beside him.",
   "faces": "Lily happy, hero happy",
   "camera": "Front low on both, tilt down to the hands and stay. FOV 55",
-  "reference": "LM 101",
+  "reference": "LM 88",
   "endFrame": 4438,
   "start": 146.433,
   "end": 147.933
@@ -1912,7 +1912,7 @@
   "picture": "Small wooden dancers hop from the lid one by one.",
   "faces": "dancers happy",
   "camera": "Low, dancers in front, the statue at the side. FOV 65",
-  "reference": "LM 143",
+  "reference": "LM 141",
   "endFrame": 4516,
   "start": 149.533,
   "end": 150.533
@@ -1926,7 +1926,7 @@
   "picture": "They stretch up into full size people round the box, pink sky.",
   "faces": "crowd happy",
   "camera": "Low, dancers in front, the statue at the side. FOV 65",
-  "reference": "LM 143",
+  "reference": "LM 141",
   "endFrame": 4545,
   "start": 150.533,
   "end": 151.5
@@ -1940,7 +1940,7 @@
   "picture": "The baker puts his white hat back on.",
   "faces": "baker happy",
   "camera": "Low, dancers in front, the statue at the side. FOV 65",
-  "reference": "LM 143",
+  "reference": "LM 141",
   "endFrame": 4561,
   "start": 151.5,
   "end": 152.033
@@ -1954,7 +1954,7 @@
   "picture": "The mailman catches a falling letter.",
   "faces": "mailman happy",
   "camera": "Low, dancers in front, the statue at the side. FOV 65",
-  "reference": "LM 143",
+  "reference": "LM 141",
   "endFrame": 4583,
   "start": 152.033,
   "end": 152.767
@@ -1968,7 +1968,7 @@
   "picture": "Sam kneels and offers hero his gloves; hero takes one and drops it.",
   "faces": "Sam nervgrin, hero happy",
   "camera": "Low, dancers in front, the statue at the side. FOV 65",
-  "reference": "LM 143",
+  "reference": "LM 141",
   "endFrame": 4624,
   "start": 152.767,
   "end": 154.133
@@ -1982,7 +1982,7 @@
   "picture": "People step aside, a gap opens.",
   "faces": "crowd curious",
   "camera": "Down at the boy's height, Grandma tall behind, slow push. FOV 58",
-  "reference": "LM 14",
+  "reference": "LM 152",
   "endFrame": 4642,
   "start": 154.133,
   "end": 154.733
@@ -1996,7 +1996,7 @@
   "picture": "A small boy in shorts, long socks and braces looks round.",
   "faces": "boy curious",
   "camera": "Down at the boy's height, Grandma tall behind, slow push. FOV 58",
-  "reference": "LM 14",
+  "reference": "LM 152",
   "endFrame": 4688,
   "start": 154.733,
   "end": 156.267
@@ -2010,7 +2010,7 @@
   "picture": "He looks up at Grandma, her hands go to her mouth.",
   "faces": "Grandma startled",
   "camera": "Down at the boy's height, Grandma tall behind, slow push. FOV 58",
-  "reference": "LM 14",
+  "reference": "LM 152",
   "endFrame": 4714,
   "start": 156.267,
   "end": 157.133
@@ -2024,7 +2024,7 @@
   "picture": "He tilts his head with a grin, her eyes fill.",
   "faces": "boy happy, Grandma crying",
   "camera": "Down at the boy's height, Grandma tall behind, slow push. FOV 58",
-  "reference": "LM 14",
+  "reference": "LM 152",
   "endFrame": 4745,
   "start": 157.133,
   "end": 158.167
@@ -2038,7 +2038,7 @@
   "picture": "The same square long ago, old lamps, a small ring.",
   "faces": "crowd scared",
   "camera": "Brown old-photo colours, low side view. FOV 60",
-  "reference": "LM 107",
+  "reference": "LM 102",
   "endFrame": 4772,
   "start": 158.167,
   "end": 159.067
@@ -2052,7 +2052,7 @@
   "picture": "He bends over the boy holding the box, young Rosie pulls his hand.",
   "faces": "both scared",
   "camera": "Brown old-photo colours, low side view. FOV 60",
-  "reference": "LM 107",
+  "reference": "LM 102",
   "endFrame": 4830,
   "start": 159.067,
   "end": 161.0
@@ -2066,7 +2066,7 @@
   "picture": "Two small hands slide apart, she falls back.",
   "faces": "young Rosie scared",
   "camera": "Brown old-photo colours, low side view. FOV 60",
-  "reference": "LM 107",
+  "reference": "LM 102",
   "endFrame": 4856,
   "start": 161.0,
   "end": 161.867
@@ -2080,7 +2080,7 @@
   "picture": "The boy throws the box down as he shrinks, it hits the stones.",
   "faces": "boy yell",
   "camera": "Stone level. FOV 58",
-  "reference": "LM 95",
+  "reference": "new",
   "endFrame": 4889,
   "start": 161.867,
   "end": 162.967
@@ -2094,7 +2094,7 @@
   "picture": "One brass tooth jumps off the comb and spins on the stones.",
   "faces": "",
   "camera": "Stone level. FOV 58",
-  "reference": "LM 95",
+  "reference": "new",
   "endFrame": 4916,
   "start": 162.967,
   "end": 163.867
@@ -2108,7 +2108,7 @@
   "picture": "Grandma and the boy, hand in hand.",
   "faces": "Grandma happy",
   "camera": "In front, moving back slowly as they walk. FOV 60",
-  "reference": "LM 38",
+  "reference": "LM 150",
   "endFrame": 4931,
   "start": 163.867,
   "end": 164.367
@@ -2122,7 +2122,7 @@
   "picture": "The four walk home side by side under a pink sky.",
   "faces": "all happy",
   "camera": "In front, moving back slowly as they walk. FOV 60",
-  "reference": "LM 38",
+  "reference": "LM 150",
   "endFrame": 4985,
   "start": 164.367,
   "end": 166.167
@@ -2164,7 +2164,7 @@
   "picture": "The boy lifts the plate, it slips and smashes; all slowly look at hero. Cut.",
   "faces": "boy nervgrin, hero nervgrin",
   "camera": "Quick, boy centred, everyone round him. FOV 58",
-  "reference": "LM 12",
+  "reference": "LM 150",
   "endFrame": 5070,
   "start": 168.4,
   "end": 169.0

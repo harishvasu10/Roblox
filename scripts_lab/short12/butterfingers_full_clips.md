@@ -2,10 +2,10 @@
 
 155 clips in 60 camera takes, 5070 frames at 30 fps, 169.0 s, average 1.09 s, longest 2.17 s. Times come from the approved voice, with late words moved to their real sound.
 
-One take = one unbroken camera move; its clips change what is shown or done inside it, or cut to a detail. "LM 36" = reuse the frame of clip 36 in the approved Locker Man film. Placement rules: CAMERA_BRIEF.md. In every clip with Mr. Lullaby the centre of his head is on y 480.
+One take = one unbroken camera move; its clips change what is shown or done inside it, or cut to a detail. "LM 36" = reuse the frame that carries number 36 on the picture in locker_man_check_v3_with_song.mp4 (numbers in locker_man_full_clips are not always the same picture). Each one was looked at. Placement rules: CAMERA_BRIEF.md. In every clip with Mr. Lullaby the centre of his head is on y 480.
 
 ## Take 1: SQUARE NIGHT
-Camera: Hip height at the edge of the ring, slow push in, one near kid's shoulder on the left. FOV 60. Same as: LM 53
+Camera: Hip height at the edge of the ring, slow push in, one near kid's shoulder on the left. FOV 60. Same as: LM 51
 
 | Clip | Start | Seconds | Words | What we see | Faces |
 |---|---|---|---|---|---|
@@ -48,7 +48,7 @@ Camera: Hero centred, waist-up, slide in; then a side view of the table. FOV 58.
 | 13 | 0:15.07 | 1.33 | I dropped dad's phone in the soup. | Dad looks at his empty hand, his phone sinks into the soup bowl with one bubble. | Dad bored, hero nervgrin |
 
 ## Take 6: SQUARE DAY
-Camera: Low, looking up at the small stage, town clapping behind. FOV 62. Same as: LM 78
+Camera: Low, looking up at the small stage, town clapping behind. FOV 62. Same as: LM 150
 
 | Clip | Start | Seconds | Words | What we see | Faces |
 |---|---|---|---|---|---|
@@ -56,7 +56,7 @@ Camera: Low, looking up at the small stage, town clapping behind. FOV 62. Same a
 | 15 | 0:17.77 | 1.00 | I dropped that too. | The cup part falls away and rolls off, hero holds only the base. | hero nervgrin |
 
 ## Take 7: SQUARE DAY
-Camera: Starts behind hero and Lily, walks with them through the crowd, ends on the lid. FOV 65. Same as: LM 36
+Camera: Starts behind hero and Lily, walks with them through the crowd, ends on the lid. FOV 65. Same as: LM 32
 
 | Clip | Start | Seconds | Words | What we see | Faces |
 |---|---|---|---|---|---|
@@ -74,7 +74,7 @@ Camera: Slow glide along the pegs, level with them. FOV 45. Same as: new
 | 21 | 0:24.03 | 1.10 | had a name on it. | A small brass name plate, its back half still in shadow. |  |
 
 ## Take 9: SQUARE DAY
-Camera: Front, both centred, eyes on the 1/3 line, slow push. FOV 58. Same as: LM 101
+Camera: Front, both centred, eyes on the 1/3 line, slow push. FOV 58. Same as: LM 88
 
 | Clip | Start | Seconds | Words | What we see | Faces |
 |---|---|---|---|---|---|
@@ -83,7 +83,7 @@ Camera: Front, both centred, eyes on the 1/3 line, slow push. FOV 58. Same as: L
 | 24 | 0:26.37 | 1.10 | she grabbed my hand. | Her small hand grabs his, both of them full body. | Lily scared, hero worried |
 
 ## Take 10: SQUARE DAY
-Camera: Lily's side, a little lower than her, hero above, slow drift. FOV 58. Same as: LM 46
+Camera: Lily's side, a little lower than her, hero above, slow drift. FOV 58. Same as: LM 89
 
 | Clip | Start | Seconds | Words | What we see | Faces |
 |---|---|---|---|---|---|
@@ -100,7 +100,7 @@ Camera: From the end of the table past a candle, slow push to the empty chair. F
 | 29 | 0:32.73 | 1.57 | like she does every year on this night. | The empty chair in the middle with the plate, dark window behind it. | Grandma sad |
 
 ## Take 12: DINING ROOM NIGHT
-Camera: Over Grandma's shoulder to hero, then reverse. FOV 58. Same as: LM 46
+Camera: Over Grandma's shoulder to hero, then reverse. FOV 58. Same as: LM 14
 
 | Clip | Start | Seconds | Words | What we see | Faces |
 |---|---|---|---|---|---|
@@ -108,7 +108,7 @@ Camera: Over Grandma's shoulder to hero, then reverse. FOV 58. Same as: LM 46
 | 31 | 0:35.60 | 1.83 | Somebody I let go of, she said. | Grandma straightens the fork and does not look up, her hand shakes. | Grandma sad |
 
 ## Take 13: DINING ROOM NIGHT
-Camera: Table height, hard stop, tiny shake on every tick. FOV 55. Same as: LM 5
+Camera: Table height, hard stop, tiny shake on every tick. FOV 55. Same as: new
 
 | Clip | Start | Seconds | Words | What we see | Faces |
 |---|---|---|---|---|---|
@@ -124,7 +124,7 @@ Camera: High crane over the whole ring, lowering slowly behind the crowd. FOV 65
 | 35 | 0:40.57 | 1.43 | stood in a circle in the square. | Lower: hero and Lily hand in hand in the front row, centred. | hero scared, Lily scared |
 
 ## Take 15: MAIN STREET NIGHT
-Camera: Ground level looking up the street, camera steps back each time he steps. FOV 65. Same as: LM 38
+Camera: Ground level looking up the street, camera steps back each time he steps. FOV 65. Same as: new
 
 | Clip | Start | Seconds | Words | What we see | Faces |
 |---|---|---|---|---|---|
@@ -142,7 +142,7 @@ Camera: Behind hero and Lily, tilt up his full height, head ends on y 480. FOV 6
 | 41 | 0:47.23 | 2.17 | and metal teeth that played a note when he smiled. | The wire pulls the smile open, the teeth ring one after another; people jump. | crowd scared |
 
 ## Take 17: SQUARE NIGHT
-Camera: Slow quarter circle from front to side, stops before the back shows. FOV 60. Same as: LM 45
+Camera: Slow quarter circle from front to side, stops before the back shows. FOV 60. Same as: LM 39
 
 | Clip | Start | Seconds | Words | What we see | Faces |
 |---|---|---|---|---|---|
@@ -159,7 +159,7 @@ Camera: Hero and Lily in front, he bends in from behind and above. FOV 62. Same 
 | 46 | 0:54.37 | 1.00 | Song one. | He straightens with a click and the lid of the box springs open. |  |
 
 ## Take 19: SQUARE NIGHT
-Camera: Travels with the box round the ring at chest height. FOV 65. Same as: LM 42
+Camera: Travels with the box round the ring at chest height. FOV 65. Same as: LM 72
 
 | Clip | Start | Seconds | Words | What we see | Faces |
 |---|---|---|---|---|---|
@@ -177,7 +177,7 @@ Camera: Hero alone and centred, crowd behind, tiny push on each bounce. FOV 58. 
 | 52 | 1:00.37 | 0.83 | and my nose. | It taps his nose, he is cross-eyed, the box drops out of the bottom. | hero nervgrin |
 
 ## Take 21: SQUARE NIGHT
-Camera: Stone level, slides with Lily as she dives. FOV 65. Same as: LM 53
+Camera: Stone level, slides with Lily as she dives. FOV 65. Same as: LM 99
 
 | Clip | Start | Seconds | Words | What we see | Faces |
 |---|---|---|---|---|---|
@@ -185,7 +185,7 @@ Camera: Stone level, slides with Lily as she dives. FOV 65. Same as: LM 53
 | 54 | 1:01.73 | 1.23 | one inch off the ground. | Box on her fingertips just above the stones; she flips it on to the baker. | Lily determined |
 
 ## Take 22: SQUARE NIGHT
-Camera: Front on the baker, slow push, ring opens round him. FOV 58. Same as: LM 33
+Camera: Front on the baker, slow push, ring opens round him. FOV 58. Same as: LM 51
 
 | Clip | Start | Seconds | Words | What we see | Faces |
 |---|---|---|---|---|---|
@@ -205,7 +205,7 @@ Camera: Low past Sam's arm to hero, then front on Sam. FOV 60. Same as: LM 15
 | 62 | 1:11.17 | 1.30 | He never drops anything. | He catches three things thrown at him without looking. | Sam smirk |
 
 ## Take 24: CURB NIGHT
-Camera: Low on the road, both small and centred, slow push. FOV 60. Same as: LM 101
+Camera: Low on the road, both small and centred, slow push. FOV 60. Same as: LM 99
 
 | Clip | Start | Seconds | Words | What we see | Faces |
 |---|---|---|---|---|---|
@@ -213,7 +213,7 @@ Camera: Low on the road, both small and centred, slow push. FOV 60. Same as: LM 
 | 64 | 1:14.17 | 1.87 | and Lily sat with me, holding my hand. | Lily sits close and takes his hand, the ring small behind them. | Lily worried, hero sad |
 
 ## Take 25: CURB NIGHT
-Camera: Over hero's shoulder to the square. FOV 60. Same as: LM 36
+Camera: Over hero's shoulder to the square. FOV 60. Same as: LM 104
 
 | Clip | Start | Seconds | Words | What we see | Faces |
 |---|---|---|---|---|---|
@@ -238,7 +238,7 @@ Camera: Holds still, only the world moves. FOV 58. Same as: LM 133
 | 71 | 1:22.70 | 0.80 | No ticking. | Hero on the curb counts on one finger, eyes wide; then the head clicks back on far behind. | hero startled |
 
 ## Take 28: SQUARE NIGHT
-Camera: Fast side slide along the ring, a gap where each one stood. FOV 62. Same as: LM 88
+Camera: Fast side slide along the ring, a gap where each one stood. FOV 62. Same as: LM 72
 
 | Clip | Start | Seconds | Words | What we see | Faces |
 |---|---|---|---|---|---|
@@ -255,7 +255,7 @@ Camera: Low front on Sam, he bows to us. FOV 60. Same as: LM 15
 | 76 | 1:28.17 | 0.83 | and took a bow. | He bows deep with the box on his palm; behind him the dancer slows. | Sam proud |
 
 ## Take 30: CURB NIGHT
-Camera: Road level past the grate. FOV 60. Same as: LM 95
+Camera: Road level past the grate. FOV 60. Same as: new
 
 | Clip | Start | Seconds | Words | What we see | Faces |
 |---|---|---|---|---|---|
@@ -263,7 +263,7 @@ Camera: Road level past the grate. FOV 60. Same as: LM 95
 | 78 | 1:29.47 | 1.27 | His goalie gloves landed at our feet. | The two gloves flop down beside hero's and Lily's shoes, by the grate. | hero speechless, Lily scared |
 
 ## Take 31: MAIN STREET NIGHT
-Camera: High down the street, quick pull back. FOV 65. Same as: LM 10
+Camera: High down the street, quick pull back. FOV 65. Same as: new
 
 | Clip | Start | Seconds | Words | What we see | Faces |
 |---|---|---|---|---|---|
@@ -280,7 +280,7 @@ Camera: Slow glide along the pegs, same move as clip 20. FOV 45. Same as: same a
 | 83 | 1:35.23 | 0.83 | Lily's. | The plate LILY lights up. |  |
 
 ## Take 33: SQUARE NIGHT
-Camera: In front of them, moving back as they run. FOV 65. Same as: LM 38
+Camera: In front of them, moving back as they run. FOV 65. Same as: LM 97
 
 | Clip | Start | Seconds | Words | What we see | Faces |
 |---|---|---|---|---|---|
@@ -288,7 +288,7 @@ Camera: In front of them, moving back as they run. FOV 65. Same as: LM 38
 | 85 | 1:36.73 | 1.50 | but the box slid across the stones, | Behind them the box scrapes after them by itself. |  |
 
 ## Take 34: SQUARE NIGHT
-Camera: Stone level behind the box, then up to Lily. FOV 62. Same as: LM 95
+Camera: Stone level behind the box, then up to Lily. FOV 62. Same as: new
 
 | Clip | Start | Seconds | Words | What we see | Faces |
 |---|---|---|---|---|---|
@@ -304,7 +304,7 @@ Camera: Two small kids low, he stands beside them, empty square. FOV 65. Same as
 | 89 | 1:41.43 | 0.63 | he whispered. | His head tips sideways until it is level with Lily. | Lily scared |
 
 ## Take 36: SQUARE NIGHT
-Camera: Side view, Grandma left, Lily centre, hero right. FOV 60. Same as: LM 107
+Camera: Side view, Grandma left, Lily centre, hero right. FOV 60. Same as: LM 88
 
 | Clip | Start | Seconds | Words | What we see | Faces |
 |---|---|---|---|---|---|
@@ -313,7 +313,7 @@ Camera: Side view, Grandma left, Lily centre, hero right. FOV 60. Same as: LM 10
 | 92 | 1:43.53 | 0.97 | but it wouldn't come off. | Lily's palm is stuck to it, all of them jerk forward. | Lily scared |
 
 ## Take 37: SQUARE NIGHT
-Camera: Front on Lily and hero, very slow push. FOV 55. Same as: LM 46
+Camera: Front on Lily and hero, very slow push. FOV 55. Same as: LM 110
 
 | Clip | Start | Seconds | Words | What we see | Faces |
 |---|---|---|---|---|---|
@@ -330,7 +330,7 @@ Camera: Close glide along the comb. FOV 45. Same as: same as line 31
 | 97 | 1:49.37 | 1.10 | number six was missing. | Place six is a dark gap. |  |
 
 ## Take 39: SQUARE NIGHT
-Camera: Level with the hands, both faces in frame above. FOV 55. Same as: LM 107
+Camera: Level with the hands, both faces in frame above. FOV 55. Same as: LM 89
 
 | Clip | Start | Seconds | Words | What we see | Faces |
 |---|---|---|---|---|---|
@@ -339,7 +339,7 @@ Camera: Level with the hands, both faces in frame above. FOV 55. Same as: LM 107
 | 100 | 1:51.57 | 0.90 | Her hand was slipping. | His fingers slide along her fingers, only the tips hold. | hero scared |
 
 ## Take 40: SQUARE NIGHT
-Camera: Behind them, running low towards his legs. FOV 68. Same as: LM 38
+Camera: Behind them, running low towards his legs. FOV 68. Same as: LM 73
 
 | Clip | Start | Seconds | Words | What we see | Faces |
 |---|---|---|---|---|---|
@@ -383,7 +383,7 @@ Camera: Side on his back, glides down one arm to the key, his head stays in the 
 | 114 | 2:05.67 | 0.77 | in his own spine | Brass plate on the bones, hero small below looks at it. | hero startled |
 
 ## Take 45: BEHIND HIM NIGHT
-Camera: Side view, hero climbs in from the low side. FOV 60. Same as: LM 53
+Camera: Side view, hero climbs in from the low side. FOV 60. Same as: new
 
 | Clip | Start | Seconds | Words | What we see | Faces |
 |---|---|---|---|---|---|
@@ -391,7 +391,7 @@ Camera: Side view, hero climbs in from the low side. FOV 60. Same as: LM 53
 | 116 | 2:08.07 | 0.60 | and I pulled | He leans back with all his weight, the key pops out, sparks of dust. | hero yell |
 
 ## Take 46: SQUARE NIGHT
-Camera: Front, he turns his head right round to them. FOV 60. Same as: LM 45
+Camera: Front, he turns his head right round to them. FOV 60. Same as: LM 102
 
 | Clip | Start | Seconds | Words | What we see | Faces |
 |---|---|---|---|---|---|
@@ -410,7 +410,7 @@ Camera: Wide, hero in the exact middle, camera swings a little left and right. F
 | 123 | 2:15.27 | 1.07 | to two things in my life | Slowly he smiles. | hero smirk |
 
 ## Take 48: CURB NIGHT
-Camera: Low front, monster over him behind. FOV 62. Same as: LM 46
+Camera: Low front, monster over him behind. FOV 62. Same as: LM 137
 
 | Clip | Start | Seconds | Words | What we see | Faces |
 |---|---|---|---|---|---|
@@ -418,7 +418,7 @@ Camera: Low front, monster over him behind. FOV 62. Same as: LM 46
 | 125 | 2:17.27 | 1.20 | they call me butterfingers | He opens his fingers one by one, the key tips. | hero proud |
 
 ## Take 49: CURB NIGHT
-Camera: Road level at the grate. FOV 55. Same as: LM 95
+Camera: Road level at the grate. FOV 55. Same as: new
 
 | Clip | Start | Seconds | Words | What we see | Faces |
 |---|---|---|---|---|---|
@@ -444,7 +444,7 @@ Camera: Pulls back to the whole statue. FOV 60. Same as: LM 133
 | 133 | 2:24.37 | 1.40 | and he never moved again. | The giant stands bent and still like a dead tree, the lamp stops flickering. |  |
 
 ## Take 52: CURB NIGHT
-Camera: Front low on both, tilt down to the hands and stay. FOV 55. Same as: LM 101
+Camera: Front low on both, tilt down to the hands and stay. FOV 55. Same as: LM 88
 
 | Clip | Start | Seconds | Words | What we see | Faces |
 |---|---|---|---|---|---|
@@ -459,7 +459,7 @@ Camera: Same glide, ends on the last peg. FOV 45. Same as: same as line 9
 | 136 | 2:27.93 | 1.60 | The last spot stayed empty. | The bare peg; the plate LILY drops off the lid. |  |
 
 ## Take 54: SQUARE DAWN
-Camera: Low, dancers in front, the statue at the side. FOV 65. Same as: LM 143
+Camera: Low, dancers in front, the statue at the side. FOV 65. Same as: LM 141
 
 | Clip | Start | Seconds | Words | What we see | Faces |
 |---|---|---|---|---|---|
@@ -470,7 +470,7 @@ Camera: Low, dancers in front, the statue at the side. FOV 65. Same as: LM 143
 | 141 | 2:32.77 | 1.37 | Sam, who asked me for lessons, | Sam kneels and offers hero his gloves; hero takes one and drops it. | Sam nervgrin, hero happy |
 
 ## Take 55: SQUARE DAWN
-Camera: Down at the boy's height, Grandma tall behind, slow push. FOV 58. Same as: LM 14
+Camera: Down at the boy's height, Grandma tall behind, slow push. FOV 58. Same as: LM 152
 
 | Clip | Start | Seconds | Words | What we see | Faces |
 |---|---|---|---|---|---|
@@ -480,7 +480,7 @@ Camera: Down at the boy's height, Grandma tall behind, slow push. FOV 58. Same a
 | 145 | 2:37.13 | 1.03 | You got old! | He tilts his head with a grin, her eyes fill. | boy happy, Grandma crying |
 
 ## Take 56: SQUARE LONG AGO
-Camera: Brown old-photo colours, low side view. FOV 60. Same as: LM 107
+Camera: Brown old-photo colours, low side view. FOV 60. Same as: LM 102
 
 | Clip | Start | Seconds | Words | What we see | Faces |
 |---|---|---|---|---|---|
@@ -489,7 +489,7 @@ Camera: Brown old-photo colours, low side view. FOV 60. Same as: LM 107
 | 148 | 2:41.00 | 0.87 | and she let go. | Two small hands slide apart, she falls back. | young Rosie scared |
 
 ## Take 57: SQUARE LONG AGO
-Camera: Stone level. FOV 58. Same as: LM 95
+Camera: Stone level. FOV 58. Same as: new
 
 | Clip | Start | Seconds | Words | What we see | Faces |
 |---|---|---|---|---|---|
@@ -497,7 +497,7 @@ Camera: Stone level. FOV 58. Same as: LM 95
 | 150 | 2:42.97 | 0.90 | it lost a note. | One brass tooth jumps off the comb and spins on the stones. |  |
 
 ## Take 58: MAIN STREET DAWN
-Camera: In front, moving back slowly as they walk. FOV 60. Same as: LM 38
+Camera: In front, moving back slowly as they walk. FOV 60. Same as: LM 150
 
 | Clip | Start | Seconds | Words | What we see | Faces |
 |---|---|---|---|---|---|
@@ -513,7 +513,7 @@ Camera: Same move as line 13, ends on the chair. FOV 60. Same as: same as line 1
 | 154 | 2:47.03 | 1.37 | sat down at the extra plate. | The boy climbs onto the chair, Grandma holds his shoulder. | boy happy, Grandma happy |
 
 ## Take 60: DINING ROOM DAWN
-Camera: Quick, boy centred, everyone round him. FOV 58. Same as: LM 12
+Camera: Quick, boy centred, everyone round him. FOV 58. Same as: LM 150
 
 | Clip | Start | Seconds | Words | What we see | Faces |
 |---|---|---|---|---|---|
