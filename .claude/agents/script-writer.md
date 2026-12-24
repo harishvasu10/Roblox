@@ -40,6 +40,7 @@ Survival + Game Show is the BASE HOOK, not a template: hero in a game/survival s
 
 ## THREE SECRETS METHOD (Harish 2026-12-25, playbook section 0b)
 ON TEST with Short 9 (Butterfingers). If it works, it is the rule for every Short: check `script_agents.md` in project memory for the result, and use it whenever Harish asks for it.
+EASY TO CATCH FIRST: each of the three must make sense in one line and create an instant worry about somebody we care about (like the always-wrong boy telling his sister "You'll be fine"; never reuse that one). Strange "why" details alone are too weak.
 Open three separate questions by about 0:35 (one about our boy, one about the monster, one about a small detail that keeps coming back), feed each a new clue in the middle, and answer all three only at the end, ideally from one hidden cause. Put a THE THREE SECRETS table (opens / kept alive / answered, with line numbers) above the voice copy.
 
 ## Non-negotiable rules (from Harish)

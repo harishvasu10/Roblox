@@ -55,6 +55,8 @@ Closest references for the format: Blocko (Slowpoke, Off Switch, Ten No's), Gnee
 
 Harish's words: "add more pseudo hooks that only reveals at the last. Like people should get curious about like three things, and those three will be revealed at the end."
 
+0. **EASY TO CATCH (Harish 2026-12-25, the most important point).** Each hook must make sense in ONE line, at once, and create a worry or a question about somebody we care about. Reference: in Always Wrong, the boy who is always wrong tells his sister "You'll be fine", and viewers instantly wait to see what happens to her. Test: read the line alone to somebody who has not heard the story; if they need it explained, rewrite it. "Why does he hide his hands?" is a clue, not one of the three hooks. "The last empty spot already says Lily" is a hook. Do not reuse the "You'll be fine" idea itself.
+   Each hook also comes back near the middle, when it looks worst, and is answered only near the end.
 1. **Open three separate questions early** (all by about 0:35). Each is one short, strange, showable detail, not a vague tease. The hero may name them out loud ("three things never made sense to me").
 2. **Three different kinds:** one about our boy (something strange about him or his useless skill), one about the monster (a strange thing it does or a rule it follows), one about a small detail (an object, sound or person that keeps coming back). Harish approved this split on 2026-12-25.
 3. **Keep each one alive:** touch every secret at least once in the middle with a new clue. A clue makes the question bigger; it never answers it.
