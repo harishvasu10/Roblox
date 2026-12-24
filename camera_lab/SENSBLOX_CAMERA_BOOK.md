@@ -54,6 +54,17 @@ Speed was nearly right. A move cut off after one second in a tight frame is not 
 - **Depth:** three layers in each frame: something near the lens, the subject, the place behind. Never a black wall behind the subject.
 - **Length:** clips from the clip timer are beats, not cuts. Join 2 to 4 beats in the same place into one camera take. The clip numbers stay for corrections.
 
+## Every take is a small hook (24 December 2026)
+
+Harish likes the first shot and the camera of N0vix, "The Last Kid Left in Simon Says" (uwMP_ml5frQ), and wants every shot to work like a hook. Looked at: 0 to 36 s, pictures every 0.25 to 0.5 s.
+
+- **Its first shot, 0:00 to 0:02.6, no cut:** the monster gallops sideways on all fours, whole body in frame, with the camera beside it. Then it turns away and runs off while the camera rises and shows the town and its clock tower. Creature first, place second.
+- **Next:** a low 1 s shot as it stands up through an arch, then a high wide of about 2 s with the crowd in a ring around it.
+- **Size:** the monster and the crowd are in the same frame most of the time.
+- **Movement:** slow sideways circling in the crowd shots, quick short slides between them.
+
+Rule for us: something already moves on the first frame, and each take shows one new thing before it ends (a reveal, a turn, a danger behind somebody). Vary the strength: a quiet shot after a loud one. Copy the camera idea, never the set, creature or story.
+
 ## Fitting our clip length
 
 SensBlox shots are about twice as long as the 1.2 s clips our clip timer plans (Baseplate's pace). Two ways to fit a move:
