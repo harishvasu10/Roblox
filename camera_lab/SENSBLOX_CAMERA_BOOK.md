@@ -31,6 +31,29 @@ How SensBlox moves the camera, and how we copy it. Read by the `camera-director`
 4. **After a big move, a rest.** A wide drift, a steady push or a face. Never three big moves in a row.
 5. **The ending mirrors the opening.** Water And Fire opens and closes on the same launch from the hero up to the whole world.
 
+## Framing: distance, angle, shot length, position (24 December 2026)
+
+Harish, about the Locker Man review: "maximum of the clips are really very close up. I don't want close up shots, but the environment should feel like the viewers are in there." And: "Not only camera movements, we should also compare the camera angle, camera length, and positioning, everything."
+
+SensBlox = 59 shots of A Stairway Rises, judged by eye from start, middle and end pictures. Locker Man v1 = one middle picture per clip, by eye. Movement comes from tracking. Treat the shares as rough.
+
+| | SensBlox | Locker Man v1 (rejected) | Our target |
+|---|---|---|---|
+| Close (waist-up, or a thing filling the frame) | about 1 in 4 | about half | at most 1 in 8 |
+| Wide (person under a third of the frame height, or only the place) | about 4 in 10 | about 1 in 8 | at least 4 in 10 |
+| Seconds without a cut | 2.0 average here, 2.5 middle value over 7 Shorts | 1.1 average | 2 to 4 for most takes |
+| Moves | 56% in, 23% sideways, 9% out, 8% tilt | 62% in, 17% sideways, 12% out, 4% tilt | mix like SensBlox |
+| Speed | 20% of the frame a second | 18% | about 20% |
+
+Speed was nearly right. A move cut off after one second in a tight frame is not felt as a move.
+
+- **Distance:** a person is normally 25 to 55% of the frame height, feet visible. Waist-up is the closest. A giant shows its whole body, or at least head to chest with the arms.
+- **Lens (our own setting, not measured from SensBlox):** wide, vertical field of view 55 to 70, with the camera standing among things. No long lens from far away.
+- **Angle:** change it from take to take: low looking up, high looking down, over a shoulder, from the side. Eye level from the front is the exception.
+- **Position:** the subject is centred left to right and may stand low in the frame, with the world above.
+- **Depth:** three layers in each frame: something near the lens, the subject, the place behind. Never a black wall behind the subject.
+- **Length:** clips from the clip timer are beats, not cuts. Join 2 to 4 beats in the same place into one camera take. The clip numbers stay for corrections.
+
 ## Fitting our clip length
 
 SensBlox shots are about twice as long as the 1.2 s clips our clip timer plans (Baseplate's pace). Two ways to fit a move:
