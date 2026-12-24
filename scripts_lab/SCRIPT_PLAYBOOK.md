@@ -49,6 +49,28 @@ Closest references for the format: Blocko (Slowpoke, Off Switch, Ten No's), Gnee
 
 ---
 
+## 0b. THREE SECRETS METHOD (Harish, 2026-12-25)
+
+**Status: ON TEST with Short 9 (Butterfingers, folder short12). If that Short works, it becomes the rule for every Short.** Until then use it when Harish asks for it, and check the project memory (`script_agents.md`) for the result.
+
+Harish's words: "add more pseudo hooks that only reveals at the last. Like people should get curious about like three things, and those three will be revealed at the end."
+
+1. **Open three separate questions early** (all by about 0:35). Each is one short, strange, showable detail, not a vague tease. The hero may name them out loud ("three things never made sense to me").
+2. **Three different kinds:** one about our boy (something strange about him or his useless skill), one about the monster (a strange thing it does or a rule it follows), one about a small detail (an object, sound or person that keeps coming back). Harish approved this split on 2026-12-25.
+3. **Keep each one alive:** touch every secret at least once in the middle with a new clue. A clue makes the question bigger; it never answers it.
+4. **Hold all three answers for the end** (the last quarter or so). Reveal them one at a time, the warmest or biggest last.
+5. **Join them up:** the best version is one hidden cause behind all three, and one answer helps the hero win.
+6. **Play fair:** a viewer who watches again can see every clue.
+7. These are on top of the 6+ small pseudo hooks, which still open and close along the way.
+
+Every pitch lists its three secrets and their answers. Every script has a table: secret, line it opens, lines that keep it alive, line that answers it.
+
+**Every story must be different** from all our earlier Shorts, not only the last two (Harish, 2026-12-25). Read the used premises in section 6, and also vary how the monster is beaten, who is in danger and the last line. Overused by now: taken people coming back at the end, a sister taken, the host caught by his own rule, a spooky last line.
+
+**Length: above 2:30 and under 3:00.** Adam really reads about 231 words a minute at our locked settings, so plan 600 to 665 words. This replaces the older 560-word target below.
+
+---
+
 ## 1. What the competitors actually do
 
 ### Baseplate (@itsbaseplate, MAIN competitor, horror Roblox, ~10M views per Short)
@@ -114,7 +136,7 @@ Each engine still uses the beat sheet below. What changes is the question the vi
 
 ## 3. Beat sheet (2:30 to 2:45)
 
-**Word budget depends on the voice pace.** Baseplate and Gneef read ~265 wpm (~715 words in 2:40). Our approved recipe is 210 wpm (~560 words in 2:40). Until Harish changes the pace, write **540-580 words**; if he approves a faster read, write **650-720**. Scale the word column below to the budget.
+**Word budget:** 600-665 words, because Adam really reads about 231 words a minute at our locked settings. The word column below was made for 560 words, so scale it up by about 15%.
 
 | Beat | Time | Words | Job |
 |---|---|---|---|
@@ -127,7 +149,7 @@ Each engine still uses the beat sheet below. What changes is the question the vi
 | 7. THE TWIST | 1:50-2:15 | 60-80 | Use the rule's own logic (paradox, double wish, the flaw beats the max). Or the rule meant something else, or the trusted person is the threat. The weakness from beat 3 is the key. Re-read line 1 in a new light. |
 | 8. THE LAST LINE | 2:15-2:40 | 30-50 | A callback to a phrase planted earlier (catchphrase, the monster's word, the rule's words), under 10 words. Dark, hopeful or funny all work; pick what the twist earns. Cut to silence. |
 
-Target total: **560 words** at 210 wpm (about 2:40). Never pad to hit a length; retention wins (Harish rule).
+Target total: **600-665 words** at 231 wpm (above 2:30, under 3:00). Never pad to hit a length; retention wins (Harish rule).
 
 ---
 
@@ -161,18 +183,18 @@ Score each 0-2. Ship only at **24+ out of 28**, no zero, and check 13 = 2.
 7. Final line under 8 words and hits hard.
 8. Every line can be animated (script-match).
 9. Plain English, short lines, no filler, no repeated beats.
-10. Length on budget (540-580 words at 210 wpm, or 650-720 at a faster read).
+10. Length on budget (above 2:30, under 3:00: 600-665 words at 231 wpm).
 11. Engine differs from the last two Shorts; premise not a competitor's.
 12. Title-ready: the premise can be named as a power, rule or game in 1-3 words.
 13. FORMAT (must be 2): the base promise is there (game/survival, useless thing, mocked, wins with it or gets what viewers want).
-14. VARIETY + PSEUDO HOOKS: differs from each of the last 2 Shorts on 4+ of the 6 dials, and has 6+ pseudo hooks of different kinds, one every 15-20 s. Scorecard is now /28; ship at 24+.
+14. VARIETY + PSEUDO HOOKS: differs from each of the last 2 Shorts on 4+ of the 6 dials, and has 6+ pseudo hooks of different kinds, one every 15-20 s. When the three secrets method is used, a 2 also needs all three opened early and answered only at the end. Scorecard is now /28; ship at 24+.
 
 ---
 
 ## 6. Do-not-use list
 
 Competitor premises (never reuse): steps, strings, eye blink, staircase, sorry, age swap, walking backward, only human / only monster, shadow tag, one sentence (truth = stone, lie = eaten), stone maker, double wish demon, ghosts follow their killer, time freeze, red button, keep walking, bed wars, speed dial, off switch, volume knob, weather by waking first, cut hair = die, spinning tops, left/right halves, old souls, ocean pulls back, fire/water kingdoms, blue line sea kingdom, animal power stone, sleeping-giant crowd, blindfold town, name passed down a line. Body-gadget worlds are fine as a FORMAT; just invent a new gadget.
-Our used premises (don't repeat yet): mirror reflection outside (#1), ice cream truck (#2), snowman turning (#3), chalk lines vs zombies (#4), snow globe (#5), empty gift / gift taker (#6), midnight shop paying in years (#7), smilers (#9).
+Our used premises (don't repeat yet): mirror reflection outside (#1), ice cream truck (#2), snowman turning (#3), chalk lines vs zombies (#4), snow globe (#5), empty gift / gift taker (#6), midnight shop paying in years (#7), smilers (#9). Also: hiccup bubbles (Bubble Boy), always wrong / two doors (Always Wrong), five seconds late + Simon Says (Locker Man, short11), passing a music box / wind-up monster / drops everything (Butterfingers, short12). N0vix premise to avoid: last kid left in a frozen town, winner becomes Simon, fake "you win, go home".
 
 ---
 
@@ -182,5 +204,5 @@ Our used premises (don't repeat yet): mirror reflection outside (#1), ice cream 
 2. **Script** (after Harish picks): 
    - `VOICE COPY`: only the spoken words, one sentence per line, ready to paste into ElevenLabs.
    - `SHOT NOTES`: a table, one row per line: line no., what we see, who is centred, face (from the 30-face set), place.
-   - `PLANTS & PAYOFFS`, `WORD COUNT + estimated length at 210 wpm`, `SCORECARD`.
+   - `PLANTS & PAYOFFS`, `WORD COUNT + estimated length at 231 wpm`, `SCORECARD`.
 3. Save to project files `shortNN/script/` as `shortNN_script_vX_<slug>.md`.
