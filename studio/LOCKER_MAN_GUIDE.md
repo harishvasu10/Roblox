@@ -2,6 +2,7 @@
 
 Read this before planning the camera, the monster or the corrections of a new Short.
 The result was accepted on 25 December 2026. Harish wants Short #9 to use **the same camera style and the same place in the picture for the creature**.
+The exact version, with the code, the camera of every picture and the commands, is in [locker_man/HOWTO_LOCKER_MAN.md](locker_man/HOWTO_LOCKER_MAN.md). Its section 10 says what to copy for Short #9.
 Reuse the method and the numbers. Do not reuse the story, the school or Locker Man himself.
 
 ## 1. Where things stand in the picture
@@ -26,7 +27,8 @@ All numbers are for 1080 x 1920. Double them for 4K.
 
 - **Wide.** The person is normally 25 to 55% of the picture height, with feet and the place visible. Waist-up is the closest, and rare.
 - **Takes of 2 to 4 seconds.** One camera move carries 2 to 4 voice clips in the same place. Do not cut on every line.
-- **Lens:** vertical field of view 55 to 70, with the camera standing among things in the room.
+- **Lens:** vertical field of view 55 to 70 for clips of people, with the camera standing among things in the room.
+- **Creature clips, measured in the finished film:** usually 72 degrees (68 to 77), 36 studs from the camera to his head (28 to 42), camera 5.6 studs high, tilted 4 degrees up. He is about 25 studs tall. For another size, multiply the distance by its height / 25. His head came out at y 487 as the usual value.
 - **The angle changes from take to take:** low looking up at the creature, high looking down on the crowd, over a shoulder, from the side. Do not repeat a low angle several times in a row.
 - **Three layers:** something near the lens, the subject, the place behind.
 - **Every take is a small hook:** something already moves on the first picture, and one new thing is shown before it ends.
@@ -85,6 +87,10 @@ an arm without the head for about 0.2 s when he leaps in (51, 53, 60, 62, 72, 81
 8. 4K once, at the end.
 
 ## 8. Tools
+
+The film's own scripts are in `locker_man/`. The most useful ones for a new creature: `tools/dump.py`, `tools/solve.py` and `tools/cam3.py` put the head on the 25% line by themselves; `tools/bodies.py`, `tools/feet.py` and `tools/chain_check.py` find bodies, feet and chains that go through things. They were copied from the finished film and not run again from here. For clip 86 use `camera/*.csv` or `src/Takes.luau`.
+
+Two more checks, which work on any finished voice or video:
 
 Run from `studio/tools/checks/` (needs Python with numpy, and ffmpeg):
 
