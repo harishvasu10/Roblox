@@ -1,5 +1,7 @@
 # Short 9 camera and placement: same as Locker Man (Harish, 25 Dec 2026)
 
+Read first: `studio/LOCKER_MAN_GUIDE.md` in the repo (branch claude/project-thread-jyxnkw or fwxaza).
+
 Harish wants the same camera moves and the same placement as the approved Locker Man film. He approved every Locker Man v2 camera angle ("really good, don't change any"). Reference: `short11/review/locker_man_check_v3_with_song.mp4` (clip numbers are on the picture). The exact camera code comes with the Locker Man push to GitHub: start from it, do not write a new camera.
 
 ## Placement (1080x1920)
