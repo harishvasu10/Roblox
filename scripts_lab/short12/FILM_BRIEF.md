@@ -31,3 +31,15 @@ Run the kit's checks and `odd_frames.py`; look at start, middle and end of every
 
 ## Deliver
 `butterfingers_review_v1.mp4`, 1080x1920 on the PC and a 720x1280 copy under 29 MB per part, clip numbers top left, captions on. Separate voice, effects and music files stay on the PC.
+
+## Harish's extra order (25 Dec, 4:30 AM IST): check everything before he sees it, and make the world beautiful
+1. **Bodies:** in every clip check that no body, arm, hair, gown or prop passes through another body, the floor, walls or furniture. Test it in Studio with the real part positions (overlap test on the start, middle and end frame of each clip), then look at the pictures too.
+2. **Standing properly:** both feet flat on the ground, upright, balanced, knees and hips in line, nobody floating, sunk in or leaning without a reason. Sitting people really touch the curb or the chair.
+3. **The world:** sky, buildings and surroundings must look finished in every direction the camera turns.
+   - Night sky: deep blue with soft clouds and many small stars, one moon in one place, a warm line of light low behind the roofs. Dawn: pink and gold clouds, long soft shadows. Day: clear blue with real clouds.
+   - Buildings: different heights, colours and roofs, brick and painted wood, window frames, curtains, lit rooms with depth, chimneys, signs, awnings, ivy, gutters, doorsteps. No flat boxes, no repeated copy side by side, no empty gaps behind them: trees, hills and a church tower in the distance.
+   - Ground: worn uneven stones, puddles that shine, moss, leaves, kerbs.
+   - Life: hanging lights, flags, flower boxes, a cat, moths round a lamp, steam from the bakery, moving leaves.
+   - Colours: warm lamps against cool blue shadow. Crisp, no bloom, no haze.
+4. Make one wide beauty picture per place first, compare it with the SensBlox pictures in the kit's guide and improve it until it holds up, then film.
+5. Write a check list with one line per clip (bodies, feet, head line, faces, background). Every line must be OK or fixed before the video is sent.
