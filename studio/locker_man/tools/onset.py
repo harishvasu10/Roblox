@@ -1,0 +1,6 @@
+"""python onset.py: loudness of the voice in 20 ms steps round the words whose cut must sit on the real sound."""
+import wave, array, math
+w = wave.open("../source/locker_voice_v3.wav"); sr = w.getframerate(); d = array.array("h", w.readframes(w.getnframes()))
+def db(t): a = d[int(t * sr):int((t + .02) * sr)]; r = math.sqrt(sum(x * x for x in a) / max(1, len(a))); return 20 * math.log10(max(r, 1) / 32768)
+for n, word, real, plan in ((15, "Max", 18.04, 18.32), (17, "I", 20.74, 21.18), (61, "Okay", 71.51, 71.74), (68, "Max", 81.51, 81.70), (70, "Slam", 84.07, 84.28), (74, "?", 88.73, 88.73), (86, "slam", 101.16, 101.16), (100, "No", 115.54, 115.68), (105, "Slam", 119.97, 120.24), (111, "Five", 125.22, 125.50), (112, "He", 126.16, 126.46), (113, "Boo", 128.85, 129.02), (117, "Locker", 131.68, 132.06), (130, "scream", 143.77, 144.4), (130, "scream end", 144.70, 144.9), (144, "Slam", 160.26, 160.60), (151, "nope", 167.12, 167.28), (152, "Then", 167.42, 167.68), (65, "cut a", 76.633, 76.633), (65, "cut b", 78.467, 78.467)):
+    a = min(real, plan) - .30; b = max(real, plan) + .30; print(n, word, real, plan, "|", " ".join(f"{t:.2f}:{db(t):.0f}" for t in [a + i * .04 for i in range(int((b - a) / .04))]))

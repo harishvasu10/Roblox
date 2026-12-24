@@ -1,0 +1,1532 @@
+[
+ {
+  "n": 1,
+  "startFrame": 0,
+  "endFrame": 41,
+  "start": 0.0,
+  "end": 1.367,
+  "place": "HALL NIGHT",
+  "picture": "High wide: a boy backs away across the empty shiny floor, black arms sliding after him. Fast push down.",
+  "faces": "kid scared"
+ },
+ {
+  "n": 2,
+  "startFrame": 41,
+  "endFrame": 84,
+  "start": 1.367,
+  "end": 2.8,
+  "place": "HALL NIGHT",
+  "picture": "Low behind the boy: the Locker Man rears up over him under the lamp, moonlight behind.",
+  "faces": "kid startled"
+ },
+ {
+  "n": 3,
+  "startFrame": 84,
+  "endFrame": 126,
+  "start": 2.8,
+  "end": 4.2,
+  "place": "HALL NIGHT",
+  "picture": "Side view: the arms drag the boy backwards into the black gap in the chest, the door slams, one sneaker spins on the floor.",
+  "faces": "kid yell"
+ },
+ {
+  "n": 4,
+  "startFrame": 126,
+  "endFrame": 157,
+  "start": 4.2,
+  "end": 5.233,
+  "place": "HALL NIGHT",
+  "picture": "Slow push from the sneaker up to the shut chest door, dial on it.",
+  "faces": ""
+ },
+ {
+  "n": 5,
+  "startFrame": 157,
+  "endFrame": 218,
+  "start": 5.233,
+  "end": 7.267,
+  "place": "HALL NIGHT",
+  "picture": "Chest door fills the middle: the metal bulges out a little with each knock, dust jumps, padlocks shake.",
+  "faces": ""
+ },
+ {
+  "n": 6,
+  "startFrame": 218,
+  "endFrame": 234,
+  "start": 7.267,
+  "end": 7.8,
+  "place": "CLASSROOM DAY",
+  "picture": "Bright classroom, wall calendar with one day circled red.",
+  "faces": ""
+ },
+ {
+  "n": 7,
+  "startFrame": 234,
+  "endFrame": 283,
+  "start": 7.8,
+  "end": 9.433,
+  "place": "CLASSROOM DAY",
+  "picture": "Old loudspeaker over the board crackles and shakes; all kids look up slowly. Tilt up.",
+  "faces": "kids curious"
+ },
+ {
+  "n": 8,
+  "startFrame": 283,
+  "endFrame": 313,
+  "start": 9.433,
+  "end": 10.433,
+  "place": "CLASSROOM DAY",
+  "picture": "The principal hides under the teacher's desk, knees shaking, holding his own microphone.",
+  "faces": "principal scared"
+ },
+ {
+  "n": 9,
+  "startFrame": 313,
+  "endFrame": 333,
+  "start": 10.433,
+  "end": 11.1,
+  "place": "SCHOOL HALLWAY DAY",
+  "picture": "Lamps flicker; a huge bent shadow with claws passes the frosted door glass, seen from inside the class.",
+  "faces": "kids scared"
+ },
+ {
+  "n": 10,
+  "startFrame": 333,
+  "endFrame": 392,
+  "start": 11.1,
+  "end": 13.067,
+  "place": "FRONT DOORS",
+  "picture": "Rusty chains pull tight round the front doors by themselves, a padlock snaps shut. Pull back past kids tugging the doors.",
+  "faces": "kids scared"
+ },
+ {
+  "n": 11,
+  "startFrame": 392,
+  "endFrame": 446,
+  "start": 13.067,
+  "end": 14.867,
+  "place": "FRONT DOORS",
+  "picture": "Hero turns from the chained doors to us, waist-up, points at himself.",
+  "faces": "hero nervgrin"
+ },
+ {
+  "n": 12,
+  "startFrame": 446,
+  "endFrame": 473,
+  "start": 14.867,
+  "end": 15.767,
+  "place": "CLASSROOM DAY",
+  "picture": "Whole class sits in rows, hero in the centre, still. Slide in.",
+  "faces": "hero bored"
+ },
+ {
+  "n": 13,
+  "startFrame": 473,
+  "endFrame": 507,
+  "start": 15.767,
+  "end": 16.9,
+  "place": "CLASSROOM DAY",
+  "picture": "Bell: all kids turn their heads left together, only hero looks right.",
+  "faces": "hero bored"
+ },
+ {
+  "n": 14,
+  "startFrame": 507,
+  "endFrame": 550,
+  "start": 16.9,
+  "end": 18.333,
+  "place": "CLASSROOM DAY",
+  "picture": "Same row from the front: everyone already looks back at us, hero alone snaps left.",
+  "faces": "hero startled"
+ },
+ {
+  "n": 15,
+  "startFrame": 550,
+  "endFrame": 589,
+  "start": 18.333,
+  "end": 19.633,
+  "place": "SCHOOL HALLWAY DAY",
+  "picture": "Max in a red running vest with a medal skids into the hallway, dust under his shoes. Low angle.",
+  "faces": "Max proud"
+ },
+ {
+  "n": 16,
+  "startFrame": 589,
+  "endFrame": 635,
+  "start": 19.633,
+  "end": 21.167,
+  "place": "SCHOOL HALLWAY DAY",
+  "picture": "Max leaps out from behind the lockers with both arms up, right in front of hero.",
+  "faces": "Max yell, hero bored"
+ },
+ {
+  "n": 17,
+  "startFrame": 635,
+  "endFrame": 668,
+  "start": 21.167,
+  "end": 22.267,
+  "place": "SCHOOL HALLWAY DAY",
+  "picture": "Hero stands still, waist-up, no feeling at all; Max's arms still up at the side.",
+  "faces": "hero bored"
+ },
+ {
+  "n": 18,
+  "startFrame": 668,
+  "endFrame": 695,
+  "start": 22.267,
+  "end": 23.167,
+  "place": "SCHOOL HALLWAY DAY",
+  "picture": "Max counts on his fingers, hero behind him still blank.",
+  "faces": "Max smirk"
+ },
+ {
+  "n": 19,
+  "startFrame": 695,
+  "endFrame": 722,
+  "start": 23.167,
+  "end": 24.067,
+  "place": "SCHOOL HALLWAY DAY",
+  "picture": "Side view: kids gather and lean in to watch hero.",
+  "faces": "kids curious"
+ },
+ {
+  "n": 20,
+  "startFrame": 722,
+  "endFrame": 734,
+  "start": 24.067,
+  "end": 24.467,
+  "place": "SCHOOL HALLWAY DAY",
+  "picture": "Hero, head and shoulders with room around him: one eye twitches.",
+  "faces": "hero worried"
+ },
+ {
+  "n": 21,
+  "startFrame": 734,
+  "endFrame": 763,
+  "start": 24.467,
+  "end": 25.433,
+  "place": "SCHOOL HALLWAY DAY",
+  "picture": "Hero's whole body jumps off the floor, arms and legs everywhere. Low wide.",
+  "faces": "hero yell"
+ },
+ {
+  "n": 22,
+  "startFrame": 763,
+  "endFrame": 818,
+  "start": 25.433,
+  "end": 27.267,
+  "place": "SCHOOL HALLWAY DAY",
+  "picture": "High wide: every kid falls over laughing, hero stands in the middle.",
+  "faces": "kids joy, hero sad"
+ },
+ {
+  "n": 23,
+  "startFrame": 818,
+  "endFrame": 850,
+  "start": 27.267,
+  "end": 28.333,
+  "place": "SCHOOL HALLWAY DAY",
+  "picture": "Same scream, other day, other clothes on the crowd: they fall over again.",
+  "faces": "kids joy"
+ },
+ {
+  "n": 24,
+  "startFrame": 850,
+  "endFrame": 872,
+  "start": 28.333,
+  "end": 29.067,
+  "place": "SCHOOL HALLWAY DAY",
+  "picture": "A teacher slides down the lockers laughing, coffee splashes on the floor.",
+  "faces": "teacher joy"
+ },
+ {
+  "n": 25,
+  "startFrame": 872,
+  "endFrame": 920,
+  "start": 29.067,
+  "end": 30.667,
+  "place": "SCHOOL GATE",
+  "picture": "Afternoon light: everybody walks off past us, Lily stays beside hero.",
+  "faces": "Lily smile"
+ },
+ {
+  "n": 26,
+  "startFrame": 920,
+  "endFrame": 951,
+  "start": 30.667,
+  "end": 31.7,
+  "place": "SCHOOL GATE",
+  "picture": "Lily looks up at him and makes a heart with her hands. Over hero's shoulder.",
+  "faces": "Lily joy"
+ },
+ {
+  "n": 27,
+  "startFrame": 951,
+  "endFrame": 988,
+  "start": 31.7,
+  "end": 32.933,
+  "place": "SCHOOL GATE",
+  "picture": "Lily holds up five fingers and folds them down one by one, waist-up.",
+  "faces": "Lily smile"
+ },
+ {
+  "n": 28,
+  "startFrame": 988,
+  "endFrame": 1015,
+  "start": 32.933,
+  "end": 33.833,
+  "place": "SCHOOL GATE",
+  "picture": "Hero bends down and says it, she hugs his arm.",
+  "faces": "both joy"
+ },
+ {
+  "n": 29,
+  "startFrame": 1015,
+  "endFrame": 1034,
+  "start": 33.833,
+  "end": 34.467,
+  "place": "SCHOOL OUTSIDE NIGHT",
+  "picture": "The school under a big moon, one window lit, chains on the doors. Push in.",
+  "faces": ""
+ },
+ {
+  "n": 30,
+  "startFrame": 1034,
+  "endFrame": 1086,
+  "start": 34.467,
+  "end": 36.2,
+  "place": "HALL NIGHT",
+  "picture": "High wide: rows of kids fill the hall; the long wall of open lockers, a name on each. Slide over their heads.",
+  "faces": "kids worried"
+ },
+ {
+  "n": 31,
+  "startFrame": 1086,
+  "endFrame": 1121,
+  "start": 36.2,
+  "end": 37.367,
+  "place": "HALL NIGHT",
+  "picture": "From behind hero and Lily: the ceiling lamps die one row after another toward us, moonlight stays.",
+  "faces": "hero, Lily scared"
+ },
+ {
+  "n": 32,
+  "startFrame": 1121,
+  "endFrame": 1189,
+  "start": 37.367,
+  "end": 39.633,
+  "place": "HALL NIGHT",
+  "picture": "Floor level: only shoes; a heavy chain slides past behind them, kids lift their feet. Track with the chain.",
+  "faces": ""
+ },
+ {
+  "n": 33,
+  "startFrame": 1189,
+  "endFrame": 1238,
+  "start": 39.633,
+  "end": 41.267,
+  "place": "HALL NIGHT",
+  "picture": "One old lamp flickers on over an empty circle in the middle of the kids.",
+  "faces": "kids curious"
+ },
+ {
+  "n": 34,
+  "startFrame": 1238,
+  "endFrame": 1278,
+  "start": 41.267,
+  "end": 42.6,
+  "place": "HALL NIGHT",
+  "picture": "Hero and Lily in front; behind them the dark shape rises up, two tiny white eyes. They turn.",
+  "faces": "hero startled, Lily scared"
+ },
+ {
+  "n": 35,
+  "startFrame": 1278,
+  "endFrame": 1312,
+  "start": 42.6,
+  "end": 43.733,
+  "place": "HALL NIGHT",
+  "picture": "Full body from the floor up: he stands up under the lamp, taller than the lockers. Tilt up.",
+  "faces": "kids scared"
+ },
+ {
+  "n": 36,
+  "startFrame": 1312,
+  "endFrame": 1352,
+  "start": 43.733,
+  "end": 45.067,
+  "place": "HALL NIGHT",
+  "picture": "His claws hang by his knees and scrape a line in the floor.",
+  "faces": ""
+ },
+ {
+  "n": 37,
+  "startFrame": 1352,
+  "endFrame": 1397,
+  "start": 45.067,
+  "end": 46.567,
+  "place": "HALL NIGHT",
+  "picture": "Slide across the rusty chest: dial, chains, black gap, one thin hand waves out.",
+  "faces": ""
+ },
+ {
+  "n": 38,
+  "startFrame": 1397,
+  "endFrame": 1435,
+  "start": 46.567,
+  "end": 47.833,
+  "place": "HALL NIGHT",
+  "picture": "His locker head turns to us in the lamp light, jaw shut. Head and shoulders, room around.",
+  "faces": ""
+ },
+ {
+  "n": 39,
+  "startFrame": 1435,
+  "endFrame": 1459,
+  "start": 47.833,
+  "end": 48.633,
+  "place": "HALL NIGHT",
+  "picture": "The head tilts right over and the jaw cracks open sideways.",
+  "faces": ""
+ },
+ {
+  "n": 40,
+  "startFrame": 1459,
+  "endFrame": 1491,
+  "start": 48.633,
+  "end": 49.7,
+  "place": "HALL NIGHT",
+  "picture": "Teeth in rows, two eyes light up far inside. Slow push, whole head in frame.",
+  "faces": ""
+ },
+ {
+  "n": 41,
+  "startFrame": 1491,
+  "endFrame": 1525,
+  "start": 49.7,
+  "end": 50.833,
+  "place": "HALL NIGHT",
+  "picture": "He bows with one claw on his chest; the loudspeaker on the wall shakes with his voice.",
+  "faces": "kids scared"
+ },
+ {
+  "n": 42,
+  "startFrame": 1525,
+  "endFrame": 1586,
+  "start": 50.833,
+  "end": 52.867,
+  "place": "HALL NIGHT",
+  "picture": "Slow look along the wall of name lockers, all open, stopping on LILY and LAG.",
+  "faces": ""
+ },
+ {
+  "n": 43,
+  "startFrame": 1586,
+  "endFrame": 1622,
+  "start": 52.867,
+  "end": 54.067,
+  "place": "HALL NIGHT",
+  "picture": "He lifts one long claw like a teacher; dial behind it.",
+  "faces": ""
+ },
+ {
+  "n": 44,
+  "startFrame": 1622,
+  "endFrame": 1651,
+  "start": 54.067,
+  "end": 55.033,
+  "place": "HALL NIGHT",
+  "picture": "The dial on his chest clicks round to 5.",
+  "faces": ""
+ },
+ {
+  "n": 45,
+  "startFrame": 1651,
+  "endFrame": 1693,
+  "start": 55.033,
+  "end": 56.433,
+  "place": "HALL NIGHT",
+  "picture": "He crouches low and wags the claw in front of the first row, kids lean back.",
+  "faces": "kids scared"
+ },
+ {
+  "n": 46,
+  "startFrame": 1693,
+  "endFrame": 1716,
+  "start": 56.433,
+  "end": 57.2,
+  "place": "HALL NIGHT",
+  "picture": "His head snaps to Lily, who is holding hero's sleeve; she lets go.",
+  "faces": "Lily scared"
+ },
+ {
+  "n": 47,
+  "startFrame": 1716,
+  "endFrame": 1763,
+  "start": 57.2,
+  "end": 58.767,
+  "place": "HALL NIGHT",
+  "picture": "He scratches his own head with one claw.",
+  "faces": "hero curious"
+ },
+ {
+  "n": 48,
+  "startFrame": 1763,
+  "endFrame": 1798,
+  "start": 58.767,
+  "end": 59.933,
+  "place": "HALL NIGHT",
+  "picture": "Behind him: three hundred kids copy the scratch, he looks trapped by it for a moment.",
+  "faces": "kids worried"
+ },
+ {
+  "n": 49,
+  "startFrame": 1798,
+  "endFrame": 1837,
+  "start": 59.933,
+  "end": 61.233,
+  "place": "HALL NIGHT",
+  "picture": "The red school bell rings; he opens both arms and the claws clang together once.",
+  "faces": ""
+ },
+ {
+  "n": 50,
+  "startFrame": 1837,
+  "endFrame": 1861,
+  "start": 61.233,
+  "end": 62.033,
+  "place": "HALL NIGHT",
+  "picture": "Wide on the rows: all hands clap at the same moment.",
+  "faces": "kids scared"
+ },
+ {
+  "n": 51,
+  "startFrame": 1861,
+  "endFrame": 1884,
+  "start": 62.033,
+  "end": 62.8,
+  "place": "HALL NIGHT",
+  "picture": "Hero in the centre, hands still at his sides, everyone beside him clapping.",
+  "faces": "hero bored"
+ },
+ {
+  "n": 52,
+  "startFrame": 1884,
+  "endFrame": 1930,
+  "start": 62.8,
+  "end": 64.333,
+  "place": "HALL NIGHT",
+  "picture": "The dial turns from 5 to 4 with a jerk, rust falls.",
+  "faces": ""
+ },
+ {
+  "n": 53,
+  "startFrame": 1930,
+  "endFrame": 1955,
+  "start": 64.333,
+  "end": 65.167,
+  "place": "HALL NIGHT",
+  "picture": "Hero's hands creep together, shaking; Lily beside him cannot look.",
+  "faces": "hero worried"
+ },
+ {
+  "n": 54,
+  "startFrame": 1955,
+  "endFrame": 1972,
+  "start": 65.167,
+  "end": 65.733,
+  "place": "HALL NIGHT",
+  "picture": "The Locker Man leans in over hero from above, jaw opening.",
+  "faces": "hero gulp"
+ },
+ {
+  "n": 55,
+  "startFrame": 1972,
+  "endFrame": 1988,
+  "start": 65.733,
+  "end": 66.267,
+  "place": "HALL NIGHT",
+  "picture": "One tiny clap, waist-up.",
+  "faces": "hero nervgrin"
+ },
+ {
+  "n": 56,
+  "startFrame": 1988,
+  "endFrame": 2015,
+  "start": 66.267,
+  "end": 67.167,
+  "place": "HALL NIGHT",
+  "picture": "He throws his head back laughing, whole body bent. Low wide.",
+  "faces": ""
+ },
+ {
+  "n": 57,
+  "startFrame": 2015,
+  "endFrame": 2050,
+  "start": 67.167,
+  "end": 68.333,
+  "place": "HALL NIGHT",
+  "picture": "The rows of teeth shake and click against each other.",
+  "faces": ""
+ },
+ {
+  "n": 58,
+  "startFrame": 2050,
+  "endFrame": 2092,
+  "start": 68.333,
+  "end": 69.733,
+  "place": "HALL NIGHT",
+  "picture": "He bends to hero and taps his own chest door with a claw; something inside taps back.",
+  "faces": "hero scared"
+ },
+ {
+  "n": 59,
+  "startFrame": 2092,
+  "endFrame": 2130,
+  "start": 69.733,
+  "end": 71.0,
+  "place": "HALL NIGHT",
+  "picture": "The bell rings; he hops, the floor jumps, dust falls from the lamp.",
+  "faces": ""
+ },
+ {
+  "n": 60,
+  "startFrame": 2130,
+  "endFrame": 2152,
+  "start": 71.0,
+  "end": 71.733,
+  "place": "HALL NIGHT",
+  "picture": "High wide: the whole hall hops together.",
+  "faces": "kids scared"
+ },
+ {
+  "n": 61,
+  "startFrame": 2152,
+  "endFrame": 2174,
+  "start": 71.733,
+  "end": 72.467,
+  "place": "HALL NIGHT",
+  "picture": "He lifts one claw, sweet and calm.",
+  "faces": ""
+ },
+ {
+  "n": 62,
+  "startFrame": 2174,
+  "endFrame": 2210,
+  "start": 72.467,
+  "end": 73.667,
+  "place": "HALL NIGHT",
+  "picture": "A group of kids stands still, then their eyes go wide, the rest still hop around them.",
+  "faces": "kids startled"
+ },
+ {
+  "n": 63,
+  "startFrame": 2210,
+  "endFrame": 2237,
+  "start": 73.667,
+  "end": 74.567,
+  "place": "HALL NIGHT",
+  "picture": "The chest door swings open on its hinges, pure black inside.",
+  "faces": ""
+ },
+ {
+  "n": 64,
+  "startFrame": 2237,
+  "endFrame": 2311,
+  "start": 74.567,
+  "end": 77.033,
+  "place": "HALL NIGHT",
+  "picture": "Long thin black arms pour out along the floor toward us and wrap around ankles. Floor level.",
+  "faces": "kids yell"
+ },
+ {
+  "n": 65,
+  "startFrame": 2311,
+  "endFrame": 2358,
+  "start": 77.033,
+  "end": 78.6,
+  "place": "HALL NIGHT",
+  "picture": "Chest door shuts; eighty name lockers slam in a wave along the wall; the door shakes with knocks.",
+  "faces": "kids scared"
+ },
+ {
+  "n": 66,
+  "startFrame": 2358,
+  "endFrame": 2389,
+  "start": 78.6,
+  "end": 79.633,
+  "place": "HALL NIGHT",
+  "picture": "Hero is still hopping alone in a gap in the crowd.",
+  "faces": "hero bored"
+ },
+ {
+  "n": 67,
+  "startFrame": 2389,
+  "endFrame": 2451,
+  "start": 79.633,
+  "end": 81.7,
+  "place": "HALL NIGHT",
+  "picture": "He sees the empty places round him, eyes go wide, keeps hopping, nods to himself.",
+  "faces": "hero startled then sure"
+ },
+ {
+  "n": 68,
+  "startFrame": 2451,
+  "endFrame": 2479,
+  "start": 81.7,
+  "end": 82.633,
+  "place": "HALL NIGHT",
+  "picture": "The bell rings; the Locker Man's head tilts at Max.",
+  "faces": "Max proud"
+ },
+ {
+  "n": 69,
+  "startFrame": 2479,
+  "endFrame": 2528,
+  "start": 82.633,
+  "end": 84.267,
+  "place": "HALL NIGHT",
+  "picture": "Max drops to his laces in a blur, then looks up slowly; teeth are right above him.",
+  "faces": "Max proud then scared"
+ },
+ {
+  "n": 70,
+  "startFrame": 2528,
+  "endFrame": 2543,
+  "start": 84.267,
+  "end": 84.767,
+  "place": "HALL NIGHT",
+  "picture": "MAX locker slams shut, his medal spins on the floor below.",
+  "faces": ""
+ },
+ {
+  "n": 71,
+  "startFrame": 2543,
+  "endFrame": 2578,
+  "start": 84.767,
+  "end": 85.933,
+  "place": "HALL NIGHT",
+  "picture": "The bell; he kneels and holds out both claws, friendly, a small yellow glow from the exit door behind.",
+  "faces": ""
+ },
+ {
+  "n": 72,
+  "startFrame": 2578,
+  "endFrame": 2623,
+  "start": 85.933,
+  "end": 87.433,
+  "place": "HALL NIGHT",
+  "picture": "High wide: a sea of hands goes up; hero's is down, Lily holds her own hand down.",
+  "faces": "kids joy, Lily worried"
+ },
+ {
+  "n": 73,
+  "startFrame": 2623,
+  "endFrame": 2662,
+  "start": 87.433,
+  "end": 88.733,
+  "place": "HALL NIGHT",
+  "picture": "Three quick steps toward the slamming chest door, arms pulling kids in, lockers slam behind.",
+  "faces": "kids yell"
+ },
+ {
+  "n": 74,
+  "startFrame": 2662,
+  "endFrame": 2702,
+  "start": 88.733,
+  "end": 90.067,
+  "place": "HALL NIGHT",
+  "picture": "Fast slide along the wall: locker after locker bangs shut.",
+  "faces": ""
+ },
+ {
+  "n": 75,
+  "startFrame": 2702,
+  "endFrame": 2723,
+  "start": 90.067,
+  "end": 90.767,
+  "place": "HALL NIGHT",
+  "picture": "High wide: nine small kids on a huge empty floor, nine lockers open.",
+  "faces": "hero scared"
+ },
+ {
+  "n": 76,
+  "startFrame": 2723,
+  "endFrame": 2779,
+  "start": 90.767,
+  "end": 92.633,
+  "place": "HALL NIGHT",
+  "picture": "He crawls at us like a spider, elbows up, claws clicking, chains dragging. Hero in front.",
+  "faces": "hero scared"
+ },
+ {
+  "n": 77,
+  "startFrame": 2779,
+  "endFrame": 2800,
+  "start": 92.633,
+  "end": 93.333,
+  "place": "HALL NIGHT",
+  "picture": "His head comes down upside down beside hero's face, both whole.",
+  "faces": "hero gulp"
+ },
+ {
+  "n": 78,
+  "startFrame": 2800,
+  "endFrame": 2826,
+  "start": 93.333,
+  "end": 94.2,
+  "place": "HALL NIGHT",
+  "picture": "He sits back and puts one claw on the dial.",
+  "faces": "hero worried"
+ },
+ {
+  "n": 79,
+  "startFrame": 2826,
+  "endFrame": 2881,
+  "start": 94.2,
+  "end": 96.033,
+  "place": "HALL NIGHT",
+  "picture": "The claw tears the 5 off the lock with sparks; the number 5 falls and rings on the floor by hero's shoes.",
+  "faces": ""
+ },
+ {
+  "n": 80,
+  "startFrame": 2881,
+  "endFrame": 2900,
+  "start": 96.033,
+  "end": 96.667,
+  "place": "HALL NIGHT",
+  "picture": "He leans over all nine kids, arms wide.",
+  "faces": "kids scared"
+ },
+ {
+  "n": 81,
+  "startFrame": 2900,
+  "endFrame": 2919,
+  "start": 96.667,
+  "end": 97.3,
+  "place": "HALL NIGHT",
+  "picture": "The dial now stops at 4.",
+  "faces": ""
+ },
+ {
+  "n": 82,
+  "startFrame": 2919,
+  "endFrame": 2969,
+  "start": 97.3,
+  "end": 98.967,
+  "place": "HALL NIGHT",
+  "picture": "Hero picks up the torn 5 and looks from it to us.",
+  "faces": "hero worried"
+ },
+ {
+  "n": 83,
+  "startFrame": 2969,
+  "endFrame": 2985,
+  "start": 98.967,
+  "end": 99.5,
+  "place": "HALL NIGHT",
+  "picture": "His jaw flies open at the kids, the loudspeaker bursts with sparks.",
+  "faces": ""
+ },
+ {
+  "n": 84,
+  "startFrame": 2985,
+  "endFrame": 3003,
+  "start": 99.5,
+  "end": 100.1,
+  "place": "HALL NIGHT",
+  "picture": "Wide: a blast of air pushes the kids' hair and clothes back.",
+  "faces": "kids yell"
+ },
+ {
+  "n": 85,
+  "startFrame": 3003,
+  "endFrame": 3035,
+  "start": 100.1,
+  "end": 101.167,
+  "place": "HALL NIGHT",
+  "picture": "Seven kids hang in the air, hero and Lily stand still. Side view.",
+  "faces": "kids startled"
+ },
+ {
+  "n": 86,
+  "startFrame": 3035,
+  "endFrame": 3050,
+  "start": 101.167,
+  "end": 101.667,
+  "place": "HALL NIGHT",
+  "picture": "Seven lockers slam in a row.",
+  "faces": ""
+ },
+ {
+  "n": 87,
+  "startFrame": 3050,
+  "endFrame": 3093,
+  "start": 101.667,
+  "end": 103.1,
+  "place": "HALL NIGHT",
+  "picture": "High wide: two small figures on the empty floor, only LAG and LILY lockers open.",
+  "faces": "both scared"
+ },
+ {
+  "n": 88,
+  "startFrame": 3093,
+  "endFrame": 3125,
+  "start": 103.1,
+  "end": 104.167,
+  "place": "HALL NIGHT",
+  "picture": "Hero, waist-up, a drop of sweat, smile gone.",
+  "faces": "hero worried"
+ },
+ {
+  "n": 89,
+  "startFrame": 3125,
+  "endFrame": 3168,
+  "start": 104.167,
+  "end": 105.6,
+  "place": "HALL NIGHT",
+  "picture": "He looks down at his knees; they start to bend by themselves. Lily stares at them.",
+  "faces": "hero startled"
+ },
+ {
+  "n": 90,
+  "startFrame": 3168,
+  "endFrame": 3206,
+  "start": 105.6,
+  "end": 106.867,
+  "place": "HALL NIGHT",
+  "picture": "The bell; the Locker Man folds his claws, slow and sure of himself, then has to jump himself.",
+  "faces": ""
+ },
+ {
+  "n": 91,
+  "startFrame": 3206,
+  "endFrame": 3235,
+  "start": 106.867,
+  "end": 107.833,
+  "place": "HALL NIGHT",
+  "picture": "Hero shoots up into the air beside Lily, both feet high. Low angle.",
+  "faces": "hero startled"
+ },
+ {
+  "n": 92,
+  "startFrame": 3235,
+  "endFrame": 3258,
+  "start": 107.833,
+  "end": 108.6,
+  "place": "HALL NIGHT",
+  "picture": "He lands, looks at his legs, looks at us.",
+  "faces": "hero nervgrin"
+ },
+ {
+  "n": 93,
+  "startFrame": 3258,
+  "endFrame": 3298,
+  "start": 108.6,
+  "end": 109.933,
+  "place": "HALL NIGHT",
+  "picture": "The bell; he folds down onto the floor, joints bending the wrong way.",
+  "faces": ""
+ },
+ {
+  "n": 94,
+  "startFrame": 3298,
+  "endFrame": 3319,
+  "start": 109.933,
+  "end": 110.633,
+  "place": "HALL NIGHT",
+  "picture": "Lily drops down cross-legged at once.",
+  "faces": "Lily sure"
+ },
+ {
+  "n": 95,
+  "startFrame": 3319,
+  "endFrame": 3352,
+  "start": 110.633,
+  "end": 111.733,
+  "place": "HALL NIGHT",
+  "picture": "Hero stands stiff, pushing down on his own head with both hands.",
+  "faces": "hero worried"
+ },
+ {
+  "n": 96,
+  "startFrame": 3352,
+  "endFrame": 3377,
+  "start": 111.733,
+  "end": 112.567,
+  "place": "HALL NIGHT",
+  "picture": "The dial clicks 3, then 2.",
+  "faces": ""
+ },
+ {
+  "n": 97,
+  "startFrame": 3377,
+  "endFrame": 3412,
+  "start": 112.567,
+  "end": 113.733,
+  "place": "HALL NIGHT",
+  "picture": "Lily looks from the dial up to hero, hero's knees do not move.",
+  "faces": "both scared"
+ },
+ {
+  "n": 98,
+  "startFrame": 3412,
+  "endFrame": 3440,
+  "start": 113.733,
+  "end": 114.667,
+  "place": "HALL NIGHT",
+  "picture": "Lily's hand shoots up and grabs the teal jacket.",
+  "faces": "Lily yell"
+ },
+ {
+  "n": 99,
+  "startFrame": 3440,
+  "endFrame": 3470,
+  "start": 114.667,
+  "end": 115.667,
+  "place": "HALL NIGHT",
+  "picture": "She yanks, he falls down beside her on the floor. Side view.",
+  "faces": "hero startled"
+ },
+ {
+  "n": 100,
+  "startFrame": 3470,
+  "endFrame": 3488,
+  "start": 115.667,
+  "end": 116.267,
+  "place": "HALL NIGHT",
+  "picture": "His head turns to them; her small hand is still on the jacket.",
+  "faces": "Lily scared"
+ },
+ {
+  "n": 101,
+  "startFrame": 3488,
+  "endFrame": 3530,
+  "start": 116.267,
+  "end": 117.667,
+  "place": "HALL NIGHT",
+  "picture": "Floor level: the black arms slide over the shiny floor at Lily.",
+  "faces": ""
+ },
+ {
+  "n": 102,
+  "startFrame": 3530,
+  "endFrame": 3562,
+  "start": 117.667,
+  "end": 118.733,
+  "place": "HALL NIGHT",
+  "picture": "They wrap round her waist; hero holds her hand, the fingers slip apart.",
+  "faces": "Lily scared, hero yell"
+ },
+ {
+  "n": 103,
+  "startFrame": 3562,
+  "endFrame": 3582,
+  "start": 118.733,
+  "end": 119.4,
+  "place": "HALL NIGHT",
+  "picture": "Lily, pulled backwards, holds up five fingers.",
+  "faces": "Lily sad"
+ },
+ {
+  "n": 104,
+  "startFrame": 3582,
+  "endFrame": 3607,
+  "start": 119.4,
+  "end": 120.233,
+  "place": "HALL NIGHT",
+  "picture": "From behind hero: she gets smaller, goes into the black gap, still smiling at him.",
+  "faces": "Lily sad"
+ },
+ {
+  "n": 105,
+  "startFrame": 3607,
+  "endFrame": 3620,
+  "start": 120.233,
+  "end": 120.667,
+  "place": "HALL NIGHT",
+  "picture": "Chest door shuts, LILY locker slams, her red bow drops outside.",
+  "faces": ""
+ },
+ {
+  "n": 106,
+  "startFrame": 3620,
+  "endFrame": 3646,
+  "start": 120.667,
+  "end": 121.533,
+  "place": "HALL NIGHT",
+  "picture": "High wide: hero sits alone on the huge floor in one patch of light.",
+  "faces": "hero sad"
+ },
+ {
+  "n": 107,
+  "startFrame": 3646,
+  "endFrame": 3666,
+  "start": 121.533,
+  "end": 122.2,
+  "place": "HALL NIGHT",
+  "picture": "The wall: every locker shut, only LAG open.",
+  "faces": ""
+ },
+ {
+  "n": 108,
+  "startFrame": 3666,
+  "endFrame": 3704,
+  "start": 122.2,
+  "end": 123.467,
+  "place": "HALL NIGHT",
+  "picture": "Hero holds the bow in both hands, tears, lips move. Waist-up.",
+  "faces": "hero sad"
+ },
+ {
+  "n": 109,
+  "startFrame": 3704,
+  "endFrame": 3740,
+  "start": 123.467,
+  "end": 124.667,
+  "place": "HALL NIGHT",
+  "picture": "Slow push to the rusty chest door behind him.",
+  "faces": ""
+ },
+ {
+  "n": 110,
+  "startFrame": 3740,
+  "endFrame": 3765,
+  "start": 124.667,
+  "end": 125.5,
+  "place": "HALL NIGHT",
+  "picture": "The metal bumps out once from inside.",
+  "faces": ""
+ },
+ {
+  "n": 111,
+  "startFrame": 3765,
+  "endFrame": 3794,
+  "start": 125.5,
+  "end": 126.467,
+  "place": "HALL NIGHT",
+  "picture": "Hero lifts his head: five small knocks, he counts them on his fingers.",
+  "faces": "hero curious"
+ },
+ {
+  "n": 112,
+  "startFrame": 3794,
+  "endFrame": 3847,
+  "start": 126.467,
+  "end": 128.233,
+  "place": "HALL NIGHT",
+  "picture": "The huge head comes down slowly until the teeth touch hero's nose. Side view, both whole.",
+  "faces": "hero bored"
+ },
+ {
+  "n": 113,
+  "startFrame": 3847,
+  "endFrame": 3881,
+  "start": 128.233,
+  "end": 129.367,
+  "place": "HALL NIGHT",
+  "picture": "The jaw flies open, hero's hair and jacket blow back, his face does not change.",
+  "faces": "hero bored"
+ },
+ {
+  "n": 114,
+  "startFrame": 3881,
+  "endFrame": 3905,
+  "start": 129.367,
+  "end": 130.167,
+  "place": "HALL NIGHT",
+  "picture": "Hero, waist-up, blank, one streak of dust on his face.",
+  "faces": "hero bored"
+ },
+ {
+  "n": 115,
+  "startFrame": 3905,
+  "endFrame": 3937,
+  "start": 130.167,
+  "end": 131.233,
+  "place": "HALL NIGHT",
+  "picture": "The Locker Man tilts his head and steps back, unsure.",
+  "faces": ""
+ },
+ {
+  "n": 116,
+  "startFrame": 3937,
+  "endFrame": 3962,
+  "start": 131.233,
+  "end": 132.067,
+  "place": "HALL NIGHT",
+  "picture": "Hero looks at us from the corner of his eye.",
+  "faces": "hero worried"
+ },
+ {
+  "n": 117,
+  "startFrame": 3962,
+  "endFrame": 3996,
+  "start": 132.067,
+  "end": 133.2,
+  "place": "HALL NIGHT",
+  "picture": "One long bell; he lifts a claw and whispers, breath in the cold air.",
+  "faces": ""
+ },
+ {
+  "n": 118,
+  "startFrame": 3996,
+  "endFrame": 4024,
+  "start": 133.2,
+  "end": 134.133,
+  "place": "HALL NIGHT",
+  "picture": "He stops dead, claw still up, chains stop swinging. Slow orbit.",
+  "faces": ""
+ },
+ {
+  "n": 119,
+  "startFrame": 4024,
+  "endFrame": 4047,
+  "start": 134.133,
+  "end": 134.9,
+  "place": "HALL NIGHT",
+  "picture": "Wide: both stand like statues, only the dial moves.",
+  "faces": "hero bored"
+ },
+ {
+  "n": 120,
+  "startFrame": 4047,
+  "endFrame": 4060,
+  "start": 134.9,
+  "end": 135.333,
+  "place": "HALL NIGHT",
+  "picture": "The dial clicks to 4.",
+  "faces": ""
+ },
+ {
+  "n": 121,
+  "startFrame": 4060,
+  "endFrame": 4097,
+  "start": 135.333,
+  "end": 136.567,
+  "place": "HALL NIGHT",
+  "picture": "Hero's cheeks and shoulders start to shake. Waist-up.",
+  "faces": "hero gulp"
+ },
+ {
+  "n": 122,
+  "startFrame": 4097,
+  "endFrame": 4138,
+  "start": 136.567,
+  "end": 137.933,
+  "place": "HALL NIGHT",
+  "picture": "He presses both lips shut, eyes to the dial.",
+  "faces": "hero nervgrin"
+ },
+ {
+  "n": 123,
+  "startFrame": 4138,
+  "endFrame": 4151,
+  "start": 137.933,
+  "end": 138.367,
+  "place": "HALL NIGHT",
+  "picture": "The dial clicks to 3.",
+  "faces": ""
+ },
+ {
+  "n": 124,
+  "startFrame": 4151,
+  "endFrame": 4185,
+  "start": 138.367,
+  "end": 139.5,
+  "place": "MEMORY: SCHOOL HALLWAY DAY",
+  "picture": "Warm light: hero jumps and screams, Max points.",
+  "faces": "hero yell"
+ },
+ {
+  "n": 125,
+  "startFrame": 4185,
+  "endFrame": 4217,
+  "start": 139.5,
+  "end": 140.567,
+  "place": "MEMORY: SCHOOL HALLWAY DAY",
+  "picture": "Kids fall over laughing one group after another.",
+  "faces": "kids joy"
+ },
+ {
+  "n": 126,
+  "startFrame": 4217,
+  "endFrame": 4233,
+  "start": 140.567,
+  "end": 141.1,
+  "place": "MEMORY: SCHOOL HALLWAY DAY",
+  "picture": "The teacher with the coffee slides down the lockers.",
+  "faces": "teacher joy"
+ },
+ {
+  "n": 127,
+  "startFrame": 4233,
+  "endFrame": 4257,
+  "start": 141.1,
+  "end": 141.9,
+  "place": "HALL NIGHT",
+  "picture": "The dial clicks to 2.",
+  "faces": ""
+ },
+ {
+  "n": 128,
+  "startFrame": 4257,
+  "endFrame": 4292,
+  "start": 141.9,
+  "end": 143.067,
+  "place": "HALL NIGHT",
+  "picture": "Hero stops shaking and looks straight up at the frozen monster.",
+  "faces": "hero curious"
+ },
+ {
+  "n": 129,
+  "startFrame": 4292,
+  "endFrame": 4332,
+  "start": 143.067,
+  "end": 144.4,
+  "place": "HALL NIGHT",
+  "picture": "A slow grin; he breathes in, chest fills. Slow push.",
+  "faces": "hero smirk"
+ },
+ {
+  "n": 130,
+  "startFrame": 4332,
+  "endFrame": 4347,
+  "start": 144.4,
+  "end": 144.9,
+  "place": "HALL NIGHT",
+  "picture": "His whole body jumps, arms and legs everywhere, right under the teeth. Low wide.",
+  "faces": "hero yell"
+ },
+ {
+  "n": 131,
+  "startFrame": 4347,
+  "endFrame": 4379,
+  "start": 144.9,
+  "end": 145.967,
+  "place": "HALL NIGHT",
+  "picture": "The chains start to shake, padlocks click.",
+  "faces": ""
+ },
+ {
+  "n": 132,
+  "startFrame": 4379,
+  "endFrame": 4405,
+  "start": 145.967,
+  "end": 146.833,
+  "place": "HALL NIGHT",
+  "picture": "His shut teeth rattle.",
+  "faces": ""
+ },
+ {
+  "n": 133,
+  "startFrame": 4405,
+  "endFrame": 4423,
+  "start": 146.833,
+  "end": 147.433,
+  "place": "HALL NIGHT",
+  "picture": "His claws grip his own knees.",
+  "faces": ""
+ },
+ {
+  "n": 134,
+  "startFrame": 4423,
+  "endFrame": 4445,
+  "start": 147.433,
+  "end": 148.167,
+  "place": "HALL NIGHT",
+  "picture": "The whole body shakes, rust falls, eyes squeeze small.",
+  "faces": ""
+ },
+ {
+  "n": 135,
+  "startFrame": 4445,
+  "endFrame": 4484,
+  "start": 148.167,
+  "end": 149.467,
+  "place": "HALL NIGHT",
+  "picture": "He throws his head back and laughs, folding in half. Wide.",
+  "faces": "hero amazed"
+ },
+ {
+  "n": 136,
+  "startFrame": 4484,
+  "endFrame": 4534,
+  "start": 149.467,
+  "end": 151.133,
+  "place": "HALL NIGHT",
+  "picture": "The dial sticks on 1; hero in front of it stops moving, one foot up.",
+  "faces": "hero nervgrin"
+ },
+ {
+  "n": 137,
+  "startFrame": 4534,
+  "endFrame": 4567,
+  "start": 151.133,
+  "end": 152.233,
+  "place": "HALL NIGHT",
+  "picture": "Dead quiet: the Locker Man stops laughing.",
+  "faces": ""
+ },
+ {
+  "n": 138,
+  "startFrame": 4567,
+  "endFrame": 4589,
+  "start": 152.233,
+  "end": 152.967,
+  "place": "HALL NIGHT",
+  "picture": "He looks at his own claw, which is on his knee.",
+  "faces": ""
+ },
+ {
+  "n": 139,
+  "startFrame": 4589,
+  "endFrame": 4619,
+  "start": 152.967,
+  "end": 153.967,
+  "place": "HALL NIGHT",
+  "picture": "The chest door flies open with white moonlight behind it, every padlock snaps.",
+  "faces": ""
+ },
+ {
+  "n": 140,
+  "startFrame": 4619,
+  "endFrame": 4682,
+  "start": 153.967,
+  "end": 156.067,
+  "place": "HALL NIGHT",
+  "picture": "A flood of kids runs out past hero, today's kids, then kids in very old school clothes; every locker on the wall bangs open.",
+  "faces": "kids joy"
+ },
+ {
+  "n": 141,
+  "startFrame": 4682,
+  "endFrame": 4741,
+  "start": 156.067,
+  "end": 158.033,
+  "place": "HALL NIGHT",
+  "picture": "The black arms come out again and turn round in the air.",
+  "faces": "kids startled"
+ },
+ {
+  "n": 142,
+  "startFrame": 4741,
+  "endFrame": 4757,
+  "start": 158.033,
+  "end": 158.567,
+  "place": "HALL NIGHT",
+  "picture": "All the arms point at him; he backs away.",
+  "faces": ""
+ },
+ {
+  "n": 143,
+  "startFrame": 4757,
+  "endFrame": 4818,
+  "start": 158.567,
+  "end": 160.6,
+  "place": "HALL NIGHT",
+  "picture": "They wrap his legs and head and fold him into the gap, claws scratch lines in the floor.",
+  "faces": ""
+ },
+ {
+  "n": 144,
+  "startFrame": 4818,
+  "endFrame": 4832,
+  "start": 160.6,
+  "end": 161.067,
+  "place": "HALL NIGHT",
+  "picture": "The door shuts: one plain rusty locker stands alone under the lamp.",
+  "faces": ""
+ },
+ {
+  "n": 145,
+  "startFrame": 4832,
+  "endFrame": 4871,
+  "start": 161.067,
+  "end": 162.367,
+  "place": "HALL NIGHT",
+  "picture": "Lily runs in from the crowd and knocks hero flat with a hug.",
+  "faces": "both joy"
+ },
+ {
+  "n": 146,
+  "startFrame": 4871,
+  "endFrame": 4896,
+  "start": 162.367,
+  "end": 163.2,
+  "place": "HALL NIGHT",
+  "picture": "She sits up and looks at him. Over hero's shoulder.",
+  "faces": "Lily curious"
+ },
+ {
+  "n": 147,
+  "startFrame": 4896,
+  "endFrame": 4911,
+  "start": 163.2,
+  "end": 163.7,
+  "place": "HALL MORNING",
+  "picture": "First sunlight through the tall windows, hero in the middle of everyone.",
+  "faces": "hero smile"
+ },
+ {
+  "n": 148,
+  "startFrame": 4911,
+  "endFrame": 4958,
+  "start": 163.7,
+  "end": 165.267,
+  "place": "HALL MORNING",
+  "picture": "Wide: every kid, Max and the teacher hold up five fingers.",
+  "faces": "kids joy"
+ },
+ {
+  "n": 149,
+  "startFrame": 4958,
+  "endFrame": 4978,
+  "start": 165.267,
+  "end": 165.933,
+  "place": "HALL MORNING",
+  "picture": "They fold them down together, leaning in.",
+  "faces": "kids curious"
+ },
+ {
+  "n": 150,
+  "startFrame": 4978,
+  "endFrame": 4996,
+  "start": 165.933,
+  "end": 166.533,
+  "place": "HALL MORNING",
+  "picture": "Hero, waist-up, Lily beside him, all the others behind.",
+  "faces": "hero bored"
+ },
+ {
+  "n": 151,
+  "startFrame": 4996,
+  "endFrame": 5030,
+  "start": 166.533,
+  "end": 167.667,
+  "place": "HALL MORNING",
+  "picture": "He shrugs, very cool; everybody cheers.",
+  "faces": "hero smirk"
+ },
+ {
+  "n": 152,
+  "startFrame": 5030,
+  "endFrame": 5068,
+  "start": 167.667,
+  "end": 168.933,
+  "place": "HALL MORNING",
+  "picture": "All smiles drop; they turn to the rusty locker behind them, dust jumps off its door. Push past hero to it.",
+  "faces": "kids scared"
+ },
+ {
+  "n": 153,
+  "startFrame": 5068,
+  "endFrame": 5093,
+  "start": 168.933,
+  "end": 169.767,
+  "place": "HALL MORNING",
+  "picture": "The locker door opens one finger wide: black inside, two tiny white eyes. Cut to black on the last word.",
+  "faces": ""
+ }
+]

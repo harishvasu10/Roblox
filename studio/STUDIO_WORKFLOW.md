@@ -30,6 +30,7 @@ Get Harish's yes on the short sample before the full recording.
 | `tools/` | Python tools that drive Studio, take pictures, record, check, mix sound |
 | `source/` | Clip list, cut times, camera notes |
 | `assets/bubbleboy/` | Our own pictures and meshes, used as `rbxasset://bubbleboy/...` |
+| `locker_man/` | Short #8: all final scripts, the camera of every picture, light, checks, and `HOWTO_LOCKER_MAN.md` |
 | `history/` | Old patches, old versions and early tests. For reading only, do not run them |
 | `../captions/` | Caption tool. The scripts expect it on the PC as `captions_kit/` next to `tools/` |
 | `../lighting_lab/`, `../camera_lab/`, `../scripts_lab/` | The books with the measured numbers |

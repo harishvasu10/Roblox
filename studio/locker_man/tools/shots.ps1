@@ -1,0 +1,1 @@
+param($u,$c,$t,$cols=10) python grab.py $u $c $t | Select-String "ok|LUAU|STOP|error" | ForEach-Object { $_.Line }; python ffpick2.py $t "t2_$t" 2>$null | Out-Null; python take_sheet.py "../t2_$t" "../t2_$t.jpg" $cols
