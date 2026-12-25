@@ -19,10 +19,13 @@ Measured 2026-12-22 from 180 full-size frames (3 each from his 60 newest Shorts)
 
 | Colour | Used for |
 |---|---|
-| Yellow `#fccd37` | the hero speaking out loud |
-| Blue `#7dc8fc` | a boy or man |
-| Pink `#fa89ac` | a girl or woman |
-| Red `#fc7176` | another speaker (seen once, on a second "Grant?") |
+| Yellow `#ffd21a` (Gneef: `#fccd37`) | the hero speaking out loud |
+| Blue `#38c4ff` (Gneef: `#7dc8fc`) | a boy or man |
+| Pink `#ff4f9e` (Gneef: `#fa89ac`) | a girl or woman |
+| Red `#ff1414` (Gneef: `#fc7176`) | another speaker (seen once, on a second "Grant?") |
+| Orange `#ff9200` | an extra speaker (Short 9: Sam) |
+
+Colours are stronger than Gneef's since 25 December 2026: his red looked pale in our films. Red must be a full, bright red in a frame of the finished 4K file, so check it there and not only in the caption layer.
 
 He never colours a word just to stress it.
 

@@ -9,9 +9,10 @@
   "maxWidth": 780,
   "colors": {
     "narrator": "#ffffff",
-    "yellow": "#fccd37",
-    "blue": "#7dc8fc",
-    "pink": "#fa89ac",
-    "red": "#fc7176"
+    "yellow": "#ffd21a",
+    "blue": "#38c4ff",
+    "pink": "#ff4f9e",
+    "red": "#ff1414",
+    "orange": "#ff9200"
   }
 }
