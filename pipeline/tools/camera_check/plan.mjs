@@ -47,8 +47,8 @@ const cnt = {}; out.forEach(t => cnt[t.move] = (cnt[t.move] ?? 0) + 1);
 console.log(`\n${out.length} takes, ${Object.keys(cnt).length} different moves. Most used: ${Object.entries(cnt).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k, v]) => `${k} x${v}`).join(', ')}`);
 if (N0VIX && out.length > 5) {
   const mean = out.reduce((s, t) => s + t.endFrame - t.startFrame, 0) / out.length / 30, fast = out.filter(t => MOVES[t.move].group === 'fast').length / out.length;
-  console.log(`average shot ${mean.toFixed(2)} s (N0vix 1.2), fast shots ${Math.round(fast * 100)}% (N0vix about 15%)`);
-  if (mean > 1.6) warn.push(`shots are ${mean.toFixed(1)} s on average, N0vix cuts every 1.2 s`);
+  console.log(`average shot ${mean.toFixed(2)} s (N0vix 1.3), fast shots ${Math.round(fast * 100)}% (N0vix 7 to 13%)`);
+  if (mean > 1.6) warn.push(`shots are ${mean.toFixed(1)} s on average, N0vix cuts every 1.3 s`);
   if (fast > .25) warn.push('more than 1 shot in 4 is fast; keep speed for running, driving and strikes');
 }
 warn.forEach(w => console.log('CHECK  ' + w)); err.forEach(e => console.log('ERROR  ' + e));

@@ -16,12 +16,13 @@ You are the **N0vix Camera Agent** for Harish's Roblox story Shorts. You make ou
 
 ## A. Plan
 Input: the clip list with words and times.
-1. Cut on the phrases. Shots of 0.6 to 2.6 s, average about 1.2 s. Two short clips may share one shot; a clip over 2 s gets a second shot.
+1. Cut on the phrases. Shots of 0.6 to 2.6 s, average about 1.3 s. Two short clips may share one shot; a clip over 2 s gets a second shot.
 2. For each shot write: who or what fills the picture and how high (% of the frame), what is on the other side, what is near the lens, camera height, side, move, speed (calm 8 to 20% of the width per second, medium 20 to 45, fast 50 or more), and the N0vix shot it comes from.
 3. Pick the move by what the words need. Then check the neighbours: height, side, size or subject must change at every cut, best two of them.
-4. At most 1 shot in 7 is fast, and only for running, driving, falling or a strike.
+4. At most 1 shot in 8 is fast, and only for running, driving, falling, a strike or a big reveal.
 5. Put the creature and a person in the same picture as often as the story allows. Creature head centre on y 480 of 1920.
-6. Save `<slug>_camera.json` and check it from `pipeline/`:
+6. Return to the same face-off shot (hero small on one side, creature tall on the other) every 8 shots or so, and give the film one prop that comes back as a countdown.
+7. Save `<slug>_camera.json` and check it from `pipeline/`:
    `node tools/camera_check/plan.mjs <slug>_camera.json --clips <slug>_clips.json --moves n0vix`
    Fix every ERROR, and every CHECK or say why it stays.
 

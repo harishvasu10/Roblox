@@ -1,6 +1,6 @@
 // Measures the camera in a rendered video and compares every shot with SensBlox (293 shots of 7 top Shorts).
 // Usage: node tools/camera_check/check.mjs video.mp4 [--cuts 0,2.4,5.1] [--json out.json] [--from s] [--to s] [--ref n0vix]
-//   --ref n0vix  compare with N0vix, The Last Kid Left in Simon Says (first 46 shots) instead of SensBlox
+//   --ref n0vix  compare with N0vix, The Last Kid Left in Simon Says (131 shots) instead of SensBlox
 //   --cuts  the real cut times in seconds, when you know them (better than letting it guess; fast whips can look like cuts)
 import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
@@ -11,8 +11,8 @@ if (!file) { console.log('usage: node tools/camera_check/check.mjs video.mp4 [--
 
 // SensBlox, measured 2026-12-22. speed = combined zoom + slide + tilt in % of the frame per second.
 const SENS = { len: { p5: 0.6, p25: 1.7, p50: 2.5, p75: 3.9, p95: 7.9 }, speed: { p5: 4.2, p10: 6.6, p25: 12.1, p50: 20.1, p75: 30.8, p90: 44.4 }, mix: { push: 56, slide: 23, pull: 9, tilt: 8, still: 4 } };
-// N0vix, measured 2026-12-26 on its first 56 s (camera_lab/n0vix_shots.csv). speed = slide and tilt only, so 'speed' here is compared without zoom.
-const N0VIX = { len: { p5: 0.7, p25: 1.0, p50: 1.1, p75: 1.5, p95: 2.2 }, speed: { p5: 4, p25: 9.7, p50: 16, p75: 33, p95: 85 } };
+// N0vix, measured 2026-12-26 on all 131 shots (camera_lab/n0vix_shots.csv). speed = slide and tilt only, so 'speed' here is compared without zoom.
+const N0VIX = { len: { p5: 0.7, p25: 1.0, p50: 1.3, p75: 1.5, p95: 2.2 }, speed: { p5: 5, p25: 8, p50: 13, p75: 22, p95: 60 } };
 const useN = opt('--ref', 'sens') === 'n0vix', WHO = useN ? 'N0vix' : 'SensBlox';
 export const REF = useN ? N0VIX : SENS;
 

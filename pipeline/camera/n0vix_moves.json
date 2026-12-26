@@ -113,6 +113,22 @@
     [
      "Last Kid Left",
      49.7
+    ],
+    [
+     "Last Kid Left",
+     73.2
+    ],
+    [
+     "Last Kid Left",
+     88.5
+    ],
+    [
+     "Last Kid Left",
+     121.9
+    ],
+    [
+     "Last Kid Left",
+     149.3
     ]
    ],
    "tracks": "A"
@@ -158,6 +174,22 @@
     [
      "Last Kid Left",
      16.6
+    ],
+    [
+     "Last Kid Left",
+     78.0
+    ],
+    [
+     "Last Kid Left",
+     93.4
+    ],
+    [
+     "Last Kid Left",
+     133.6
+    ],
+    [
+     "Last Kid Left",
+     145.1
     ]
    ],
    "tracks": "A"
@@ -285,6 +317,26 @@
     [
      "Last Kid Left",
      28.6
+    ],
+    [
+     "Last Kid Left",
+     74.3
+    ],
+    [
+     "Last Kid Left",
+     81.5
+    ],
+    [
+     "Last Kid Left",
+     89.9
+    ],
+    [
+     "Last Kid Left",
+     107.1
+    ],
+    [
+     "Last Kid Left",
+     130.5
     ]
    ],
    "tracks": "AB"
@@ -335,6 +387,14 @@
     [
      "Last Kid Left",
      20.4
+    ],
+    [
+     "Last Kid Left",
+     94.7
+    ],
+    [
+     "Last Kid Left",
+     126.6
     ]
    ],
    "tracks": "A"
@@ -391,6 +451,14 @@
     [
      "Last Kid Left",
      31.6
+    ],
+    [
+     "Last Kid Left",
+     80.2
+    ],
+    [
+     "Last Kid Left",
+     164.3
     ]
    ],
    "tracks": "A"
@@ -605,6 +673,10 @@
     [
      "Last Kid Left",
      36.4
+    ],
+    [
+     "Last Kid Left",
+     58.7
     ]
    ],
    "tracks": "A"
@@ -709,6 +781,18 @@
     [
      "Last Kid Left",
      42.9
+    ],
+    [
+     "Last Kid Left",
+     91.2
+    ],
+    [
+     "Last Kid Left",
+     122.7
+    ],
+    [
+     "Last Kid Left",
+     139.3
     ]
    ],
    "tracks": "A"
@@ -819,6 +903,18 @@
     [
      "Last Kid Left",
      37.5
+    ],
+    [
+     "Last Kid Left",
+     110.0
+    ],
+    [
+     "Last Kid Left",
+     112.3
+    ],
+    [
+     "Last Kid Left",
+     135.3
     ]
    ],
    "tracks": "AB"
@@ -864,6 +960,18 @@
     [
      "Last Kid Left",
      35.5
+    ],
+    [
+     "Last Kid Left",
+     68.4
+    ],
+    [
+     "Last Kid Left",
+     103.4
+    ],
+    [
+     "Last Kid Left",
+     155.7
     ]
    ],
    "tracks": "A"
@@ -1053,6 +1161,183 @@
     ]
    ],
    "tracks": "A"
+  },
+  "tilt_body": {
+   "name": "Up (or down) the monster",
+   "group": "monster",
+   "needs": "A",
+   "dur": [
+    0.9,
+    1.1,
+    1.9
+   ],
+   "say": "Close and low, tilts from his feet to his head in one go and slows at the face. Backwards: from the shoulder down the arm to the claws.",
+   "use": "First good look at the creature, one body part named in the words.",
+   "base": {
+    "fov": 56
+   },
+   "keys": [
+    {
+     "u": 0,
+     "size": 2.0,
+     "az": 24,
+     "el": -6,
+     "at": 0.12
+    },
+    {
+     "u": 0.6,
+     "size": 1.9,
+     "az": 20,
+     "el": -12,
+     "at": 0.68
+    },
+    {
+     "u": 1,
+     "size": 1.85,
+     "az": 18,
+     "el": -14,
+     "at": 0.84
+    }
+   ],
+   "seen": [
+    [
+     "Last Kid Left",
+     83.0
+    ],
+    [
+     "Last Kid Left",
+     86.6
+    ]
+   ],
+   "tracks": "A"
+  },
+  "quick_reveal": {
+   "name": "Quick pull back, reveal",
+   "group": "fast",
+   "needs": "A",
+   "dur": [
+    0.9,
+    1.1,
+    1.9
+   ],
+   "say": "Starts on the hand or face, shoots back and slows down when the whole truth is in the picture.",
+   "use": "He is stone, everybody is free, all of them are watching. The strongest move of the film: a few times only.",
+   "base": {
+    "fov": 56
+   },
+   "keys": [
+    {
+     "u": 0,
+     "size": 1.15,
+     "az": 10,
+     "el": 3,
+     "at": 0.7
+    },
+    {
+     "u": 0.35,
+     "size": 0.72,
+     "az": 4,
+     "el": 8,
+     "at": 0.6
+    },
+    {
+     "u": 0.7,
+     "size": 0.5,
+     "az": 0,
+     "el": 13,
+     "at": 0.52
+    },
+    {
+     "u": 1,
+     "size": 0.44,
+     "az": -2,
+     "el": 15,
+     "at": 0.5
+    }
+   ],
+   "seen": [
+    [
+     "Last Kid Left",
+     59.4
+    ],
+    [
+     "Last Kid Left",
+     102.4
+    ],
+    [
+     "Last Kid Left",
+     147.4
+    ],
+    [
+     "Last Kid Left",
+     160.1
+    ]
+   ],
+   "tracks": "A"
+  },
+  "clue_swing": {
+   "name": "Swing to the clue",
+   "group": "fast",
+   "needs": "AB",
+   "dur": [
+    1.4,
+    1.8,
+    1.9
+   ],
+   "say": "Rests on one thing (A), then swings over to the clue or the face (B). Speeds up, the answer comes at the end.",
+   "use": "He remembers, he understands, the clue from earlier pays off.",
+   "base": {
+    "fov": 54
+   },
+   "keys": [
+    {
+     "u": 0,
+     "size": 0.8,
+     "az": 10,
+     "el": 3,
+     "pos": 0,
+     "look": 0
+    },
+    {
+     "u": 0.45,
+     "size": 0.78,
+     "az": 14,
+     "el": 4,
+     "pos": 0.04,
+     "look": 0.18
+    },
+    {
+     "u": 0.85,
+     "size": 0.74,
+     "az": 22,
+     "el": 4,
+     "pos": 0.12,
+     "look": 0.92
+    },
+    {
+     "u": 1,
+     "size": 0.74,
+     "az": 23,
+     "el": 4,
+     "pos": 0.13,
+     "look": 1
+    }
+   ],
+   "seen": [
+    [
+     "Last Kid Left",
+     104.5
+    ],
+    [
+     "Last Kid Left",
+     118.2
+    ],
+    [
+     "Last Kid Left",
+     120.1
+    ]
+   ],
+   "tracks": "AB"
   }
  }
 }

@@ -10,11 +10,11 @@ shot,start,end,picture,height,side,move,speed_first,speed_middle,speed_last,zoom
 9,10.8,11.5,"same, he throws himself forward",hip,side,jerk back to a wider picture,18,97,103,-12,-52,-35,0,0,-32,1,strike_jerk
 10,11.5,13.6,"monster from behind right 50%, arms up, crowd copies",eye,behind,nearly still,4,6,2,5,7,2,-3,-3,-3,,hold
 11,13.6,15.9,"claw over woman, she turns to stone, both whole",hip,side,nearly still,4,8,7,4,8,7,2,2,2,,hold
-12,15.9,16.6,"stone woman 65%",hip,front,push,20,23,10,38,38,17,6,6,3,,calm_push
+12,15.9,16.6,stone woman 65%,hip,front,push,20,23,10,38,38,17,6,6,3,,calm_push
 13,16.6,17.9,"clock face, half the width to nearly all",far below,front,push and tilt,21,22,17,35,36,23,5,5,5,,prop_push
 14,17.9,19.2,"night, monster 40% left, crowd",above,behind,slow push,8,8,7,15,16,12,1,1,1,,crowd_above
 15,19.2,20.4,"monster arm up left 65%, crowd right",hip,3/4,slow push,8,9,6,8,10,8,-4,-4,-4,,big_and_small
-16,20.4,21.5,"monster alone 75%",hip,front 3/4,push,10,12,9,12,15,13,8,8,8,,low_monster
+16,20.4,21.5,monster alone 75%,hip,front 3/4,push,10,12,9,12,15,13,8,8,8,,low_monster
 17,21.5,23.0,"monster from behind and boy, 55 to 40%, field of statues appears",rises to above,behind,back and up,18,31,13,,,,6,10,6,,rise_behind
 18,23.0,23.9,"clock tower, monster far, heads in front",above heads,behind crowd,slow push,8,7,3,7,6,4,-4,-4,-4,,crowd_above
 19,23.9,24.6,"woman hides close by, monster behind the crate",hip,front,push and tilt,32,34,28,9,9,9,11,12,14,,calm_push
@@ -45,3 +45,88 @@ shot,start,end,picture,height,side,move,speed_first,speed_middle,speed_last,zoom
 44,52.0,53.6,"boy runs at us, 60 to 95%",ground,front,he fills the picture,35,38,51,37,50,64,-23,-18,-3,,run_into_lens
 45,53.6,54.6,boy with horns 80%,hip,front,push and tilt,23,28,18,11,11,11,9,9,9,,calm_push
 46,54.6,56.3,"hundreds of people, monster 25%",high above,behind,"quick slide in, then slow",24,18,10,20,8,-4,25,20,9,,everybody_there
+47,56.3,57.7,over heads to monster,,,,13,12,7,10,10,10,,,,,crowd_above
+48,57.7,58.7,monster alone from the side 75%,,,,8,8,2,8,8,8,,,,,low_monster
+49,58.7,59.4,glide along clapping people,,,,42,45,32,25,25,25,,,,,row_glide
+50,59.4,60.4,"crowd turns to stone, then pull back up to the monster",,,,41,74,34,-18,-18,-18,,,,,quick_reveal
+51,60.4,61.6,"monster left big, mayor right",,,,11,8,6,10,10,10,,,,,big_and_small
+52,61.6,63.1,mayor waist up,,,,12,14,29,12,12,12,,,,,face_punch
+53,63.1,64,"mayor stone, then snow, boy in front of statues (cut inside)",,,,,,,,,,,,,,calm_push
+54,64,64.9,"back out, monster comes in",,,,21,12,6,-12,-12,-12,,,,,pull_back_small
+55,64.9,66,statues with umbrellas,,,,13,14,11,15,15,15,,,,,calm_push
+56,66,66.5,boy holds umbrella over statue,,,,8,28,33,,,,,,,,hold
+57,66.5,67,monster over the few left,,,,14,15,10,,,,,,,,crowd_above
+58,67,68.4,"same, back and up",,,,16,11,7,-7,-7,-7,,,,,pull_back_small
+59,68.4,69.9,"boy with horns, pull back",,,,35,16,10,-15,-15,-15,,,,,pull_back_small
+60,69.9,72.2,Dad and boy get small among statues,,,,21,17,9,-7,-7,-7,,,,,pull_back_small
+61,72.2,73.2,"Dad and boy, push",,,,9,10,8,20,20,20,,,,,calm_push
+62,73.2,74.3,Dad's face,,,,12,13,11,30,30,30,,,,,face_punch
+63,74.3,75.3,"monster big left, victim right",,,,9,10,7,13,13,13,,,,,big_and_small
+64,75.3,76.3,boy looks at Dad,,,,8,9,5,11,11,11,,,,,calm_push
+65,76.3,78,"both, he takes the hand",,,,9,9,8,12,12,12,,,,,calm_push
+66,78,79.4,hands fill the picture,,,,13,16,14,20,20,20,,,,,prop_push
+67,79.4,80.2,clock tower from below,,,,9,9,8,2,2,2,,,,,prop_push
+68,80.2,81.5,monster walks out of the wood at us,,,,22,23,14,-5,-5,-5,,,,,back_away
+69,81.5,83,"boy small left, monster tall right",,,,9,9,7,9,9,9,,,,,big_and_small
+70,83,84.1,"tilt up the monster, feet to head",,,,89,94,68,0,0,0,,,,,tilt_body
+71,84.1,85.6,glide to his horns,,,,22,42,29,20,20,20,,,,,low_monster
+72,85.6,86.6,"his back, people behind",,,,14,13,8,3,3,3,,,,,hold
+73,86.6,88.5,tilt down the arm to the claws,,,,46,34,23,29,29,29,,,,,tilt_body
+74,88.5,89.9,"his face, grin",,,,13,22,12,31,31,31,,,,,face_punch
+75,89.9,91.2,"monster left, boy right",,,,10,11,7,16,16,16,,,,,big_and_small
+76,91.2,92.2,"from behind him, crowd copies",,,,3,4,1,6,6,6,,,,,hold
+77,92.2,93.4,Dad and boy,,,,10,11,8,14,14,14,,,,,calm_push
+78,93.4,94.7,clock face,,,,18,19,16,33,33,33,,,,,prop_push
+79,94.7,96.5,monster alone,,,,8,9,7,11,11,11,,,,,low_monster
+80,96.5,97.1,"his face, half turn",,,,17,30,13,11,11,11,,,,,face_punch
+81,97.1,97.9,other side of his face,,,,16,32,17,16,16,16,,,,,face_punch
+82,97.9,99.4,he leans over both,,,,9,8,5,10,10,10,,,,,big_and_small
+83,99.4,100.2,boy's face,,,,19,36,11,34,34,34,,,,,face_punch
+84,100.2,101.9,both,,,,7,7,6,7,7,7,,,,,calm_push
+85,101.9,102.4,hand turns to stone,,,,11,17,16,16,16,16,,,,,prop_push
+86,102.4,103.4,quick pull back to the stone Dad,,,,68,54,26,-99,-99,-99,,,,,quick_reveal
+87,103.4,104.5,"boy alone between statues, high",,,,26,22,11,-20,-20,-20,,,,,pull_back_small
+88,104.5,106.2,"stone hand, then tilt up to his face at the end",,,,4,36,103,,,,,,,,clue_swing
+89,106.2,107.1,boy waist up,,,,9,,7,15,15,15,,,,,calm_push
+90,107.1,108.6,monster bends to him,,,,8,9,10,9,9,9,,,,,big_and_small
+91,108.6,110,mouth at his ear,,,,12,15,9,18,18,18,,,,,big_and_small
+92,110,112.3,over the monster's shoulder to the boy,,,,6,8,3,14,14,14,,,,,shoulder_push
+93,112.3,113.3,"the reverse, over the boy's shoulder",,,,9,8,5,12,12,12,,,,,shoulder_push
+94,113.3,115,"both from the side, back",,,,9,9,7,-13,-13,-13,,,,,big_and_small
+95,115,116.6,"monster from behind, hand over boy",,,,6,9,3,4,4,4,,,,,hold
+96,116.6,118.2,boy,,,,13,16,8,19,19,19,,,,,calm_push
+97,118.2,120.1,swing over stone people to the stone boy,,,,27,54,32,-19,-19,-19,,,,,clue_swing
+98,120.1,121.9,"stone boy, then tilt up",,,,26,58,99,,,,,,,,clue_swing
+99,121.9,122.7,boy shocked,,,,22,27,21,50,50,50,,,,,face_punch
+100,122.7,124.2,"still picture, person turns to stone",,,,7,7,4,8,8,8,,,,,hold
+101,124.2,125.8,"boy left, monster right",,,,2,3,1,5,5,5,,,,,hold
+102,125.8,126.6,boy,,,,12,12,11,21,21,21,,,,,calm_push
+103,126.6,127.9,"monster from the front, knees up",,,,8,8,6,12,12,12,,,,,low_monster
+104,127.9,129.1,claw reaches for boy,,,,6,8,4,12,12,12,,,,,big_and_small
+105,129.1,130.5,"boy waist up, claw at his face",,,,6,6,4,12,12,12,,,,,calm_push
+106,130.5,132,"both, wide, side",,,,9,9,4,2,2,2,,,,,big_and_small
+107,132,132.9,boy's face,,,,10,12,11,28,28,28,,,,,face_punch
+108,132.9,133.6,"from above, claw and boy",,,,4,6,2,3,3,3,,,,,hold
+109,133.6,135.3,clock,,,,20,28,19,41,41,41,,,,,prop_push
+110,135.3,136.7,over boy's shoulder: clock and monster,,,,5,6,2,0,0,0,,,,,shoulder_push
+111,136.7,137.6,monster screams at his ear,,,,,,,,,,,,,,big_and_small
+112,137.6,139.3,"monster walks past in front of boy, camera nearly still",,,,,,,,,,,,,,hold
+113,139.3,141.5,"claw stops before his eyes, side, nearly still",,,,,,,,,,,,,,hold
+114,141.5,142.9,"boy's face, push",,,,,,,,,,,,,,face_punch
+115,142.9,145.1,"stone Dad, monster behind his shoulder",,,,14,11,8,23,23,23,,,,,calm_push
+116,145.1,146.6,"clock, fast push",,,,38,35,25,62,62,62,,,,,prop_push
+117,146.6,147.4,"monster's face, mouth shuts",,,,9,13,9,16,16,16,,,,,face_punch
+118,147.4,149.3,pull back and up over the circle,,,,62,33,13,-20,-20,-20,,,,,quick_reveal
+119,149.3,150.4,boy's face,,,,17,23,18,44,44,44,,,,,face_punch
+120,150.4,152.1,school yard,,,,5,7,5,7,7,7,,,,,hold
+121,152.1,153.5,boy lifts his hand,,,,16,13,8,-3,-3,-3,,,,,calm_push
+122,153.5,154.8,monster's face,,,,16,24,15,25,25,25,,,,,face_punch
+123,154.8,155.7,"both, wide",,,,9,4,3,6,6,6,,,,,big_and_small
+124,155.7,157.7,"Dad and boy hug, crowd, back",,,,34,17,7,-8,-8,-8,,,,,pull_back_small
+125,157.7,158.9,people with umbrellas,,,,9,10,12,,,,,,,,calm_push
+126,158.9,160.1,mayor,,,,12,16,10,18,18,18,,,,,calm_push
+127,160.1,162.6,"hands, then quick back to three people",,,,18,26,52,-68,-68,-68,,,,,quick_reveal
+128,162.6,164.3,"group left, monster right",,,,8,8,5,9,9,9,,,,,big_and_small
+129,164.3,166.9,monster walks at us,,,,16,17,18,17,17,17,,,,,back_away
+130,166.9,167.7,boy smiles,,,,21,24,19,48,48,48,,,,,face_punch
+131,167.7,174.5,"five calm shots: both, boy waves, monster turns, monster turns to stone, whole group",,,,2,,14,,,,,,,1,hold
