@@ -14,3 +14,14 @@
 
 In a Claude Code session on this repo, ask: "use the camera-director agent to plan the camera for Short #7".
 Order of work: script-writer, clip-timer, camera-director, then animation.
+
+## N0vix camera (Harish's target since 26 December 2026)
+
+| What | Where |
+|---|---|
+| The agent | `.claude/agents/n0vix-camera.md` |
+| Rules and move catalogue | `camera_lab/N0VIX_CAMERA_BOOK.md` |
+| Every shot with its numbers | `camera_lab/n0vix_shots.csv` |
+| The moves as data | `pipeline/camera/n0vix_moves.json` |
+
+Ask: "use the n0vix-camera agent to plan the camera for Short #11". Plan check: `plan.mjs ... --moves n0vix`. Video check: `check.mjs video.mp4 --ref n0vix`.

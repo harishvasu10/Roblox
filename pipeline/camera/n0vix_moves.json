@@ -1,0 +1,1058 @@
+{
+ "version": 1,
+ "note": "Camera moves of N0vix, The Last Kid Left in Simon Says (youtube uwMP_ml5frQ), Harish's camera target since 26 December 2026. Same format as sens_moves.json, so web/lib/sens_cam.js and blender/sens_cam.py play it. Speeds and timing are fitted to our measurements (camera_lab/n0vix_shots.csv); angles and distances were judged by eye. seen = second in the video.",
+ "moves": {
+  "calm_push": {
+   "name": "Calm push",
+   "group": "people",
+   "needs": "A",
+   "dur": [
+    0.6,
+    1.2,
+    2.2
+   ],
+   "say": "Hip high in front, one slow push that starts at once and gets slower. The workhorse.",
+   "use": "Talking lines, a person or statue shown whole.",
+   "base": {
+    "fov": 50
+   },
+   "keys": [
+    {
+     "u": 0,
+     "size": 0.62,
+     "az": -10,
+     "el": 1,
+     "roll": -2
+    },
+    {
+     "u": 0.6,
+     "size": 0.71,
+     "az": -6,
+     "el": 2,
+     "roll": 0
+    },
+    {
+     "u": 1,
+     "size": 0.75,
+     "az": -4,
+     "el": 2,
+     "roll": 1
+    }
+   ],
+   "seen": [
+    [
+     "Last Kid Left",
+     15.9
+    ],
+    [
+     "Last Kid Left",
+     20.4
+    ],
+    [
+     "Last Kid Left",
+     39.0
+    ],
+    [
+     "Last Kid Left",
+     48.4
+    ],
+    [
+     "Last Kid Left",
+     53.6
+    ]
+   ],
+   "tracks": "A"
+  },
+  "face_punch": {
+   "name": "Quick push to a face",
+   "group": "people",
+   "needs": "A",
+   "dur": [
+    0.5,
+    0.8,
+    1.2
+   ],
+   "say": "Waist up, eye level, a short push about twice as quick as the calm one.",
+   "use": "A joke, a shock, a grin. At most 1 shot in 8.",
+   "base": {
+    "fov": 50,
+    "at": 0.72
+   },
+   "keys": [
+    {
+     "u": 0,
+     "size": 1.02,
+     "az": -6,
+     "el": 3,
+     "roll": 2
+    },
+    {
+     "u": 0.65,
+     "size": 1.2,
+     "az": -2,
+     "el": 3,
+     "roll": 0
+    },
+    {
+     "u": 1,
+     "size": 1.27,
+     "az": 0,
+     "el": 3,
+     "roll": -1
+    }
+   ],
+   "seen": [
+    [
+     "Last Kid Left",
+     40.3
+    ],
+    [
+     "Last Kid Left",
+     46.4
+    ],
+    [
+     "Last Kid Left",
+     49.7
+    ]
+   ],
+   "tracks": "A"
+  },
+  "prop_push": {
+   "name": "Push to the prop",
+   "group": "prop",
+   "needs": "A",
+   "dur": [
+    0.6,
+    1.2,
+    1.6
+   ],
+   "say": "From below towards the clock (or card, badge, page) until it nearly fills the width. All text readable from the first frame.",
+   "use": "The thing the line is about. Repeat the same prop through the film as a countdown.",
+   "base": {
+    "fov": 50
+   },
+   "keys": [
+    {
+     "u": 0,
+     "size": 0.34,
+     "az": -8,
+     "el": -14,
+     "roll": 3
+    },
+    {
+     "u": 0.65,
+     "size": 0.46,
+     "az": -3,
+     "el": -10,
+     "roll": 1
+    },
+    {
+     "u": 1,
+     "size": 0.51,
+     "az": 0,
+     "el": -9,
+     "roll": 0
+    }
+   ],
+   "seen": [
+    [
+     "Last Kid Left",
+     16.6
+    ]
+   ],
+   "tracks": "A"
+  },
+  "crowd_above": {
+   "name": "Over the crowd",
+   "group": "place",
+   "needs": "AB",
+   "dur": [
+    0.8,
+    1.4,
+    2.4
+   ],
+   "say": "Above and behind the crowd's heads (A = crowd), slow push towards the monster (B). Heads at the bottom edge, no empty ground.",
+   "use": "Where everybody stands, the rules, a new round.",
+   "base": {
+    "fov": 56
+   },
+   "keys": [
+    {
+     "u": 0,
+     "size": 0.42,
+     "az": 180,
+     "el": 24,
+     "pos": 0,
+     "look": 0.55
+    },
+    {
+     "u": 0.65,
+     "size": 0.47,
+     "az": 176,
+     "el": 21,
+     "pos": 0.08,
+     "look": 0.62
+    },
+    {
+     "u": 1,
+     "size": 0.5,
+     "az": 174,
+     "el": 20,
+     "pos": 0.12,
+     "look": 0.65
+    }
+   ],
+   "seen": [
+    [
+     "Last Kid Left",
+     3.7
+    ],
+    [
+     "Last Kid Left",
+     17.9
+    ],
+    [
+     "Last Kid Left",
+     23.0
+    ],
+    [
+     "Last Kid Left",
+     30.1
+    ],
+    [
+     "Last Kid Left",
+     50.5
+    ]
+   ],
+   "tracks": "AB"
+  },
+  "big_and_small": {
+   "name": "Big one, small one",
+   "group": "monster",
+   "needs": "AB",
+   "dur": [
+    0.8,
+    1.4,
+    2.3
+   ],
+   "say": "From the side at hip height: the monster (A) fills one side of the picture, the person (B) stands small on the other. Slow push.",
+   "use": "Every face-off and every order he gives.",
+   "base": {
+    "fov": 52
+   },
+   "keys": [
+    {
+     "u": 0,
+     "size": 0.72,
+     "az": 62,
+     "el": 2,
+     "px": 0.2,
+     "look": 0.18,
+     "roll": -3
+    },
+    {
+     "u": 0.65,
+     "size": 0.79,
+     "az": 58,
+     "el": 2,
+     "px": 0.21,
+     "look": 0.2,
+     "roll": 0
+    },
+    {
+     "u": 1,
+     "size": 0.82,
+     "az": 56,
+     "el": 2,
+     "px": 0.21,
+     "look": 0.21,
+     "roll": 1
+    }
+   ],
+   "seen": [
+    [
+     "Last Kid Left",
+     7.6
+    ],
+    [
+     "Last Kid Left",
+     10.0
+    ],
+    [
+     "Last Kid Left",
+     19.2
+    ],
+    [
+     "Last Kid Left",
+     28.6
+    ]
+   ],
+   "tracks": "AB"
+  },
+  "low_monster": {
+   "name": "Low monster push",
+   "group": "monster",
+   "needs": "A",
+   "dur": [
+    0.7,
+    1.1,
+    1.6
+   ],
+   "say": "Hip high or lower, the monster alone at 3/4 of the frame height, push with a small tilt up.",
+   "use": "Right after a crowd shot: him alone, his next command.",
+   "base": {
+    "fov": 50,
+    "at": 0.55
+   },
+   "keys": [
+    {
+     "u": 0,
+     "size": 0.66,
+     "az": 28,
+     "el": -6,
+     "roll": 5
+    },
+    {
+     "u": 0.65,
+     "size": 0.77,
+     "az": 24,
+     "el": -8,
+     "roll": 1
+    },
+    {
+     "u": 1,
+     "size": 0.81,
+     "az": 22,
+     "el": -9,
+     "roll": -1
+    }
+   ],
+   "seen": [
+    [
+     "Last Kid Left",
+     5.7
+    ],
+    [
+     "Last Kid Left",
+     20.4
+    ]
+   ],
+   "tracks": "A"
+  },
+  "back_away": {
+   "name": "Back away from him",
+   "group": "monster",
+   "needs": "A",
+   "dur": [
+    0.6,
+    1.0,
+    1.6
+   ],
+   "say": "On the ground in front of someone who comes at us; the camera backs off at nearly their speed. Feed it the walker's position every frame.",
+   "use": "He steps through the arch, he walks to the next victim, a car nose at the lens.",
+   "base": {
+    "fov": 58
+   },
+   "keys": [
+    {
+     "u": 0,
+     "size": 0.74,
+     "az": 24,
+     "el": -5,
+     "slide": -0.1,
+     "roll": 4
+    },
+    {
+     "u": 0.65,
+     "size": 0.62,
+     "az": 30,
+     "el": -4,
+     "slide": 0.08,
+     "roll": 0
+    },
+    {
+     "u": 1,
+     "size": 0.58,
+     "az": 32,
+     "el": -4,
+     "slide": 0.13,
+     "roll": -1
+    }
+   ],
+   "seen": [
+    [
+     "Last Kid Left",
+     2.6
+    ],
+    [
+     "Last Kid Left",
+     25.6
+    ],
+    [
+     "Last Kid Left",
+     31.6
+    ]
+   ],
+   "tracks": "A"
+  },
+  "travel_beside": {
+   "name": "Travel beside",
+   "group": "fast",
+   "needs": "A",
+   "dur": [
+    0.8,
+    1.4,
+    2.6
+   ],
+   "say": "Level with a runner from the side, whole body in the frame, the place rushing past. Feed it the runner's position every frame.",
+   "use": "The opening gallop, a run, anything that moves fast.",
+   "base": {
+    "fov": 58
+   },
+   "keys": [
+    {
+     "u": 0,
+     "size": 0.4,
+     "az": 94,
+     "el": 2,
+     "px": -0.08,
+     "roll": 4
+    },
+    {
+     "u": 0.6,
+     "size": 0.42,
+     "az": 86,
+     "el": 3,
+     "px": 0.02,
+     "roll": 0
+    },
+    {
+     "u": 1,
+     "size": 0.43,
+     "az": 82,
+     "el": 3,
+     "px": 0.05,
+     "roll": -2
+    }
+   ],
+   "seen": [
+    [
+     "Last Kid Left",
+     0
+    ],
+    [
+     "Last Kid Left",
+     33.8
+    ],
+    [
+     "Last Kid Left",
+     47.4
+    ]
+   ],
+   "tracks": "A"
+  },
+  "gallop_then_rise": {
+   "name": "Gallop, then the town",
+   "group": "fast",
+   "needs": "AB",
+   "dur": [
+    2.0,
+    2.6,
+    3.4
+   ],
+   "say": "One take: beside the running monster (A), he turns away, the camera stops and climbs until the place behind him (B, the landmark) stands over the picture.",
+   "use": "First shot of the film: creature first, place second.",
+   "base": {
+    "fov": 60
+   },
+   "keys": [
+    {
+     "u": 0,
+     "size": 0.4,
+     "az": 92,
+     "el": 2,
+     "pos": 0,
+     "look": 0,
+     "roll": 5
+    },
+    {
+     "u": 0.5,
+     "size": 0.42,
+     "az": 120,
+     "el": 5,
+     "pos": 0,
+     "look": 0.05,
+     "roll": -3
+    },
+    {
+     "u": 0.75,
+     "size": 0.26,
+     "az": 160,
+     "el": 12,
+     "pos": 0,
+     "look": 0.4,
+     "roll": 0
+    },
+    {
+     "u": 1,
+     "size": 0.2,
+     "az": 170,
+     "el": 15,
+     "pos": 0,
+     "look": 0.6
+    }
+   ],
+   "seen": [
+    [
+     "Last Kid Left",
+     0
+    ]
+   ],
+   "tracks": "AB"
+  },
+  "pan_past": {
+   "name": "It drives past",
+   "group": "fast",
+   "needs": "A",
+   "dur": [
+    0.6,
+    1.0,
+    1.4
+   ],
+   "say": "The camera stands still at hip height and swings with a car or creature that crosses close to the lens.",
+   "use": "Escape, chase, something big passing.",
+   "base": {
+    "fov": 62
+   },
+   "keys": [
+    {
+     "u": 0,
+     "size": 0.42,
+     "az": 60,
+     "el": 2,
+     "px": -0.18,
+     "roll": 6
+    },
+    {
+     "u": 0.5,
+     "size": 0.55,
+     "az": 95,
+     "el": 2,
+     "px": 0
+    },
+    {
+     "u": 1,
+     "size": 0.48,
+     "az": 128,
+     "el": 2,
+     "px": 0.1,
+     "roll": -6
+    }
+   ],
+   "seen": [
+    [
+     "Last Kid Left",
+     24.6
+    ]
+   ],
+   "tracks": "A"
+  },
+  "row_glide": {
+   "name": "Along the row",
+   "group": "place",
+   "needs": "A",
+   "dur": [
+    0.7,
+    1.1,
+    1.6
+   ],
+   "say": "Glides along people or statues in a line, the nearest one right at the lens.",
+   "use": "Lists of victims, families in a queue, the size of the loss.",
+   "base": {
+    "fov": 60
+   },
+   "keys": [
+    {
+     "u": 0,
+     "size": 0.78,
+     "az": 38,
+     "el": 1,
+     "slide": -0.34,
+     "roll": 5
+    },
+    {
+     "u": 0.6,
+     "size": 0.8,
+     "az": 38,
+     "el": 2,
+     "slide": 0.06,
+     "roll": -2
+    },
+    {
+     "u": 1,
+     "size": 0.82,
+     "az": 38,
+     "el": 2,
+     "slide": 0.2,
+     "roll": -4
+    }
+   ],
+   "seen": [
+    [
+     "Last Kid Left",
+     6.5
+    ],
+    [
+     "Last Kid Left",
+     36.4
+    ]
+   ],
+   "tracks": "A"
+  },
+  "strike_jerk": {
+   "name": "Jerk back on the strike",
+   "group": "fast",
+   "needs": "AB",
+   "dur": [
+    0.6,
+    0.8,
+    1.2
+   ],
+   "say": "Holds almost still, then jerks back in about 0.3 s when the hand strikes, so both people are in the picture.",
+   "use": "A grab, a slap, a sudden lunge. Rare: once per scene.",
+   "base": {
+    "fov": 55
+   },
+   "keys": [
+    {
+     "u": 0,
+     "size": 0.95,
+     "az": 50,
+     "el": 2,
+     "look": 0.15
+    },
+    {
+     "u": 0.38,
+     "size": 0.98,
+     "az": 50,
+     "el": 2,
+     "look": 0.15
+    },
+    {
+     "u": 0.8,
+     "size": 0.68,
+     "az": 54,
+     "el": 4,
+     "look": 0.45,
+     "roll": -6
+    },
+    {
+     "u": 1,
+     "size": 0.65,
+     "az": 55,
+     "el": 4,
+     "look": 0.48,
+     "roll": -7
+    }
+   ],
+   "seen": [
+    [
+     "Last Kid Left",
+     10.8
+    ]
+   ],
+   "tracks": "AB"
+  },
+  "hold": {
+   "name": "Almost still",
+   "group": "rest",
+   "needs": "A",
+   "dur": [
+    0.8,
+    1.5,
+    2.3
+   ],
+   "say": "Two whole bodies, nearly no camera. The action inside the picture does the work (2 to 8% per second, never frozen).",
+   "use": "Someone turns to stone, a trick is shown, a quiet look.",
+   "base": {
+    "fov": 50
+   },
+   "keys": [
+    {
+     "u": 0,
+     "size": 0.55,
+     "az": 84,
+     "el": 2,
+     "roll": -1
+    },
+    {
+     "u": 1,
+     "size": 0.58,
+     "az": 81,
+     "el": 2,
+     "roll": 1
+    }
+   ],
+   "seen": [
+    [
+     "Last Kid Left",
+     11.5
+    ],
+    [
+     "Last Kid Left",
+     13.6
+    ],
+    [
+     "Last Kid Left",
+     41.9
+    ],
+    [
+     "Last Kid Left",
+     42.9
+    ]
+   ],
+   "tracks": "A"
+  },
+  "rise_behind": {
+   "name": "Rise behind the monster",
+   "group": "monster",
+   "needs": "AB",
+   "dur": [
+    1.0,
+    1.5,
+    2.0
+   ],
+   "say": "From behind the monster (A) back and up over his shoulder: the victim (B) and the whole field behind appear.",
+   "use": "One small person left, how many were lost.",
+   "base": {
+    "fov": 56
+   },
+   "keys": [
+    {
+     "u": 0,
+     "size": 0.78,
+     "az": 205,
+     "el": 4,
+     "px": 0.14,
+     "look": 0.1,
+     "roll": -3
+    },
+    {
+     "u": 0.6,
+     "size": 0.56,
+     "az": 196,
+     "el": 17,
+     "px": 0.08,
+     "look": 0.4,
+     "roll": 0
+    },
+    {
+     "u": 1,
+     "size": 0.48,
+     "az": 192,
+     "el": 23,
+     "px": 0.05,
+     "look": 0.5,
+     "roll": 2
+    }
+   ],
+   "seen": [
+    [
+     "Last Kid Left",
+     21.5
+    ]
+   ],
+   "tracks": "AB"
+  },
+  "shoulder_push": {
+   "name": "Over the shoulder",
+   "group": "people",
+   "needs": "AB",
+   "dur": [
+    0.7,
+    1.3,
+    1.7
+   ],
+   "say": "Past a shoulder close to the lens (A) towards what this person sees (B). Push gets slower.",
+   "use": "He sees the clue, the monster on the road, car lights far away.",
+   "base": {
+    "fov": 54
+   },
+   "keys": [
+    {
+     "u": 0,
+     "size": 1.0,
+     "az": 198,
+     "el": 6,
+     "px": -0.2,
+     "at": 0.8,
+     "look": 0.7
+    },
+    {
+     "u": 0.6,
+     "size": 1.16,
+     "az": 194,
+     "el": 6,
+     "px": -0.23,
+     "at": 0.8,
+     "look": 0.82
+    },
+    {
+     "u": 1,
+     "size": 1.23,
+     "az": 192,
+     "el": 6,
+     "px": -0.25,
+     "at": 0.8,
+     "look": 0.86
+    }
+   ],
+   "seen": [
+    [
+     "Last Kid Left",
+     26.3
+    ],
+    [
+     "Last Kid Left",
+     32.5
+    ],
+    [
+     "Last Kid Left",
+     37.5
+    ]
+   ],
+   "tracks": "AB"
+  },
+  "pull_back_small": {
+   "name": "Pull back, he is small",
+   "group": "place",
+   "needs": "A",
+   "dur": [
+    0.7,
+    1.0,
+    1.4
+   ],
+   "say": "From above, backs off quickly and slows down until one person is a fifth of the frame height among many.",
+   "use": "Alone among all the statues, a quiet end after a run.",
+   "base": {
+    "fov": 56
+   },
+   "keys": [
+    {
+     "u": 0,
+     "size": 0.32,
+     "az": 16,
+     "el": 24,
+     "roll": -8
+    },
+    {
+     "u": 0.55,
+     "size": 0.24,
+     "az": 8,
+     "el": 30,
+     "roll": 2
+    },
+    {
+     "u": 1,
+     "size": 0.22,
+     "az": 5,
+     "el": 32,
+     "roll": 4
+    }
+   ],
+   "seen": [
+    [
+     "Last Kid Left",
+     35.5
+    ]
+   ],
+   "tracks": "A"
+  },
+  "feet_to_face": {
+   "name": "Feet to face",
+   "group": "people",
+   "needs": "A",
+   "dur": [
+    0.8,
+    1.0,
+    1.5
+   ],
+   "say": "On the ground at the shoes, tilts up the body and slows down on the face.",
+   "use": "A strange statue, a costume, the clue in how somebody stands.",
+   "base": {
+    "fov": 58
+   },
+   "keys": [
+    {
+     "u": 0,
+     "size": 1.35,
+     "az": 30,
+     "el": -4,
+     "at": 0.12
+    },
+    {
+     "u": 0.6,
+     "size": 1.0,
+     "az": 27,
+     "el": -10,
+     "at": 0.42
+    },
+    {
+     "u": 1,
+     "size": 0.9,
+     "az": 26,
+     "el": -12,
+     "at": 0.5
+    }
+   ],
+   "seen": [
+    [
+     "Last Kid Left",
+     40.9
+    ]
+   ],
+   "tracks": "A"
+  },
+  "over_heads_to_front": {
+   "name": "Over their heads to the front",
+   "group": "place",
+   "needs": "AB",
+   "dur": [
+    0.8,
+    1.3,
+    1.7
+   ],
+   "say": "From the back of the room over the desks (A = nearest listener) to the board or speaker (B).",
+   "use": "Classroom, audience, someone performs in front of people.",
+   "base": {
+    "fov": 54
+   },
+   "keys": [
+    {
+     "u": 0,
+     "size": 0.75,
+     "az": 184,
+     "el": 14,
+     "look": 0.8,
+     "at": 0.9
+    },
+    {
+     "u": 0.6,
+     "size": 0.88,
+     "az": 182,
+     "el": 12,
+     "look": 0.88,
+     "at": 0.9
+    },
+    {
+     "u": 1,
+     "size": 0.93,
+     "az": 181,
+     "el": 11,
+     "look": 0.9,
+     "at": 0.9
+    }
+   ],
+   "seen": [
+    [
+     "Last Kid Left",
+     43.7
+    ]
+   ],
+   "tracks": "AB"
+  },
+  "run_into_lens": {
+   "name": "He runs into the lens",
+   "group": "fast",
+   "needs": "A",
+   "dur": [
+    0.9,
+    1.4,
+    1.8
+   ],
+   "say": "Camera low and still, the runner comes at us and fills the picture. The only move that gets FASTER until the cut.",
+   "use": "A quick proud or silly moment, a lunge at the viewer.",
+   "base": {
+    "fov": 58
+   },
+   "keys": [
+    {
+     "u": 0,
+     "size": 0.5,
+     "az": 8,
+     "el": -3,
+     "roll": -6
+    },
+    {
+     "u": 0.55,
+     "size": 0.68,
+     "az": 4,
+     "el": -5,
+     "roll": -1
+    },
+    {
+     "u": 1,
+     "size": 1.05,
+     "az": 0,
+     "el": -8,
+     "roll": 1
+    }
+   ],
+   "seen": [
+    [
+     "Last Kid Left",
+     52.0
+    ]
+   ],
+   "tracks": "A"
+  },
+  "everybody_there": {
+   "name": "Everybody is there",
+   "group": "place",
+   "needs": "A",
+   "dur": [
+    1.0,
+    1.7,
+    2.4
+   ],
+   "say": "High above hundreds of people, a quick slide in that turns into a slow drift. The monster is a quarter of the height.",
+   "use": "The start of the game, the size of the crowd.",
+   "base": {
+    "fov": 58
+   },
+   "keys": [
+    {
+     "u": 0,
+     "size": 0.2,
+     "az": 150,
+     "el": 34,
+     "slide": -0.3,
+     "roll": -12
+    },
+    {
+     "u": 0.45,
+     "size": 0.255,
+     "az": 164,
+     "el": 30,
+     "slide": -0.05,
+     "roll": -1
+    },
+    {
+     "u": 1,
+     "size": 0.25,
+     "az": 172,
+     "el": 29,
+     "slide": 0.02,
+     "roll": 2
+    }
+   ],
+   "seen": [
+    [
+     "Last Kid Left",
+     54.6
+    ]
+   ],
+   "tracks": "A"
+  }
+ }
+}

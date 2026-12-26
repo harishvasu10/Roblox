@@ -1,0 +1,47 @@
+shot,start,end,picture,height,side,move,speed_first,speed_middle,speed_last,zoom_first,zoom_middle,zoom_last,roll_first,roll_middle,roll_last,weak,catalogue
+1,0,2.6,"monster gallops on all fours, whole, 30% high, then runs to the town and its clock tower",hip,side then behind,"travels along, stops and rises",94,100,66,,,,32,36,4,1,gallop_then_rise
+2,2.6,3.7,"monster alone comes through the arch, 55 to 70%",ground,front 3/4,"back away with it, slides",47,48,39,-20,-17,-10,-5,-4,-1,,back_away
+3,3.7,5.7,"monster 30% right, crowd left behind",above,3/4,slow push,7,12,10,17,12,6,5,7,5,,crowd_above
+4,5.7,6.5,"monster alone, knees up, 75%",hip,side,push and tilt,28,25,12,30,31,20,-13,-10,-4,,low_monster
+5,6.5,7.6,"row of statues, nearest 80%, one right at the lens",hip,3/4,glide along the row,60,69,40,,,,-14,-16,-7,,row_glide
+6,7.6,9.2,"monster 45% right, crowd left",eye,side,very slow push,9,8,4,8,5,5,-3,-4,-1,,big_and_small
+7,9.2,10.0,"monster 45%, crowd both sides",above,behind,slow push,7,9,5,8,11,8,-4,-4,-2,,crowd_above
+8,10.0,10.8,"monster huge left 90%, woman right 55%",hip,side,slow push,10,14,9,4,8,9,8,7,4,,big_and_small
+9,10.8,11.5,"same, he throws himself forward",hip,side,jerk back to a wider picture,18,97,103,-12,-52,-35,0,0,-32,1,strike_jerk
+10,11.5,13.6,"monster from behind right 50%, arms up, crowd copies",eye,behind,nearly still,4,6,2,5,7,2,-3,-3,-3,,hold
+11,13.6,15.9,"claw over woman, she turns to stone, both whole",hip,side,nearly still,4,8,7,4,8,7,2,2,2,,hold
+12,15.9,16.6,"stone woman 65%",hip,front,push,20,23,10,38,38,17,6,6,3,,calm_push
+13,16.6,17.9,"clock face, half the width to nearly all",far below,front,push and tilt,21,22,17,35,36,23,5,5,5,,prop_push
+14,17.9,19.2,"night, monster 40% left, crowd",above,behind,slow push,8,8,7,15,16,12,1,1,1,,crowd_above
+15,19.2,20.4,"monster arm up left 65%, crowd right",hip,3/4,slow push,8,9,6,8,10,8,-4,-4,-4,,big_and_small
+16,20.4,21.5,"monster alone 75%",hip,front 3/4,push,10,12,9,12,15,13,8,8,8,,low_monster
+17,21.5,23.0,"monster from behind and boy, 55 to 40%, field of statues appears",rises to above,behind,back and up,18,31,13,,,,6,10,6,,rise_behind
+18,23.0,23.9,"clock tower, monster far, heads in front",above heads,behind crowd,slow push,8,7,3,7,6,4,-4,-4,-4,,crowd_above
+19,23.9,24.6,"woman hides close by, monster behind the crate",hip,front,push and tilt,32,34,28,9,9,9,11,12,14,,calm_push
+20,24.6,25.6,car drives past,hip,side,swings with it,84,95,70,10,10,10,-43,-43,-43,1,pan_past
+21,25.6,26.3,"car nose at the lens, family inside",hip,front 3/4,back away with it,36,40,29,-29,-46,-10,0,0,0,,back_away
+22,26.3,27.5,over the heads in the car to the monster on the road,eye,from behind,"whip in, then still",86,8,7,12,12,12,-7,-5,0,,shoulder_push
+23,27.5,28.6,"car, people turn to stone",hip,3/4,small drift,15,24,20,,,,-10,-10,-10,,hold
+24,28.6,30.1,"monster big right 80%, boy left 35%",hip,side,slow push,17,17,11,10,15,11,-7,-7,-7,,big_and_small
+25,30.1,31.6,over the crowd's heads to the monster,above,from behind,slow push,10,10,7,5,5,5,-6,-6,-6,,crowd_above
+26,31.6,32.5,"monster walks at us, 60%",ground,3/4,back with it,35,41,24,-14,-21,-8,15,7,6,,back_away
+27,32.5,33.8,"monster from behind right 65%, car lights far",ground,behind,slow push,12,10,5,12,19,7,2,2,2,,shoulder_push
+28,33.8,35.5,"mailman runs past statues, 35 to 45%",hip,side,travels with him,40,39,26,0,0,0,-16,-15,-8,,travel_beside
+29,35.5,36.4,mailman 22% small in the crowd,above,front,"pull back, slows",38,30,12,5,5,5,24,22,10,,pull_back_small
+30,36.4,37.5,"through the statues, stone hands at the lens",eye,front,glide between them,83,102,79,14,14,14,-20,-20,-20,1,row_glide
+31,37.5,39.0,statue seen over a stone shoulder,hip,behind,"push, slows",18,13,7,44,27,20,0,0,0,,shoulder_push
+32,39.0,40.3,stone boy whole 45%,hip,front,very slow push,7,8,6,9,9,9,1,1,1,,calm_push
+33,40.3,40.9,his face with a grin,eye,front,push,13,17,15,27,31,25,-6,-6,-6,,face_punch
+34,40.9,41.9,"statue from the feet up, 90%",ground,3/4,"tilt up, slows",43,37,18,0,0,0,-5,-5,-5,,feet_to_face
+35,41.9,42.9,stone boy from behind,eye,behind,nearly still,9,7,2,2,2,2,2,2,2,,hold
+36,42.9,43.7,"mailman and statue facing, 40%",hip,side,nearly still,8,8,5,-2,-2,-2,-5,-5,-5,,hold
+37,43.7,45.0,class to board and teacher,above the desks,behind,push,19,17,10,24,22,11,-1,-1,-1,,over_heads_to_front
+38,45.0,46.4,teacher 60% with the board,eye,front,slow push,8,8,4,12,13,6,-3,-3,-3,,calm_push
+39,46.4,47.4,pupil at desk 65%,eye,front 3/4,push,14,18,11,24,25,18,8,13,7,,face_punch
+40,47.4,48.4,pupil runs past the school 40%,hip,side,travels with him,65,63,41,5,5,5,-13,-23,-2,,travel_beside
+41,48.4,49.7,boy between the desks 45 to 60%,hip,front,"push, slows",13,15,8,33,35,23,1,1,1,,calm_push
+42,49.7,50.5,"boy holds his sign, waist up",eye,front,push,18,18,14,25,29,21,-8,-8,-8,,face_punch
+43,50.5,52.0,over the children to the boy with horns,above heads,behind,slow push,14,15,11,16,15,8,-8,-11,-8,,crowd_above
+44,52.0,53.6,"boy runs at us, 60 to 95%",ground,front,he fills the picture,35,38,51,37,50,64,-23,-18,-3,,run_into_lens
+45,53.6,54.6,boy with horns 80%,hip,front,push and tilt,23,28,18,11,11,11,9,9,9,,calm_push
+46,54.6,56.3,"hundreds of people, monster 25%",high above,behind,"quick slide in, then slow",24,18,10,20,8,-4,25,20,9,,everybody_there
