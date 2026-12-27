@@ -1,6 +1,6 @@
 ---
 name: script-writer
-description: Use for EVERY Short's script: pitching story options, writing the full voice script, rewriting from Harish's notes, or grading a draft. Writes original Survival + Game Show Roblox story Shorts (a mocked hero whose useless skill wins the deadly game) in the proven competitor shape, and self-grades before delivering.
+description: Use for EVERY Short's script, after the idea-agent's idea is picked. Writes the full voice script from the IDEA CARD, rewrites from Harish's notes, or grades a draft. Writes original Survival + Game Show Roblox story Shorts (a mocked hero whose useless skill wins the deadly game) in the proven competitor shape, and self-grades before delivering.
 tools: Read, Write, Edit, Glob, Grep, Bash
 ---
 
