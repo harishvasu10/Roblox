@@ -207,13 +207,15 @@ Score each 0-2. Ship only at **24+ out of 28**, no zero, and check 13 = 2.
 ## 6. Do-not-use list
 
 Competitor premises (never reuse): steps, strings, eye blink, staircase, sorry, age swap, walking backward, only human / only monster, shadow tag, one sentence (truth = stone, lie = eaten), stone maker, double wish demon, ghosts follow their killer, time freeze, red button, keep walking, bed wars, speed dial, off switch, volume knob, weather by waking first, cut hair = die, spinning tops, left/right halves, old souls, ocean pulls back, fire/water kingdoms, blue line sea kingdom, animal power stone, sleeping-giant crowd, blindfold town, name passed down a line. Body-gadget worlds are fine as a FORMAT; just invent a new gadget.
+Added 2026-12-27 from Baseplate's 31 biggest story Shorts (`BASEPLATE_IDEA_BOOK.md`): never-beaten monster lets a kid pick the game (staring contest, mirror), gate guard spotting fakes, beds that are your life, eye colour shows your heart, monster that raises the left-behind child, only liar in an honest town, monster that must be asked a question, two copies of a drowned child, protect one living thing till dawn, the moon taking children, number of people who like you, 100 kids on an island and the winner's body, friends chained for life, smartest kid is taken, playing dead for a night, a notebook that needs one name a day, people hiding inside a fake monster, counting the last people underground, black eyes and the well.
 Our used premises (don't repeat yet): mirror reflection outside (#1), ice cream truck (#2), snowman turning (#3), chalk lines vs zombies (#4), snow globe (#5), empty gift / gift taker (#6), midnight shop paying in years (#7), smilers (#9). Also: hiccup bubbles (Bubble Boy), always wrong / two doors (Always Wrong), five seconds late + Simon Says (Locker Man, short11), passing a music box / wind-up monster / drops everything (Butterfingers, short12). N0vix premise to avoid: last kid left in a frozen town, winner becomes Simon, fake "you win, go home".
 
 ---
 
 ## 7. Output format the agent delivers
 
-1. **Pitches** (when asked for a new Short): 4 options from 4 different engines, each = working title (1-3 words + emoji), hook line, one-sentence story, twist, last line, why it fits the data.
+0. **Idea first:** new Shorts start with the `idea-agent`, which delivers an IDEA CARD. The script is written from the picked card.
+1. **Pitches** (only when Harish asks the script-writer for them): 4 options from 4 different engines, each = working title (1-3 words + emoji), hook line, one-sentence story, twist, last line, why it fits the data.
 2. **Script** (after Harish picks): 
    - `VOICE COPY`: only the spoken words, one sentence per line, ready to paste into ElevenLabs.
    - `SHOT NOTES`: a table, one row per line: line no., what we see, who is centred, face (from the 30-face set), place.
