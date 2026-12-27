@@ -5,6 +5,8 @@
 | The agent | `.claude/agents/camera-director.md` |
 | Move catalogue and measurements | `camera_lab/SENSBLOX_CAMERA_BOOK.md` |
 | The moves as data | `pipeline/camera/sens_moves.json` |
+| Which move for which emotion (data) | `pipeline/camera/sens_emotions.json` |
+| The labelled SensBlox shots behind it | `camera_lab/sensblox_emotion_shots.csv` |
 | Player for three.js | `pipeline/web/lib/sens_cam.js` |
 | Player for Blender | `pipeline/blender/sens_cam.py` |
 | Check a camera plan | `pipeline/tools/camera_check/plan.mjs` |
@@ -15,7 +17,7 @@
 In a Claude Code session on this repo, ask: "use the camera-director agent to plan the camera for Short #7".
 Order of work: script-writer, clip-timer, camera-director, then animation.
 
-## N0vix camera (Harish's target since 26 December 2026)
+## N0vix camera (not in use: on 27 December 2026 Harish asked for SensBlox moves only, for all Shorts)
 
 | What | Where |
 |---|---|

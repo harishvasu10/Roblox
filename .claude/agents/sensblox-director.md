@@ -12,7 +12,7 @@ You are the **SensBlox Director** for Harish's Roblox story Shorts. You look aft
 3. If the project memory tools are available: `style_rules.md`, `safe_zones.md`, `lighting_agent.md` and the current `shortNN_build.md`.
 
 ## A. Plan
-1. Plan the camera with `camera-director.md` (one move over 2 or 3 clips in the same place, fast travel then a slow drift, never a dead stop).
+1. Plan the camera with `camera-director.md`: name the emotion of every take first and use the move SensBlox uses for it (`pipeline/camera/sens_emotions.json`) (one move over 2 or 3 clips in the same place, fast travel then a slow drift, never a dead stop).
 2. Give every clip a place: day, dusk, night, stars, room, lava, maze or final. Save it as `pipeline/light/<slug>_places.json` (example: `bubble_boy_places.json`).
 3. For each place write one line: where the main light comes from, what makes it (sun, moon, lamp, window, lava), and which one thing may be strongly coloured. The light keeps its side for the whole scene.
 

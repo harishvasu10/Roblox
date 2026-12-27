@@ -7,6 +7,7 @@
     1,
     2
    ],
+   "emotion": "wonder",
    "move": "launch_back",
    "A": "hero in the town square",
    "B": "giant TV",
@@ -17,6 +18,7 @@
     3,
     4
    ],
+   "emotion": "curiosity",
    "move": "truck_past",
    "A": "row of kids looking up at the TV",
    "why": "\"every kid\" is a list of people"
@@ -25,6 +27,7 @@
    "clips": [
     5
    ],
+   "emotion": "wonder",
    "move": "worm_push",
    "A": "TV screen with the title LAST KID STANDING",
    "why": "the giant thing gets a look-up shot"
@@ -34,6 +37,7 @@
     6,
     7
    ],
+   "emotion": "dread",
    "move": "turn_to",
    "A": "kid who lost",
    "B": "host with the clicker",
@@ -43,6 +47,7 @@
    "clips": [
     8
    ],
+   "emotion": "surprise",
    "move": "crash_in",
    "A": "kid turning into static",
    "why": "shock on \"static\""
@@ -51,6 +56,7 @@
    "clips": [
     9
    ],
+   "emotion": "dread",
    "move": "face_drift",
    "A": "hero in his window",
    "why": "rest after two big moves, his face does the acting"
@@ -59,14 +65,17 @@
    "clips": [
     10
    ],
+   "emotion": "joy",
    "move": "detail_in",
    "A": "cake with 10 candles",
-   "why": "one object"
+   "why": "one object",
+   "emotionWhy": "one still object sets up the next line"
   },
   {
    "clips": [
     11
    ],
+   "emotion": "wonder",
    "move": "magic_push",
    "A": "kid whose hands start to glow",
    "why": "a power switching on"
@@ -75,6 +84,7 @@
    "clips": [
     12
    ],
+   "emotion": "joy",
    "move": "side_run",
    "A": "Rex",
    "why": "a run needs a tracking shot"
@@ -84,24 +94,29 @@
     13,
     14
    ],
+   "emotion": "joke",
    "move": "pull_reveal",
    "A": "Mia",
    "B": "school bus over her head",
-   "why": "the size joke: girl first, then the bus"
+   "why": "the size joke: girl first, then the bus",
+   "emotionWhy": "a joke about size: she comes first, then the bus"
   },
   {
    "clips": [
     15,
     16
    ],
+   "emotion": "sadness",
    "move": "arc",
    "A": "Leo",
-   "why": "goes round him while he fades, ends on the shoes"
+   "why": "goes round him while he fades, ends on the shoes",
+   "emotionWhy": "the circle shows him fading from every side"
   },
   {
    "clips": [
     17
    ],
+   "emotion": "joy",
    "move": "fly_in_settle",
    "A": "hero at his birthday cake",
    "why": "new scene, lands on him"
@@ -110,6 +125,7 @@
    "clips": [
     18
    ],
+   "emotion": "mocked",
    "move": "push_steady",
    "A": "hero hiccuping",
    "why": "plain reaction beat"
@@ -119,6 +135,7 @@
     19,
     20
    ],
+   "emotion": "joy",
    "move": "rise_over",
    "A": "hero",
    "B": "bubble floating up",
@@ -129,6 +146,7 @@
     21,
     22
    ],
+   "emotion": "joke",
    "move": "face_drift",
    "A": "hero shrugging",
    "why": "the joke needs a still camera"
@@ -137,6 +155,7 @@
    "clips": [
     23
    ],
+   "emotion": "mocked",
    "move": "truck_past",
    "A": "Rex and the laughing kids",
    "why": "slides along the mockers"
@@ -145,6 +164,7 @@
    "clips": [
     24
    ],
+   "emotion": "lonely",
    "move": "fly_away",
    "A": "hero alone in the hallway",
    "why": "\"everyone else\": he gets small"
@@ -153,6 +173,7 @@
    "clips": [
     25
    ],
+   "emotion": "curiosity",
    "move": "over_shoulder",
    "A": "hero",
    "B": "bubble",
@@ -162,6 +183,7 @@
    "clips": [
     26
    ],
+   "emotion": "wonder",
    "move": "magic_push",
    "A": "bubble with his face in it",
    "why": "plant: shiny as a mirror. Slow enough to read, full 2 s"
@@ -171,6 +193,7 @@
     27,
     28
    ],
+   "emotion": "curiosity",
    "move": "push_steady",
    "A": "Lily poking the bubble",
    "why": "plant: it never pops. Keep it readable"

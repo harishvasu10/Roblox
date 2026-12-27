@@ -1,0 +1,182 @@
+short,start_s,end_s,emotion,move,speed_pct_per_s,words_or_picture
+Guess It Right,0.0,4.0,fear,sink_through,4,"In this world, under the only bridge out of our valley, lives a troll"
+Guess It Right,4.0,7.2,fear,follow_behind,16,"Every year, someone has to cross it to bring back medicine"
+Guess It Right,7.2,9.8,suspense,fly_in_settle,16,"Halfway across, the troll climbs up and asks"
+Guess It Right,9.8,16.2,face_off,wide_drift,16,one question. Guess what I'm going to do to you
+Guess It Right,16.2,18.0,dread,push_steady,16,Nobody has ever guessed right
+Guess It Right,18.0,21.3,determination,fly_in_settle,24,"This year, the medicine is for my mom, so I volunteer"
+Guess It Right,21.3,24.3,sadness,push_steady,28,Mom has the coughing sickness. She has a month
+Guess It Right,24.3,31.0,dread,truck_past,15,"The troll is gray and lumpy, like a pile of rocks that learned how to breathe"
+Guess It Right,31.0,33.8,curiosity,turn_to,41,"Sunlight turns it to rock, so it only comes out at night"
+Guess It Right,33.8,36.8,joke,truck_past,27,every kid learns riddles before they learn to read
+Guess It Right,36.8,39.3,joke,wide_drift,11,Bridges are against the law
+Guess It Right,39.3,41.9,love,go_through,71,Babies get a riddle whispered to them the night they're born
+Guess It Right,41.9,45.8,dread,wide_drift,12,Every person who crossed gave the same answer
+Guess It Right,45.8,50.8,fear,wide_drift,5,like the troll might be kind. And the troll ate them
+Guess It Right,50.8,54.7,dread,wide_drift,6,Nobody ever gave the other answer
+Guess It Right,54.7,61.4,love,fly_in_settle,13,"Mom taught me to always say sorry first, even when I was scared"
+Guess It Right,61.4,63.8,sadness,follow_behind,9,"Three years ago, my uncle Ned crossed"
+Guess It Right,63.8,66.8,dread,wide_drift,8,We heard him from the riverbank. You're going to let me go
+Guess It Right,66.8,67.3,surprise,crash_in,24,Then nothing
+Guess It Right,67.3,70.7,sadness,fly_in_settle,33,"In the morning, his lantern was floating down the river"
+Guess It Right,70.7,72.8,dread,face_drift,5,"Never say it out loud, we say"
+Guess It Right,72.6,74.3,suspense,wide_drift,3,"Tonight, I walk onto the bridge"
+Guess It Right,74.3,77.8,suspense,follow_behind,3,"with a lantern. The wood is wet. Halfway across, the bridge shakes"
+Guess It Right,77.8,83.9,face_off,over_shoulder,3,Two long gray hands grab the railing. The troll climbs up and leans over me
+Guess It Right,83.9,86.9,face_off,push_ramp,34,"Guess, it says. What am I going to do to you?"
+Guess It Right,86.9,92.3,love,wide_drift,6,"Then I hear mom. If you're scared to say it, say it first"
+Guess It Right,92.3,96.3,suspense,wide_drift,6,Nobody guesses the scary one. A trap that works both ways
+Guess It Right,96.3,99.3,determination,arc,16,"I look up into its face. You're going to eat me, I say"
+Guess It Right,99.3,102.2,fear,push_ramp,16,"The troll opens its mouth wide, rows of stone"
+Guess It Right,102.2,103.4,fear,go_through,16,teeth (seen from inside the mouth)
+Guess It Right,103.4,108.4,face_off,wide_drift,1,Then it stops. It closes its mouth. I can see it thinking
+Guess It Right,108.4,111.3,face_off,wide_drift,1,"If it eats me, I was right"
+Guess It Right,111.3,116.3,face_off,arc,1,"If it lets me go, I was wrong. It has to eat me"
+Guess It Right,116.3,117.0,suspense,wide_drift,10,One hour
+Guess It Right,117.0,117.6,suspense,push_steady,16,two
+Guess It Right,117.6,118.2,suspense,push_steady,19,three
+Guess It Right,118.2,119.0,suspense,push_steady,14,I don't move
+Guess It Right,119.0,120.0,suspense,push_steady,30,It doesn't move
+Guess It Right,120.0,121.0,suspense,push_steady,19,4 in the morning
+Guess It Right,121.0,123.5,suspense,tilt_up_to,13,Five. The sky turns gray at the edges
+Guess It Right,123.5,126.8,suspense,wide_drift,6,The troll looks up. It knows. It's too late
+Guess It Right,126.8,128.6,triumph,turn_to,6,The sun comes over the mountain. Light hits the bridge
+Guess It Right,128.6,133.4,triumph,wide_drift,6,"Its fingers turn gray, then hard, then its arms"
+Guess It Right,133.4,136.0,triumph,push_steady,6,"then its face, still thinking. It's stone"
+Water And Fire Don't Mix,0.0,1.6,wonder,launch_back,20,"In this world, there are two"
+Water And Fire Don't Mix,1.6,4.7,wonder,wide_drift,10,"kingdoms. One bends fire, one bends water"
+Water And Fire Don't Mix,4.7,7.1,sadness,over_shoulder,4,and they've been at war for 300 years
+Water And Fire Don't Mix,7.1,10.2,joke,truck_past,7,fire kids toast marshmallows on their fingertips
+Water And Fire Don't Mix,10.2,13.3,joke,truck_past,30,Water kids never need umbrellas
+Water And Fire Don't Mix,13.3,15.8,wonder,rise_over,9,The river between the kingdoms boils half the year
+Water And Fire Don't Mix,15.8,18.6,dread,rise_over,6,"and there's only one rule, never mix"
+Water And Fire Don't Mix,18.6,20.1,curiosity,push_steady,46,Fire marries fire
+Water And Fire Don't Mix,20.1,21.4,curiosity,push_steady,25,water marries water
+Water And Fire Don't Mix,21.4,24.8,curiosity,tilt_up_to,16,But here's the weird part. Right on the border sits a giant volcano
+Water And Fire Don't Mix,24.8,26.7,dread,fly_away,13,Every year it grows a little taller
+Water And Fire Don't Mix,26.7,28.6,curiosity,truck_past,11,and both kingdoms blame each other
+Water And Fire Don't Mix,28.6,33.0,love,push_steady,20,My name is Sens. My mom is fire. My dad is water
+Water And Fire Don't Mix,33.0,35.7,mocked,push_steady,24,"and I got the worst power in the world, mud"
+Water And Fire Don't Mix,35.7,38.2,mocked,face_drift,3,I wave my hand and a puddle goes splat
+Water And Fire Don't Mix,38.2,39.5,mocked,over_shoulder,,Kids on both sides call me
+Water And Fire Don't Mix,39.5,40.2,mocked,crash_in,,mud boy
+Water And Fire Don't Mix,40.2,45.2,love,go_through,7,"Dad always tells me, Water puts out fire"
+Water And Fire Don't Mix,45.2,49.2,joke,push_steady,7,I thought something new just meant something gross
+Water And Fire Don't Mix,59.0,60.8,surprise,tilt_up_to,42,Then the volcano woke up
+Water And Fire Don't Mix,73.8,75.3,understanding,face_drift,20,That's when I understood
+Water And Fire Don't Mix,75.3,81.4,understanding,sink_through,19,every fireball and every wave had sunk into the ground. The war made the volcano
+Water And Fire Don't Mix,81.4,83.5,determination,side_run,19,I ran straight into the path of the lava
+Water And Fire Don't Mix,86.6,89.3,love,arc,77,"Fire boils water. Together, they make something new"
+Water And Fire Don't Mix,91.8,94.4,mocked,turn_to,11,Splat! A puddle. The lava kept coming
+Water And Fire Don't Mix,116.6,118.0,joy,launch_back,,(warm ending in the valley)
+A Stairway Rises,0.0,1.1,wonder,push_steady,,"In this world, once"
+A Stairway Rises,1.1,6.3,wonder,tilt_up_to,,"every hundred years, a staircase rises out of the sea and climbs up into the sky"
+A Stairway Rises,6.3,9.4,wonder,rise_over,,"You see, it appears at dawn, made of white stone"
+A Stairway Rises,9.4,13.2,wonder,worm_push,,"thousands of steps high, curling up from the waves into the clouds"
+A Stairway Rises,13.2,15.5,wonder,dive,,And every step is a different season
+A Stairway Rises,15.5,17.1,wonder,push_steady,,Spring steps grow flowers
+A Stairway Rises,17.1,19.1,wonder,push_steady,,Summer steps are warm and golden
+A Stairway Rises,19.1,21.2,wonder,push_steady,,Autumn steps are covered in red leaves
+A Stairway Rises,21.2,23.2,dread,wide_drift,,Winter steps are frozen and slippery
+A Stairway Rises,23.2,26.5,curiosity,over_shoulder,,The legend says whoever reaches the top gets one wish
+A Stairway Rises,26.5,28.9,wonder,wide_drift,,"In a thousand years, nobody has made it"
+A Stairway Rises,28.9,30.7,determination,fly_away,,My name is Sens. This year
+A Stairway Rises,30.7,33.0,determination,tilt_up_to,,"the stairway rose, and I climbed it"
+A Stairway Rises,33.0,35.9,sadness,go_through,50,because grandma died last spring. She raised me
+A Stairway Rises,35.9,36.8,love,push_steady,,She taught me to bake
+A Stairway Rises,36.8,37.6,joke,push_steady,,to whistle
+A Stairway Rises,37.6,39.1,joy,arc,21,to dance badly in the kitchen
+A Stairway Rises,39.1,41.5,sadness,push_ramp,18,and I never said goodbye. I wanted her back
+A Stairway Rises,41.5,43.1,determination,push_steady,,I climbed for 3 days
+A Stairway Rises,43.1,44.9,curiosity,push_steady,,and the stairs did something strange
+A Stairway Rises,44.9,53.7,love,wide_drift,2,"On the spring steps, I saw her. A memory glowing in the flowers. Grandma planting tulips with me"
+A Stairway Rises,53.7,58.7,love,wide_drift,7,"Grandma teaching me to swim, holding me up in the lake, laughing"
+A Stairway Rises,58.7,61.8,love,wide_drift,7,Grandma and me jumping into a pile of leaves
+A Stairway Rises,61.8,63.5,joy,fly_in_settle,,so big we disappeared
+A Stairway Rises,63.5,64.8,love,follow_behind,,"On the winter steps, the two of us"
+A Stairway Rises,64.8,65.8,love,push_steady,,by the fire
+A Stairway Rises,65.8,68.4,love,push_steady,,"her reading me a story, my head on her lap"
+A Stairway Rises,68.4,71.3,love,worm_push,,"Step by step, every memory I had of her"
+A Stairway Rises,71.3,72.4,love,push_steady,,Some I'd forgotten
+A Stairway Rises,72.4,74.1,love,push_ramp,,Some I didn't know I still had
+A Stairway Rises,74.1,75.7,sadness,follow_behind,,I cried the whole way up
+A Stairway Rises,75.7,76.6,suspense,push_steady,,"At the top, above"
+A Stairway Rises,76.6,77.2,wonder,wide_drift,,the clouds
+A Stairway Rises,77.2,78.4,suspense,over_shoulder,,there was a door
+A Stairway Rises,78.4,80.2,curiosity,pull_reveal,,a plain wooden door standing
+A Stairway Rises,80.2,81.0,suspense,push_steady,,in the sky
+A Stairway Rises,81.0,83.1,determination,arc,,I knew what I was going to wish for. I'd known for a year
+A Stairway Rises,83.1,86.0,suspense,go_through,,"I opened it, and on the other side was"
+A Stairway Rises,86.0,87.6,surprise,wide_drift,,"the bottom of the stairs, the beach"
+A Stairway Rises,87.6,88.8,surprise,truck_past,,the sea
+A Stairway Rises,88.8,89.5,surprise,push_steady,,my village
+A Stairway Rises,89.5,92.0,sadness,fly_in_settle,,There was no wish. I sat down on the top step
+A Stairway Rises,92.0,94.8,understanding,face_drift,,"and laughed and cried at the same time, and I understood"
+A Stairway Rises,94.8,97.4,understanding,top_turn,,"The stairs weren't for the wish, they were for the climb"
+A Stairway Rises,97.4,99.2,love,push_steady,,Every step had given her back to me
+A Stairway Rises,99.2,100.3,love,wide_drift,,Every memory
+A Stairway Rises,100.3,101.9,love,top_turn,,every season we had together
+A Stairway Rises,101.9,103.9,understanding,push_ramp,,I didn't need her back. I had her
+A Stairway Rises,103.9,104.7,understanding,fly_away,,all of her
+A Stairway Rises,104.7,106.0,goodbye,truck_past,,I walked back down
+A Stairway Rises,106.0,106.6,goodbye,truck_past,,slowly
+A Stairway Rises,106.6,108.1,goodbye,wide_drift,,saying goodbye to every memory
+A Stairway Rises,108.1,109.0,goodbye,wide_drift,,as I passed it
+A Stairway Rises,109.0,110.5,goodbye,arc,,"At the bottom, I turned around"
+A Stairway Rises,110.5,112.9,goodbye,tilt_up_to,,The stairway was sinking back into the sea
+A Stairway Rises,112.9,115.3,goodbye,wide_drift,,"I waved, and on the very last step, just"
+A Stairway Rises,115.3,118.1,love,magic_push,,"before it went under, I saw her waving"
+A Stairway Rises,118.1,118.9,goodbye,fly_away,,back
+A Stairway Rises,118.9,120.2,goodbye,push_steady,,(silent end)
+The Ocean Pulls Back,0.0,,wonder,one_take,,(opening)
+The Ocean Pulls Back,5.4,,wonder,fly_in_settle,,(the empty sea floor)
+The Ocean Pulls Back,14.1,,wonder,wide_drift,,(the sea floor)
+The Ocean Pulls Back,15.9,,joy,rise_over,,(playing on the sea floor)
+The Ocean Pulls Back,18.2,,joke,arc,,(the find)
+The Ocean Pulls Back,20.0,,joke,detail_in,,It was full of sand
+The Ocean Pulls Back,25.2,,dread,rise_over,,the sea comes home
+The Ocean Pulls Back,33.2,,determination,pull_reveal,,My name is Sens
+The Ocean Pulls Back,36.4,,love,face_drift,,(a tender memory)
+The Ocean Pulls Back,38.0,,mocked,turn_to,,most boring hobby
+The Ocean Pulls Back,50.8,,joy,follow_behind,,(running out to explore)
+The Ocean Pulls Back,53.3,,wonder,pull_reveal,,giant whale bones
+The Ocean Pulls Back,55.7,,wonder,truck_past,,(past the bones)
+The Ocean Pulls Back,58.1,,lonely,fly_away,,(far from the others)
+The Ocean Pulls Back,60.8,,surprise,crash_in,,I picked up a shell
+The Ocean Pulls Back,62.4,,wonder,magic_push,,It was singing
+The Ocean Pulls Back,63.3,,lonely,fly_away,,(alone with the song)
+The Ocean Pulls Back,68.2,,dread,turn_to,,It was rising
+The Ocean Pulls Back,76.1,,dread,wide_drift,,the whole town was miles out
+The Ocean Pulls Back,79.0,,lonely,fly_away,,Nobody heard me
+The Ocean Pulls Back,93.0,,panic,side_run,,and they ran
+The Ocean Pulls Back,97.6,,panic,launch_back,,(everybody running)
+The Ocean Pulls Back,103.4,,fear,worm_push,,taller than the cliffs
+The Ocean Pulls Back,107.5,,panic,go_through,,(racing the wave)
+The Ocean Pulls Back,108.6,,panic,drop_with,,(racing the wave)
+The Ocean Pulls Back,112.7,,triumph,top_turn,,(rescue)
+Zombies Chase Sounds,0.0,1.5,fear,push_steady,,"In this world, zombies"
+Zombies Chase Sounds,1.5,5.3,wonder,one_take,,"took over, and the only bridge out of our city has a 30-foot gap"
+Zombies Chase Sounds,5.3,9.3,wonder,go_through,,"on the other side, there are no zombies, just green hills"
+Zombies Chase Sounds,9.3,11.8,joke,truck_past,,Scavengers throw supplies across with slingshots
+Zombies Chase Sounds,11.8,13.7,fear,over_shoulder,,Kids dare each other to look over the edge
+Zombies Chase Sounds,13.7,18.2,joke,go_through,,"Our bunker has a sign. Days since somebody tried to jump it, 412"
+Zombies Chase Sounds,18.2,22.3,dread,turn_to,,"there's only one rule. Zombies chase the loudest sound, always"
+Zombies Chase Sounds,22.3,24.4,curiosity,go_through,,But here's the weird part. For 3 years
+Zombies Chase Sounds,24.4,27.2,curiosity,fly_in_settle,,"Mr. Voss, our mechanic, has been fixing"
+Zombies Chase Sounds,27.2,30.2,lonely,truck_past,,"an old school bus every night, alone"
+Zombies Chase Sounds,30.2,32.3,joke,tilt_up_to,,Nobody knows why. Buses can't jump
+Zombies Chase Sounds,32.3,34.3,determination,fly_in_settle,,My name is Sens. I'm 11
+Zombies Chase Sounds,34.3,38.8,joy,side_run,,I build skateboard ramps out of everything
+Zombies Chase Sounds,38.8,40.8,joke,fly_in_settle,,I've been grounded more than anyone in the bunker
+Zombies Chase Sounds,40.8,42.8,determination,fly_in_settle,,My biggest ramp is at the edge of that bridge gap
+Zombies Chase Sounds,42.8,43.8,mocked,truck_past,,Everyone laughed
+Zombies Chase Sounds,43.8,46.0,mocked,push_steady,,You can't skate 30 feet
+The Radio Tower,15.0,,dread,worm_push,,(the tower from the ground)
+The Radio Tower,36.0,,curiosity,pov_scan,,(looking through the periscope)
+The Radio Tower,48.0,,fear,wide_drift,,they were everywhere
+The Radio Tower,52.8,,fear,boom_to_top,,(surrounded)
+The Radio Tower,54.0,,fear,face_drift,,(holding his breath among them)
+The Radio Tower,58.0,,dread,worm_push,,(the tower)
+The Radio Tower,69.0,,love,face_drift,,I knew Dad's voice
+The Radio Tower,75.0,,panic,side_run,,(the climb)
+The Radio Tower,93.0,,love,push_steady,,(the note)

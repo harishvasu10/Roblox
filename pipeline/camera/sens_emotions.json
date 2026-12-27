@@ -1,0 +1,438 @@
+{
+ "about": "Which SensBlox camera move goes with which feeling. 181 labelled shots of 6 Shorts, 27 December 2026 (camera_lab/sensblox_emotion_shots.csv). best = first choice, ok = also seen or close to it, avoid = our own judgement: works against the feeling. speed = percent of the frame per second, null = not measured. Feelings were judged by eye from the line and the picture.",
+ "emotions": {
+  "wonder": {
+   "say": "Start on something small and end on the huge thing.",
+   "best": [
+    "one_take",
+    "tilt_up_to",
+    "worm_push",
+    "rise_over",
+    "wide_drift"
+   ],
+   "ok": [
+    "push_steady",
+    "dive",
+    "launch_back",
+    "fly_in_settle",
+    "pull_reveal",
+    "truck_past",
+    "magic_push",
+    "go_through"
+   ],
+   "avoid": [
+    "crash_in",
+    "face_drift"
+   ],
+   "speed": [
+    9,
+    34
+   ],
+   "proof": "Stairway 0:01 the stair rises out of the sea; Ocean 0:00; Water 0:00 \"there are two kingdoms\""
+  },
+  "curiosity": {
+   "say": "Go towards the thing, or let us look over his shoulder at it.",
+   "best": [
+    "push_steady",
+    "over_shoulder",
+    "go_through",
+    "turn_to"
+   ],
+   "ok": [
+    "tilt_up_to",
+    "truck_past",
+    "pull_reveal",
+    "fly_in_settle",
+    "pov_scan"
+   ],
+   "avoid": [
+    "launch_back",
+    "fly_away"
+   ],
+   "speed": [
+    11,
+    46
+   ],
+   "proof": "Water 0:21 \"here's the weird part\"; Zombies 0:22 into the workshop; Guess 0:31 \"it only comes out at night\""
+  },
+  "suspense": {
+   "say": "Wide and slow while he walks. When time is ticking, one short push for every word.",
+   "best": [
+    "push_steady",
+    "wide_drift",
+    "over_shoulder",
+    "follow_behind"
+   ],
+   "ok": [
+    "fly_in_settle",
+    "tilt_up_to",
+    "go_through"
+   ],
+   "avoid": [
+    "launch_back",
+    "top_turn",
+    "side_run"
+   ],
+   "speed": [
+    3,
+    20
+   ],
+   "proof": "Guess 1:12 onto the bridge, 3%/s; Guess 1:56 \"One hour, two, three\", a new push every 0.6 s; Stairway 1:17 the door"
+  },
+  "face_off": {
+   "say": "Hold both of them in one frame and hardly move. Push only on the line that decides.",
+   "best": [
+    "wide_drift",
+    "push_ramp"
+   ],
+   "ok": [
+    "over_shoulder",
+    "arc"
+   ],
+   "avoid": [
+    "fly_away",
+    "launch_back",
+    "side_run",
+    "truck_past",
+    "dive",
+    "go_through"
+   ],
+   "speed": [
+    1,
+    6
+   ],
+   "proof": "Guess 1:43 to 1:56 the troll thinks, one 12.9 s take at 1%/s; Guess 1:23 \"Guess, it says\" pushes in, 7 to 24%/s"
+  },
+  "dread": {
+   "say": "Turn to the wrong thing, then drift slowly. No shake.",
+   "best": [
+    "wide_drift",
+    "turn_to",
+    "rise_over",
+    "worm_push"
+   ],
+   "ok": [
+    "push_steady",
+    "truck_past",
+    "face_drift",
+    "fly_away",
+    "over_shoulder"
+   ],
+   "avoid": [
+    "side_run",
+    "dive",
+    "launch_back",
+    "crash_in"
+   ],
+   "speed": [
+    5,
+    16
+   ],
+   "proof": "Ocean 1:08 \"It was rising\"; Guess 0:10 to 0:18; Water 0:15 \"never mix\""
+  },
+  "fear": {
+   "say": "Low and close to the danger, he is small under it. Nearly still if he is hiding.",
+   "best": [
+    "worm_push",
+    "over_shoulder",
+    "boom_to_top",
+    "push_ramp"
+   ],
+   "ok": [
+    "go_through",
+    "sink_through",
+    "wide_drift",
+    "follow_behind",
+    "face_drift",
+    "push_steady"
+   ],
+   "avoid": [
+    "launch_back",
+    "arc"
+   ],
+   "speed": [
+    4,
+    16
+   ],
+   "proof": "Ocean 1:43 \"taller than the cliffs\"; Guess 1:39 into the open mouth; Radio Tower 0:52 surrounded, from above"
+  },
+  "panic": {
+   "say": "Run with them, then show how many are in danger.",
+   "best": [
+    "side_run",
+    "launch_back",
+    "go_through",
+    "drop_with"
+   ],
+   "ok": [
+    "dive",
+    "follow_behind"
+   ],
+   "avoid": [
+    "face_drift",
+    "wide_drift",
+    "push_steady",
+    "magic_push"
+   ],
+   "speed": null,
+   "proof": "Ocean 1:33 \"and they ran\", 1:38, 1:47; Radio Tower 1:15 the climb"
+  },
+  "surprise": {
+   "say": "A sudden fast move exactly on the word, after something calmer.",
+   "best": [
+    "crash_in",
+    "tilt_up_to"
+   ],
+   "ok": [
+    "push_steady",
+    "wide_drift",
+    "truck_past",
+    "pull_reveal",
+    "turn_to"
+   ],
+   "avoid": [
+    "face_drift"
+   ],
+   "speed": [
+    24,
+    42
+   ],
+   "proof": "Ocean 1:01 the shell; Guess 1:07 \"Then nothing\"; Water 0:59 \"the volcano woke up\", 6 to 98%/s"
+  },
+  "lonely": {
+   "say": "Leave him behind until he is a dot.",
+   "best": [
+    "fly_away"
+   ],
+   "ok": [
+    "truck_past",
+    "pull_reveal",
+    "wide_drift"
+   ],
+   "avoid": [
+    "crash_in",
+    "side_run",
+    "push_ramp"
+   ],
+   "speed": null,
+   "proof": "Ocean 0:58, 1:03, 1:19 \"Nobody heard me\""
+  },
+  "sadness": {
+   "say": "One move into the empty place or towards the hurt face, faster on the words that hurt.",
+   "best": [
+    "push_steady",
+    "push_ramp",
+    "go_through",
+    "fly_in_settle",
+    "follow_behind"
+   ],
+   "ok": [
+    "over_shoulder",
+    "face_drift"
+   ],
+   "avoid": [
+    "launch_back",
+    "side_run",
+    "dive",
+    "one_take"
+   ],
+   "speed": [
+    9,
+    33
+   ],
+   "proof": "Stairway 0:33 grandma's empty house, 0:39 \"I never said goodbye\"; Guess 0:21 mom is ill, 1:07 the lantern"
+  },
+  "love": {
+   "say": "The calmest camera: one long slow take, 3 to 9 s, both of them in frame.",
+   "best": [
+    "push_steady",
+    "wide_drift",
+    "face_drift"
+   ],
+   "ok": [
+    "arc",
+    "fly_in_settle",
+    "magic_push",
+    "follow_behind",
+    "go_through",
+    "worm_push",
+    "push_ramp",
+    "top_turn"
+   ],
+   "avoid": [
+    "launch_back",
+    "crash_in",
+    "side_run",
+    "dive"
+   ],
+   "speed": [
+    2,
+    13
+   ],
+   "proof": "Stairway 0:45 to 1:02; Water 0:40 dad's saying at dinner, 9 s at 7%/s; Guess 0:54 mom's lesson"
+  },
+  "goodbye": {
+   "say": "Slide past or drift, then stay behind while it leaves.",
+   "best": [
+    "wide_drift",
+    "truck_past",
+    "fly_away"
+   ],
+   "ok": [
+    "arc",
+    "tilt_up_to",
+    "push_steady",
+    "follow_behind"
+   ],
+   "avoid": [
+    "crash_in",
+    "launch_back",
+    "side_run",
+    "dive"
+   ],
+   "speed": [
+    8,
+    14
+   ],
+   "proof": "Stairway 1:45 to 1:59"
+  },
+  "understanding": {
+   "say": "Camera nearly at rest on the face, then one move that shows what he understood.",
+   "best": [
+    "face_drift",
+    "top_turn",
+    "sink_through"
+   ],
+   "ok": [
+    "push_ramp",
+    "fly_away",
+    "push_steady"
+   ],
+   "avoid": [
+    "side_run",
+    "launch_back",
+    "crash_in"
+   ],
+   "speed": [
+    10,
+    20
+   ],
+   "proof": "Stairway 1:32 to 1:37; Water 1:14 \"That's when I understood\", then down into the ground"
+  },
+  "mocked": {
+   "say": "Turn or slide to the people who laugh, then a slow push on him taking it.",
+   "best": [
+    "turn_to",
+    "truck_past",
+    "push_steady"
+   ],
+   "ok": [
+    "face_drift",
+    "over_shoulder",
+    "crash_in"
+   ],
+   "avoid": [
+    "launch_back",
+    "rise_over",
+    "top_turn",
+    "worm_push"
+   ],
+   "speed": [
+    3,
+    24
+   ],
+   "proof": "Ocean 0:38 \"most boring hobby\"; Zombies 0:43 \"Everyone laughed\"; Water 0:36 the puddle, 0:39 \"mud boy\""
+  },
+  "joke": {
+   "say": "Set it up with a slide, land on the punchline and leave it alone.",
+   "best": [
+    "truck_past",
+    "detail_in",
+    "fly_in_settle"
+   ],
+   "ok": [
+    "arc",
+    "push_steady",
+    "go_through",
+    "tilt_up_to",
+    "wide_drift",
+    "face_drift"
+   ],
+   "avoid": [
+    "launch_back",
+    "top_turn"
+   ],
+   "speed": [
+    7,
+    30
+   ],
+   "proof": "Water 0:07 to 0:13 marshmallows and umbrellas; Ocean 0:18 to 0:20 \"It was full of sand\"; Zombies 0:14 the sign"
+  },
+  "joy": {
+   "say": "Move with them: circle, run or rise.",
+   "best": [
+    "arc",
+    "rise_over",
+    "side_run",
+    "follow_behind"
+   ],
+   "ok": [
+    "fly_in_settle",
+    "launch_back"
+   ],
+   "avoid": [
+    "face_drift",
+    "crash_in"
+   ],
+   "speed": null,
+   "proof": "Stairway 0:38 \"dance badly in the kitchen\"; Zombies 0:34 skateboard ramps; Ocean 0:16, 0:51"
+  },
+  "determination": {
+   "say": "Arrive on him and stop on his face or his goal.",
+   "best": [
+    "fly_in_settle",
+    "arc",
+    "tilt_up_to"
+   ],
+   "ok": [
+    "side_run",
+    "pull_reveal",
+    "push_steady",
+    "fly_away",
+    "push_ramp"
+   ],
+   "avoid": [
+    "top_turn",
+    "sink_through"
+   ],
+   "speed": [
+    16,
+    24
+   ],
+   "proof": "Guess 0:18 \"so I volunteer\"; Zombies 0:32 and 0:41; Stairway 1:21"
+  },
+  "triumph": {
+   "say": "First the cause, then a wide, calm look at the enemy beaten. The camera does not celebrate, the picture does.",
+   "best": [
+    "turn_to",
+    "wide_drift",
+    "top_turn"
+   ],
+   "ok": [
+    "push_steady",
+    "rise_over",
+    "launch_back",
+    "tilt_up_to"
+   ],
+   "avoid": [
+    "side_run",
+    "face_drift"
+   ],
+   "speed": [
+    4,
+    10
+   ],
+   "proof": "Guess 2:07 to 2:16 the sunrise turns the troll to stone, 13 s at 6%/s; Ocean 1:53 the rescue"
+  }
+ }
+}
