@@ -31,6 +31,17 @@ Sources (project files, not in git):
 
 Structure can change too: straight rounds, a countdown night, a whodunit inside the game, a told-backwards opening ("I won the game nobody survives. Here's how."), a sequel that flips an old hit.
 
+**Story types (Harish 2026-12-27: "can we have three different stories?").** Step 3, building the story, now has more than one shape. Every other step (hooks in the first seconds, 6+ pseudo hooks, three secrets, length, scorecard, YouTube check) stays the same. Say which type a pitch uses. Approved so far:
+
+1. **The Comeback** (the original base promise above): the hero is the joke of the game, the rounds get harder, and his useless thing wins the last round. Reference: Bubble Boy.
+2. **The Bad Deal** (picked by Harish 2026-12-27, first used in our 12th Short): the hero gets a power or trick that wins every round, but each win takes something from him. The price grows round by round and viewers worry more with every win. In the final round he must win WITHOUT the power, or turn the price itself into the winning move. Example: every win makes one person forget him; in the last round only his mom still knows his name.
+   - The cost must be NEW. Never reuse Baseplate's Stone Maker, Time Freeze or Double Wish Demon (do-not-use list), or our Midnight Shop.
+   - Keep our niche's mocking beat: the power should look silly, useless or embarrassing at first (people laugh at it), so viewers enjoy it winning and then fear what it costs.
+   - Show the price on screen after every win (a face fading from a photo, a colour draining, a number on his wrist going down): one new picture per round, and each one is a pseudo hook.
+   - Ending: a win that gets back what was lost, or a bittersweet win with a warm last line. Never leave the hero with nothing.
+
+Not approved yet (offered, no answer): The Monster's Secret, Break the Game, The Traitor. Do not use them until Harish says yes.
+
 **Pseudo hooks (mini hooks) to hold viewers to the payoff.** The base hook pulls them in; pseudo hooks stop them leaving. Put one every 15-20 s (at least 6 per Short), each a different kind, ending on the loop it opens. Kinds, all seen in the 50 top scripts:
 1. **Countdown / numbers:** "300 steps left." "11:55." "100 of us, then 43, then 3."
 2. **"But here's the weird part"** / "There's one more thing everybody knows about it."
@@ -188,7 +199,7 @@ Score each 0-2. Ship only at **24+ out of 28**, no zero, and check 13 = 2.
 10. Length on budget (above 2:30, under 3:00: 600-665 words at 231 wpm).
 11. Engine differs from the last two Shorts; premise not a competitor's.
 12. Title-ready: the premise can be named as a power, rule or game in 1-3 words.
-13. FORMAT (must be 2): the base promise is there (game/survival, useless thing, mocked, wins with it or gets what viewers want).
+13. FORMAT (must be 2): the chosen story type's promise is there. Comeback: game/survival, useless thing, mocked, wins with it or gets what viewers want. Bad Deal: game/survival, a power that looks silly and is mocked, wins rounds, a new price shown after every win, final win without it or through the price.
 14. VARIETY + PSEUDO HOOKS: differs from each of the last 2 Shorts on 4+ of the 6 dials, and has 6+ pseudo hooks of different kinds, one every 15-20 s. When the three secrets method is used, a 2 also needs all three opened early and answered only at the end. Scorecard is now /28; ship at 24+.
 
 ---
