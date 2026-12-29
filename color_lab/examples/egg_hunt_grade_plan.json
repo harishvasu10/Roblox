@@ -1,0 +1,84 @@
+[
+ {
+  "clips": "13-14",
+  "start": 357,
+  "end": 425,
+  "look": "wonder",
+  "amount": 0.5
+ },
+ {
+  "clips": "15-16",
+  "start": 425,
+  "end": 477,
+  "look": "suspense",
+  "amount": 0.6,
+  "fix": {
+   "hue": [
+    15,
+    75
+   ],
+   "strength": [
+    8,
+    38
+   ],
+   "light": [
+    45,
+    100
+   ],
+   "to_hue": 295,
+   "times": 0.55,
+   "lift": -6,
+   "soft": 24
+  }
+ },
+ {
+  "clips": "19-23",
+  "start": 565,
+  "end": 718,
+  "look": "fear",
+  "amount": 0.8,
+  "fix": {
+   "hue": [
+    15,
+    75
+   ],
+   "strength": [
+    8,
+    38
+   ],
+   "light": [
+    45,
+    100
+   ],
+   "to_hue": 295,
+   "times": 0.55,
+   "lift": -6,
+   "soft": 24
+  }
+ },
+ {
+  "clips": "29-32",
+  "start": 914,
+  "end": 1039,
+  "look": "danger",
+  "amount": 0.7,
+  "fix": {
+   "hue": [
+    15,
+    75
+   ],
+   "strength": [
+    8,
+    38
+   ],
+   "light": [
+    45,
+    100
+   ],
+   "to_hue": 295,
+   "times": 0.55,
+   "lift": -6,
+   "soft": 24
+  }
+ }
+]
