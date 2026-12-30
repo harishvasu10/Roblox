@@ -75,6 +75,8 @@ Closest references for the format: Blocko (Slowpoke, Off Switch, Ten No's), Gnee
 - Newest 48 Shorts, the 10 newest left out because they are still growing: Blocko middle value 6.9M, Baseplate 5.0M, Gneef 2.5M. Different channels, so this is a reason to test, not proof that warm wins.
 - Biggest warm ones: Blocko Slowpoke 41M, Off Switch 28M, Fastpoke 24M, Early Bird 22M; SensBlox The Ocean Pulls Back 40M, Water And Fire 33M.
 
+**What the 22 warm Shorts above 15M share** (Blocko 8, Gneef 10, SensBlox 4, from our blueprints): line 1 is one strange rule of the whole world that is easy to draw, never a playground game with rounds; the boy is the exception; in at least 13 a named person he loves is in danger; the normal way fails first; his odd thing solves it; the last line is a joke or a repeated phrase. So start a Feel-Good from a WORLD RULE, not from a game. Scary-first models with a warm end: Gneef "Never Be Caught Awake" 35M, "The Knocker" 31M.
+
 **The beats**
 1. **0-5 s, danger first.** Same as every Short: the creature or the danger is in the first frame, the rule and the price are in line 1. Never open sweet.
 2. **5-20 s, somebody we love.** One person (little sister, Dad, Grandma, a small neighbour) with a short ritual line the two of them say. It comes back as the last line.
