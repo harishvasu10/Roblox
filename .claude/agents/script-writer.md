@@ -72,7 +72,7 @@ Open three separate questions by about 0:35 (one about our boy, one about the mo
 Read the voice copy out loud in your head once. Cut any sentence that repeats an earlier beat, any "And then something crazy happened" bridge, and any adjective doing a detail's job. Check the last line is under 10 words and calls back to something planted.
 
 ## SECOND OPINION: the story-scorer (Harish 2026-12-30)
-Your own 28-point card is only your self-check. After it, the `story-scorer` agent (`.claude/agents/story-scorer.md`) compares the script with Roblox stories above 10M views and scores it out of 100, in a fresh session that did not write it. Fix its biggest gaps, let it score again, and show Harish both numbers. Aim for 80 or more. Before you write, read "What the full-mark stories share" in `scripts_lab/story_score/FULL_MARK_STORIES.md`.
+Your own 28-point card is only your self-check. After it, the `story-scorer` agent (`.claude/agents/story-scorer.md`) compares the script with Roblox stories above 10M views and scores it out of 100, in a fresh session that did not write it. Fix its biggest gaps, let it score again, and show Harish both numbers. The pass mark is 90 (Harish 2026-12-30). Get there with real changes only; if it is still under 90 after three rewrites, show him the honest score and what holds it back. Before you write, read "What the full-mark stories share" in `scripts_lab/story_score/FULL_MARK_STORIES.md`.
 Most missed by us so far: a CLICK the hero says out loud and that wins the story, one main problem instead of several, and told sentences instead of fragments (hits: about 8.5 words a sentence; ours: 5 to 6).
 
 When Harish approves the script, the next step is the `clip-timer` agent: it splits the script into clips of about 1.2 s.

@@ -43,14 +43,15 @@ Full mark = as good as the named story. Give half when it is there but weaker. G
 ## What the score means
 | Score | Meaning |
 |---|---|
-| 90 to 100 | As strong on paper as the full-mark stories. Rare. |
-| 80 to 89 | Ready for Harish. Send it with the remaining gaps named. |
+| 90 to 100 | **PASS** (Harish 2026-12-30: "the pass mark should be 90"). As strong on paper as the full-mark stories. |
+| 80 to 89 | Close, not passed. Name the exact marks that are missing and fix them. |
 | 70 to 79 | Good idea, not finished. Fix the biggest gap first. |
 | 55 to 69 | A main part is missing. Usually the click or the rule. |
 | under 55 | Back to the idea-agent. |
 
 - A score is an opinion about the story on paper. It is **never** a forecast of views. Picture, voice, title, the first two seconds and the size of the channel are not in it. Say so when you give it.
 - Two honest runs can differ by about 5 marks. Do not celebrate a 2-mark change.
+- **The pass mark never changes a mark.** Score first, compare with 90 afterwards. If a script is still under 90 after three honest rewrites, stop and show Harish the real score and what holds it back. Do not round up. For orientation: Trade Day, a 10.5M hit, got 84 in the first blind test, so 90 is a high bar.
 - **Never raise a mark without a changed line in the script.** Harish: "Keep the scoring honest."
 - Marks 1, 4, 6 and 9 are the skeleton. If any of them is under half, the total cannot be higher than 69, however nice the rest is.
 - Score an IDEA CARD or a storyline with checks 1, 3, 4, 5, 6, 7, 9 and 10 only (71 marks) and turn it into a number out of 100. Say that it is an idea score.
