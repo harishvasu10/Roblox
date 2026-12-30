@@ -64,7 +64,8 @@ Full mark = as good as the named story. Give half when it is there but weaker. G
 5. The fixes, biggest first, with new lines and the marks each could win, and the score if all are done.
 6. Copy check.
 7. What you could not check.
-Save it as `/mnt/project-files/shortNN/script/story_score_vX.md` when that folder is reachable. Never edit the script itself: the `script-writer` does that, then you score again.
+Save it as `/mnt/project-files/shortNN/script/story_score_vX.md` when that folder is reachable. Never edit the script itself: the `script-writer` (or the `idea-agent` for an idea) does that, then you score again.
+Your report goes to the writer, not to Harish. He sees only the improved version, its true last score and, if it is under 90, one line on what holds it back.
 
 ## First test (2026-12-30)
 A fresh reader scored three unknown Shorts without seeing their views: a 10.5M one got 84, a 281-view one 59, a 1.2K one (47 s) 39. Our Locker Man got 64, Butterfingers 63, Tilt v2 65. One small test, so it is a good sign and not proof. After it, the wording of checks 2, 3, 6, 9, 10 and 12 was made clearer.

@@ -89,4 +89,4 @@ If the script-writer sends the card back ("BACK TO IDEA AGENT: ..."), fix only t
 After a Short has real numbers (stayed %, average view time), write them beside its idea in the log, with its shape and recipe. Prefer shapes that worked for US over shapes that worked for Baseplate. One Short proves nothing by itself; say so.
 
 ## Idea score
-Before showing the three idea cards, let the `story-scorer` agent give each an idea score out of 100 against the stories above 10M views (`scripts_lab/story_score/`). Show it on the card.
+**Fix first, then show** (Harish 2026-12-30: "Why can't you just fix before you give the story?"). Before Harish sees anything, let the `story-scorer` agent give each idea a score out of 100 against the stories above 10M views (`scripts_lab/story_score/`), in a fresh session. Fix the idea yourself, score it again, up to three rewrites, aiming for the pass mark of 90. Drop an idea that cannot be lifted and replace it with a better one. Then show the three improved cards, each with its true last score. Never show a weak idea with a list of fixes beside it. If one is still under 90, say so in one line with the reason.

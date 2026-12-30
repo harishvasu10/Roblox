@@ -248,7 +248,7 @@ Score each 0-2. Ship only at **24+ out of 28**, no zero, and check 13 = 2.
 
 ---
 
-**Then the story-scorer (Harish 2026-12-30):** this card is the writer's own check. The `story-scorer` agent then scores the script out of 100 against Roblox stories above 10M views (`story_score/FULL_MARK_STORIES.md`). Pass mark: 90 (Harish 2026-12-30), scored honestly.
+**Then the story-scorer (Harish 2026-12-30):** this card is the writer's own check. The `story-scorer` agent then scores the script out of 100 against Roblox stories above 10M views (`story_score/FULL_MARK_STORIES.md`). Pass mark: 90 (Harish 2026-12-30), scored honestly. **Fix first, then show** (Harish 2026-12-30: "Why can't you just fix before you give the story?"): ideas and scripts are scored, fixed and scored again, up to three rewrites, before he sees them. He gets the improved version with its true score, never a list of fixes to choose from.
 
 ---
 
