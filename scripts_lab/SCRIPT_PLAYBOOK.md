@@ -40,7 +40,13 @@ Structure can change too: straight rounds, a countdown night, a whodunit inside 
    - Show the price on screen after every win (a face fading from a photo, a colour draining, a number on his wrist going down): one new picture per round, and each one is a pseudo hook.
    - Ending: a win that gets back what was lost, or a bittersweet win with a warm last line. Never leave the hero with nothing.
 
-Not approved yet (offered, no answer): The Monster's Secret, Break the Game, The Traitor. Do not use them until Harish says yes.
+3. **Break the Game** (picked by Harish 2026-12-28 for the 13th Short): the winner is the monster's next victim and losing is just as bad, so he beats the game itself. Never the ending where the monster becomes the winner and eats itself (done twice on YouTube).
+
+4. **The Monster's Secret** (picked by Harish 2026-12-30 for the 14th Short): the scary thing the monster does has a hidden reason, hinted from the start, revealed at the end. Not song or humming (Butterfingers), not looking for its baby (Egg Hunt).
+
+5. **The Feel-Good** (asked for by Harish 2026-12-30, to swap with the scary types and test): the same deadly game and the same mocked boy, but his useless thing SAVES somebody, and the last line makes you smile. Full rules in section 0c.
+
+Not approved yet (offered, no answer): The Traitor. Do not use it until Harish says yes.
 
 **Pseudo hooks (mini hooks) to hold viewers to the payoff.** The base hook pulls them in; pseudo hooks stop them leaving. Put one every 15-20 s (at least 6 per Short), each a different kind, ending on the loop it opens. Kinds, all seen in the 50 top scripts:
 1. **Countdown / numbers:** "300 steps left." "11:55." "100 of us, then 43, then 3."
@@ -57,6 +63,41 @@ Not approved yet (offered, no answer): The Monster's Secret, Break the Game, The
 12. **Question in the hero's head:** "So where were the guards going?"
 
 Closest references for the format: Blocko (Slowpoke, Off Switch, Ten No's), Gneef (1,000,000 Steps, Your Superpower Is Your Opposite), Baseplate (One Sentence, Fair Is Fair), SensBlox (Animal Powers).
+
+---
+
+## 0c. THE FEEL-GOOD TYPE (Harish, 2026-12-30: "add a feel good storyline to our story base, and we can swap between them so that we can test")
+
+**What it is.** A scary type asks "will he survive?" and ends on the win or a spooky sting. The Feel-Good asks "will he get to her in time?" and ends on somebody being saved, chosen or brought home.
+
+**Why it is worth a test** (view counts read from the channels' Shorts pages, 2026-12-30):
+- Our 50-script study: Blocko's top 10 all end warm with a joke (13M to 39M). Baseplate's top 10 end dark 7 times (15M to 21M then).
+- Newest 48 Shorts, the 10 newest left out because they are still growing: Blocko middle value 6.9M, Baseplate 5.0M, Gneef 2.5M. Different channels, so this is a reason to test, not proof that warm wins.
+- Biggest warm ones: Blocko Slowpoke 41M, Off Switch 28M, Fastpoke 24M, Early Bird 22M; SensBlox The Ocean Pulls Back 40M, Water And Fire 33M.
+
+**The beats**
+1. **0-5 s, danger first.** Same as every Short: the creature or the danger is in the first frame, the rule and the price are in line 1. Never open sweet.
+2. **5-20 s, somebody we love.** One person (little sister, Dad, Grandma, a small neighbour) with a short ritual line the two of them say. It comes back as the last line.
+3. **20-45 s, "Me?"** His useless thing, and the joke the town makes about it. The loved one is the only person who likes it.
+4. **Middle, the loved one is in danger.** The strongest and fastest try and fail in funny ways. Normal skill cannot fix it, even at its best.
+5. **The turn.** The useless thing is exactly what saves them, by the rule's own logic. It must be clever as well as kind.
+6. **One big warm picture.** The whole town in one frame doing something it laughed at before.
+7. **Last line.** Under 10 words, warm AND funny: the ritual line, or a number from the start. No spooky sting.
+
+**Rules**
+- Still our niche: a deadly game or survival rule, a useless thing, mocked, wins with it.
+- The creature stays scary in the first half (SCARIER RULE). At the end it can be beaten, sent away or turn out kind. A "lonely monster that only wanted a friend" is very common on small channels: use it only with a fresh reason.
+- No crying for its own sake: no dying parent, no sick child, no poor-kid story, and nobody says the moral out loud.
+- Three secrets, 6+ pseudo hooks, 600 to 665 words, 27+ of 28 and the YouTube check all stay the same.
+- Colour and music may get warmer from the turn on. The first half looks and sounds like our scary Shorts.
+- Never reuse Blocko's, SensBlox's or Gneef's body gadgets, rescues or last lines (section 6 and the blueprints).
+
+**The swap test**
+- Take turns: one scary type, one Feel-Good, one scary, one Feel-Good. The scary slot can be any of types 1 to 4.
+- Change ONLY the story feeling. Voice, length, captions, camera, hero, upload time and 4K format stay the same, or we cannot tell what made the difference.
+- Write down after 24 hours and after 7 days: stayed %, average view time divided by the length, views, likes and new subscribers per 1,000 views.
+- Our scary marks so far: Locker Man 87.5% stayed, 29 likes and 5.5 subs per 1,000 views (first 8.5 hours). Butterfingers 88.5%, 22 likes and 3.5 subs (first 16 hours).
+- Decide after 3 of each. One Short proves nothing, and our viewers came for scary, so the first warm one may start slower. If Feel-Good wins on stayed % and view time, make it 2 of every 3. If it clearly loses on both, make it 1 of every 4 or stop.
 
 ---
 
@@ -160,7 +201,7 @@ Each engine still uses the beat sheet below. What changes is the question the vi
 | 5. MIDDLE HOOK | 0:55-1:25 | 70-90 | At 45-55% the worst personal turn: the name is carved, the parent betrays, the secret is found, suspicion turns on me. A deadline appears. |
 | 6. ESCALATION | 1:20-1:50 | 80-100 | Three steps, each worse than the last. Each step a new place or new picture. |
 | 7. THE TWIST | 1:50-2:15 | 60-80 | Use the rule's own logic (paradox, double wish, the flaw beats the max). Or the rule meant something else, or the trusted person is the threat. The weakness from beat 3 is the key. Re-read line 1 in a new light. |
-| 8. THE LAST LINE | 2:15-2:40 | 30-50 | A callback to a phrase planted earlier (catchphrase, the monster's word, the rule's words), under 10 words. Dark, hopeful or funny all work; pick what the twist earns. Cut to silence. |
+| 8. THE LAST LINE | 2:15-2:40 | 30-50 | A callback to a phrase planted earlier (catchphrase, the monster's word, the rule's words), under 10 words. Dark, hopeful or funny all work; pick what the twist earns (Feel-Good: always warm and funny). Cut to silence. |
 
 Target total: **600-665 words** at 231 wpm (above 2:30, under 3:00). Never pad to hit a length; retention wins (Harish rule).
 
@@ -186,6 +227,7 @@ Target total: **600-665 words** at 231 wpm (above 2:30, under 3:00). Never pad t
 ## 5. Self-check scorecard (agent grades every draft before showing Harish)
 
 Score each 0-2. Ship only at **24+ out of 28**, no zero, and check 13 = 2.
+**AIM FOR 27 OR 28 (Harish 2026-12-30, every Short):** rewrite until the draft honestly reaches 27+ before showing it. Never raise a score without a real change in the script; he said "Keep the scoring honest".
 
 1. Hook: rule is clear, strange and showable in the first 5 seconds.
 2. Proof: 2+ concrete examples in the first 20 seconds.
@@ -199,7 +241,7 @@ Score each 0-2. Ship only at **24+ out of 28**, no zero, and check 13 = 2.
 10. Length on budget (above 2:30, under 3:00: 600-665 words at 231 wpm).
 11. Engine differs from the last two Shorts; premise not a competitor's.
 12. Title-ready: the premise can be named as a power, rule or game in 1-3 words.
-13. FORMAT (must be 2): the chosen story type's promise is there. Comeback: game/survival, useless thing, mocked, wins with it or gets what viewers want. Bad Deal: game/survival, a power that looks silly and is mocked, wins rounds, a new price shown after every win, final win without it or through the price.
+13. FORMAT (must be 2): the chosen story type's promise is there. Comeback: game/survival, useless thing, mocked, wins with it or gets what viewers want. Bad Deal: game/survival, a power that looks silly and is mocked, wins rounds, a new price shown after every win, final win without it or through the price. Feel-Good: danger first, somebody we love by 0:20, the useless thing saves them, warm and funny last line (section 0c).
 14. VARIETY + PSEUDO HOOKS: differs from each of the last 2 Shorts on 4+ of the 6 dials, and has 6+ pseudo hooks of different kinds, one every 15-20 s. When the three secrets method is used, a 2 also needs all three opened early and answered only at the end. Scorecard is now /28; ship at 24+.
 
 ---

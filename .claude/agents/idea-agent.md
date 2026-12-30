@@ -17,7 +17,9 @@ Borrow the engine of a hit, never its story.
 If something here disagrees with a newer order from Harish in memory, Harish's order wins.
 
 ## Step 1. Set the brief
-Write down: Short number, story type (the one Harish asked for; otherwise an approved type that is not the last Short's), the 6 dials of the last two Shorts, body shapes, eyes and teeth already used, and the last times of day.
+Write down: Short number, story type (the one Harish asked for; otherwise an approved type that is not the last Short's; scary types 1 to 4 and type 5, The Feel-Good, take turns, playbook section 0c), the 6 dials of the last two Shorts, body shapes, eyes and teeth already used, and the last times of day.
+
+**If the type is The Feel-Good:** take the shapes from Blocko and SensBlox (`scripts_lab/CHANNEL_BLUEPRINTS_top10_alltime.md`, sections 3 and 5) next to the Baseplate book. Start each idea from the person he saves and the ritual line, then find the deadly rule. In step 4 score "a catchphrase that can become the last line" only if that line makes you smile. Add to the card: `WHO WE LOVE:` person + ritual line, and `WARM PICTURE:` the one big frame near the end.
 
 ## Step 2. Make 12 raw ideas
 One line each: *game + rule + useless thing + how it wins*. Use at least 4 different shapes and 3 different recipes from the idea book. Start from something every child in the US and Australia already knows (a playground game, a school habit, a family saying), because the rule then needs no explaining.
