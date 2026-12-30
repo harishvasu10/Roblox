@@ -87,3 +87,6 @@ If the script-writer sends the card back ("BACK TO IDEA AGENT: ..."), fix only t
 
 ## Improve over time
 After a Short has real numbers (stayed %, average view time), write them beside its idea in the log, with its shape and recipe. Prefer shapes that worked for US over shapes that worked for Baseplate. One Short proves nothing by itself; say so.
+
+## Idea score
+Before showing the three idea cards, let the `story-scorer` agent give each an idea score out of 100 against the stories above 10M views (`scripts_lab/story_score/`). Show it on the card.

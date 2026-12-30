@@ -248,10 +248,15 @@ Score each 0-2. Ship only at **24+ out of 28**, no zero, and check 13 = 2.
 
 ---
 
+**Then the story-scorer (Harish 2026-12-30):** this card is the writer's own check. The `story-scorer` agent then scores the script out of 100 against Roblox stories above 10M views (`story_score/FULL_MARK_STORIES.md`). Aim for 80+.
+
+---
+
 ## 6. Do-not-use list
 
 Competitor premises (never reuse): steps, strings, eye blink, staircase, sorry, age swap, walking backward, only human / only monster, shadow tag, one sentence (truth = stone, lie = eaten), stone maker, double wish demon, ghosts follow their killer, time freeze, red button, keep walking, bed wars, speed dial, off switch, volume knob, weather by waking first, cut hair = die, spinning tops, left/right halves, old souls, ocean pulls back, fire/water kingdoms, blue line sea kingdom, animal power stone, sleeping-giant crowd, blindfold town, name passed down a line. Body-gadget worlds are fine as a FORMAT; just invent a new gadget.
 Added 2026-12-27 from Baseplate's 31 biggest story Shorts (`BASEPLATE_IDEA_BOOK.md`): never-beaten monster lets a kid pick the game (staring contest, mirror), gate guard spotting fakes, beds that are your life, eye colour shows your heart, monster that raises the left-behind child, only liar in an honest town, monster that must be asked a question, two copies of a drowned child, protect one living thing till dawn, the moon taking children, number of people who like you, 100 kids on an island and the winner's body, friends chained for life, smartest kid is taken, playing dead for a night, a notebook that needs one name a day, people hiding inside a fake monster, counting the last people underground, black eyes and the well.
+Added 2026-12-30: all 30 stories in `story_score/FULL_MARK_STORIES.md`.
 Our used premises (don't repeat yet): mirror reflection outside (#1), ice cream truck (#2), snowman turning (#3), chalk lines vs zombies (#4), snow globe (#5), empty gift / gift taker (#6), midnight shop paying in years (#7), smilers (#9). Also: hiccup bubbles (Bubble Boy), always wrong / two doors (Always Wrong), five seconds late + Simon Says (Locker Man, short11), passing a music box / wind-up monster / drops everything (Butterfingers, short12). N0vix premise to avoid: last kid left in a frozen town, winner becomes Simon, fake "you win, go home".
 
 ---
