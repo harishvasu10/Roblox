@@ -1,0 +1,5 @@
+-- numbers of the picture that stands now: ink = head of Inkjaw (x, y, half width), H / D = heads of hero and Dad, moon = how far the moon window is from the middle of the picture
+function shared.NUM() local F = shared.F local K, ST = F.K, F.ST local o = {} local function add(n, p, r) local x, y, z = ST.px(p) local k = 960 / math.tan(math.rad(ST.V) / 2) / math.max(z, .1) o[#o + 1] = string.format("%s %d %d r%d z%.0f", n, x, y, r * k, z) return x, y, r * k, z end
+	if K.ijOn and K.headAt then local x, y, r, z = add("ink", K.headAt, 2.1) if z > 0 and (x - r < 0 or x + r > 1080 or y - r < 0 or y + r > 1290) then o[#o + 1] = "INKCUT" end end
+	for _, n in {"Hero", "Dad"} do if K.posed[n] and K.posed[n].Head.Position.Y > -50 then local x, y, r, z = add(n:sub(1, 1), K.posed[n].Head.Position, .75) if z > 0 and (x - r < 0 or x + r > 1080 or y + r > 1290) then o[#o + 1] = n .. "CUT" end end end
+	local a = math.rad(18) local x, y, z = ST.px(Vector3.new(math.sin(a) * 45, 26, math.cos(a) * 45)) if z > 0 and x > -200 and x < 1280 and y > -300 then o[#o + 1] = "MOON" end return table.concat(o, " | ") end return "num"

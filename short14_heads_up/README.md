@@ -10,6 +10,7 @@
 - `captions/`, `final4k/` captions, joining the parts, final file (needs a caption font of your own)
 - `sound/` mixing scripts only
 - `thumbs/` title script and colour work (brighter creature, four wall colours)
+- `laptop_code/` all scene code, recorder, checks and 4K assembly from the filming laptop (newest version)
 - `tools/` flicker, brightness flicker and same-surface checks
 
 Not here because the repository is public: voice, music, sounds, videos, Roblox catalog files.

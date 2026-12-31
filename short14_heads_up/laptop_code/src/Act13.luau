@@ -1,0 +1,47 @@
+-- Version 2 of the acting: elbows and knees for everybody, a real arm wrestling seat, blinks, breath, late hair, a crowd that never does the same, slams that move the world.
+-- require(Act12)(K) after Film12 made K and before the shot files. F.at runs every shot twice: a ghost 0.1 s earlier (K.ghost = true), so things that hang can follow late.
+return function(K)
+	local ST, PE, KT = K.ST, K.PE, K.KT local V3, CF, ANG, C3 = Vector3.new, CFrame.new, CFrame.Angles, Color3.fromRGB local rad, sin, cos, pi, abs, clamp = math.rad, math.sin, math.cos, math.pi, math.abs, math.clamp local M = Enum.Material local HID, r = K.HID, K.r
+	------------------------------------------------ elbows and knees: every arm and leg is cut in two at YE
+	local YE = -.05 local LIMB = {RA = true, LA = true, RL = true, LL = true}
+	for n, L in ST.parts do if not n:match("^Kid") then local s = ST.Cast[n]:GetAttribute("Scale") or 1 local add, big = {}, {} for _, q in L do local p, li, off = q[1], q[2], q[3] if LIMB[li] then local y, h = off.Position.Y, p.Size.Y local hi, lo, ye = y + h / 2, y - h / 2, YE * s local lx, ly, lz = off:ToOrientation()
+			local flat = abs(lx) + abs(ly) + abs(lz) < .02 and p:IsA("Part") and p.Shape == Enum.PartType.Block and not p:FindFirstChildOfClass("SpecialMesh")
+			if flat and hi > ye + .02 and lo < ye - .02 then local c = p:Clone() c.Parent = p.Parent p.Size = V3(p.Size.X, hi - ye, p.Size.Z) q[3] = CF(off.X, (hi + ye) / 2, off.Z) c.Size = V3(p.Size.X * .94, ye - lo, p.Size.Z * .94) add[#add + 1] = {c, li .. "x", CF(off.X, (ye + lo) / 2, off.Z)} if p.Size.X > .8 * s and (not big[li] or p.Size.X > big[li].Size.X) then big[li] = p end
+			elseif y < ye then q[2] = li .. "x" end end end
+		for li, p in big do local j = KT.part(p.Parent, V3(p.Size.X * .985, p.Size.Z * .97, p.Size.Z * .97), HID, p.Color, p.Material) j.Shape = Enum.PartType.Cylinder j.Name = li add[#add + 1] = {j, li, CF(0, YE * s, 0)} end for _, a in add do L[#L + 1] = a end end end
+	local function auto(limb, a, e) if e then return e end local x = a and a[1] or 0 if limb == "RA" or limb == "LA" then if x > 120 then return 8 end if x < 0 then return 10 - x * .5 end return 9 + math.min(x, 70) * .42 end if x < -4 then return x * 1.05 end if x > 12 then return -x * .75 end return -2 end
+	local pose0 = ST.pose local function lower(F, z, li, e) F[li .. "x"] = F[li] * CF(0, YE * z, 0) * ANG(rad(e), 0, 0) * CF(0, -YE * z, 0) end
+	function ST.pose(n, root, q, f) local F = pose0(n, root, q, f) if n:match("^Kid") then return F end q = q or {} local z = ST.sc[n] for li in LIMB do lower(F, z, li, auto(li, q[li], q[li .. "e"])) end for _, p in ST.parts[n] do if #p[2] == 3 then p[1].CFrame = F[p[2]] * p[3] end end return F end
+	local function putLimb(n, li, up, low) local f = K.posed[n] f[li], f[li .. "x"] = up, low for _, p in ST.parts[n] do if p[2] == li then p[1].CFrame = up * p[3] elseif p[2] == li .. "x" then p[1].CFrame = low * p[3] end end end
+	-- arm from its shoulder over the elbow point E to the hand H (world places)
+	local function bent(n, li, A, E, H) local f, z = K.posed[n], ST.sc[n] local y1, y2 = (A - E).Unit, (E - H).Unit local x = y1:Cross(y2) local rt = f.Torso.RightVector if x.Magnitude < .06 then x = rt - y1 * rt:Dot(y1) else if x:Dot(rt) < 0 then x = -x end end x = x.Unit local function fr(y) local xx = (x - y * x:Dot(y)).Unit return CFrame.fromMatrix(E - y * YE * z, xx, y, xx:Cross(y)) end putLimb(n, li, fr(y1), fr(y2)) end K.bent = bent
+	-- the hand goes to a place, the elbow bends by itself. pole = where the elbow points. Returns the hand
+	function K.arm(n, li, to, pole, ext) local f, z = K.posed[n], ST.sc[n] local s = li == "RA" and 1 or -1 local A = f.Torso * V3(1.5 * s * z, .5 * z, 0) local W = K.wp(to) local a, b = (.55 + (ext or .06)) * z, .80 * z local d = W - A local L = d.Magnitude local u = d.Unit L = clamp(L, .45 * z, (a + b) * .995) W = A + u * L local x = (a * a - b * b + L * L) / (2 * L) local h = math.sqrt(math.max(0, a * a - x * x)) local p = pole or V3(0, -1, 0) p = p - u * p:Dot(u) p = p.Magnitude > .05 and p.Unit or f.Torso.LookVector bent(n, li, A, A + u * x + p * h, W) return W / K.Z end
+	function K.hand(n, li, d) local f = K.posed[n] return (f[li .. "x"] or f[li]) * V3(0, -(d or 1.0) * ST.sc[n], 0) / K.Z end function K.pinky(n) return K.posed[n].RAx * (V3(.34, -1.5, -.10) * ST.sc[n]) / K.Z end
+	------------------------------------------------ small life in every person
+	local OPEN = {smile = 1, curious = 1, startled = 1, worried = 1, nervgrin = 1, scared = 1, amazed = 1, proud = 1, sure = 1, sad = 1, side = 1, bored = 1} local prev = {} K.prev = prev
+	local function small(rot, k, mx) local ax, an = rot:ToAxisAngle() an = clamp(an * k, -mx, mx) return CFrame.fromAxisAngle(ax, an) end
+	local who0 = K.whoAt function K.whoAt(n, k, cf, act, face, t) local now, p = K.now, #n * 1.7 + n:byte(1) * .31 local q = table.clone(K.acts(n, act, t or now)) local function plus(a, x, y, z) a = a or {} return {(a[1] or 0) + x, (a[2] or 0) + y, (a[3] or 0) + z} end
+		q.Torso = plus(q.Torso, .9 * sin(now * 2.3 + p), .8 * sin(now * .9 + p), .6 * sin(now * 1.1 + p)) q.Head = plus(q.Head, 1.6 * sin(now * 1.5 + p * 2), 2.4 * sin(now * .83 + p), 1.4 * sin(now * 1.27 + p)) q.RA = plus(q.RA, 1.4 * sin(now * 2.3 + p - .6), 0, .8 * sin(now * 1.3 + p)) q.LA = plus(q.LA, 1.4 * sin(now * 2.3 + p - .9), 0, .8 * sin(now * 1.2 + p))
+		if face and OPEN[face] and (now + p) % 2.3 < .1 then face = "blink" end local f = who0(n, k, cf, q, face, t) local z = ST.sc[n]
+		if K.ghost then prev[n] = {f.Head, f.Torso} elseif prev[n] then local a = prev[n] local lag = small(f.Head.Rotation:Inverse() * a[1].Rotation, .42, .13) local v = f.Head:VectorToObjectSpace(a[1].Position - f.Head.Position) / z lag = lag * ANG(clamp(-v.Z * .22, -.10, .10), 0, clamp(v.X * .22, -.10, .10)) for _, x in ST.parts[n] do if x[1].Name == "Hair" then x[1].CFrame = f.Head * CF(0, .1 * z, 0) * lag * CF(0, -.1 * z, 0) * x[3] elseif x[1].Name == "Skirt" then x[1].CFrame = f.Torso * small(f.Torso.Rotation:Inverse() * a[2].Rotation, .5, .12) * x[3] end end end return f end
+	-- faces that change with a blink between: K.face(t, 0, "smile", .5, "joy")
+	function K.face(t, ...) local L = {...} local f, a = L[2], 0 for i = 1, #L, 2 do if t >= L[i] then f, a = L[i + 1], L[i] end end if a > 0 and t - a < .06 then return "blink" end return f end
+	-- three parts of an action: wind-up (minus), action, soft swing over the end. 0 .. 1
+	function K.hitk(t, a, b, wind) local w = wind or .12 if t < a then return -w * K.snap(t, a - .22, a) end local x = clamp((t - a) / (b - a), 0, 1) local y = -w + (1 + w) * x ^ 1.8 if t > b then y = 1 end return y end
+	function K.settle(t, c, amp, f) local d = t - c if d < 0 then return 0 end return amp * math.exp(-d * 5) * cos(d * (f or 18)) end
+	-- a walk with knees and heel to toe. a = phase in steps, st = stride degrees
+	function K.walk(a, st, run) st = st or 30 local w = sin(a * pi) local w2 = cos(a * pi) local function leg(s) local x = s * w * st local up = s * w2 return {x + (run and 10 or 4), 0, 0}, -(run and 26 or 6) - (run and 62 or 44) * math.max(0, up) end local rl, rk = leg(1) local ll, lk = leg(-1) return {off = V3(0, (run and .16 or .07) * abs(w2) - .05, 0), Torso = {run and -14 or -4, 5 * w, 2 * w2}, Head = {run and 10 or 3, -4 * w, -1.5 * w2}, RA = {-st * w * 1.1 + (run and 16 or 4), 0, 6}, LA = {st * w * 1.1 + (run and 16 or 4), 0, -6}, RAe = run and 78 or 22 + 10 * w, LAe = run and 78 or 22 - 10 * w, RL = rl, LL = ll, RLe = rk, LLe = lk} end
+	------------------------------------------------ the crowd
+	local ACT = {} K.VACT = ACT
+	function ACT.point(t, i) local a = 5 * sin(t * 5 + i) return {Head = {4, 6 * sin(t + i), 0}, Torso = {-3, 6, 0}, RA = {86 + a, 0, -4}, LA = {14, 0, -6}, off = V3(0, .05 * abs(sin(t * 4 + i)), 0)} end
+	function ACT.whisper(t, i) return {Head = {-2, -34 + 4 * sin(t * 3 + i), -8}, Torso = {-3, -14, -5}, RA = {136, 0, -26}, LA = {10, 0, -6}} end
+	function ACT.film(t, i) return {Head = {-2, 2 * sin(t * 1.4 + i), 0}, Torso = {2, 3 * sin(t + i), 0}, RA = {92 + 2 * sin(t * 2 + i), 0, -14}, LA = {92 + 2 * sin(t * 2 + i), 0, 14}} end
+	function ACT.hat(t, i) return {Head = {8, 5 * sin(t * 1.3 + i), 0}, Torso = {3, 4 * sin(t + i), 0}, RA = {168, 0, -16}, LA = {12 + 4 * sin(t * 2 + i), 0, -8}} end
+	function ACT.cup(t, i) local b = sin(t * 11 + i) return {Head = {8 + 3 * b, 0, 0}, Torso = {-5 + 2 * b, 0, 0}, RA = {132, 0, -28}, LA = {132, 0, 28}, off = V3(0, .06 * abs(b), 0)} end
+	function ACT.lean(t, i) return {Head = {8, 12 * sin(t * .9 + i), 5}, Torso = {-9, 8 * sin(t * .7 + i), 4}, RA = {40, 0, -22}, LA = {36, 0, 22}, RL = {9}, LL = {-3}} end
+	function ACT.fold(t, i) return {Head = {-4 + 3 * sin(t * 1.7 + i), 8 * sin(t * .8 + i), 0}, Torso = {2, 0, 0}, RA = {70, 0, -40}, LA = {66, 0, 40}} end
+	function ACT.fist(t, i) local b = sin(t * 8 + i) return {Head = {6, 0, 3 * b}, Torso = {0, 5 * b, 0}, RA = {150 + 14 * b, 0, 8}, LA = {20, 0, -10}, off = V3(0, .16 * math.max(0, b), 0)} end
+	K.MIX = {watch = {"lean", "point", "whisper", "film", "hat", "fold", "lean", "film", "point"}, wild = {"cheer", "fist", "cup", "hop", "film", "cheer", "point", "fist", "clapp"}, fear = {"hat", "whisper", "scared", "point", "fold", "scared", "lean", "film"}}
+	function ACT.clapp(t, i) local k = abs(sin(t * 7 + i)) return {Head = {5, 5 * sin(i), 0}, Torso = {0, 0, 0}, RA = {80, 0, -8 - 28 * k}, LA = {80, 0, 8 + 28 * k}} end
+end

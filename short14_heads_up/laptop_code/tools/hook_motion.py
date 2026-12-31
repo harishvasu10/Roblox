@@ -1,0 +1,26 @@
+"""python hook_motion.py [folder ...] : how much the picture moves, per clip 1-27, in % of the picture height per second (median of a 6 x 10 grid of patches, picture to picture)"""
+import sys, os, json, subprocess
+try: import numpy as np
+except ImportError: np = None # small pictures are made here, the numbers in Blender's python
+from concurrent.futures import ThreadPoolExecutor
+R = r"SHORT14_FOLDER" + "\\"; S = [c["startFrame"] for c in json.load(open(R + "kit/studio_brief/butterfingers_full_clips.json", encoding="utf-8"))][:28]
+W, H, B = 216, 384, 36
+TMP = os.environ["TEMP"] + "\\hook_gray_"
+if np is None:
+    from PIL import Image
+    def g(p):
+        if not os.path.exists(p): return bytes(W * H)
+        im = Image.open(p); im.draft("L", (270, 480)); return im.convert("L").resize((W, H), Image.BILINEAR).tobytes()
+    for d in sys.argv[1:]:
+        with ThreadPoolExecutor(6) as ex: open(TMP + d, "wb").write(b"".join(ex.map(lambda i: g(f"{R}{d}\\{i:04d}.jpg"), range(918))))
+    sys.exit(subprocess.call([r"C:\Program Files\Blender Foundation\Blender 5.3\5.3\python\bin\python.exe", __file__] + sys.argv[1:]))
+win = np.outer(np.hanning(B), np.hanning(B))
+def mv(a, b): # patches by phase correlation
+    A = np.stack([a[y:y + B, x:x + B] for y in range(0, H - B + 1, 38) for x in range(0, W - B + 1, B)]); C = np.stack([b[y:y + B, x:x + B] for y in range(0, H - B + 1, 38) for x in range(0, W - B + 1, B)])
+    ok = A.std((1, 2)) > 6; A = (A - A.mean((1, 2), keepdims=True)) * win; C = (C - C.mean((1, 2), keepdims=True)) * win; F = np.fft.fft2(A).conj() * np.fft.fft2(C); c = np.fft.ifft2(F / (np.abs(F) + 1e-3)).real; k = c.reshape(len(c), -1).argmax(1); y, x = k // B, k % B
+    def sub(l, m, r): d = l - 2 * m + r; return np.where(np.abs(d) > 1e-9, .5 * (l - r) / np.where(np.abs(d) > 1e-9, d, 1), 0)
+    i = np.arange(len(c)); dy = y + sub(c[i, (y - 1) % B, x], c[i, y, x], c[i, (y + 1) % B, x]); dx = x + sub(c[i, y, (x - 1) % B], c[i, y, x], c[i, y, (x + 1) % B]); dy = np.where(dy > B / 2, dy - B, dy); dx = np.where(dx > B / 2, dx - B, dx); m = np.hypot(dx, dy)[ok]; return float(np.median(m)) / H * 100 * 30 if len(m) else 0
+for d in sys.argv[1:]:
+    a = np.fromfile(TMP + d, np.uint8).reshape(918, H, W).astype(np.float32); G = [x if x.any() else None for x in a]
+    M = [[mv(G[i], G[i + 1]) for i in range(S[n], S[n + 1] - 1) if G[i] is not None and G[i + 1] is not None] for n in range(27)]; C = [round(float(np.median(m)), 1) if m else None for m in M]; Q = [c for c in C if c is not None]
+    print(d, "per clip", C); print("   median of clips", np.median(Q), " under 3:", [n + 1 for n, c in enumerate(C) if c is not None and c < 3])

@@ -1,0 +1,24 @@
+-- Test pictures of Inkjaw and his book on plain ground. S.<name>() builds one picture
+local RS = script.Parent local ST = require(RS:WaitForChild("Base")) local IJ = require(RS:WaitForChild("Inkjaw"))
+local V3, CF, ANG, C3 = Vector3.new, CFrame.new, CFrame.Angles, Color3.fromRGB local rad, sin, cos = math.rad, math.sin, math.cos
+for _, n in {"Hall", "LockerMan", "Lullaby", "MusicBox", "TestStage", "Town", "Home", "Inkjaw", "Book"} do local o = workspace:FindFirstChild(n) if o then o:Destroy() end end
+ST.People = require(RS:WaitForChild("People")) ST.People.N = 80 ST.People.init(ST) ST.ready()
+IJ.build(workspace, true) local BK = IJ.Book.new(workspace, "Book", 1)
+local T = Instance.new("Folder") T.Name = "TestStage" T.Parent = workspace ST.part(T, V3(160, 1, 160), CF(0, -.5, 0), C3(96, 97, 102), Enum.Material.Slate) local wall = ST.part(T, V3(160, 80, 1), CF(0, 39, 26), C3(112, 114, 120))
+local S = {} local F = {S = S, ST = ST, ML = {F = {head = {Position = V3()}}, neckLen = 0}} local HID = CF(0, -700, 0)
+local function base() ST.lampsBegin() ST.light{clock = 0, amb = C3(86, 88, 100), dif = .3, spec = .8, con = .10, tint = C3(250, 250, 255)} for _, n in {"Hero", "Lily", "Dad"} do ST.hide(n) end IJ.hide() BK.pose(HID, {hide = true}) end
+local function lights(h, k) ST.spot("key", h + V3(10, 12, -22), h, C3(255, 238, 214), 2.6 * (k or 1), 70, 60, true) ST.spot("fill", h + V3(-16, 2, -18), h, C3(170, 190, 250), 1.2 * (k or 1), 70, 70) ST.spot("rim", h + V3(-10, 9, 16), h, C3(180, 200, 255), 2.4, 60, 60) end
+local function done() ST.lampsEnd() F.cf = ST.cf end local calm = {RA = {4, 0, 6}, LA = {2, 0, -6}, Head = {14, 0, 0}}
+local HEAD = CF(1.4, 14.2, -1) * ANG(rad(-14), rad(8), rad(-5)) IJ.HOME = HEAD
+local function body() return IJ.coil{up = {V3(-1.6, 12.2, 8.2), V3(-4.0, 8.0, 9.4), V3(-2.2, 4.4, 10.6)}, c = V3(0, 0, 4), rad = 9, a0 = 38, dir = 1, grow = .24, step = 20, n = 30} end
+function S.whole() base() IJ.pose{head = HEAD, path = body(), t = .4, walk = .2} ST.pose("Hero", CF(1.5, 0, -10.2) * ANG(0, rad(0), 0), calm, "scared") ST.pose("Dad", CF(-2.1, 0, -9.4), calm, "scared") lights(V3(0, 9, 2)) ST.aimAt(V3(3, 7, -38), IJ.F.headAt, 540, 480, 52) done() end
+function S.face() base() IJ.pose{head = HEAD, path = body(), t = .4} lights(HEAD.Position, .8) ST.aimAt(HEAD.Position + V3(.6, -1.0, -14), HEAD.Position, 540, 800, 40) done() end
+function S.shut() base() IJ.pose{head = HEAD, path = body(), t = .4, jaw = {0, 0, 0}} lights(HEAD.Position, .8) ST.aimAt(HEAD.Position + V3(2.6, -1.4, -14), HEAD.Position, 540, 800, 40) done() end
+function S.side() base() IJ.pose{head = HEAD, path = body(), t = .9, jaw = {.6, .4, .3}} lights(V3(0, 9, 2)) ST.aimAt(V3(34, 9, -14), IJ.F.headAt, 640, 480, 54) done() end
+function S.book() base() local c = CF(0, 5.4, 0) * ANG(0, rad(16), 0) BK.pose(c, {cover = 0, t = .3}) ST.pose("Hero", CF(5.6, 0, -2), calm, "curious") wall.CFrame = CF(0, 39, 26) lights(V3(0, 5, 0), .8) ST.aimAt(V3(1, 6.4, -21), V3(1, 5.2, 0), 540, 900, 46) done() end
+function S.bookopen() base() BK.pose(CF(0, 5.4, 0) * ANG(0, rad(-14), 0), {cover = 140, leaves = {30, 74, 118}, t = .3}) ST.pose("Hero", CF(-6.4, 0, -3), calm, "curious") lights(V3(0, 5, 0), .8) ST.aimAt(V3(0, 6.4, -24), V3(-1, 5.2, 0), 540, 900, 50) done() end
+function S.speed() base() local n, a = 90, os.clock() for i = 1, n do IJ.pose{head = HEAD * CF(sin(i * .1), 0, 0), path = body(), t = i / 30, walk = i / 30} end local ij = (os.clock() - a) / n * 1000 BK.pose(CF(6, 7, -6), {t = .2}) local k, t0 = 0, os.clock() while os.clock() - t0 < 3 do k += 1 IJ.pose{head = HEAD * CF(sin(k * .1), 0, 0), path = body(), t = k / 30, walk = k / 30} game:GetService("RunService").RenderStepped:Wait() end warn(("SPEED code %.1f ms per picture, %.0f pictures a second, parts %d"):format(ij, k / 3, #IJ.M:GetChildren())) lights(V3(0, 9, 2)) ST.aimAt(V3(3, 7, -38), IJ.F.headAt, 540, 480, 52) done() end
+function S.master() base() wall.Color = C3(176, 176, 178) wall.CFrame = CF(0, 39, 30) ST.light{clock = 0, amb = C3(150, 150, 152), dif = .4, spec = .8, con = .12, tint = C3(255, 252, 248)}
+	local hd = CF(2.7, 15.0, -4) * ANG(rad(-6), rad(-4), 0) IJ.pose{head = hd, t = .4, stretch = .70, handScale = 1.35, path = {V3(-1.6, 14.4, 1.2), V3(-2.2, 12.2, 1), V3(-.6, 9.9, 0), V3(2.3, 8.2, -.6), V3(4.5, 6.4, -1.6), V3(4.6, 4.2, -3.2), V3(2.6, 2.9, -4.6), V3(0, 2.6, -5), V3(-2.9, 2.7, -4.4), V3(-5.0, 2.8, -1.6), V3(-4.6, 2.8, 2), V3(-1.6, 2.7, 3.6), V3(1.8, 2.7, 4.6), V3(2.2, 2.7, 7.6), V3(-1.6, 3.2, 9), V3(-4.9, 5.4, 8.4), V3(-5.6, 8.4, 8), V3(-5.0, 10.2, 7.6), V3(-6.4, 11.6, 7.6)}}
+	ST.spot("key", V3(12, 26, -26), V3(0, 7, 0), C3(255, 246, 234), 1.5, 80, 70, true) ST.spot("fill", V3(-16, 12, -26), V3(0, 7, 0), C3(235, 240, 255), .9, 80, 80) ST.aimAt(V3(.4, 15, -33), IJ.F.headAt, 365, 400, 46) done() wall.Color = C3(112, 114, 120) end
+return F

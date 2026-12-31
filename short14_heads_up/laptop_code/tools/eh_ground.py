@@ -1,0 +1,4 @@
+"""python eh_ground.py frame,frame,... : where on the ground (x, z, distance) lie the points of the lower part of the picture?"""
+import sys
+from studio import Studio
+s = Studio(); print(s.luau('''local F=shared.F local K=F.K local o={} for _,f in {''' + sys.argv[1] + '''} do F.at(f/30) local cam=K.ST.cf*CFrame.Angles(0,0,-math.pi/2) local th=math.tan(math.rad(K.CM.fov)/2) local w={} for _,v in {.74,.84,.95} do for _,u in {.08,.30,.70,.92} do local d=cam:VectorToWorldSpace(Vector3.new((u-.5)*2*th*9/16,(.5-v)*2*th,-1)) local k=(.1-cam.Position.Y)/d.Y if k>0 then local p=cam.Position+d*k w[#w+1]=string.format("%.1f,%.1f(%.0f)",p.X,p.Z,k) else w[#w+1]="-" end end w[#w+1]="|" end o[#o+1]=f.." c"..K.c.." cam "..string.format("%.1f,%.1f,%.1f",cam.X,cam.Y,cam.Z).." : "..table.concat(w," ") end return table.concat(o,"\\n")''')); s.close()
