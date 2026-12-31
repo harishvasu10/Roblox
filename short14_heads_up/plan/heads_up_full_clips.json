@@ -1,0 +1,2257 @@
+[
+{
+"n": 1,
+"startFrame": 0,
+"words": "Every Friday, a monster plays",
+"place": "CLASSROOM, DARK 2 PM",
+"picture": "FIRST FRAME, wide: dark teal class, 24 kids with heads down and thumbs up, our boy in the middle. Grimthumb is already bent over them, six green eyes open, one giant thumb swinging down fast over the heads. On \"a monster plays\": The thumb stops one hand above our boy's small thumb. His hair moves in the wind of it.",
+"faces": "hero one eye open, scared, then hero one eye open, frozen",
+"speaker": [
+"narrator"
+],
+"endFrame": 43,
+"start": 0.0,
+"end": 1.433,
+"text": "Every Friday, a monster plays"
+},
+{
+"n": 2,
+"startFrame": 43,
+"words": "Heads Up, Seven Up",
+"place": "CLASSROOM, DARK 2 PM",
+"picture": "The thumb hops like a counting rhyme: Jake, Lily, our boy.",
+"faces": "hero's eye follows it",
+"speaker": [
+"narrator"
+],
+"endFrame": 67,
+"start": 1.433,
+"end": 2.233,
+"text": "Heads Up, Seven Up"
+},
+{
+"n": 3,
+"startFrame": 67,
+"words": "with our class.",
+"place": "CLASSROOM, DARK 2 PM",
+"picture": "It swings to Lily, right beside him. All six eyes look down at her thumb.",
+"faces": "hero squeezes the eye half shut",
+"speaker": [
+"narrator"
+],
+"endFrame": 91,
+"start": 2.233,
+"end": 3.033,
+"text": "with our class."
+},
+{
+"n": 4,
+"startFrame": 91,
+"words": "If it presses your thumb,",
+"place": "CLASSROOM, DARK 2 PM",
+"picture": "The huge purple thumb lands softly on Lily's small thumb and presses it down.",
+"faces": "lily eyes shut, hero one eye open",
+"speaker": [
+"narrator"
+],
+"endFrame": 119,
+"start": 3.033,
+"end": 3.967,
+"text": "If it presses your thumb,"
+},
+{
+"n": 5,
+"startFrame": 119,
+"words": "you're gone by Monday.",
+"place": "CLASSROOM, MONDAY MORNING",
+"picture": "Hard cut, same desk, same angle, bright morning: Lily's chair is empty, her pencil rolls off the desk.",
+"faces": "hero stares at the chair",
+"speaker": [
+"narrator"
+],
+"endFrame": 155,
+"start": 3.967,
+"end": 5.167,
+"text": "you're gone by Monday."
+},
+{
+"n": 6,
+"startFrame": 155,
+"words": "It pressed Lily,",
+"place": "CLASSROOM, BRIGHT DAY",
+"picture": "Lily holds up her thumb and grins, she still has a purple print on it.",
+"faces": "lily tough grin",
+"speaker": [
+"narrator"
+],
+"endFrame": 178,
+"start": 5.167,
+"end": 5.933,
+"text": "It pressed Lily,"
+},
+{
+"n": 7,
+"startFrame": 178,
+"words": "the toughest kid in school.",
+"place": "CLASSROOM, BRIGHT DAY",
+"picture": "She lifts a whole desk over her head with one hand. A boy still sits at it, legs hanging.",
+"faces": "lily tough grin, boy worried",
+"speaker": [
+"narrator"
+],
+"endFrame": 219,
+"start": 5.933,
+"end": 7.3,
+"text": "the toughest kid in school."
+},
+{
+"n": 8,
+"startFrame": 219,
+"words": "Monday. Empty chair.",
+"place": "CLASSROOM, MONDAY MORNING",
+"picture": "Seen from the back now: a morning stripe on Lily's empty place, our boy looks over at it. On \"Empty chair\": Mrs. Bell puts Lily's chair upside down on the desk, very neatly.",
+"faces": "hero swallows, then hero startled",
+"speaker": [
+"narrator"
+],
+"endFrame": 260,
+"start": 7.3,
+"end": 8.667,
+"text": "Monday. Empty chair."
+},
+{
+"n": 9,
+"startFrame": 260,
+"words": "It pressed Jake,",
+"place": "CLASSROOM, BRIGHT DAY",
+"picture": "Jake at his desk throws both arms up: two huge oven mitts with stars on them.",
+"faces": "jake very proud",
+"speaker": [
+"narrator"
+],
+"endFrame": 283,
+"start": 8.667,
+"end": 9.433,
+"text": "It pressed Jake,"
+},
+{
+"n": 10,
+"startFrame": 283,
+"words": "who wore oven mitts.",
+"place": "CLASSROOM, BRIGHT DAY",
+"picture": "He tries to write with the mitts, the pencil slips out, he shows us a mitt thumbs up.",
+"faces": "jake very proud, kids giggle",
+"speaker": [
+"narrator"
+],
+"endFrame": 313,
+"start": 9.433,
+"end": 10.433,
+"text": "who wore oven mitts."
+},
+{
+"n": 11,
+"startFrame": 313,
+"words": "Monday. Empty chair.",
+"place": "CLASSROOM, MONDAY MORNING",
+"picture": "Same row, morning light. Jake's chair is empty, one oven mitt lies on the desk. On \"Empty chair\": Our boy, one place away, slowly looks from the mitt down at his own thumb.",
+"faces": "hero worried",
+"speaker": [
+"narrator"
+],
+"endFrame": 353,
+"start": 10.433,
+"end": 11.767,
+"text": "Monday. Empty chair."
+},
+{
+"n": 12,
+"startFrame": 353,
+"words": "Our teacher says if you peek,",
+"place": "CLASSROOM, BRIGHT DAY",
+"picture": "Mrs. Bell stands at the board, both hands behind her back, smiling at the class. On \"if you peek\": On the board is a chalk kid with one eye open. She nods at it.",
+"faces": "bell sweet smile, then bell sweet smile, kids nervous",
+"speaker": [
+"narrator"
+],
+"endFrame": 389,
+"start": 11.767,
+"end": 12.967,
+"text": "Our teacher says if you peek,"
+},
+{
+"n": 13,
+"startFrame": 389,
+"words": "it takes you right there.",
+"place": "CLASSROOM, BRIGHT DAY",
+"picture": "She pulls the board down: the next drawing shows a giant chalk hand and only two shoes left.",
+"faces": "kids scared, hero gulps",
+"speaker": [
+"narrator"
+],
+"endFrame": 422,
+"start": 12.967,
+"end": 14.067,
+"text": "it takes you right there."
+},
+{
+"n": 14,
+"startFrame": 422,
+"words": "And I can't stop peeking.",
+"place": "CLASSROOM, BRIGHT DAY",
+"picture": "Our boy holds his eyelid shut with one finger. The other eye pops open.",
+"faces": "hero nervous grin",
+"speaker": [
+"narrator"
+],
+"endFrame": 460,
+"start": 14.067,
+"end": 15.333,
+"text": "And I can't stop peeking."
+},
+{
+"n": 15,
+"startFrame": 460,
+"words": "At two o'clock,",
+"place": "CLASSROOM, 2 PM BLINDS DOWN",
+"picture": "The wall clock jumps to two. Golden stripes through the blinds, every kid stops talking.",
+"faces": "kids nervous",
+"speaker": [
+"narrator"
+],
+"endFrame": 480,
+"start": 15.333,
+"end": 16.0,
+"text": "At two o'clock,"
+},
+{
+"n": 16,
+"startFrame": 480,
+"words": "Penny, our class helper,",
+"place": "CLASSROOM, 2 PM BLINDS DOWN",
+"picture": "Penny stands by the switch, neat red bow, red rubber boots, hand up, waiting. Perfect smile.",
+"faces": "penny big smile",
+"speaker": [
+"narrator"
+],
+"endFrame": 513,
+"start": 16.0,
+"end": 17.1,
+"text": "Penny, our class helper,"
+},
+{
+"n": 17,
+"startFrame": 513,
+"words": "turns off the lights.",
+"place": "CLASSROOM, 2 PM BLINDS DOWN",
+"picture": "Click. The lamps go out one row after the other, from the front to us.",
+"faces": "penny big smile, kids look up",
+"speaker": [
+"narrator"
+],
+"endFrame": 542,
+"start": 17.1,
+"end": 18.067,
+"text": "turns off the lights."
+},
+{
+"n": 18,
+"startFrame": 542,
+"words": "Heads down. Eyes shut.",
+"place": "CLASSROOM, DARK 2 PM",
+"picture": "Row after row the heads go down onto the arms like a wave. On \"Eyes shut\": All eyes squeeze shut. Our boy in the middle too, one lid shakes.",
+"faces": "kids scared, then hero eyes shut tight",
+"speaker": [
+"narrator"
+],
+"endFrame": 577,
+"start": 18.067,
+"end": 19.233,
+"text": "Heads down. Eyes shut."
+},
+{
+"n": 19,
+"startFrame": 577,
+"words": "Thumbs up.",
+"place": "CLASSROOM, DARK 2 PM",
+"picture": "23 thumbs come up, one after the other, between the golden stripes.",
+"faces": "kids eyes shut",
+"speaker": [
+"narrator"
+],
+"endFrame": 598,
+"start": 19.233,
+"end": 19.933,
+"text": "Thumbs up."
+},
+{
+"n": 20,
+"startFrame": 598,
+"words": "Then the door opens,",
+"place": "CLASSROOM, DARK 2 PM",
+"picture": "The classroom door swings open very slowly. Violet light from the hall, nobody there.",
+"faces": "none",
+"speaker": [
+"narrator"
+],
+"endFrame": 624,
+"start": 19.933,
+"end": 20.8,
+"text": "Then the door opens,"
+},
+{
+"n": 21,
+"startFrame": 624,
+"words": "and Grimthumb crawls in.",
+"place": "CLASSROOM, DARK 2 PM",
+"picture": "One giant violet hand comes round the frame and sets four long fingers on the floor. Six eyes light up behind it.",
+"faces": "none",
+"speaker": [
+"narrator"
+],
+"endFrame": 668,
+"start": 20.8,
+"end": 22.267,
+"text": "and Grimthumb crawls in."
+},
+{
+"n": 22,
+"startFrame": 668,
+"words": "It's too wide for the door,",
+"place": "CLASSROOM, DARK 2 PM",
+"picture": "The tower of red desks gets stuck in the frame. It stops, politely backs off, and thinks.",
+"faces": "grimthumb patient eyes",
+"speaker": [
+"narrator"
+],
+"endFrame": 701,
+"start": 22.267,
+"end": 23.367,
+"text": "It's too wide for the door,"
+},
+{
+"n": 23,
+"startFrame": 701,
+"words": "so it comes in one arm at a time.",
+"place": "CLASSROOM, DARK 2 PM",
+"picture": "It turns itself sideways, chairs fold in, one arm feels its way inside. On \"one arm at\": Second arm, third arm, then the whole tower slips through and stands up under the ceiling lamps.",
+"faces": "grimthumb patient eyes",
+"speaker": [
+"narrator"
+],
+"endFrame": 749,
+"start": 23.367,
+"end": 24.967,
+"text": "so it comes in one arm at a time."
+},
+{
+"n": 24,
+"startFrame": 749,
+"words": "It climbs over our desks,",
+"place": "CLASSROOM, DARK 2 PM",
+"picture": "From the side: long arms step from desk to desk over the heads like a careful spider.",
+"faces": "kids eyes shut",
+"speaker": [
+"narrator"
+],
+"endFrame": 784,
+"start": 24.967,
+"end": 26.133,
+"text": "It climbs over our desks,"
+},
+{
+"n": 25,
+"startFrame": 784,
+"words": "on way too many hands.",
+"place": "CLASSROOM, DARK 2 PM",
+"picture": "Hands land left and right of our boy: one, two, three, four. Not one pencil falls.",
+"faces": "hero eyes shut tight, sweat",
+"speaker": [
+"narrator"
+],
+"endFrame": 825,
+"start": 26.133,
+"end": 27.5,
+"text": "on way too many hands."
+},
+{
+"n": 26,
+"startFrame": 825,
+"words": "It even took off Jake's mitt first,",
+"place": "CLASSROOM, DARK 2 PM",
+"picture": "Two giant fingers pull the oven mitt off Jake's hand by its tip, like taking off a hat.",
+"faces": "jake peeks out of shock",
+"speaker": [
+"narrator"
+],
+"endFrame": 869,
+"start": 27.5,
+"end": 28.967,
+"text": "It even took off Jake's mitt first,"
+},
+{
+"n": 27,
+"startFrame": 869,
+"words": "very politely.",
+"place": "CLASSROOM, DARK 2 PM",
+"picture": "It lays the mitt neatly on the desk and pats it flat.",
+"faces": "jake speechless",
+"speaker": [
+"narrator"
+],
+"endFrame": 896,
+"start": 28.967,
+"end": 29.867,
+"text": "very politely."
+},
+{
+"n": 28,
+"startFrame": 896,
+"words": "Then it presses.",
+"place": "CLASSROOM, DARK 2 PM",
+"picture": "The giant thumb sinks onto Jake's small thumb. All the blinds stripes tremble once.",
+"faces": "jake eyes shut tight",
+"speaker": [
+"narrator"
+],
+"endFrame": 921,
+"start": 29.867,
+"end": 30.7,
+"text": "Then it presses."
+},
+{
+"n": 29,
+"startFrame": 921,
+"words": "One.",
+"place": "CLASSROOM, DARK 2 PM",
+"picture": "The gold stripes get darker for one beat.",
+"faces": "jake eyes shut tight",
+"speaker": [
+"narrator"
+],
+"endFrame": 936,
+"start": 30.7,
+"end": 31.2,
+"text": "One."
+},
+{
+"n": 30,
+"startFrame": 936,
+"words": "Two.",
+"place": "CLASSROOM, DARK 2 PM",
+"picture": "One beat darker. One of the six eyes closes.",
+"faces": "jake eyes shut tight",
+"speaker": [
+"narrator"
+],
+"endFrame": 950,
+"start": 31.2,
+"end": 31.667,
+"text": "Two."
+},
+{
+"n": 31,
+"startFrame": 950,
+"words": "Three.",
+"place": "CLASSROOM, DARK 2 PM",
+"picture": "Third beat. All six eyes are closed now, the thumb lifts.",
+"faces": "jake breathes out",
+"speaker": [
+"narrator"
+],
+"endFrame": 963,
+"start": 31.667,
+"end": 32.1,
+"text": "Three."
+},
+{
+"n": 32,
+"startFrame": 963,
+"words": "Always three seconds.",
+"place": "CLASSROOM, DARK 2 PM",
+"picture": "He goes to the next kid and presses again, head bent down to the thumb.",
+"faces": "kids eyes shut",
+"speaker": [
+"narrator"
+],
+"endFrame": 998,
+"start": 32.1,
+"end": 33.267,
+"text": "Always three seconds."
+},
+{
+"n": 33,
+"startFrame": 998,
+"words": "Nobody knows why.",
+"place": "CLASSROOM, DARK 2 PM",
+"picture": "His head is tilted, quite still, as if he listens to something very quiet.",
+"faces": "hero puzzled",
+"speaker": [
+"narrator"
+],
+"endFrame": 1027,
+"start": 33.267,
+"end": 34.233,
+"text": "Nobody knows why."
+},
+{
+"n": 34,
+"startFrame": 1027,
+"words": "Lily said it didn't even hurt,",
+"place": "SCHOOL GATE, GOLDEN AFTERNOON",
+"picture": "Lily at the gate shows her purple thumb to our boy, shrugs and laughs.",
+"faces": "lily happy, hero amazed",
+"speaker": [
+"narrator"
+],
+"endFrame": 1060,
+"start": 34.233,
+"end": 35.333,
+"text": "Lily said it didn't even hurt,"
+},
+{
+"n": 35,
+"startFrame": 1060,
+"words": "and she walked home with Penny.",
+"place": "SCHOOL GATE, GOLDEN AFTERNOON",
+"picture": "She waves, turns and walks off down the golden street under big trees. On \"with Penny\": Penny walks beside her in the red boots and takes her hand. Two long shadows.",
+"faces": "lily happy",
+"speaker": [
+"narrator"
+],
+"endFrame": 1098,
+"start": 35.333,
+"end": 36.6,
+"text": "and she walked home with Penny."
+},
+{
+"n": 36,
+"startFrame": 1098,
+"words": "I asked our teacher, Mrs. Bell,",
+"place": "CLASSROOM, BRIGHT DAY",
+"picture": "Our boy stands at her desk, holding up his thumb and smiling.",
+"faces": "hero hopeful",
+"speaker": [
+"narrator"
+],
+"endFrame": 1134,
+"start": 36.6,
+"end": 37.8,
+"text": "I asked our teacher, Mrs. Bell,"
+},
+{
+"n": 37,
+"startFrame": 1134,
+"words": "to play.",
+"place": "CLASSROOM, BRIGHT DAY",
+"picture": "He offers her a place in the thumb row, kids behind him nod.",
+"faces": "hero hopeful",
+"speaker": [
+"narrator"
+],
+"endFrame": 1157,
+"start": 37.8,
+"end": 38.567,
+"text": "to play."
+},
+{
+"n": 38,
+"startFrame": 1157,
+"words": "\"Teachers don't play,\" she said.",
+"place": "CLASSROOM, BRIGHT DAY",
+"picture": "She takes one step back. Both hands slide behind her back.",
+"faces": "bell side eye, smile stays",
+"speaker": [
+"bell",
+"narrator"
+],
+"endFrame": 1204,
+"start": 38.567,
+"end": 40.133,
+"text": "\"Teachers don't play,\" she said."
+},
+{
+"n": 39,
+"startFrame": 1204,
+"words": "And me? I peek at presents.",
+"place": "HERO'S LIVING ROOM, EVENING",
+"picture": "A birthday table with one big present. Two hands and black gold hair behind it. On \"I peek at\": He lifts one corner of the paper and looks in with one eye. The box barks.",
+"faces": "hero nervous grin, then hero one eye open, startled",
+"speaker": [
+"narrator"
+],
+"endFrame": 1246,
+"start": 40.133,
+"end": 41.533,
+"text": "And me? I peek at presents."
+},
+{
+"n": 40,
+"startFrame": 1246,
+"words": "I even sleep with one eye open.",
+"place": "HERO'S BEDROOM, NIGHT",
+"picture": "Moonlit room, our boy lies on his back, blanket up to his chin, snoring. On \"with one eye\": One eye is wide open and follows a moth across the room, while he snores on.",
+"faces": "hero asleep, then hero one eye open",
+"speaker": [
+"narrator"
+],
+"endFrame": 1287,
+"start": 41.533,
+"end": 42.9,
+"text": "I even sleep with one eye open."
+},
+{
+"n": 41,
+"startFrame": 1287,
+"words": "So the whole class calls me Peeker.",
+"place": "CLASSROOM, BRIGHT DAY",
+"picture": "All kids turn on their chairs at the same time and look at him. On \"calls me Peeker\": They cover their faces and peek through their fingers at him.",
+"faces": "kids grin, then hero embarrassed",
+"speaker": [
+"narrator"
+],
+"endFrame": 1337,
+"start": 42.9,
+"end": 44.567,
+"text": "So the whole class calls me Peeker."
+},
+{
+"n": 42,
+"startFrame": 1337,
+"words": "They all laugh.",
+"place": "CLASSROOM, BRIGHT DAY",
+"picture": "Everybody laughs, one boy falls off his chair.",
+"faces": "kids laugh",
+"speaker": [
+"narrator"
+],
+"endFrame": 1360,
+"start": 44.567,
+"end": 45.333,
+"text": "They all laugh."
+},
+{
+"n": 43,
+"startFrame": 1360,
+"words": "Penny is so nice,",
+"place": "CLASSROOM, BRIGHT DAY",
+"picture": "Penny stands next to him with a kind face and lays a hand on his shoulder.",
+"faces": "penny innocent",
+"speaker": [
+"narrator"
+],
+"endFrame": 1385,
+"start": 45.333,
+"end": 46.167,
+"text": "Penny is so nice,"
+},
+{
+"n": 44,
+"startFrame": 1385,
+"words": "she always laughs last.",
+"place": "CLASSROOM, BRIGHT DAY",
+"picture": "The class is quiet again. Then Penny laughs, alone, one second too late.",
+"faces": "penny laughs, hero smiles thankfully",
+"speaker": [
+"narrator"
+],
+"endFrame": 1426,
+"start": 46.167,
+"end": 47.533,
+"text": "she always laughs last."
+},
+{
+"n": 45,
+"startFrame": 1426,
+"words": "But here's the weird part.",
+"place": "SCHOOL HALLWAY, SUNNY",
+"picture": "Our boy walks past the wall, stops, takes two steps back and looks.",
+"faces": "hero fake thinking",
+"speaker": [
+"narrator"
+],
+"endFrame": 1458,
+"start": 47.533,
+"end": 48.6,
+"text": "But here's the weird part."
+},
+{
+"n": 46,
+"startFrame": 1458,
+"words": "There are twenty-four names on our wall,",
+"place": "SCHOOL HALLWAY, SUNNY",
+"picture": "24 painted paper hands with names. Our boy counts along with his finger.",
+"faces": "hero counts",
+"speaker": [
+"narrator"
+],
+"endFrame": 1506,
+"start": 48.6,
+"end": 50.2,
+"text": "There are twenty-four names on our wall,"
+},
+{
+"n": 47,
+"startFrame": 1506,
+"words": "and twenty-five coats",
+"place": "SCHOOL HALLWAY, SUNNY",
+"picture": "Through the open coat room door: a long row of coats on hooks, all different.",
+"faces": "hero counts",
+"speaker": [
+"narrator"
+],
+"endFrame": 1531,
+"start": 50.2,
+"end": 51.033,
+"text": "and twenty-five coats"
+},
+{
+"n": 48,
+"startFrame": 1531,
+"words": "in our coat room.",
+"place": "SCHOOL HALLWAY, SUNNY",
+"picture": "His finger stops on the last hook, one hook too many.",
+"faces": "hero surprised",
+"speaker": [
+"narrator"
+],
+"endFrame": 1556,
+"start": 51.033,
+"end": 51.867,
+"text": "in our coat room."
+},
+{
+"n": 49,
+"startFrame": 1556,
+"words": "The last one is a red raincoat.",
+"place": "SCHOOL HALLWAY, SUNNY",
+"picture": "The last hook in the corner, a bit apart from the others. On \"is a red\": A glossy bright red raincoat hangs there, the hood hangs low like a head.",
+"faces": "hero puzzled",
+"speaker": [
+"narrator"
+],
+"endFrame": 1604,
+"start": 51.867,
+"end": 53.467,
+"text": "The last one is a red raincoat."
+},
+{
+"n": 50,
+"startFrame": 1604,
+"words": "It's always wet, even when it's sunny.",
+"place": "SCHOOL HALLWAY, SUNNY",
+"picture": "Drops run down the sleeve: plip. A puddle under it. On \"even when it's\": Beside it the window: blue sky, bright sun, kids in T-shirts outside.",
+"faces": "hero worried, then hero looks from sun to puddle",
+"speaker": [
+"narrator"
+],
+"endFrame": 1656,
+"start": 53.467,
+"end": 55.2,
+"text": "It's always wet, even when it's sunny."
+},
+{
+"n": 51,
+"startFrame": 1656,
+"words": "\"You counted wrong,\" said Mrs. Bell,",
+"place": "SCHOOL HALLWAY, SUNNY",
+"picture": "Mrs. Bell stands behind him, much too close, smiling.",
+"faces": "bell side eye, hero startled",
+"speaker": [
+"bell",
+"narrator"
+],
+"endFrame": 1707,
+"start": 55.2,
+"end": 56.9,
+"text": "\"You counted wrong,\" said Mrs. Bell,"
+},
+{
+"n": 52,
+"startFrame": 1707,
+"words": "and she locked the coat room.",
+"place": "SCHOOL HALLWAY, SUNNY",
+"picture": "She pushes the door shut and turns the key, looking at him and not at the lock.",
+"faces": "bell sweet smile",
+"speaker": [
+"narrator"
+],
+"endFrame": 1742,
+"start": 56.9,
+"end": 58.067,
+"text": "and she locked the coat room."
+},
+{
+"n": 53,
+"startFrame": 1742,
+"words": "So I kept one eye on Mrs. Bell.",
+"place": "CLASSROOM, BRIGHT DAY",
+"picture": "Our boy hides behind a book held upside down. One eye looks over it. On \"on Mrs. Bell\": Mrs. Bell writes, her pen stops. In the back corner the pile of old red desks stands a little nearer than before.",
+"faces": "hero side eye, then bell side eye",
+"speaker": [
+"narrator"
+],
+"endFrame": 1791,
+"start": 58.067,
+"end": 59.7,
+"text": "So I kept one eye on Mrs. Bell."
+},
+{
+"n": 54,
+"startFrame": 1791,
+"words": "Then came the third Friday.",
+"place": "CLASSROOM, 2 PM BLINDS DOWN",
+"picture": "Same golden stripes, two empty chairs. Kids hold their thumbs under the table.",
+"faces": "kids scared",
+"speaker": [
+"narrator"
+],
+"endFrame": 1834,
+"start": 59.7,
+"end": 61.133,
+"text": "Then came the third Friday."
+},
+{
+"n": 55,
+"startFrame": 1834,
+"words": "Click.",
+"place": "CLASSROOM, 2 PM BLINDS DOWN",
+"picture": "Penny's hand pushes the switch down.",
+"faces": "penny big smile",
+"speaker": [
+"narrator"
+],
+"endFrame": 1849,
+"start": 61.133,
+"end": 61.633,
+"text": "Click."
+},
+{
+"n": 56,
+"startFrame": 1849,
+"words": "Dark. I squeezed my eyes shut.",
+"place": "CLASSROOM, DARK 2 PM",
+"picture": "The room drops into dark teal, only gold lines are left. On \"I squeezed my\": He presses both eyes shut and wrinkles his whole face.",
+"faces": "hero scared, then hero eyes shut tight",
+"speaker": [
+"narrator"
+],
+"endFrame": 1897,
+"start": 61.633,
+"end": 63.233,
+"text": "Dark. I squeezed my eyes shut."
+},
+{
+"n": 57,
+"startFrame": 1897,
+"words": "I lasted four seconds.",
+"place": "CLASSROOM, DARK 2 PM",
+"picture": "One eye pops open. He is shocked at himself.",
+"faces": "hero one eye open",
+"speaker": [
+"narrator"
+],
+"endFrame": 1931,
+"start": 63.233,
+"end": 64.367,
+"text": "I lasted four seconds."
+},
+{
+"n": 58,
+"startFrame": 1931,
+"words": "It was right above me.",
+"place": "CLASSROOM, DARK 2 PM",
+"picture": "Six wet green eyes hang over him, upside down, an arm's length away.",
+"faces": "hero speechless",
+"speaker": [
+"narrator"
+],
+"endFrame": 1962,
+"start": 64.367,
+"end": 65.4,
+"text": "It was right above me."
+},
+{
+"n": 59,
+"startFrame": 1962,
+"words": "Six wet eyes,",
+"place": "CLASSROOM, DARK 2 PM",
+"picture": "The eyes blink one after the other, a drop hangs from one lid.",
+"faces": "hero speechless",
+"speaker": [
+"narrator"
+],
+"endFrame": 1992,
+"start": 65.4,
+"end": 66.4,
+"text": "Six wet eyes,"
+},
+{
+"n": 60,
+"startFrame": 1992,
+"words": "and arms all the way up to the ceiling.",
+"place": "CLASSROOM, DARK 2 PM",
+"picture": "Arms go up on both sides, elbow after elbow. On \"to the ceiling\": Violet hands hold on to the ceiling lamps, the red desks creak between them.",
+"faces": "hero tiny under it",
+"speaker": [
+"narrator"
+],
+"endFrame": 2041,
+"start": 66.4,
+"end": 68.033,
+"text": "and arms all the way up to the ceiling."
+},
+{
+"n": 61,
+"startFrame": 2041,
+"words": "And it was looking right at me.",
+"place": "CLASSROOM, DARK 2 PM",
+"picture": "Five eyes look at different kids. Then one turns to him. On \"right at me\": All six eyes turn and stop on him.",
+"faces": "hero scared",
+"speaker": [
+"narrator"
+],
+"endFrame": 2079,
+"start": 68.033,
+"end": 69.3,
+"text": "And it was looking right at me."
+},
+{
+"n": 62,
+"startFrame": 2079,
+"words": "But it put one long finger",
+"place": "CLASSROOM, DARK 2 PM",
+"picture": "One long finger comes up slowly, he pulls his head in.",
+"faces": "hero waits for the end",
+"speaker": [
+"narrator"
+],
+"endFrame": 2115,
+"start": 69.3,
+"end": 70.5,
+"text": "But it put one long finger"
+},
+{
+"n": 63,
+"startFrame": 2115,
+"words": "on its mouth.",
+"place": "CLASSROOM, DARK 2 PM",
+"picture": "The finger lies on the pencil teeth, the eyes are big and soft.",
+"faces": "hero surprised",
+"speaker": [
+"narrator"
+],
+"endFrame": 2139,
+"start": 70.5,
+"end": 71.3,
+"text": "on its mouth."
+},
+{
+"n": 64,
+"startFrame": 2139,
+"words": "\"Shhh.\"",
+"place": "CLASSROOM, DARK 2 PM",
+"picture": "A quiet breath, his hair and all papers lift a little.",
+"faces": "hero very surprised",
+"speaker": [
+"grimthumb"
+],
+"endFrame": 2168,
+"start": 71.3,
+"end": 72.267,
+"text": "\"Shhh.\""
+},
+{
+"n": 65,
+"startFrame": 2168,
+"words": "Then, at the front of the room,",
+"place": "CLASSROOM, DARK 2 PM",
+"picture": "He looks past the giant arm to the front: board, teacher's desk, Penny's little table.",
+"faces": "hero side eye",
+"speaker": [
+"narrator"
+],
+"endFrame": 2204,
+"start": 72.267,
+"end": 73.467,
+"text": "Then, at the front of the room,"
+},
+{
+"n": 66,
+"startFrame": 2204,
+"words": "two more eyes.",
+"place": "CLASSROOM, DARK 2 PM",
+"picture": "Two small shining eyes open in the dark between Penny's table and the teacher's desk.",
+"faces": "hero wide eyes",
+"speaker": [
+"narrator"
+],
+"endFrame": 2232,
+"start": 73.467,
+"end": 74.4,
+"text": "two more eyes."
+},
+{
+"n": 67,
+"startFrame": 2232,
+"words": "Somebody else was peeking.",
+"place": "CLASSROOM, DARK 2 PM",
+"picture": "The two eyes blink once and go out. In the front row every thumb is up; on Penny's table there is none.",
+"faces": "hero puzzled",
+"speaker": [
+"narrator"
+],
+"endFrame": 2265,
+"start": 74.4,
+"end": 75.5,
+"text": "Somebody else was peeking."
+},
+{
+"n": 68,
+"startFrame": 2265,
+"words": "Click. Lights on.",
+"place": "CLASSROOM, 2 PM BLINDS DOWN",
+"picture": "All lamps on. The kids blink. Grimthumb is gone, the door swings. On \"Lights on\": Everybody checks his own thumb.",
+"faces": "kids blink, then kids nervous",
+"speaker": [
+"narrator"
+],
+"endFrame": 2295,
+"start": 75.5,
+"end": 76.5,
+"text": "Click. Lights on."
+},
+{
+"n": 69,
+"startFrame": 2295,
+"words": "And Sam was holding his thumb.",
+"place": "CLASSROOM, 2 PM BLINDS DOWN",
+"picture": "Sam, one desk ahead, turns round, holds a thumb with a purple print and looks at our boy.",
+"faces": "sam scared, hero shocked",
+"speaker": [
+"narrator"
+],
+"endFrame": 2337,
+"start": 76.5,
+"end": 77.9,
+"text": "And Sam was holding his thumb."
+},
+{
+"n": 70,
+"startFrame": 2337,
+"words": "Sam's my best friend.",
+"place": "PLAYGROUND, BRIGHT DAY",
+"picture": "Our boy lies on the ground after a fall. Sam pulls him up with both hands.",
+"faces": "sam warm smile, hero happy",
+"speaker": [
+"narrator"
+],
+"endFrame": 2370,
+"start": 77.9,
+"end": 79.0,
+"text": "Sam's my best friend."
+},
+{
+"n": 71,
+"startFrame": 2370,
+"words": "He's the only one",
+"place": "PLAYGROUND, BRIGHT DAY",
+"picture": "Behind them the others peek through their fingers and laugh.",
+"faces": "kids laugh",
+"speaker": [
+"narrator"
+],
+"endFrame": 2390,
+"start": 79.0,
+"end": 79.667,
+"text": "He's the only one"
+},
+{
+"n": 72,
+"startFrame": 2390,
+"words": "who never calls me Peeker.",
+"place": "PLAYGROUND, BRIGHT DAY",
+"picture": "Sam pulls our boy's hood over his ears and laughs with him.",
+"faces": "sam and hero laugh",
+"speaker": [
+"narrator"
+],
+"endFrame": 2427,
+"start": 79.667,
+"end": 80.9,
+"text": "who never calls me Peeker."
+},
+{
+"n": 73,
+"startFrame": 2427,
+"words": "So I slept at Sam's house,",
+"place": "SAM'S BEDROOM, NIGHT",
+"picture": "Two sleeping bags on a carpet, blue night light, toy rockets.",
+"faces": "sam yawns",
+"speaker": [
+"narrator"
+],
+"endFrame": 2462,
+"start": 80.9,
+"end": 82.067,
+"text": "So I slept at Sam's house,"
+},
+{
+"n": 74,
+"startFrame": 2462,
+"words": "with both eyes open.",
+"place": "SAM'S BEDROOM, NIGHT",
+"picture": "Our boy sits straight up, both eyes huge, holding a flashlight like a sword.",
+"faces": "hero straining",
+"speaker": [
+"narrator"
+],
+"endFrame": 2499,
+"start": 82.067,
+"end": 83.3,
+"text": "with both eyes open."
+},
+{
+"n": 75,
+"startFrame": 2499,
+"words": "Friday night, nothing.",
+"place": "SAM'S BEDROOM, NIGHT",
+"picture": "The alarm clock runs through the night, Sam turns over, our boy does not move.",
+"faces": "hero bored",
+"speaker": [
+"narrator"
+],
+"endFrame": 2530,
+"start": 83.3,
+"end": 84.333,
+"text": "Friday night, nothing."
+},
+{
+"n": 76,
+"startFrame": 2530,
+"words": "Saturday night, nothing.",
+"place": "SAM'S BEDROOM, NIGHT",
+"picture": "Same picture, other pyjamas, the window goes light and dark again. He sleeps with his eyes open.",
+"faces": "hero straining, very tired",
+"speaker": [
+"narrator"
+],
+"endFrame": 2565,
+"start": 84.333,
+"end": 85.5,
+"text": "Saturday night, nothing."
+},
+{
+"n": 77,
+"startFrame": 2565,
+"words": "Sunday night, it rained.",
+"place": "SAM'S HALLWAY, RAINY NIGHT",
+"picture": "Rain runs down the glass beside the front door. The hall lamp is on. On \"it rained\": Lightning far away: a small shadow with a hood stands on the frosted glass.",
+"faces": "none",
+"speaker": [
+"narrator"
+],
+"endFrame": 2601,
+"start": 85.5,
+"end": 86.7,
+"text": "Sunday night, it rained."
+},
+{
+"n": 78,
+"startFrame": 2601,
+"words": "And the doorbell rang.",
+"place": "SAM'S HALLWAY, RAINY NIGHT",
+"picture": "Ding dong. Our boy and Sam look round the corner, one head over the other.",
+"faces": "hero and sam startled",
+"speaker": [
+"narrator"
+],
+"endFrame": 2631,
+"start": 86.7,
+"end": 87.7,
+"text": "And the doorbell rang."
+},
+{
+"n": 79,
+"startFrame": 2631,
+"words": "I peeked through the mail slot.",
+"place": "SAM'S HALLWAY, RAINY NIGHT",
+"picture": "He kneels down and lifts the flap of the mail slot. On \"through the mail\": One eye looks out through the slot, rain behind it.",
+"faces": "hero one eye open",
+"speaker": [
+"narrator"
+],
+"endFrame": 2666,
+"start": 87.7,
+"end": 88.867,
+"text": "I peeked through the mail slot."
+},
+{
+"n": 80,
+"startFrame": 2666,
+"words": "It was Penny, in a red raincoat.",
+"place": "SAM'S FRONT DOOR, RAINY NIGHT",
+"picture": "Penny stands alone on the step in the rain. No umbrella, no parents. On \"in a red\": The red raincoat from the last hook, water runs off it in lines.",
+"faces": "penny big smile",
+"speaker": [
+"narrator"
+],
+"endFrame": 2715,
+"start": 88.867,
+"end": 90.5,
+"text": "It was Penny, in a red raincoat."
+},
+{
+"n": 81,
+"startFrame": 2715,
+"words": "\"I came to walk Sam home,\" she said.",
+"place": "SAM'S FRONT DOOR, RAINY NIGHT",
+"picture": "She holds out her red sleeve. The hand inside is not to be seen. On \"she said\": Her head tilts, a little too far.",
+"faces": "penny innocent",
+"speaker": [
+"narrator",
+"penny"
+],
+"endFrame": 2764,
+"start": 90.5,
+"end": 92.133,
+"text": "\"I came to walk Sam home,\" she said."
+},
+{
+"n": 82,
+"startFrame": 2764,
+"words": "Sam looked at me.",
+"place": "SAM'S HALLWAY, RAINY NIGHT",
+"picture": "Sam in pyjamas turns slowly from the door to our boy.",
+"faces": "sam puzzled",
+"speaker": [
+"narrator"
+],
+"endFrame": 2791,
+"start": 92.133,
+"end": 93.033,
+"text": "Sam looked at me."
+},
+{
+"n": 83,
+"startFrame": 2791,
+"words": "\"But I am home.\"",
+"place": "SAM'S HALLWAY, RAINY NIGHT",
+"picture": "He points at the carpet and his slippers.",
+"faces": "sam nervous grin",
+"speaker": [
+"sam"
+],
+"endFrame": 2818,
+"start": 93.033,
+"end": 93.933,
+"text": "\"But I am home.\""
+},
+{
+"n": 84,
+"startFrame": 2818,
+"words": "Penny smiled.",
+"place": "SAM'S FRONT DOOR, RAINY NIGHT",
+"picture": "Penny's face is empty. Rain. Nothing moves.",
+"faces": "penny blank",
+"speaker": [
+"narrator"
+],
+"endFrame": 2842,
+"start": 93.933,
+"end": 94.733,
+"text": "Penny smiled."
+},
+{
+"n": 85,
+"startFrame": 2842,
+"words": "One second late.",
+"place": "SAM'S FRONT DOOR, RAINY NIGHT",
+"picture": "Then the smile jumps on, all at once.",
+"faces": "penny big smile",
+"speaker": [
+"narrator"
+],
+"endFrame": 2872,
+"start": 94.733,
+"end": 95.733,
+"text": "One second late."
+},
+{
+"n": 86,
+"startFrame": 2872,
+"words": "Lily walked home with Penny.",
+"place": "SCHOOL GATE, GOLDEN AFTERNOON",
+"picture": "The same golden street again: a red sleeve holds Lily's hand, and it is wet.",
+"faces": "none",
+"speaker": [
+"narrator"
+],
+"endFrame": 2906,
+"start": 95.733,
+"end": 96.867,
+"text": "Lily walked home with Penny."
+},
+{
+"n": 87,
+"startFrame": 2906,
+"words": "So did Jake.",
+"place": "SCHOOL GATE, GOLDEN AFTERNOON",
+"picture": "Jake with one mitt, his other hand in the same red sleeve.",
+"faces": "jake happy",
+"speaker": [
+"narrator"
+],
+"endFrame": 2933,
+"start": 96.867,
+"end": 97.767,
+"text": "So did Jake."
+},
+{
+"n": 88,
+"startFrame": 2933,
+"words": "Click. Every light in the house went out.",
+"place": "SAM'S HALLWAY, RAINY NIGHT",
+"picture": "The hall lamp goes out. On \"Every light in\": Kitchen, stairs, living room: the lamps go out one after the other towards us. On \"went out\": Only blue light from the window and the rain is left.",
+"faces": "hero and sam startled, then hero and sam scared, then hero and sam scared",
+"speaker": [
+"narrator"
+],
+"endFrame": 2978,
+"start": 97.767,
+"end": 99.267,
+"text": "Click. Every light in the house went out."
+},
+{
+"n": 89,
+"startFrame": 2978,
+"words": "And she was already inside.",
+"place": "SAM'S HALLWAY, RAINY NIGHT",
+"picture": "The door is still shut and locked. In front of it wet boot prints appear, one, two, three. The red coat stands there.",
+"faces": "hero panic yell",
+"speaker": [
+"narrator"
+],
+"endFrame": 3019,
+"start": 99.267,
+"end": 100.633,
+"text": "And she was already inside."
+},
+{
+"n": 90,
+"startFrame": 3019,
+"words": "Sam shut his eyes.",
+"place": "SAM'S HALLWAY, RAINY NIGHT",
+"picture": "Sam puts both hands over his face.",
+"faces": "sam eyes shut tight",
+"speaker": [
+"narrator"
+],
+"endFrame": 3049,
+"start": 100.633,
+"end": 101.633,
+"text": "Sam shut his eyes."
+},
+{
+"n": 91,
+"startFrame": 3049,
+"words": "I never can.",
+"place": "SAM'S HALLWAY, RAINY NIGHT",
+"picture": "Our boy beside him stares with one eye, then with both.",
+"faces": "hero one eye open",
+"speaker": [
+"narrator"
+],
+"endFrame": 3074,
+"start": 101.633,
+"end": 102.467,
+"text": "I never can."
+},
+{
+"n": 92,
+"startFrame": 3074,
+"words": "So I saw the raincoat open,",
+"place": "SAM'S HALLWAY, RAINY NIGHT",
+"picture": "The top button turns by itself and jumps open.",
+"faces": "none",
+"speaker": [
+"narrator"
+],
+"endFrame": 3111,
+"start": 102.467,
+"end": 103.7,
+"text": "So I saw the raincoat open,"
+},
+{
+"n": 93,
+"startFrame": 3111,
+"words": "all by itself.",
+"place": "SAM'S HALLWAY, RAINY NIGHT",
+"picture": "Button after button, down to the last one. The arms hang still.",
+"faces": "hero speechless",
+"speaker": [
+"narrator"
+],
+"endFrame": 3138,
+"start": 103.7,
+"end": 104.6,
+"text": "all by itself."
+},
+{
+"n": 94,
+"startFrame": 3138,
+"words": "There was no Penny in there.",
+"place": "SAM'S HALLWAY, RAINY NIGHT",
+"picture": "The coat swings wide open: nothing inside. The smiling face hangs in the hood on one button.",
+"faces": "hero speechless",
+"speaker": [
+"narrator"
+],
+"endFrame": 3168,
+"start": 104.6,
+"end": 105.6,
+"text": "There was no Penny in there."
+},
+{
+"n": 95,
+"startFrame": 3168,
+"words": "Just dark, and one oven mitt.",
+"place": "SAM'S HALLWAY, RAINY NIGHT",
+"picture": "A soft black inside, much deeper than the coat is thick. On \"and one oven\": Jake's star mitt turns slowly in the dark.",
+"faces": "hero shocked",
+"speaker": [
+"narrator"
+],
+"endFrame": 3215,
+"start": 105.6,
+"end": 107.167,
+"text": "Just dark, and one oven mitt."
+},
+{
+"n": 96,
+"startFrame": 3215,
+"words": "Then I looked at the window.",
+"place": "SAM'S HALLWAY, RAINY NIGHT",
+"picture": "He turns his head. Rain runs down the big hall window.",
+"faces": "hero scared",
+"speaker": [
+"narrator"
+],
+"endFrame": 3245,
+"start": 107.167,
+"end": 108.167,
+"text": "Then I looked at the window."
+},
+{
+"n": 97,
+"startFrame": 3245,
+"words": "Six wet eyes looked back.",
+"place": "SAM'S HALLWAY, RAINY NIGHT",
+"picture": "Behind the glass and the bars six green eyes open, the red desks shine in the rain.",
+"faces": "hero scared",
+"speaker": [
+"narrator"
+],
+"endFrame": 3292,
+"start": 108.167,
+"end": 109.733,
+"text": "Six wet eyes looked back."
+},
+{
+"n": 98,
+"startFrame": 3292,
+"words": "Grimthumb held up its thumb,",
+"place": "SAM'S HALLWAY, RAINY NIGHT",
+"picture": "Outside, the giant thumb comes up slowly beside the eyes.",
+"faces": "grimthumb patient eyes",
+"speaker": [
+"narrator"
+],
+"endFrame": 3332,
+"start": 109.733,
+"end": 111.067,
+"text": "Grimthumb held up its thumb,"
+},
+{
+"n": 99,
+"startFrame": 3332,
+"words": "and tapped its chest.",
+"place": "SAM'S HALLWAY, RAINY NIGHT",
+"picture": "He taps the wooden desk on his chest with it.",
+"faces": "hero puzzled",
+"speaker": [
+"narrator"
+],
+"endFrame": 3363,
+"start": 111.067,
+"end": 112.1,
+"text": "and tapped its chest."
+},
+{
+"n": 100,
+"startFrame": 3363,
+"words": "One.",
+"place": "SAM'S HALLWAY, RAINY NIGHT",
+"picture": "Tap. A soft warm beat.",
+"faces": "hero looks at the thumb",
+"speaker": [
+"narrator"
+],
+"endFrame": 3378,
+"start": 112.1,
+"end": 112.6,
+"text": "One."
+},
+{
+"n": 101,
+"startFrame": 3378,
+"words": "Two.",
+"place": "SAM'S HALLWAY, RAINY NIGHT",
+"picture": "Tap. Our boy lays his hand on his own chest.",
+"faces": "hero looks down",
+"speaker": [
+"narrator"
+],
+"endFrame": 3392,
+"start": 112.6,
+"end": 113.067,
+"text": "Two."
+},
+{
+"n": 102,
+"startFrame": 3392,
+"words": "Three.",
+"place": "SAM'S HALLWAY, RAINY NIGHT",
+"picture": "Tap. Both do it at the same time.",
+"faces": "hero eyes go wide",
+"speaker": [
+"narrator"
+],
+"endFrame": 3407,
+"start": 113.067,
+"end": 113.567,
+"text": "Three."
+},
+{
+"n": 103,
+"startFrame": 3407,
+"words": "And I finally got it.",
+"place": "SAM'S HALLWAY, RAINY NIGHT",
+"picture": "His own thumb: a small beat moves in it.",
+"faces": "hero understands",
+"speaker": [
+"narrator"
+],
+"endFrame": 3438,
+"start": 113.567,
+"end": 114.6,
+"text": "And I finally got it."
+},
+{
+"n": 104,
+"startFrame": 3438,
+"words": "It was feeling for a heartbeat.",
+"place": "CLASSROOM, DARK 2 PM",
+"picture": "Back in class: the giant thumb on a small thumb, his head bent down, listening. On \"for a heartbeat\": Under the small thumb a warm light goes on: ba-dum, ba-dum, ba-dum.",
+"faces": "grimthumb eyes shut, then kid eyes shut",
+"speaker": [
+"narrator"
+],
+"endFrame": 3482,
+"start": 114.6,
+"end": 116.067,
+"text": "It was feeling for a heartbeat."
+},
+{
+"n": 105,
+"startFrame": 3482,
+"words": "The monster in our class",
+"place": "SAM'S HALLWAY, RAINY NIGHT",
+"picture": "The empty red coat stands big in the hall and turns its hood to us.",
+"faces": "hero scared",
+"speaker": [
+"narrator"
+],
+"endFrame": 3507,
+"start": 116.067,
+"end": 116.9,
+"text": "The monster in our class"
+},
+{
+"n": 106,
+"startFrame": 3507,
+"words": "was never Grimthumb.",
+"place": "SAM'S HALLWAY, RAINY NIGHT",
+"picture": "Behind it, small behind the glass, Grimthumb shakes his head slowly.",
+"faces": "grimthumb sad eyes",
+"speaker": [
+"narrator"
+],
+"endFrame": 3542,
+"start": 116.9,
+"end": 118.067,
+"text": "was never Grimthumb."
+},
+{
+"n": 107,
+"startFrame": 3542,
+"words": "It let me peek,",
+"place": "CLASSROOM, DARK 2 PM",
+"picture": "The finger on the pencil teeth again. This time we see how worried he looks.",
+"faces": "grimthumb worried eyes",
+"speaker": [
+"narrator"
+],
+"endFrame": 3567,
+"start": 118.067,
+"end": 118.9,
+"text": "It let me peek,"
+},
+{
+"n": 108,
+"startFrame": 3567,
+"words": "because it needed somebody to find her.",
+"place": "CLASSROOM, DARK 2 PM",
+"picture": "He points with one small finger over the heads, very carefully. On \"to find her\": Our boy follows the finger to the front.",
+"faces": "hero surprised, then hero looks to the front",
+"speaker": [
+"narrator"
+],
+"endFrame": 3613,
+"start": 118.9,
+"end": 120.433,
+"text": "because it needed somebody to find her."
+},
+{
+"n": 109,
+"startFrame": 3613,
+"words": "And I had.",
+"place": "CLASSROOM, DARK 2 PM",
+"picture": "The peek again, seen from his place: board, desks, thumbs.",
+"faces": "hero proud grin",
+"speaker": [
+"narrator"
+],
+"endFrame": 3637,
+"start": 120.433,
+"end": 121.233,
+"text": "And I had."
+},
+{
+"n": 110,
+"startFrame": 3637,
+"words": "Every thumb in class was up,",
+"place": "CLASSROOM, DARK 2 PM",
+"picture": "Thumb, thumb, thumb, thumb, all up in the gold stripes.",
+"faces": "kids eyes shut",
+"speaker": [
+"narrator"
+],
+"endFrame": 3682,
+"start": 121.233,
+"end": 122.733,
+"text": "Every thumb in class was up,"
+},
+{
+"n": 111,
+"startFrame": 3682,
+"words": "except Penny's.",
+"place": "CLASSROOM, DARK 2 PM",
+"picture": "Her little table: red sleeves folded, no thumb.",
+"faces": "penny blank, eyes open",
+"speaker": [
+"narrator"
+],
+"endFrame": 3711,
+"start": 122.733,
+"end": 123.7,
+"text": "except Penny's."
+},
+{
+"n": 112,
+"startFrame": 3711,
+"words": "A wet red sleeve",
+"place": "SAM'S HALLWAY, RAINY NIGHT",
+"picture": "The empty red sleeve grows longer over the floor like a snake.",
+"faces": "hero panic yell",
+"speaker": [
+"narrator"
+],
+"endFrame": 3741,
+"start": 123.7,
+"end": 124.7,
+"text": "A wet red sleeve"
+},
+{
+"n": 113,
+"startFrame": 3741,
+"words": "wrapped around Sam.",
+"place": "SAM'S HALLWAY, RAINY NIGHT",
+"picture": "It winds round Sam's pyjamas twice and lifts his feet off the carpet.",
+"faces": "sam panic yell",
+"speaker": [
+"narrator"
+],
+"endFrame": 3777,
+"start": 124.7,
+"end": 125.9,
+"text": "wrapped around Sam."
+},
+{
+"n": 114,
+"startFrame": 3777,
+"words": "So I did something really dumb.",
+"place": "SAM'S HALLWAY, RAINY NIGHT",
+"picture": "Our boy grabs an umbrella, looks at it, puts it back. On \"really dumb\": He walks straight up to the coat instead.",
+"faces": "hero nervous grin",
+"speaker": [
+"narrator"
+],
+"endFrame": 3823,
+"start": 125.9,
+"end": 127.433,
+"text": "So I did something really dumb."
+},
+{
+"n": 115,
+"startFrame": 3823,
+"words": "I smiled at Penny,",
+"place": "SAM'S HALLWAY, RAINY NIGHT",
+"picture": "He stands in front of the hood and smiles as wide as he can.",
+"faces": "hero big smile",
+"speaker": [
+"narrator"
+],
+"endFrame": 3852,
+"start": 127.433,
+"end": 128.4,
+"text": "I smiled at Penny,"
+},
+{
+"n": 116,
+"startFrame": 3852,
+"words": "and I gave her a thumbs up.",
+"place": "SAM'S HALLWAY, RAINY NIGHT",
+"picture": "His small thumb goes up, exactly in the middle between them.",
+"faces": "hero big smile, sweat",
+"speaker": [
+"narrator"
+],
+"endFrame": 3885,
+"start": 128.4,
+"end": 129.5,
+"text": "and I gave her a thumbs up."
+},
+{
+"n": 117,
+"startFrame": 3885,
+"words": "One second late,",
+"place": "SAM'S HALLWAY, RAINY NIGHT",
+"picture": "Nothing. Rain. Sam looks from one to the other.",
+"faces": "penny blank",
+"speaker": [
+"narrator"
+],
+"endFrame": 3911,
+"start": 129.5,
+"end": 130.367,
+"text": "One second late,"
+},
+{
+"n": 118,
+"startFrame": 3911,
+"words": "Penny gave me one, too.",
+"place": "SAM'S HALLWAY, RAINY NIGHT",
+"picture": "The smile jumps on, the free sleeve comes up, an empty white glove makes a thumbs up.",
+"faces": "penny big smile",
+"speaker": [
+"narrator"
+],
+"endFrame": 3948,
+"start": 130.367,
+"end": 131.6,
+"text": "Penny gave me one, too."
+},
+{
+"n": 119,
+"startFrame": 3948,
+"words": "Crash!",
+"place": "SAM'S HALLWAY, RAINY NIGHT",
+"picture": "The big window bursts inwards, bars and glass fly past.",
+"faces": "hero startled",
+"speaker": [
+"narrator"
+],
+"endFrame": 3971,
+"start": 131.6,
+"end": 132.367,
+"text": "Crash!"
+},
+{
+"n": 120,
+"startFrame": 3971,
+"words": "A giant purple thumb",
+"place": "SAM'S HALLWAY, RAINY NIGHT",
+"picture": "A giant arm reaches in through the frame, thumb first.",
+"faces": "hero ducks",
+"speaker": [
+"narrator"
+],
+"endFrame": 4004,
+"start": 132.367,
+"end": 133.467,
+"text": "A giant purple thumb"
+},
+{
+"n": 121,
+"startFrame": 4004,
+"words": "came through the window,",
+"place": "SAM'S HALLWAY, RAINY NIGHT",
+"picture": "The arm unfolds elbow after elbow across the hall.",
+"faces": "penny blank",
+"speaker": [
+"narrator"
+],
+"endFrame": 4027,
+"start": 133.467,
+"end": 134.233,
+"text": "came through the window,"
+},
+{
+"n": 122,
+"startFrame": 4027,
+"words": "and pressed down on hers.",
+"place": "SAM'S HALLWAY, RAINY NIGHT",
+"picture": "The giant thumb lands on the empty glove and holds it.",
+"faces": "penny blank",
+"speaker": [
+"narrator"
+],
+"endFrame": 4068,
+"start": 134.233,
+"end": 135.6,
+"text": "and pressed down on hers."
+},
+{
+"n": 123,
+"startFrame": 4068,
+"words": "One.",
+"place": "SAM'S HALLWAY, RAINY NIGHT",
+"picture": "Everybody waits. The rain gets quiet.",
+"faces": "hero eyes shut tight",
+"speaker": [
+"narrator"
+],
+"endFrame": 4083,
+"start": 135.6,
+"end": 136.1,
+"text": "One."
+},
+{
+"n": 124,
+"startFrame": 4083,
+"words": "Two.",
+"place": "SAM'S HALLWAY, RAINY NIGHT",
+"picture": "All six eyes at the window close to listen.",
+"faces": "grimthumb eyes shut",
+"speaker": [
+"narrator"
+],
+"endFrame": 4096,
+"start": 136.1,
+"end": 136.533,
+"text": "Two."
+},
+{
+"n": 125,
+"startFrame": 4096,
+"words": "Three.",
+"place": "SAM'S HALLWAY, RAINY NIGHT",
+"picture": "Total silence.",
+"faces": "hero one eye open",
+"speaker": [
+"narrator"
+],
+"endFrame": 4111,
+"start": 136.533,
+"end": 137.033,
+"text": "Three."
+},
+{
+"n": 126,
+"startFrame": 4111,
+"words": "Nothing.",
+"place": "SAM'S HALLWAY, RAINY NIGHT",
+"picture": "No light under the thumb. Penny's smile falls off, one second late.",
+"faces": "penny blank",
+"speaker": [
+"narrator"
+],
+"endFrame": 4129,
+"start": 137.033,
+"end": 137.633,
+"text": "Nothing."
+},
+{
+"n": 127,
+"startFrame": 4129,
+"words": "\"Found you,\" said Grimthumb.",
+"place": "SAM'S HALLWAY, RAINY NIGHT",
+"picture": "All six eyes open and get small. The pencil teeth smile.",
+"faces": "grimthumb happy",
+"speaker": [
+"grimthumb",
+"narrator"
+],
+"endFrame": 4175,
+"start": 137.633,
+"end": 139.167,
+"text": "\"Found you,\" said Grimthumb."
+},
+{
+"n": 128,
+"startFrame": 4175,
+"words": "It turned her upside down and shook.",
+"place": "SAM'S HALLWAY, RAINY NIGHT",
+"picture": "He lifts the red coat by its hem between two fingers, upside down. On \"and shook\": He shakes it like a school bag. Boots and buttons fall out.",
+"faces": "penny shocked, then hero surprised",
+"speaker": [
+"narrator"
+],
+"endFrame": 4223,
+"start": 139.167,
+"end": 140.767,
+"text": "It turned her upside down and shook."
+},
+{
+"n": 129,
+"startFrame": 4223,
+"words": "Out fell Jake. Out fell Lily,",
+"place": "SAM'S HALLWAY, RAINY NIGHT",
+"picture": "Jake drops onto the soft carpet and finds his mitt. On \"Out fell Lily\": Lily lands on her feet.",
+"faces": "jake dizzy, then lily tough grin",
+"speaker": [
+"narrator"
+],
+"endFrame": 4269,
+"start": 140.767,
+"end": 142.3,
+"text": "Out fell Jake. Out fell Lily,"
+},
+{
+"n": 130,
+"startFrame": 4269,
+"words": "still saying it didn't hurt.",
+"place": "SAM'S HALLWAY, RAINY NIGHT",
+"picture": "She shrugs and shows her thumb to everybody.",
+"faces": "lily tough grin",
+"speaker": [
+"narrator"
+],
+"endFrame": 4304,
+"start": 142.3,
+"end": 143.467,
+"text": "still saying it didn't hurt."
+},
+{
+"n": 131,
+"startFrame": 4304,
+"words": "Out fell a kid from 1985.",
+"place": "SAM'S HALLWAY, RAINY NIGHT",
+"picture": "A boy in a neon tracksuit with headphones and a cube toy sits up and looks round.",
+"faces": "boy dizzy, hero stunned",
+"speaker": [
+"narrator"
+],
+"endFrame": 4362,
+"start": 143.467,
+"end": 145.4,
+"text": "Out fell a kid from 1985."
+},
+{
+"n": 132,
+"startFrame": 4362,
+"words": "She only took kids it pressed,",
+"place": "SCHOOL GATE, GOLDEN AFTERNOON",
+"picture": "A kid with a purple thumb comes out of the gate. The red raincoat waits behind the tree.",
+"faces": "kid happy",
+"speaker": [
+"narrator"
+],
+"endFrame": 4400,
+"start": 145.4,
+"end": 146.667,
+"text": "She only took kids it pressed,"
+},
+{
+"n": 133,
+"startFrame": 4400,
+"words": "so we'd blame Grimthumb.",
+"place": "SCHOOL GATE, GOLDEN AFTERNOON",
+"picture": "Two chalk pictures on the wall: kids run from a drawn desk monster, Penny smiles beside them.",
+"faces": "penny innocent",
+"speaker": [
+"narrator"
+],
+"endFrame": 4436,
+"start": 146.667,
+"end": 147.867,
+"text": "so we'd blame Grimthumb."
+},
+{
+"n": 134,
+"startFrame": 4436,
+"words": "Penny was never wearing that raincoat.",
+"place": "SAM'S HALLWAY, RAINY NIGHT",
+"picture": "The smiling face mask hangs on the hood by one button. On \"that raincoat\": The button gives way, the mask turns to the side.",
+"faces": "hero speechless",
+"speaker": [
+"narrator"
+],
+"endFrame": 4485,
+"start": 147.867,
+"end": 149.5,
+"text": "Penny was never wearing that raincoat."
+},
+{
+"n": 135,
+"startFrame": 4485,
+"words": "The raincoat was wearing Penny.",
+"place": "SAM'S HALLWAY, RAINY NIGHT",
+"picture": "Behind it is only red cloth: two folds blink like eyes.",
+"faces": "hero speechless",
+"speaker": [
+"narrator"
+],
+"endFrame": 4529,
+"start": 149.5,
+"end": 150.967,
+"text": "The raincoat was wearing Penny."
+},
+{
+"n": 136,
+"startFrame": 4529,
+"words": "Grimthumb folded it up very small,",
+"place": "SAM'S HALLWAY, RAINY NIGHT",
+"picture": "Four hands fold the red coat like a napkin: half, half, half again.",
+"faces": "grimthumb patient eyes",
+"speaker": [
+"narrator"
+],
+"endFrame": 4580,
+"start": 150.967,
+"end": 152.667,
+"text": "Grimthumb folded it up very small,"
+},
+{
+"n": 137,
+"startFrame": 4580,
+"words": "and swallowed it.",
+"place": "SAM'S HALLWAY, RAINY NIGHT",
+"picture": "He puts it between the pencil teeth like a mint. Gulp. One tiny burp, one button flies out.",
+"faces": "kids laugh",
+"speaker": [
+"narrator"
+],
+"endFrame": 4604,
+"start": 152.667,
+"end": 153.467,
+"text": "and swallowed it."
+},
+{
+"n": 138,
+"startFrame": 4604,
+"words": "On Monday, every chair was full.",
+"place": "CLASSROOM, MONDAY SUNRISE",
+"picture": "Pink and peach morning light, all 24 kids at their desks, Lily and Jake too, the 1985 kid waves at the door.",
+"faces": "kids happy, hero big smile",
+"speaker": [
+"narrator"
+],
+"endFrame": 4656,
+"start": 153.467,
+"end": 155.2,
+"text": "On Monday, every chair was full."
+},
+{
+"n": 139,
+"startFrame": 4656,
+"words": "Twenty-four names.",
+"place": "SCHOOL HALLWAY, MONDAY SUNRISE",
+"picture": "24 paper hands with names on the wall, all in the sun.",
+"faces": "hero big smile",
+"speaker": [
+"narrator"
+],
+"endFrame": 4685,
+"start": 155.2,
+"end": 156.167,
+"text": "Twenty-four names."
+},
+{
+"n": 140,
+"startFrame": 4685,
+"words": "Twenty-four coats.",
+"place": "SCHOOL HALLWAY, MONDAY SUNRISE",
+"picture": "24 coats on hooks. The last hook is empty and dry.",
+"faces": "hero proud grin",
+"speaker": [
+"narrator"
+],
+"endFrame": 4714,
+"start": 156.167,
+"end": 157.133,
+"text": "Twenty-four coats."
+},
+{
+"n": 141,
+"startFrame": 4714,
+"words": "Then came Friday. Click.",
+"place": "CLASSROOM, 2 PM BLINDS DOWN",
+"picture": "Golden stripes again. Our boy puts his feet up, all relaxed. On \"Click\": The switch goes down by itself.",
+"faces": "hero relaxed",
+"speaker": [
+"narrator"
+],
+"endFrame": 4754,
+"start": 157.133,
+"end": 158.467,
+"text": "Then came Friday. Click."
+},
+{
+"n": 142,
+"startFrame": 4754,
+"words": "And nobody had touched the switch.",
+"place": "CLASSROOM, DARK 2 PM",
+"picture": "Dark. The spot by the switch is empty, all kids sit at their desks and stare at it.",
+"faces": "hero startled",
+"speaker": [
+"narrator"
+],
+"endFrame": 4799,
+"start": 158.467,
+"end": 159.967,
+"text": "And nobody had touched the switch."
+},
+{
+"n": 143,
+"startFrame": 4799,
+"words": "Grimthumb climbed over every desk.",
+"place": "CLASSROOM, DARK 2 PM",
+"picture": "The long arms step over the heads again. All thumbs are up.",
+"faces": "kids eyes shut",
+"speaker": [
+"narrator"
+],
+"endFrame": 4850,
+"start": 159.967,
+"end": 161.667,
+"text": "Grimthumb climbed over every desk."
+},
+{
+"n": 144,
+"startFrame": 4850,
+"words": "It didn't press a single thumb.",
+"place": "CLASSROOM, DARK 2 PM",
+"picture": "The giant thumb passes over Sam, Lily, Jake. On \"a single thumb\": It passes our boy too, and goes on to the front.",
+"faces": "sam one eye open, then hero one eye open, puzzled",
+"speaker": [
+"narrator"
+],
+"endFrame": 4892,
+"start": 161.667,
+"end": 163.067,
+"text": "It didn't press a single thumb."
+},
+{
+"n": 145,
+"startFrame": 4892,
+"words": "It stopped at Mrs. Bell's desk.",
+"place": "CLASSROOM, DARK 2 PM",
+"picture": "Four hands land round the teacher's desk, the desk tower bends down over it.",
+"faces": "bell stiff",
+"speaker": [
+"narrator"
+],
+"endFrame": 4939,
+"start": 163.067,
+"end": 164.633,
+"text": "It stopped at Mrs. Bell's desk."
+},
+{
+"n": 146,
+"startFrame": 4939,
+"words": "Those two eyes in the dark",
+"place": "CLASSROOM, DARK 2 PM",
+"picture": "The first peek again: two shining eyes in the dark at the front.",
+"faces": "hero thinks back",
+"speaker": [
+"narrator"
+],
+"endFrame": 4967,
+"start": 164.633,
+"end": 165.567,
+"text": "Those two eyes in the dark"
+},
+{
+"n": 147,
+"startFrame": 4967,
+"words": "were never Penny's.",
+"place": "CLASSROOM, DARK 2 PM",
+"picture": "The gold stripe moves a little: they are above the teacher's desk. Mrs. Bell's glasses.",
+"faces": "bell blank",
+"speaker": [
+"narrator"
+],
+"endFrame": 5001,
+"start": 165.567,
+"end": 166.7,
+"text": "were never Penny's."
+},
+{
+"n": 148,
+"startFrame": 5001,
+"words": "\"Teachers don't play,\" she whispered.",
+"place": "CLASSROOM, DARK 2 PM",
+"picture": "She slides both hands behind her back, step by step to the wall.",
+"faces": "bell scared",
+"speaker": [
+"bell",
+"narrator"
+],
+"endFrame": 5052,
+"start": 166.7,
+"end": 168.4,
+"text": "\"Teachers don't play,\" she whispered."
+},
+{
+"n": 149,
+"startFrame": 5052,
+"words": "I peeked.",
+"place": "CLASSROOM, DARK 2 PM",
+"picture": "Our boy lifts his head from the desk, one eye open, and grins.",
+"faces": "hero one eye open",
+"speaker": [
+"narrator"
+],
+"endFrame": 5072,
+"start": 168.4,
+"end": 169.067,
+"text": "I peeked."
+},
+{
+"n": 150,
+"startFrame": 5072,
+"words": "\"Thumbs up, Mrs. Bell.\"",
+"place": "CLASSROOM, DARK 2 PM",
+"picture": "He gives her a thumbs up. One second of nothing, then her empty smile jumps on and her thumb comes up. The picture cuts as the giant purple thumb comes down over it.",
+"faces": "hero proud grin, bell big smile",
+"speaker": [
+"hero"
+],
+"endFrame": 5124,
+"start": 169.067,
+"end": 170.8,
+"text": "\"Thumbs up, Mrs. Bell.\""
+}
+]

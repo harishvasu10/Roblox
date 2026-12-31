@@ -1,0 +1,1627 @@
+{
+ "version": 1,
+ "note": "SensBlox camera moves. Read by web/lib/sens_cam.js and blender/sens_cam.py. dur = [shortest, usual, longest] seconds for the whole move. short = the part of the move to play in a clip shorter than that (about 1.2 s). seen = [SensBlox Short, second] where we measured or saw it.",
+ "moves": {
+  "launch_back": {
+   "name": "Launch back",
+   "group": "opening",
+   "needs": "AB",
+   "dur": [
+    2.4,
+    3.2,
+    4.6
+   ],
+   "say": "Starts close on the hero from above, holds a blink, then shoots backwards and up until the whole world fits, and settles into a slow drift.",
+   "use": "Line 1 (\"In this world...\"), and again on the last line so the ending mirrors the opening.",
+   "base": {
+    "fov": 48
+   },
+   "keys": [
+    {
+     "u": 0,
+     "size": 0.62,
+     "az": 28,
+     "el": 38,
+     "pos": 0,
+     "look": 0,
+     "at": 0.6,
+     "roll": 4
+    },
+    {
+     "u": 0.14,
+     "size": 0.55,
+     "az": 24,
+     "el": 34,
+     "pos": 0,
+     "look": 0,
+     "at": 0.6,
+     "roll": 2
+    },
+    {
+     "u": 0.42,
+     "size": 0.075,
+     "az": 8,
+     "el": 24,
+     "pos": 0,
+     "look": 0.35,
+     "roll": 0
+    },
+    {
+     "u": 0.55,
+     "size": 0.052,
+     "az": 4,
+     "el": 22,
+     "pos": 0,
+     "look": 0.5
+    },
+    {
+     "u": 1,
+     "size": 0.047,
+     "az": 0,
+     "el": 21,
+     "pos": 0,
+     "look": 0.55
+    }
+   ],
+   "seen": [
+    [
+     "Water And Fire",
+     0.0
+    ],
+    [
+     "Water And Fire",
+     116.6
+    ],
+    [
+     "Ocean Pulls Back",
+     97.6
+    ]
+   ],
+   "tracks": "A",
+   "short": [
+    0.06,
+    0.6
+   ]
+  },
+  "one_take": {
+   "name": "One-take flight",
+   "group": "opening",
+   "needs": "AB",
+   "dur": [
+    5,
+    6.5,
+    8
+   ],
+   "say": "Drifts over the hero's shoulder, takes off across the place, swings round and lands on the second subject. No cut.",
+   "use": "Line 1 or a rule that needs two places (\"the ocean pulls back... and you can walk on the bottom of the sea\").",
+   "base": {
+    "fov": 46
+   },
+   "keys": [
+    {
+     "u": 0,
+     "size": 0.75,
+     "az": 168,
+     "el": 16,
+     "px": 0.12,
+     "pos": 0,
+     "look": 0.1,
+     "at": 0.7
+    },
+    {
+     "u": 0.25,
+     "size": 0.62,
+     "az": 172,
+     "el": 22,
+     "px": 0.16,
+     "pos": 0.03,
+     "look": 0.22,
+     "at": 0.7
+    },
+    {
+     "u": 0.48,
+     "size": 0.42,
+     "az": 196,
+     "el": 34,
+     "px": 0.02,
+     "pos": 0.4,
+     "look": 0.75,
+     "at": 0.6
+    },
+    {
+     "u": 0.68,
+     "size": 0.3,
+     "az": 262,
+     "el": 26,
+     "px": 0,
+     "pos": 0.82,
+     "look": 1,
+     "at": 0.5,
+     "roll": -3
+    },
+    {
+     "u": 0.84,
+     "size": 0.5,
+     "az": 318,
+     "el": 14,
+     "pos": 1,
+     "look": 1,
+     "at": 0.5,
+     "roll": 0
+    },
+    {
+     "u": 1,
+     "size": 0.68,
+     "az": 334,
+     "el": 9,
+     "pos": 1,
+     "look": 1,
+     "at": 0.55
+    }
+   ],
+   "seen": [
+    [
+     "Ocean Pulls Back",
+     0.0
+    ]
+   ],
+   "tracks": "AB",
+   "landing": "B"
+  },
+  "wide_drift": {
+   "name": "World drift",
+   "group": "place",
+   "needs": "A",
+   "dur": [
+    1.8,
+    2.4,
+    4
+   ],
+   "say": "A big wide that slides gently sideways while creeping in. Never frozen, never busy.",
+   "use": "The rest beat after a fast move: a place, a horizon, a crowd, the giant thing standing there.",
+   "base": {
+    "fov": 40
+   },
+   "keys": [
+    {
+     "u": 0,
+     "size": 0.3,
+     "az": -12,
+     "el": 7,
+     "slide": -0.04
+    },
+    {
+     "u": 1,
+     "size": 0.335,
+     "az": 9,
+     "el": 8,
+     "slide": 0.04
+    }
+   ],
+   "seen": [
+    [
+     "Ocean Pulls Back",
+     14.1
+    ],
+    [
+     "Ocean Pulls Back",
+     76.1
+    ],
+    [
+     "Water And Fire",
+     1.6
+    ]
+   ],
+   "tracks": "A"
+  },
+  "rise_over": {
+   "name": "Rise over",
+   "group": "place",
+   "needs": "AB",
+   "dur": [
+    1.6,
+    2.4,
+    3
+   ],
+   "say": "Holds on a near object (sign, wall, rock), then climbs over the top of it and shows what is behind.",
+   "use": "Reveal lines: \"where the sea comes home\", a sign's rule and then the danger it is about.",
+   "base": {
+    "fov": 42
+   },
+   "keys": [
+    {
+     "u": 0,
+     "size": 0.42,
+     "az": 2,
+     "el": 3,
+     "pos": 0,
+     "look": 0,
+     "at": 0.55
+    },
+    {
+     "u": 0.3,
+     "size": 0.47,
+     "az": 0,
+     "el": 6,
+     "pos": 0,
+     "look": 0,
+     "at": 0.55
+    },
+    {
+     "u": 0.68,
+     "size": 0.52,
+     "az": -2,
+     "el": 36,
+     "pos": 0,
+     "look": 0.55,
+     "at": 0.55
+    },
+    {
+     "u": 1,
+     "size": 0.54,
+     "az": -3,
+     "el": 40,
+     "pos": 0,
+     "look": 0.72,
+     "at": 0.55
+    }
+   ],
+   "seen": [
+    [
+     "Ocean Pulls Back",
+     25.2
+    ],
+    [
+     "Ocean Pulls Back",
+     15.9
+    ],
+    [
+     "Water And Fire",
+     16.0
+    ]
+   ],
+   "tracks": "AB",
+   "short": [
+    0.2,
+    0.86
+   ]
+  },
+  "truck_past": {
+   "name": "Truck past",
+   "group": "place",
+   "needs": "A",
+   "dur": [
+    1.4,
+    2.2,
+    3
+   ],
+   "say": "Slides sideways at one speed. Things close to the lens sweep past, far things barely move.",
+   "use": "Lists (\"a new bike, a new phone\"), rows of people, ships, shop shelves.",
+   "base": {
+    "fov": 40
+   },
+   "keys": [
+    {
+     "u": 0,
+     "size": 0.55,
+     "az": -4,
+     "el": 4,
+     "slide": -0.32
+    },
+    {
+     "u": 1,
+     "size": 0.62,
+     "az": 4,
+     "el": 4,
+     "slide": 0.26
+    }
+   ],
+   "seen": [
+    [
+     "Ocean Pulls Back",
+     55.7
+    ],
+    [
+     "Water And Fire",
+     10.2
+    ]
+   ],
+   "tracks": "A",
+   "short": [
+    0.2,
+    0.8
+   ]
+  },
+  "dive": {
+   "name": "Dive",
+   "group": "place",
+   "needs": "A",
+   "dur": [
+    1.4,
+    2,
+    2.6
+   ],
+   "say": "Straight down from above, falling and turning.",
+   "use": "Pits, wells, spirals, stairs, a boat in a whirlpool; \"all the way down\".",
+   "base": {
+    "fov": 52
+   },
+   "keys": [
+    {
+     "u": 0,
+     "size": 0.4,
+     "az": 0,
+     "el": 84,
+     "roll": -62
+    },
+    {
+     "u": 0.25,
+     "size": 0.44,
+     "az": 0,
+     "el": 83,
+     "roll": -32
+    },
+    {
+     "u": 1,
+     "size": 0.56,
+     "az": 0,
+     "el": 81,
+     "roll": 82
+    }
+   ],
+   "seen": [
+    [
+     "A Stairway Rises",
+     13.2
+    ],
+    [
+     "Ocean Pulls Back",
+     108.6
+    ]
+   ],
+   "tracks": "A",
+   "short": [
+    0.2,
+    0.8
+   ]
+  },
+  "top_turn": {
+   "name": "Top-down turn",
+   "group": "place",
+   "needs": "A",
+   "dur": [
+    1.5,
+    2.2,
+    3
+   ],
+   "say": "Looks straight down and turns slowly while pulling away.",
+   "use": "Trapped heroes, crowds, a tiny person in a huge place.",
+   "base": {
+    "fov": 44
+   },
+   "keys": [
+    {
+     "u": 0,
+     "size": 0.46,
+     "az": 0,
+     "el": 80,
+     "roll": -5
+    },
+    {
+     "u": 0.45,
+     "size": 0.335,
+     "az": 0,
+     "el": 82,
+     "roll": 1
+    },
+    {
+     "u": 1,
+     "size": 0.3,
+     "az": 0,
+     "el": 83,
+     "roll": 5
+    }
+   ],
+   "seen": [
+    [
+     "A Stairway Rises",
+     100.3
+    ],
+    [
+     "Ocean Pulls Back",
+     112.7
+    ]
+   ],
+   "tracks": "A"
+  },
+  "worm_push": {
+   "name": "Look-up push",
+   "group": "place",
+   "needs": "A",
+   "dur": [
+    1.6,
+    2.4,
+    3.4
+   ],
+   "say": "From the ground, looking up, creeping in with a slight lean so the thing towers over us.",
+   "use": "Anything giant: tower, monster, wave, gate.",
+   "base": {
+    "fov": 56
+   },
+   "keys": [
+    {
+     "u": 0,
+     "size": 0.78,
+     "az": -14,
+     "el": -12,
+     "roll": -3,
+     "at": 0.55
+    },
+    {
+     "u": 1,
+     "size": 0.98,
+     "az": 4,
+     "el": -15,
+     "roll": 2,
+     "at": 0.54
+    }
+   ],
+   "seen": [
+    [
+     "Ocean Pulls Back",
+     103.4
+    ],
+    [
+     "A Stairway Rises",
+     9.4
+    ]
+   ],
+   "tracks": "A"
+  },
+  "fly_in_settle": {
+   "name": "Fly in and settle",
+   "group": "hero",
+   "needs": "A",
+   "dur": [
+    1.6,
+    2.2,
+    3
+   ],
+   "say": "Starts far and low, swoops to the subject in the first half while swinging round it, then almost stops and drifts.",
+   "use": "The workhorse. Any new person, prize or clue named in the line; land exactly on the key word.",
+   "base": {
+    "fov": 44
+   },
+   "keys": [
+    {
+     "u": 0,
+     "size": 0.16,
+     "az": -48,
+     "el": 3,
+     "roll": -2
+    },
+    {
+     "u": 0.42,
+     "size": 0.6,
+     "az": 6,
+     "el": 17,
+     "roll": 2
+    },
+    {
+     "u": 0.56,
+     "size": 0.7,
+     "az": 14,
+     "el": 19,
+     "roll": 1
+    },
+    {
+     "u": 1,
+     "size": 0.76,
+     "az": 19,
+     "el": 20,
+     "roll": 0
+    }
+   ],
+   "seen": [
+    [
+     "Ocean Pulls Back",
+     18.4
+    ],
+    [
+     "Ocean Pulls Back",
+     5.4
+    ],
+    [
+     "Water And Fire",
+     4.8
+    ]
+   ],
+   "tracks": "A",
+   "short": [
+    0.14,
+    0.74
+   ]
+  },
+  "push_ramp": {
+   "name": "Push that speeds up",
+   "group": "hero",
+   "needs": "A",
+   "dur": [
+    1.4,
+    2,
+    2.8
+   ],
+   "say": "Creeps in, then keeps getting faster until the cut. The cut lands at top speed.",
+   "use": "Rising worry, \"and then...\", the line before a reveal.",
+   "base": {
+    "fov": 40
+   },
+   "keys": [
+    {
+     "u": 0,
+     "size": 0.44,
+     "az": -9,
+     "el": 5
+    },
+    {
+     "u": 0.4,
+     "size": 0.49,
+     "az": -4,
+     "el": 5
+    },
+    {
+     "u": 0.72,
+     "size": 0.61,
+     "az": 2,
+     "el": 6,
+     "at": 0.52
+    },
+    {
+     "u": 1,
+     "size": 0.88,
+     "az": 8,
+     "el": 7,
+     "at": 0.57
+    }
+   ],
+   "seen": [
+    [
+     "A Stairway Rises",
+     23.2
+    ],
+    [
+     "A Stairway Rises",
+     39.1
+    ],
+    [
+     "A Stairway Rises",
+     101.9
+    ]
+   ],
+   "tracks": "A",
+   "short": [
+    0.34,
+    1
+   ]
+  },
+  "push_steady": {
+   "name": "Steady push",
+   "group": "hero",
+   "needs": "A",
+   "dur": [
+    1.2,
+    1.8,
+    2.6
+   ],
+   "say": "One even push with a small arc. Already moving on the first frame, still moving on the last.",
+   "use": "Talking beats, reactions, short lines under 2 seconds.",
+   "base": {
+    "fov": 38
+   },
+   "keys": [
+    {
+     "u": 0,
+     "size": 0.6,
+     "az": -8,
+     "el": 5,
+     "at": 0.55,
+     "roll": -1
+    },
+    {
+     "u": 1,
+     "size": 0.92,
+     "az": 8,
+     "el": 6,
+     "at": 0.6,
+     "roll": 1
+    }
+   ],
+   "seen": [
+    [
+     "A Stairway Rises",
+     42.0
+    ],
+    [
+     "Water And Fire",
+     28.8
+    ],
+    [
+     "Water And Fire",
+     34.0
+    ]
+   ],
+   "tracks": "A"
+  },
+  "crash_in": {
+   "name": "Crash in",
+   "group": "hero",
+   "needs": "A",
+   "dur": [
+    0.7,
+    1.0,
+    1.4
+   ],
+   "say": "From tiny to waist-up in half a second, then a short drift.",
+   "use": "Coming back to the hero after a wide; a shock; \"until...\".",
+   "base": {
+    "fov": 46
+   },
+   "keys": [
+    {
+     "u": 0,
+     "size": 0.13,
+     "az": 20,
+     "el": 26
+    },
+    {
+     "u": 0.5,
+     "size": 0.92,
+     "az": 4,
+     "el": 10,
+     "at": 0.6
+    },
+    {
+     "u": 1,
+     "size": 1.02,
+     "az": 0,
+     "el": 9,
+     "at": 0.62
+    }
+   ],
+   "seen": [
+    [
+     "Ocean Pulls Back",
+     60.8
+    ],
+    [
+     "Water And Fire",
+     34.6
+    ]
+   ],
+   "tracks": "A",
+   "short": [
+    0.1,
+    1
+   ]
+  },
+  "pull_reveal": {
+   "name": "Pull-back reveal",
+   "group": "hero",
+   "needs": "AB",
+   "dur": [
+    1.8,
+    2.4,
+    3.4
+   ],
+   "say": "Backs away from the hero quickly at first and lets the huge thing behind him come into frame, then drifts.",
+   "use": "\"...and it was a giant whale bone\", the size joke, the hero finding out where he really is.",
+   "base": {
+    "fov": 50
+   },
+   "keys": [
+    {
+     "u": 0,
+     "size": 0.8,
+     "az": 10,
+     "el": 2,
+     "at": 0.55,
+     "pos": 0,
+     "look": 0
+    },
+    {
+     "u": 0.12,
+     "size": 0.72,
+     "az": 8,
+     "el": 1,
+     "at": 0.53,
+     "pos": 0,
+     "look": 0.03
+    },
+    {
+     "u": 0.45,
+     "size": 0.235,
+     "az": -4,
+     "el": -1,
+     "pos": 0,
+     "look": 0.22
+    },
+    {
+     "u": 0.58,
+     "size": 0.205,
+     "az": -6,
+     "el": -1,
+     "pos": 0,
+     "look": 0.25
+    },
+    {
+     "u": 1,
+     "size": 0.18,
+     "az": -10,
+     "el": 0,
+     "pos": 0,
+     "look": 0.27
+    }
+   ],
+   "seen": [
+    [
+     "Ocean Pulls Back",
+     53.3
+    ],
+    [
+     "Ocean Pulls Back",
+     33.2
+    ],
+    [
+     "A Stairway Rises",
+     80.9
+    ]
+   ],
+   "tracks": "A",
+   "short": [
+    0,
+    0.6
+   ]
+  },
+  "fly_away": {
+   "name": "Fly away",
+   "group": "hero",
+   "needs": "A",
+   "dur": [
+    1.8,
+    2.6,
+    3.6
+   ],
+   "say": "Leaves the hero behind, climbing and backing off until he is a dot, then hangs there.",
+   "use": "Loneliness, distance, time passing: \"I walked further than anyone\".",
+   "base": {
+    "fov": 46
+   },
+   "keys": [
+    {
+     "u": 0,
+     "size": 0.62,
+     "az": 150,
+     "el": 8
+    },
+    {
+     "u": 0.14,
+     "size": 0.56,
+     "az": 154,
+     "el": 9
+    },
+    {
+     "u": 0.5,
+     "size": 0.115,
+     "az": 167,
+     "el": 18
+    },
+    {
+     "u": 0.64,
+     "size": 0.09,
+     "az": 171,
+     "el": 20
+    },
+    {
+     "u": 1,
+     "size": 0.078,
+     "az": 175,
+     "el": 21
+    }
+   ],
+   "seen": [
+    [
+     "Ocean Pulls Back",
+     58.1
+    ],
+    [
+     "Ocean Pulls Back",
+     63.3
+    ],
+    [
+     "Ocean Pulls Back",
+     79.0
+    ]
+   ],
+   "tracks": "A",
+   "short": [
+    0,
+    0.66
+   ]
+  },
+  "arc": {
+   "name": "Arc",
+   "group": "hero",
+   "needs": "A",
+   "dur": [
+    1.6,
+    2.2,
+    3
+   ],
+   "say": "Circles about a fifth of the way round the hero, quick for the first two thirds, then easing into a slow drift. The background streams sideways.",
+   "use": "Thinking, deciding, power building up, two people face to face.",
+   "base": {
+    "fov": 38
+   },
+   "keys": [
+    {
+     "u": 0,
+     "size": 0.66,
+     "az": -44,
+     "el": 6,
+     "roll": -2
+    },
+    {
+     "u": 0.62,
+     "size": 0.74,
+     "az": 22,
+     "el": 8,
+     "roll": 2
+    },
+    {
+     "u": 1,
+     "size": 0.8,
+     "az": 33,
+     "el": 8,
+     "roll": 2
+    }
+   ],
+   "seen": [
+    [
+     "Ocean Pulls Back",
+     18.2
+    ],
+    [
+     "Water And Fire",
+     86.6
+    ],
+    [
+     "A Stairway Rises",
+     37.6
+    ]
+   ],
+   "tracks": "A",
+   "short": [
+    0,
+    0.66
+   ]
+  },
+  "face_drift": {
+   "name": "Face drift",
+   "group": "hero",
+   "needs": "A",
+   "dur": [
+    1,
+    1.8,
+    3
+   ],
+   "say": "Waist-up and almost still, only a slow creep in. The face does the acting.",
+   "use": "Jokes, tears, a face change on a key word.",
+   "base": {
+    "fov": 34
+   },
+   "keys": [
+    {
+     "u": 0,
+     "size": 1.04,
+     "az": -6,
+     "el": 3,
+     "at": 0.71,
+     "py": 0.05
+    },
+    {
+     "u": 1,
+     "size": 1.24,
+     "az": 4,
+     "el": 4,
+     "at": 0.73,
+     "py": 0.05
+    }
+   ],
+   "seen": [
+    [
+     "A Stairway Rises",
+     92.0
+    ],
+    [
+     "Ocean Pulls Back",
+     36.4
+    ],
+    [
+     "Water And Fire",
+     73.8
+    ]
+   ],
+   "tracks": "A"
+  },
+  "magic_push": {
+   "name": "Slow awe push",
+   "group": "hero",
+   "needs": "A",
+   "dur": [
+    1.4,
+    2,
+    3
+   ],
+   "say": "A smooth level push towards a face or a glowing thing.",
+   "use": "A power switching on, a memory, something beautiful.",
+   "base": {
+    "fov": 36
+   },
+   "keys": [
+    {
+     "u": 0,
+     "size": 0.78,
+     "az": 0,
+     "el": 2,
+     "at": 0.6
+    },
+    {
+     "u": 1,
+     "size": 1.12,
+     "az": 0,
+     "el": 3,
+     "at": 0.68,
+     "py": 0.03
+    }
+   ],
+   "seen": [
+    [
+     "Ocean Pulls Back",
+     62.4
+    ],
+    [
+     "A Stairway Rises",
+     115.3
+    ]
+   ],
+   "tracks": "A"
+  },
+  "follow_behind": {
+   "name": "Follow behind",
+   "group": "hero",
+   "needs": "A",
+   "dur": [
+    1.6,
+    2.4,
+    4
+   ],
+   "say": "Trails the walking hero from behind and above, slowly catching up. Feed it the hero's position every frame.",
+   "use": "Walking into danger, climbing, entering a place.",
+   "base": {
+    "fov": 48
+   },
+   "keys": [
+    {
+     "u": 0,
+     "size": 0.46,
+     "az": 196,
+     "el": 14,
+     "at": 0.6
+    },
+    {
+     "u": 1,
+     "size": 0.62,
+     "az": 170,
+     "el": 11,
+     "at": 0.6
+    }
+   ],
+   "seen": [
+    [
+     "Ocean Pulls Back",
+     50.8
+    ],
+    [
+     "A Stairway Rises",
+     63.5
+    ],
+    [
+     "A Stairway Rises",
+     109.0
+    ]
+   ],
+   "tracks": "A"
+  },
+  "side_run": {
+   "name": "Run alongside",
+   "group": "hero",
+   "needs": "A",
+   "dur": [
+    1.4,
+    2.2,
+    3.4
+   ],
+   "say": "Keeps level with a running hero from the side, swinging to the front. Feed it the hero's position every frame.",
+   "use": "Chases, races, \"everyone ran\".",
+   "base": {
+    "fov": 46
+   },
+   "keys": [
+    {
+     "u": 0,
+     "size": 0.5,
+     "az": 96,
+     "el": 5,
+     "px": -0.04
+    },
+    {
+     "u": 1,
+     "size": 0.62,
+     "az": 52,
+     "el": 7,
+     "px": 0.03
+    }
+   ],
+   "seen": [
+    [
+     "Ocean Pulls Back",
+     93.0
+    ],
+    [
+     "Water And Fire",
+     81.4
+    ]
+   ],
+   "tracks": "A"
+  },
+  "drop_with": {
+   "name": "Drop with him",
+   "group": "hero",
+   "needs": "A",
+   "dur": [
+    1.6,
+    2.4,
+    3.4
+   ],
+   "say": "Goes down (or up) with the hero from above, the ground rushing in below. Feed it the hero's position every frame.",
+   "use": "Ladders, falls, ropes, lifts.",
+   "base": {
+    "fov": 54
+   },
+   "keys": [
+    {
+     "u": 0,
+     "size": 0.4,
+     "az": 200,
+     "el": 52,
+     "roll": -6
+    },
+    {
+     "u": 1,
+     "size": 0.55,
+     "az": 172,
+     "el": 40,
+     "roll": 8
+    }
+   ],
+   "seen": [
+    [
+     "Ocean Pulls Back",
+     108.6
+    ],
+    [
+     "Ocean Pulls Back",
+     50.8
+    ]
+   ],
+   "tracks": "A"
+  },
+  "turn_to": {
+   "name": "Turn to it",
+   "group": "link",
+   "needs": "AB",
+   "dur": [
+    1.2,
+    1.8,
+    2.6
+   ],
+   "say": "Holds on the hero, then swings off him to what he is looking at, and keeps creeping towards it.",
+   "use": "\"Then I saw it\", a clue, a door, a number on a wall. Replaces a cut.",
+   "base": {
+    "fov": 42
+   },
+   "keys": [
+    {
+     "u": 0,
+     "size": 0.85,
+     "az": 30,
+     "el": 4,
+     "at": 0.62,
+     "pos": 0,
+     "look": 0
+    },
+    {
+     "u": 0.36,
+     "size": 0.9,
+     "az": 26,
+     "el": 4,
+     "at": 0.62,
+     "pos": 0,
+     "look": 0.03
+    },
+    {
+     "u": 0.66,
+     "size": 0.92,
+     "az": 14,
+     "el": 5,
+     "at": 0.62,
+     "pos": 0.1,
+     "look": 0.95
+    },
+    {
+     "u": 1,
+     "size": 0.92,
+     "az": 10,
+     "el": 5,
+     "at": 0.62,
+     "pos": 0.16,
+     "look": 1
+    }
+   ],
+   "seen": [
+    [
+     "Ocean Pulls Back",
+     38.0
+    ],
+    [
+     "Ocean Pulls Back",
+     68.2
+    ],
+    [
+     "Water And Fire",
+     91.8
+    ]
+   ],
+   "tracks": "AB",
+   "short": [
+    0.24,
+    0.88
+   ]
+  },
+  "tilt_up_to": {
+   "name": "Tilt up to it",
+   "group": "link",
+   "needs": "AB",
+   "dur": [
+    1.2,
+    1.8,
+    2.6
+   ],
+   "say": "Starts on the hero and tips up to the huge thing above or behind him while he slides out of the bottom.",
+   "use": "\"The volcano woke up\", first look at the monster.",
+   "base": {
+    "fov": 48
+   },
+   "keys": [
+    {
+     "u": 0,
+     "size": 0.62,
+     "az": 6,
+     "el": 2,
+     "pos": 0,
+     "look": 0
+    },
+    {
+     "u": 0.34,
+     "size": 0.58,
+     "az": 4,
+     "el": 1,
+     "pos": 0,
+     "look": 0.04
+    },
+    {
+     "u": 0.72,
+     "size": 0.5,
+     "az": 0,
+     "el": -1,
+     "pos": 0,
+     "look": 0.88,
+     "at": 0.62
+    },
+    {
+     "u": 1,
+     "size": 0.5,
+     "az": -2,
+     "el": -1,
+     "pos": 0,
+     "look": 1,
+     "at": 0.66
+    }
+   ],
+   "seen": [
+    [
+     "Water And Fire",
+     59.4
+    ],
+    [
+     "A Stairway Rises",
+     1.1
+    ],
+    [
+     "A Stairway Rises",
+     30.7
+    ]
+   ],
+   "tracks": "AB",
+   "short": [
+    0.22,
+    0.92
+   ]
+  },
+  "over_shoulder": {
+   "name": "Past the shoulder",
+   "group": "link",
+   "needs": "AB",
+   "dur": [
+    1.4,
+    2,
+    2.8
+   ],
+   "say": "From behind the hero, slides past his shoulder and pushes on to the thing in front of him.",
+   "use": "Hero meets the challenge: the door, the judge, the wave.",
+   "base": {
+    "fov": 42
+   },
+   "keys": [
+    {
+     "u": 0,
+     "size": 0.95,
+     "az": 196,
+     "el": 9,
+     "at": 0.7,
+     "px": -0.16,
+     "pos": 0,
+     "look": 0.12
+    },
+    {
+     "u": 0.5,
+     "size": 0.98,
+     "az": 203,
+     "el": 9,
+     "at": 0.72,
+     "px": -0.1,
+     "pos": 0.06,
+     "look": 0.62
+    },
+    {
+     "u": 1,
+     "size": 0.7,
+     "az": 192,
+     "el": 7,
+     "at": 0.58,
+     "px": 0,
+     "pos": 0.86,
+     "look": 1
+    }
+   ],
+   "seen": [
+    [
+     "A Stairway Rises",
+     77.2
+    ],
+    [
+     "Water And Fire",
+     38.2
+    ],
+    [
+     "A Stairway Rises",
+     23.2
+    ]
+   ],
+   "tracks": "AB",
+   "short": [
+    0.22,
+    1
+   ]
+  },
+  "go_through": {
+   "name": "Go through the door",
+   "group": "link",
+   "needs": "AB",
+   "dur": [
+    1.6,
+    2.4,
+    3.2
+   ],
+   "say": "Flies through an opening (A = the door or gate, B = the person or thing inside) and settles on what is inside.",
+   "use": "Entering any new place without a cut.",
+   "base": {
+    "fov": 50
+   },
+   "keys": [
+    {
+     "u": 0,
+     "size": 0.5,
+     "az": 0,
+     "el": 3,
+     "pos": 0,
+     "look": 0
+    },
+    {
+     "u": 0.4,
+     "size": 1.1,
+     "az": 1,
+     "el": 2,
+     "pos": 0,
+     "look": 0.35
+    },
+    {
+     "u": 0.72,
+     "size": 0.62,
+     "az": 6,
+     "el": 4,
+     "pos": 1,
+     "look": 1,
+     "at": 0.55
+    },
+    {
+     "u": 1,
+     "size": 0.72,
+     "az": 11,
+     "el": 6,
+     "pos": 1,
+     "look": 1,
+     "at": 0.55
+    }
+   ],
+   "seen": [
+    [
+     "A Stairway Rises",
+     33.0
+    ],
+    [
+     "Ocean Pulls Back",
+     107.5
+    ],
+    [
+     "Water And Fire",
+     40.2
+    ]
+   ],
+   "tracks": "AB",
+   "landing": "B",
+   "short": [
+    0.3,
+    0.92
+   ]
+  },
+  "sink_through": {
+   "name": "Sink through",
+   "group": "place",
+   "needs": "AB",
+   "dur": [
+    1.8,
+    2.6,
+    3.6
+   ],
+   "say": "Starts above the surface looking across it, then drops straight through (water, ground, floor, clouds) and finds what is underneath. B = the thing below.",
+   "use": "Two worlds, one above the other; secret places; \"under the arena...\".",
+   "base": {
+    "fov": 46
+   },
+   "keys": [
+    {
+     "u": 0,
+     "size": 0.4,
+     "az": -6,
+     "el": 9,
+     "pos": 0,
+     "look": 0
+    },
+    {
+     "u": 0.3,
+     "size": 0.42,
+     "az": -4,
+     "el": 8,
+     "pos": 0.04,
+     "look": 0.06
+    },
+    {
+     "u": 0.7,
+     "size": 0.4,
+     "az": 2,
+     "el": 5,
+     "pos": 1,
+     "look": 1
+    },
+    {
+     "u": 1,
+     "size": 0.5,
+     "az": 6,
+     "el": 4,
+     "pos": 1,
+     "look": 1
+    }
+   ],
+   "seen": [
+    [
+     "Blue Line",
+     0.0
+    ],
+    [
+     "Water And Fire",
+     74.8
+    ]
+   ],
+   "tracks": "AB",
+   "landing": "B",
+   "short": [
+    0.24,
+    0.86
+   ]
+  },
+  "detail_in": {
+   "name": "Detail close-up",
+   "group": "hero",
+   "needs": "A",
+   "dur": [
+    0.7,
+    1.1,
+    1.6
+   ],
+   "say": "A quick close look at one object, small push, slight tilt of the horizon. A = the object, not the person.",
+   "use": "The useless tool, a key, a number, a cracked necklace. Show it, then get out.",
+   "base": {
+    "fov": 36
+   },
+   "keys": [
+    {
+     "u": 0,
+     "size": 0.4,
+     "az": -10,
+     "el": 16,
+     "roll": -3
+    },
+    {
+     "u": 1,
+     "size": 0.58,
+     "az": 6,
+     "el": 14,
+     "roll": 1
+    }
+   ],
+   "seen": [
+    [
+     "Blue Line",
+     89.0
+    ],
+    [
+     "Blue Line",
+     11.0
+    ],
+    [
+     "Ocean Pulls Back",
+     20.0
+    ]
+   ],
+   "tracks": "A"
+  },
+  "boom_to_top": {
+   "name": "Boom to the sky view",
+   "group": "hero",
+   "needs": "A",
+   "dur": [
+    2.4,
+    3.4,
+    4.5
+   ],
+   "say": "Backs off the hero at eye level, then climbs until it looks straight down and he is one dot in the crowd.",
+   "use": "Surrounded, outnumbered, trapped in the middle: \"they were everywhere\".",
+   "base": {
+    "fov": 50
+   },
+   "keys": [
+    {
+     "u": 0,
+     "size": 0.62,
+     "az": 6,
+     "el": 4,
+     "roll": 0
+    },
+    {
+     "u": 0.42,
+     "size": 0.46,
+     "az": 3,
+     "el": 12
+    },
+    {
+     "u": 0.76,
+     "size": 0.17,
+     "az": 0,
+     "el": 68,
+     "roll": 2
+    },
+    {
+     "u": 1,
+     "size": 0.145,
+     "az": 0,
+     "el": 82,
+     "roll": 5
+    }
+   ],
+   "seen": [
+    [
+     "Radio Tower",
+     49.8
+    ]
+   ],
+   "tracks": "A",
+   "short": [
+    0.34,
+    0.96
+   ]
+  },
+  "pov_scan": {
+   "name": "Looking-through scan",
+   "group": "link",
+   "needs": "A",
+   "dur": [
+    1.6,
+    2.6,
+    4
+   ],
+   "say": "What the hero sees through a scope, keyhole or camera: a level sweep that finds the target and closes in. Add the round black mask in the edit.",
+   "use": "Spying, searching, \"I counted them\", the first far look at a rival.",
+   "base": {
+    "fov": 26
+   },
+   "keys": [
+    {
+     "u": 0,
+     "size": 0.24,
+     "az": 0,
+     "el": 3,
+     "px": 0.62,
+     "roll": -1
+    },
+    {
+     "u": 0.5,
+     "size": 0.27,
+     "az": 0,
+     "el": 3,
+     "px": 0.05,
+     "roll": 1
+    },
+    {
+     "u": 1,
+     "size": 0.36,
+     "az": 0,
+     "el": 3,
+     "px": 0,
+     "roll": 0
+    }
+   ],
+   "seen": [
+    [
+     "Radio Tower",
+     35.4
+    ]
+   ],
+   "tracks": "A",
+   "short": [
+    0.3,
+    1
+   ]
+  }
+ }
+}

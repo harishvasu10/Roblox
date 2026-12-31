@@ -1,0 +1,1 @@
+return {S5grass={Vector3.new(700,1,700),Vector3.new(0,0,0),"none","s5_grass"}}

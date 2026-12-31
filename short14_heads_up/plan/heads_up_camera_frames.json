@@ -1,0 +1,1574 @@
+[
+ {
+  "clips": [
+   1,
+   3
+  ],
+  "emotion": "fear",
+  "move": "fly_in_settle",
+  "A": "hero with Grimthumb over him",
+  "why": "FIRST FRAME, wide: dark teal class, 24 kids with heads down and thumbs up, our boy in the middle. Grimthumb is already bent over them, six green eyes open, one giant thumb swinging down fast over the heads. On \"a monster plays\": The thumb stops one hand above our boy's small thumb. His hair moves in the wind of it.",
+  "reason": "the first second must be fast and wide: we race in over the rows while the giant thumb races down (OPENING.md)",
+  "place": "CLASSROOM, DARK 2 PM",
+  "emotionWhy": "the first second must be fast and wide: we race in over the rows while the giant thumb races down (OPENING.md)",
+  "sizeMul": 0.66,
+  "words": "Every Friday, a monster plays Heads Up, Seven Up with our class.",
+  "n": 1,
+  "startFrame": 0,
+  "endFrame": 91
+ },
+ {
+  "clips": [
+   4,
+   4
+  ],
+  "emotion": "dread",
+  "move": "push_steady",
+  "A": "giant thumb on the small thumb",
+  "why": "The huge purple thumb lands softly on Lily's small thumb and presses it down.",
+  "reason": "straight at the one thing the rule is about",
+  "place": "CLASSROOM, DARK 2 PM",
+  "sizeMul": 0.54,
+  "words": "If it presses your thumb,",
+  "n": 2,
+  "startFrame": 91,
+  "endFrame": 119
+ },
+ {
+  "clips": [
+   5,
+   5
+  ],
+  "emotion": "surprise",
+  "move": "wide_drift",
+  "A": "the empty chair",
+  "why": "Hard cut, same desk, same angle, bright morning: Lily's chair is empty, her pencil rolls off the desk.",
+  "reason": "same picture, one kid less, and calm",
+  "place": "CLASSROOM, MONDAY MORNING",
+  "words": "you're gone by Monday.",
+  "n": 3,
+  "startFrame": 119,
+  "endFrame": 155
+ },
+ {
+  "clips": [
+   6,
+   7
+  ],
+  "emotion": "determination",
+  "move": "arc",
+  "A": "Lily",
+  "why": "Lily holds up her thumb and grins, she still has a purple print on it.",
+  "reason": "half a circle round a winner",
+  "place": "CLASSROOM, BRIGHT DAY",
+  "sizeMul": 0.62,
+  "words": "It pressed Lily, the toughest kid in school.",
+  "n": 4,
+  "startFrame": 155,
+  "endFrame": 219
+ },
+ {
+  "clips": [
+   8,
+   8
+  ],
+  "emotion": "dread",
+  "move": "push_steady",
+  "A": "Lily's empty chair",
+  "why": "Seen from the back now: a morning stripe on Lily's empty place, our boy looks over at it. On \"Empty chair\": Mrs. Bell puts Lily's chair upside down on the desk, very neatly.",
+  "reason": "one short push for one hard fact",
+  "place": "CLASSROOM, MONDAY MORNING",
+  "sizeMul": 0.54,
+  "words": "Monday. Empty chair.",
+  "n": 5,
+  "startFrame": 219,
+  "endFrame": 260
+ },
+ {
+  "clips": [
+   9,
+   10
+  ],
+  "emotion": "joke",
+  "move": "truck_past",
+  "A": "Jake with two oven mitts",
+  "why": "Jake at his desk throws both arms up: two huge oven mitts with stars on them.",
+  "reason": "slides along the row to the silly one",
+  "place": "CLASSROOM, BRIGHT DAY",
+  "sizeMul": 0.81,
+  "words": "It pressed Jake, who wore oven mitts.",
+  "n": 6,
+  "startFrame": 260,
+  "endFrame": 313
+ },
+ {
+  "clips": [
+   11,
+   11
+  ],
+  "emotion": "dread",
+  "move": "push_steady",
+  "A": "Jake's empty chair with one mitt",
+  "why": "Same row, morning light. Jake's chair is empty, one oven mitt lies on the desk. On \"Empty chair\": Our boy, one place away, slowly looks from the mitt down at his own thumb.",
+  "reason": "the same short push as for Lily, so we know what it means",
+  "place": "CLASSROOM, MONDAY MORNING",
+  "sizeMul": 0.54,
+  "words": "Monday. Empty chair.",
+  "n": 7,
+  "startFrame": 313,
+  "endFrame": 353
+ },
+ {
+  "clips": [
+   12,
+   13
+  ],
+  "emotion": "suspense",
+  "move": "wide_drift",
+  "A": "Mrs. Bell at the board",
+  "why": "Mrs. Bell stands at the board, both hands behind her back, smiling at the class. On \"if you peek\": On the board is a chalk kid with one eye open. She nods at it.",
+  "reason": "calm teacher picture, only her words are bad",
+  "place": "CLASSROOM, BRIGHT DAY",
+  "words": "Our teacher says if you peek, it takes you right there.",
+  "n": 8,
+  "startFrame": 353,
+  "endFrame": 422
+ },
+ {
+  "clips": [
+   14,
+   14
+  ],
+  "emotion": "joke",
+  "move": "face_drift",
+  "A": "hero",
+  "why": "Our boy holds his eyelid shut with one finger. The other eye pops open.",
+  "reason": "the face is the joke",
+  "place": "CLASSROOM, BRIGHT DAY",
+  "words": "And I can't stop peeking.",
+  "n": 9,
+  "startFrame": 422,
+  "endFrame": 460
+ },
+ {
+  "clips": [
+   15,
+   17
+  ],
+  "emotion": "suspense",
+  "move": "turn_to",
+  "A": "wall clock at two",
+  "why": "The wall clock jumps to two. Golden stripes through the blinds, every kid stops talking.",
+  "reason": "from the hour to the one who starts it",
+  "place": "CLASSROOM, 2 PM BLINDS DOWN",
+  "B": "Penny at the light switch",
+  "emotionWhy": "from the hour to the one who starts it",
+  "sizeMul": 0.54,
+  "words": "At two o'clock, Penny, our class helper, turns off the lights.",
+  "n": 10,
+  "startFrame": 460,
+  "endFrame": 542
+ },
+ {
+  "clips": [
+   18,
+   19
+  ],
+  "emotion": "dread",
+  "move": "rise_over",
+  "A": "front row of heads",
+  "why": "Row after row the heads go down onto the arms like a wave. On \"Eyes shut\": All eyes squeeze shut. Our boy in the middle too, one lid shakes.",
+  "reason": "climbs over the first heads to show how many wait",
+  "place": "CLASSROOM, DARK 2 PM",
+  "B": "all 23 thumbs",
+  "sizeMul": 0.93,
+  "words": "Heads down. Eyes shut. Thumbs up.",
+  "n": 11,
+  "startFrame": 542,
+  "endFrame": 598
+ },
+ {
+  "clips": [
+   20,
+   21
+  ],
+  "emotion": "suspense",
+  "move": "push_steady",
+  "A": "classroom door",
+  "why": "The classroom door swings open very slowly. Violet light from the hall, nobody there.",
+  "reason": "slowly towards the dark gap",
+  "place": "CLASSROOM, DARK 2 PM",
+  "sizeMul": 0.54,
+  "words": "Then the door opens, and Grimthumb crawls in.",
+  "n": 12,
+  "startFrame": 598,
+  "endFrame": 668
+ },
+ {
+  "clips": [
+   22,
+   23
+  ],
+  "emotion": "joke",
+  "move": "wide_drift",
+  "A": "Grimthumb in the door frame",
+  "why": "The tower of red desks gets stuck in the frame. It stops, politely backs off, and thinks.",
+  "reason": "nothing moves but him, so we see the trick",
+  "place": "CLASSROOM, DARK 2 PM",
+  "words": "It's too wide for the door, so it comes in one arm at a time.",
+  "n": 13,
+  "startFrame": 668,
+  "endFrame": 749
+ },
+ {
+  "clips": [
+   24,
+   25
+  ],
+  "emotion": "fear",
+  "move": "worm_push",
+  "A": "Grimthumb over the desks",
+  "why": "From the side: long arms step from desk to desk over the heads like a careful spider.",
+  "reason": "from desk height he towers over them",
+  "place": "CLASSROOM, DARK 2 PM",
+  "sizeMul": 0.51,
+  "words": "It climbs over our desks, on way too many hands.",
+  "n": 14,
+  "startFrame": 749,
+  "endFrame": 825
+ },
+ {
+  "clips": [
+   26,
+   27
+  ],
+  "emotion": "joke",
+  "move": "push_steady",
+  "A": "giant fingers and Jake's mitt",
+  "why": "Two giant fingers pull the oven mitt off Jake's hand by its tip, like taking off a hat.",
+  "reason": "set it up, then leave the joke alone",
+  "place": "CLASSROOM, DARK 2 PM",
+  "sizeMul": 0.54,
+  "words": "It even took off Jake's mitt first, very politely.",
+  "n": 15,
+  "startFrame": 825,
+  "endFrame": 896
+ },
+ {
+  "clips": [
+   28,
+   31
+  ],
+  "emotion": "suspense",
+  "move": "wide_drift",
+  "A": "thumb on thumb, Grimthumb's face above",
+  "why": "The giant thumb sinks onto Jake's small thumb. All the blinds stripes tremble once.",
+  "reason": "both in one frame, nearly still, the count does the work",
+  "place": "CLASSROOM, DARK 2 PM",
+  "words": "Then it presses. One. Two. Three.",
+  "n": 16,
+  "startFrame": 896,
+  "endFrame": 963
+ },
+ {
+  "clips": [
+   32,
+   33
+  ],
+  "emotion": "curiosity",
+  "move": "over_shoulder",
+  "A": "hero with one eye open",
+  "why": "He goes to the next kid and presses again, head bent down to the thumb.",
+  "reason": "we peek past our boy at something odd",
+  "place": "CLASSROOM, DARK 2 PM",
+  "B": "Grimthumb with his head bent down",
+  "sizeMul": 0.51,
+  "words": "Always three seconds. Nobody knows why.",
+  "n": 17,
+  "startFrame": 963,
+  "endFrame": 1027
+ },
+ {
+  "clips": [
+   34,
+   34
+  ],
+  "emotion": "joy",
+  "move": "fly_in_settle",
+  "A": "Lily and hero at the gate",
+  "why": "Lily at the gate shows her purple thumb to our boy, shrugs and laughs.",
+  "reason": "friendly swoop into warm light, so nobody worries",
+  "place": "SCHOOL GATE, GOLDEN AFTERNOON",
+  "sizeMul": 0.66,
+  "words": "Lily said it didn't even hurt,",
+  "n": 18,
+  "startFrame": 1027,
+  "endFrame": 1060,
+  "part": "short"
+ },
+ {
+  "clips": [
+   35,
+   35
+  ],
+  "emotion": "goodbye",
+  "move": "wide_drift",
+  "A": "Lily and Penny from behind",
+  "why": "She waves, turns and walks off down the golden street under big trees. On \"with Penny\": Penny walks beside her in the red boots and takes her hand. Two long shadows.",
+  "reason": "we stay behind while they get smaller",
+  "place": "SCHOOL GATE, GOLDEN AFTERNOON",
+  "words": "and she walked home with Penny.",
+  "n": 19,
+  "startFrame": 1060,
+  "endFrame": 1098
+ },
+ {
+  "clips": [
+   36,
+   37
+  ],
+  "emotion": "curiosity",
+  "move": "push_steady",
+  "A": "hero and Mrs. Bell at her desk",
+  "why": "Our boy stands at her desk, holding up his thumb and smiling.",
+  "reason": "friendly step closer with his question",
+  "place": "CLASSROOM, BRIGHT DAY",
+  "sizeMul": 0.54,
+  "words": "I asked our teacher, Mrs. Bell, to play.",
+  "n": 20,
+  "startFrame": 1098,
+  "endFrame": 1157
+ },
+ {
+  "clips": [
+   38,
+   38
+  ],
+  "emotion": "suspense",
+  "move": "wide_drift",
+  "A": "Mrs. Bell with both hands hidden",
+  "why": "She takes one step back. Both hands slide behind her back.",
+  "reason": "hardly moves: only her hands tell something",
+  "place": "CLASSROOM, BRIGHT DAY",
+  "words": "\"Teachers don't play,\" she said.",
+  "n": 21,
+  "startFrame": 1157,
+  "endFrame": 1204
+ },
+ {
+  "clips": [
+   39,
+   39
+  ],
+  "emotion": "joke",
+  "move": "truck_past",
+  "A": "hero and the present",
+  "why": "A birthday table with one big present. Two hands and black gold hair behind it. On \"I peek at\": He lifts one corner of the paper and looks in with one eye. The box barks.",
+  "reason": "slides along until we catch him",
+  "place": "HERO'S LIVING ROOM, EVENING",
+  "sizeMul": 0.81,
+  "words": "And me? I peek at presents.",
+  "n": 22,
+  "startFrame": 1204,
+  "endFrame": 1246
+ },
+ {
+  "clips": [
+   40,
+   40
+  ],
+  "emotion": "joke",
+  "move": "push_steady",
+  "A": "hero in bed",
+  "why": "Moonlit room, our boy lies on his back, blanket up to his chin, snoring. On \"with one eye\": One eye is wide open and follows a moth across the room, while he snores on.",
+  "reason": "calm push, then the eye",
+  "place": "HERO'S BEDROOM, NIGHT",
+  "sizeMul": 0.54,
+  "words": "I even sleep with one eye open.",
+  "n": 23,
+  "startFrame": 1246,
+  "endFrame": 1287
+ },
+ {
+  "clips": [
+   41,
+   42
+  ],
+  "emotion": "mocked",
+  "move": "turn_to",
+  "A": "laughing class",
+  "why": "All kids turn on their chairs at the same time and look at him. On \"calls me Peeker\": They cover their faces and peek through their fingers at him.",
+  "reason": "from the ones who laugh to the one they laugh at",
+  "place": "CLASSROOM, BRIGHT DAY",
+  "B": "hero",
+  "sizeMul": 0.54,
+  "words": "So the whole class calls me Peeker. They all laugh.",
+  "n": 24,
+  "startFrame": 1287,
+  "endFrame": 1360
+ },
+ {
+  "clips": [
+   43,
+   44
+  ],
+  "emotion": "love",
+  "move": "arc",
+  "A": "Penny and hero",
+  "why": "Penny stands next to him with a kind face and lays a hand on his shoulder.",
+  "reason": "warm and calm, so we like her",
+  "place": "CLASSROOM, BRIGHT DAY",
+  "sizeMul": 0.62,
+  "words": "Penny is so nice, she always laughs last.",
+  "n": 25,
+  "startFrame": 1360,
+  "endFrame": 1426
+ },
+ {
+  "clips": [
+   45,
+   45
+  ],
+  "emotion": "curiosity",
+  "move": "follow_behind",
+  "A": "hero",
+  "why": "Our boy walks past the wall, stops, takes two steps back and looks.",
+  "reason": "walks in with him until he stops",
+  "place": "SCHOOL HALLWAY, SUNNY",
+  "emotionWhy": "walks in with him until he stops",
+  "sizeMul": 0.81,
+  "words": "But here's the weird part.",
+  "n": 26,
+  "startFrame": 1426,
+  "endFrame": 1458
+ },
+ {
+  "clips": [
+   46,
+   48
+  ],
+  "emotion": "curiosity",
+  "move": "truck_past",
+  "A": "24 paper hands with names",
+  "why": "24 painted paper hands with names. Our boy counts along with his finger.",
+  "reason": "slides along so you can count with him",
+  "place": "SCHOOL HALLWAY, SUNNY",
+  "sizeMul": 0.81,
+  "words": "There are twenty-four names on our wall, and twenty-five coats in our coat room.",
+  "n": 27,
+  "startFrame": 1458,
+  "endFrame": 1556
+ },
+ {
+  "clips": [
+   49,
+   49
+  ],
+  "emotion": "suspense",
+  "move": "push_steady",
+  "A": "red raincoat on the last hook",
+  "why": "The last hook in the corner, a bit apart from the others. On \"is a red\": A glossy bright red raincoat hangs there, the hood hangs low like a head.",
+  "reason": "slowly to the one that is too much",
+  "place": "SCHOOL HALLWAY, SUNNY",
+  "sizeMul": 0.54,
+  "words": "The last one is a red raincoat.",
+  "n": 28,
+  "startFrame": 1556,
+  "endFrame": 1604
+ },
+ {
+  "clips": [
+   50,
+   50
+  ],
+  "emotion": "dread",
+  "move": "wide_drift",
+  "A": "raincoat, puddle and sunny window",
+  "why": "Drops run down the sleeve: plip. A puddle under it. On \"even when it's\": Beside it the window: blue sky, bright sun, kids in T-shirts outside.",
+  "reason": "nothing happens, and it is wrong",
+  "place": "SCHOOL HALLWAY, SUNNY",
+  "words": "It's always wet, even when it's sunny.",
+  "n": 29,
+  "startFrame": 1604,
+  "endFrame": 1656
+ },
+ {
+  "clips": [
+   51,
+   51
+  ],
+  "emotion": "surprise",
+  "move": "pull_reveal",
+  "A": "hero",
+  "why": "Mrs. Bell stands behind him, much too close, smiling.",
+  "reason": "backs off from him and there she is",
+  "place": "SCHOOL HALLWAY, SUNNY",
+  "B": "Mrs. Bell behind him",
+  "sizeMul": 0.62,
+  "words": "\"You counted wrong,\" said Mrs. Bell,",
+  "n": 30,
+  "startFrame": 1656,
+  "endFrame": 1707,
+  "part": "short"
+ },
+ {
+  "clips": [
+   52,
+   52
+  ],
+  "emotion": "suspense",
+  "move": "push_steady",
+  "A": "Mrs. Bell and the coat room door",
+  "why": "She pushes the door shut and turns the key, looking at him and not at the lock.",
+  "reason": "towards the thing she hides",
+  "place": "SCHOOL HALLWAY, SUNNY",
+  "sizeMul": 0.54,
+  "words": "and she locked the coat room.",
+  "n": 31,
+  "startFrame": 1707,
+  "endFrame": 1742
+ },
+ {
+  "clips": [
+   53,
+   53
+  ],
+  "emotion": "suspense",
+  "move": "over_shoulder",
+  "A": "hero behind his book",
+  "why": "Our boy hides behind a book held upside down. One eye looks over it. On \"on Mrs. Bell\": Mrs. Bell writes, her pen stops. In the back corner the pile of old red desks stands a little nearer than before.",
+  "reason": "we spy past him, and miss the pile in the corner",
+  "place": "CLASSROOM, BRIGHT DAY",
+  "B": "Mrs. Bell at her desk",
+  "sizeMul": 0.51,
+  "words": "So I kept one eye on Mrs. Bell.",
+  "n": 32,
+  "startFrame": 1742,
+  "endFrame": 1791
+ },
+ {
+  "clips": [
+   54,
+   55
+  ],
+  "emotion": "dread",
+  "move": "wide_drift",
+  "A": "class with two empty chairs",
+  "why": "Same golden stripes, two empty chairs. Kids hold their thumbs under the table.",
+  "reason": "a full look at who is missing",
+  "place": "CLASSROOM, 2 PM BLINDS DOWN",
+  "words": "Then came the third Friday. Click.",
+  "n": 33,
+  "startFrame": 1791,
+  "endFrame": 1849
+ },
+ {
+  "clips": [
+   56,
+   57
+  ],
+  "emotion": "fear",
+  "move": "push_ramp",
+  "A": "hero",
+  "why": "The room drops into dark teal, only gold lines are left. On \"I squeezed my\": He presses both eyes shut and wrinkles his whole face.",
+  "reason": "slow at first, faster as his eye gives up",
+  "place": "CLASSROOM, DARK 2 PM",
+  "sizeMul": 0.57,
+  "words": "Dark. I squeezed my eyes shut. I lasted four seconds.",
+  "n": 34,
+  "startFrame": 1849,
+  "endFrame": 1931
+ },
+ {
+  "clips": [
+   58,
+   59
+  ],
+  "emotion": "surprise",
+  "move": "tilt_up_to",
+  "A": "hero at his desk",
+  "why": "Six wet green eyes hang over him, upside down, an arm's length away.",
+  "reason": "tips up from him to what is over him",
+  "place": "CLASSROOM, DARK 2 PM",
+  "B": "Grimthumb above him",
+  "sizeMul": 0.81,
+  "words": "It was right above me. Six wet eyes,",
+  "n": 35,
+  "startFrame": 1931,
+  "endFrame": 1992
+ },
+ {
+  "clips": [
+   60,
+   60
+  ],
+  "emotion": "fear",
+  "move": "worm_push",
+  "A": "Grimthumb's arms under the ceiling",
+  "why": "Arms go up on both sides, elbow after elbow. On \"to the ceiling\": Violet hands hold on to the ceiling lamps, the red desks creak between them.",
+  "reason": "from his desk he looks as tall as the room",
+  "place": "CLASSROOM, DARK 2 PM",
+  "sizeMul": 0.51,
+  "words": "and arms all the way up to the ceiling.",
+  "n": 36,
+  "startFrame": 1992,
+  "endFrame": 2041
+ },
+ {
+  "clips": [
+   61,
+   61
+  ],
+  "emotion": "dread",
+  "move": "push_steady",
+  "A": "six eyes",
+  "why": "Five eyes look at different kids. Then one turns to him. On \"right at me\": All six eyes turn and stop on him.",
+  "reason": "slow, until all of them look at us",
+  "place": "CLASSROOM, DARK 2 PM",
+  "sizeMul": 0.54,
+  "words": "And it was looking right at me.",
+  "n": 37,
+  "startFrame": 2041,
+  "endFrame": 2079
+ },
+ {
+  "clips": [
+   62,
+   64
+  ],
+  "emotion": "curiosity",
+  "move": "wide_drift",
+  "A": "Grimthumb with one finger up, hero below",
+  "why": "One long finger comes up slowly, he pulls his head in.",
+  "reason": "both in one frame, everything waits for the finger",
+  "place": "CLASSROOM, DARK 2 PM",
+  "emotionWhy": "both in one frame, everything waits for the finger",
+  "words": "But it put one long finger on its mouth. \"Shhh.\"",
+  "n": 38,
+  "startFrame": 2079,
+  "endFrame": 2168
+ },
+ {
+  "clips": [
+   65,
+   66
+  ],
+  "emotion": "suspense",
+  "move": "over_shoulder",
+  "A": "hero",
+  "why": "He looks past the giant arm to the front: board, teacher's desk, Penny's little table.",
+  "reason": "past his shoulder to the dark front",
+  "place": "CLASSROOM, DARK 2 PM",
+  "B": "front of the dark room",
+  "sizeMul": 0.51,
+  "words": "Then, at the front of the room, two more eyes.",
+  "n": 39,
+  "startFrame": 2168,
+  "endFrame": 2232
+ },
+ {
+  "clips": [
+   67,
+   67
+  ],
+  "emotion": "dread",
+  "move": "wide_drift",
+  "A": "front row thumbs, Penny's table and the teacher's desk",
+  "why": "The two eyes blink once and go out. In the front row every thumb is up; on Penny's table there is none.",
+  "reason": "a calm wide look, so viewers can find the missing thumb themselves",
+  "place": "CLASSROOM, DARK 2 PM",
+  "words": "Somebody else was peeking.",
+  "n": 40,
+  "startFrame": 2232,
+  "endFrame": 2265
+ },
+ {
+  "clips": [
+   68,
+   68
+  ],
+  "emotion": "surprise",
+  "move": "pull_reveal",
+  "A": "hero",
+  "why": "All lamps on. The kids blink. Grimthumb is gone, the door swings. On \"Lights on\": Everybody checks his own thumb.",
+  "reason": "backs off from him as the light shows everybody",
+  "place": "CLASSROOM, 2 PM BLINDS DOWN",
+  "B": "whole class in the light",
+  "sizeMul": 0.62,
+  "words": "Click. Lights on.",
+  "n": 41,
+  "startFrame": 2265,
+  "endFrame": 2295,
+  "part": "short"
+ },
+ {
+  "clips": [
+   69,
+   69
+  ],
+  "emotion": "surprise",
+  "move": "crash_in",
+  "A": "Sam holding his thumb",
+  "why": "Sam, one desk ahead, turns round, holds a thumb with a purple print and looks at our boy.",
+  "reason": "hits the bad news",
+  "place": "CLASSROOM, 2 PM BLINDS DOWN",
+  "sizeMul": 0.49,
+  "words": "And Sam was holding his thumb.",
+  "n": 42,
+  "startFrame": 2295,
+  "endFrame": 2337
+ },
+ {
+  "clips": [
+   70,
+   71
+  ],
+  "emotion": "love",
+  "move": "push_steady",
+  "A": "Sam and hero",
+  "why": "Our boy lies on the ground after a fall. Sam pulls him up with both hands.",
+  "reason": "one calm warm shot of the two",
+  "place": "PLAYGROUND, BRIGHT DAY",
+  "sizeMul": 0.54,
+  "words": "Sam's my best friend. He's the only one",
+  "n": 43,
+  "startFrame": 2337,
+  "endFrame": 2390
+ },
+ {
+  "clips": [
+   72,
+   72
+  ],
+  "emotion": "love",
+  "move": "arc",
+  "A": "hero and Sam, from the other side",
+  "why": "Sam pulls our boy's hood over his ears and laughs with him.",
+  "reason": "round the two friends",
+  "place": "PLAYGROUND, BRIGHT DAY",
+  "sizeMul": 0.62,
+  "words": "who never calls me Peeker.",
+  "n": 44,
+  "startFrame": 2390,
+  "endFrame": 2427,
+  "part": "short"
+ },
+ {
+  "clips": [
+   73,
+   74
+  ],
+  "emotion": "joke",
+  "move": "fly_in_settle",
+  "A": "hero and Sam in sleeping bags",
+  "why": "Two sleeping bags on a carpet, blue night light, toy rockets.",
+  "reason": "settles exactly on the silly eyes",
+  "place": "SAM'S BEDROOM, NIGHT",
+  "sizeMul": 0.66,
+  "words": "So I slept at Sam's house, with both eyes open.",
+  "n": 45,
+  "startFrame": 2427,
+  "endFrame": 2499
+ },
+ {
+  "clips": [
+   75,
+   76
+  ],
+  "emotion": "joke",
+  "move": "wide_drift",
+  "A": "hero, Sam and the window",
+  "why": "The alarm clock runs through the night, Sam turns over, our boy does not move.",
+  "reason": "the camera waits as long as he does",
+  "place": "SAM'S BEDROOM, NIGHT",
+  "words": "Friday night, nothing. Saturday night, nothing.",
+  "n": 46,
+  "startFrame": 2499,
+  "endFrame": 2565
+ },
+ {
+  "clips": [
+   77,
+   78
+  ],
+  "emotion": "dread",
+  "move": "truck_past",
+  "A": "front door with a small shadow on the glass",
+  "why": "Rain runs down the glass beside the front door. The hall lamp is on. On \"it rained\": Lightning far away: a small shadow with a hood stands on the frosted glass.",
+  "reason": "quiet house, and something is at the door",
+  "place": "SAM'S HALLWAY, RAINY NIGHT",
+  "sizeMul": 0.81,
+  "words": "Sunday night, it rained. And the doorbell rang.",
+  "n": 47,
+  "startFrame": 2565,
+  "endFrame": 2631
+ },
+ {
+  "clips": [
+   79,
+   79
+  ],
+  "emotion": "curiosity",
+  "move": "go_through",
+  "A": "mail slot in the door",
+  "why": "He kneels down and lifts the flap of the mail slot. On \"through the mail\": One eye looks out through the slot, rain behind it.",
+  "reason": "through the slot with his eye",
+  "place": "SAM'S HALLWAY, RAINY NIGHT",
+  "B": "Penny outside",
+  "sizeMul": 0.45,
+  "words": "I peeked through the mail slot.",
+  "n": 48,
+  "startFrame": 2631,
+  "endFrame": 2666,
+  "part": "short"
+ },
+ {
+  "clips": [
+   80,
+   80
+  ],
+  "emotion": "dread",
+  "move": "push_steady",
+  "A": "Penny on the step",
+  "why": "Penny stands alone on the step in the rain. No umbrella, no parents. On \"in a red\": The red raincoat from the last hook, water runs off it in lines.",
+  "reason": "slowly nearer, her smile does not change",
+  "place": "SAM'S FRONT DOOR, RAINY NIGHT",
+  "sizeMul": 0.54,
+  "words": "It was Penny, in a red raincoat.",
+  "n": 49,
+  "startFrame": 2666,
+  "endFrame": 2715
+ },
+ {
+  "clips": [
+   81,
+   81
+  ],
+  "emotion": "suspense",
+  "move": "wide_drift",
+  "A": "Penny at the open door",
+  "why": "She holds out her red sleeve. The hand inside is not to be seen. On \"she said\": Her head tilts, a little too far.",
+  "reason": "still picture, strange sentence",
+  "place": "SAM'S FRONT DOOR, RAINY NIGHT",
+  "words": "\"I came to walk Sam home,\" she said.",
+  "n": 50,
+  "startFrame": 2715,
+  "endFrame": 2764
+ },
+ {
+  "clips": [
+   82,
+   83
+  ],
+  "emotion": "suspense",
+  "move": "push_steady",
+  "A": "Sam and hero in the hall",
+  "why": "Sam in pyjamas turns slowly from the door to our boy.",
+  "reason": "one short push for one bad thought",
+  "place": "SAM'S HALLWAY, RAINY NIGHT",
+  "sizeMul": 0.54,
+  "words": "Sam looked at me. \"But I am home.\"",
+  "n": 51,
+  "startFrame": 2764,
+  "endFrame": 2818
+ },
+ {
+  "clips": [
+   84,
+   85
+  ],
+  "emotion": "dread",
+  "move": "face_drift",
+  "A": "Penny",
+  "why": "Penny's face is empty. Rain. Nothing moves.",
+  "reason": "nearly still, so we wait for the smile too",
+  "place": "SAM'S FRONT DOOR, RAINY NIGHT",
+  "words": "Penny smiled. One second late.",
+  "n": 52,
+  "startFrame": 2818,
+  "endFrame": 2872
+ },
+ {
+  "clips": [
+   86,
+   87
+  ],
+  "emotion": "understanding",
+  "move": "push_ramp",
+  "A": "Lily's hand in the red sleeve",
+  "why": "The same golden street again: a red sleeve holds Lily's hand, and it is wet.",
+  "reason": "the old picture again, faster on what we missed",
+  "place": "SCHOOL GATE, GOLDEN AFTERNOON",
+  "sizeMul": 0.57,
+  "words": "Lily walked home with Penny. So did Jake.",
+  "n": 53,
+  "startFrame": 2872,
+  "endFrame": 2933
+ },
+ {
+  "clips": [
+   88,
+   88
+  ],
+  "emotion": "fear",
+  "move": "follow_behind",
+  "A": "hero and Sam backing away",
+  "why": "The hall lamp goes out. On \"Every light in\": Kitchen, stairs, living room: the lamps go out one after the other towards us. On \"went out\": Only blue light from the window and the rain is left.",
+  "reason": "backs down the hall with them as the dark comes",
+  "place": "SAM'S HALLWAY, RAINY NIGHT",
+  "sizeMul": 0.81,
+  "words": "Click. Every light in the house went out.",
+  "n": 54,
+  "startFrame": 2933,
+  "endFrame": 2978
+ },
+ {
+  "clips": [
+   89,
+   89
+  ],
+  "emotion": "surprise",
+  "move": "turn_to",
+  "A": "locked door",
+  "why": "The door is still shut and locked. In front of it wet boot prints appear, one, two, three. The red coat stands there.",
+  "reason": "from the shut door to where she already is",
+  "place": "SAM'S HALLWAY, RAINY NIGHT",
+  "B": "red coat in the hall",
+  "sizeMul": 0.54,
+  "words": "And she was already inside.",
+  "n": 55,
+  "startFrame": 2978,
+  "endFrame": 3019
+ },
+ {
+  "clips": [
+   90,
+   91
+  ],
+  "emotion": "fear",
+  "move": "push_steady",
+  "A": "Sam and hero",
+  "why": "Sam puts both hands over his face.",
+  "reason": "one is hiding, one can't",
+  "place": "SAM'S HALLWAY, RAINY NIGHT",
+  "sizeMul": 0.54,
+  "words": "Sam shut his eyes. I never can.",
+  "n": 56,
+  "startFrame": 3019,
+  "endFrame": 3074
+ },
+ {
+  "clips": [
+   92,
+   93
+  ],
+  "emotion": "dread",
+  "move": "worm_push",
+  "A": "red raincoat",
+  "why": "The top button turns by itself and jumps open.",
+  "reason": "from the ground up along the buttons",
+  "place": "SAM'S HALLWAY, RAINY NIGHT",
+  "sizeMul": 0.51,
+  "words": "So I saw the raincoat open, all by itself.",
+  "n": 57,
+  "startFrame": 3074,
+  "endFrame": 3138
+ },
+ {
+  "clips": [
+   94,
+   95
+  ],
+  "emotion": "fear",
+  "move": "go_through",
+  "A": "open raincoat",
+  "why": "The coat swings wide open: nothing inside. The smiling face hangs in the hood on one button.",
+  "reason": "into the dark where a girl should be",
+  "place": "SAM'S HALLWAY, RAINY NIGHT",
+  "B": "dark inside with one mitt",
+  "sizeMul": 0.45,
+  "words": "There was no Penny in there. Just dark, and one oven mitt.",
+  "n": 58,
+  "startFrame": 3138,
+  "endFrame": 3215
+ },
+ {
+  "clips": [
+   96,
+   97
+  ],
+  "emotion": "curiosity",
+  "move": "turn_to",
+  "A": "hero",
+  "why": "He turns his head. Rain runs down the big hall window.",
+  "reason": "off his face to what he sees",
+  "place": "SAM'S HALLWAY, RAINY NIGHT",
+  "B": "Grimthumb behind the window",
+  "sizeMul": 0.54,
+  "words": "Then I looked at the window. Six wet eyes looked back.",
+  "n": 59,
+  "startFrame": 3215,
+  "endFrame": 3292
+ },
+ {
+  "clips": [
+   98,
+   102
+  ],
+  "emotion": "suspense",
+  "move": "wide_drift",
+  "A": "Grimthumb behind the window, hero in front",
+  "why": "Outside, the giant thumb comes up slowly beside the eyes.",
+  "reason": "both in one frame, he shows, we read",
+  "place": "SAM'S HALLWAY, RAINY NIGHT",
+  "words": "Grimthumb held up its thumb, and tapped its chest. One. Two. Three.",
+  "n": 60,
+  "startFrame": 3292,
+  "endFrame": 3407
+ },
+ {
+  "clips": [
+   103,
+   103
+  ],
+  "emotion": "understanding",
+  "move": "face_drift",
+  "A": "hero",
+  "why": "His own thumb: a small beat moves in it.",
+  "reason": "the camera rests while he gets it",
+  "place": "SAM'S HALLWAY, RAINY NIGHT",
+  "words": "And I finally got it.",
+  "n": 61,
+  "startFrame": 3407,
+  "endFrame": 3438
+ },
+ {
+  "clips": [
+   104,
+   104
+  ],
+  "emotion": "understanding",
+  "move": "push_steady",
+  "A": "thumb on thumb",
+  "why": "Back in class: the giant thumb on a small thumb, his head bent down, listening. On \"for a heartbeat\": Under the small thumb a warm light goes on: ba-dum, ba-dum, ba-dum.",
+  "reason": "the same picture as at the start, now we know",
+  "place": "CLASSROOM, DARK 2 PM",
+  "sizeMul": 0.54,
+  "words": "It was feeling for a heartbeat.",
+  "n": 62,
+  "startFrame": 3438,
+  "endFrame": 3482
+ },
+ {
+  "clips": [
+   105,
+   106
+  ],
+  "emotion": "dread",
+  "move": "rise_over",
+  "A": "red raincoat",
+  "why": "The empty red coat stands big in the hall and turns its hood to us.",
+  "reason": "climbs over the real monster to the one we blamed",
+  "place": "SAM'S HALLWAY, RAINY NIGHT",
+  "B": "Grimthumb small behind the window",
+  "sizeMul": 0.93,
+  "words": "The monster in our class was never Grimthumb.",
+  "n": 63,
+  "startFrame": 3482,
+  "endFrame": 3542
+ },
+ {
+  "clips": [
+   107,
+   108
+  ],
+  "emotion": "understanding",
+  "move": "sink_through",
+  "A": "Grimthumb with his finger up",
+  "why": "The finger on the pencil teeth again. This time we see how worried he looks.",
+  "reason": "down from the giant to the boy he trusts",
+  "place": "CLASSROOM, DARK 2 PM",
+  "B": "hero below",
+  "words": "It let me peek, because it needed somebody to find her.",
+  "n": 64,
+  "startFrame": 3542,
+  "endFrame": 3613
+ },
+ {
+  "clips": [
+   109,
+   110
+  ],
+  "emotion": "understanding",
+  "move": "push_ramp",
+  "A": "the row of thumbs, then Penny's table",
+  "why": "The peek again, seen from his place: board, desks, thumbs.",
+  "reason": "along the thumbs, faster to the one that is missing",
+  "place": "CLASSROOM, DARK 2 PM",
+  "sizeMul": 0.57,
+  "words": "And I had. Every thumb in class was up,",
+  "n": 65,
+  "startFrame": 3613,
+  "endFrame": 3682
+ },
+ {
+  "clips": [
+   111,
+   111
+  ],
+  "emotion": "surprise",
+  "move": "push_steady",
+  "A": "Penny's empty table",
+  "why": "Her little table: red sleeves folded, no thumb.",
+  "reason": "stops on the answer",
+  "place": "CLASSROOM, DARK 2 PM",
+  "sizeMul": 0.54,
+  "words": "except Penny's.",
+  "n": 66,
+  "startFrame": 3682,
+  "endFrame": 3711
+ },
+ {
+  "clips": [
+   112,
+   113
+  ],
+  "emotion": "panic",
+  "move": "follow_behind",
+  "A": "red sleeve going for Sam",
+  "why": "The empty red sleeve grows longer over the floor like a snake.",
+  "reason": "runs behind the sleeve to Sam",
+  "place": "SAM'S HALLWAY, RAINY NIGHT",
+  "sizeMul": 0.81,
+  "words": "A wet red sleeve wrapped around Sam.",
+  "n": 67,
+  "startFrame": 3711,
+  "endFrame": 3777
+ },
+ {
+  "clips": [
+   114,
+   114
+  ],
+  "emotion": "determination",
+  "move": "fly_in_settle",
+  "A": "hero",
+  "why": "Our boy grabs an umbrella, looks at it, puts it back. On \"really dumb\": He walks straight up to the coat instead.",
+  "reason": "arrives on him as he decides",
+  "place": "SAM'S HALLWAY, RAINY NIGHT",
+  "sizeMul": 0.66,
+  "words": "So I did something really dumb.",
+  "n": 68,
+  "startFrame": 3777,
+  "endFrame": 3823,
+  "part": "short"
+ },
+ {
+  "clips": [
+   115,
+   116
+  ],
+  "emotion": "face_off",
+  "move": "push_ramp",
+  "A": "hero and the red coat",
+  "why": "He stands in front of the hood and smiles as wide as he can.",
+  "reason": "both in one frame, closer on the deciding move",
+  "place": "SAM'S HALLWAY, RAINY NIGHT",
+  "sizeMul": 0.57,
+  "words": "I smiled at Penny, and I gave her a thumbs up.",
+  "n": 69,
+  "startFrame": 3823,
+  "endFrame": 3885
+ },
+ {
+  "clips": [
+   117,
+   118
+  ],
+  "emotion": "face_off",
+  "move": "wide_drift",
+  "A": "the red coat and hero, from the stairs side",
+  "why": "Nothing. Rain. Sam looks from one to the other.",
+  "reason": "the camera waits that one second with us",
+  "place": "SAM'S HALLWAY, RAINY NIGHT",
+  "words": "One second late, Penny gave me one, too.",
+  "n": 70,
+  "startFrame": 3885,
+  "endFrame": 3948
+ },
+ {
+  "clips": [
+   119,
+   119
+  ],
+  "emotion": "surprise",
+  "move": "crash_in",
+  "A": "giant thumb through the window",
+  "why": "The big window bursts inwards, bars and glass fly past.",
+  "reason": "sudden, exactly on the crash",
+  "place": "SAM'S HALLWAY, RAINY NIGHT",
+  "sizeMul": 0.49,
+  "words": "Crash!",
+  "n": 71,
+  "startFrame": 3948,
+  "endFrame": 3971
+ },
+ {
+  "clips": [
+   120,
+   121
+  ],
+  "emotion": "fear",
+  "move": "push_ramp",
+  "A": "giant arm reaching for Penny",
+  "why": "A giant arm reaches in through the frame, thumb first.",
+  "reason": "runs along with the arm, faster until it lands",
+  "place": "SAM'S HALLWAY, RAINY NIGHT",
+  "sizeMul": 0.57,
+  "words": "A giant purple thumb came through the window,",
+  "n": 72,
+  "startFrame": 3971,
+  "endFrame": 4027
+ },
+ {
+  "clips": [
+   122,
+   122
+  ],
+  "emotion": "face_off",
+  "move": "push_steady",
+  "A": "giant thumb on the empty glove",
+  "why": "The giant thumb lands on the empty glove and holds it.",
+  "reason": "ends exactly on the two thumbs",
+  "place": "SAM'S HALLWAY, RAINY NIGHT",
+  "emotionWhy": "ends exactly on the two thumbs",
+  "sizeMul": 0.54,
+  "words": "and pressed down on hers.",
+  "n": 73,
+  "startFrame": 4027,
+  "endFrame": 4068
+ },
+ {
+  "clips": [
+   123,
+   126
+  ],
+  "emotion": "suspense",
+  "move": "wide_drift",
+  "A": "thumb on glove, hero and Sam beside it",
+  "why": "Everybody waits. The rain gets quiet.",
+  "reason": "same count as in class, same still camera",
+  "place": "SAM'S HALLWAY, RAINY NIGHT",
+  "words": "One. Two. Three. Nothing.",
+  "n": 74,
+  "startFrame": 4068,
+  "endFrame": 4129
+ },
+ {
+  "clips": [
+   127,
+   127
+  ],
+  "emotion": "triumph",
+  "move": "turn_to",
+  "A": "Penny's hood",
+  "why": "All six eyes open and get small. The pencil teeth smile.",
+  "reason": "from the caught one to the one who has waited",
+  "place": "SAM'S HALLWAY, RAINY NIGHT",
+  "B": "Grimthumb in the broken window",
+  "sizeMul": 0.54,
+  "words": "\"Found you,\" said Grimthumb.",
+  "n": 75,
+  "startFrame": 4129,
+  "endFrame": 4175
+ },
+ {
+  "clips": [
+   128,
+   128
+  ],
+  "emotion": "joke",
+  "move": "wide_drift",
+  "A": "Grimthumb shaking the coat",
+  "why": "He lifts the red coat by its hem between two fingers, upside down. On \"and shook\": He shakes it like a school bag. Boots and buttons fall out.",
+  "reason": "wide and calm, so everything that falls out is seen",
+  "place": "SAM'S HALLWAY, RAINY NIGHT",
+  "words": "It turned her upside down and shook.",
+  "n": 76,
+  "startFrame": 4175,
+  "endFrame": 4223
+ },
+ {
+  "clips": [
+   129,
+   130
+  ],
+  "emotion": "joy",
+  "move": "push_steady",
+  "A": "kids on the carpet",
+  "why": "Jake drops onto the soft carpet and finds his mitt. On \"Out fell Lily\": Lily lands on her feet.",
+  "reason": "one landing after the other",
+  "place": "SAM'S HALLWAY, RAINY NIGHT",
+  "emotionWhy": "one landing after the other",
+  "sizeMul": 0.54,
+  "words": "Out fell Jake. Out fell Lily, still saying it didn't hurt.",
+  "n": 77,
+  "startFrame": 4223,
+  "endFrame": 4304
+ },
+ {
+  "clips": [
+   131,
+   131
+  ],
+  "emotion": "joke",
+  "move": "truck_past",
+  "A": "the kid from 1985",
+  "why": "A boy in a neon tracksuit with headphones and a cube toy sits up and looks round.",
+  "reason": "slides from the known ones to the surprise",
+  "place": "SAM'S HALLWAY, RAINY NIGHT",
+  "sizeMul": 0.81,
+  "words": "Out fell a kid from 1985.",
+  "n": 78,
+  "startFrame": 4304,
+  "endFrame": 4362
+ },
+ {
+  "clips": [
+   132,
+   133
+  ],
+  "emotion": "understanding",
+  "move": "fly_away",
+  "A": "kid with a purple thumb and Penny",
+  "why": "A kid with a purple thumb comes out of the gate. The red raincoat waits behind the tree.",
+  "reason": "away from them until the plan is clear",
+  "place": "SCHOOL GATE, GOLDEN AFTERNOON",
+  "sizeMul": 0.81,
+  "words": "She only took kids it pressed, so we'd blame Grimthumb.",
+  "n": 79,
+  "startFrame": 4362,
+  "endFrame": 4436
+ },
+ {
+  "clips": [
+   134,
+   134
+  ],
+  "emotion": "understanding",
+  "move": "face_drift",
+  "A": "the hood with Penny's face",
+  "why": "The smiling face mask hangs on the hood by one button. On \"that raincoat\": The button gives way, the mask turns to the side.",
+  "reason": "quite still while the sentence turns round",
+  "place": "SAM'S HALLWAY, RAINY NIGHT",
+  "words": "Penny was never wearing that raincoat.",
+  "n": 80,
+  "startFrame": 4436,
+  "endFrame": 4485
+ },
+ {
+  "clips": [
+   135,
+   135
+  ],
+  "emotion": "dread",
+  "move": "worm_push",
+  "A": "red raincoat",
+  "why": "Behind it is only red cloth: two folds blink like eyes.",
+  "reason": "from below, now the coat is the monster",
+  "place": "SAM'S HALLWAY, RAINY NIGHT",
+  "sizeMul": 0.51,
+  "words": "The raincoat was wearing Penny.",
+  "n": 81,
+  "startFrame": 4485,
+  "endFrame": 4529
+ },
+ {
+  "clips": [
+   136,
+   137
+  ],
+  "emotion": "joke",
+  "move": "push_steady",
+  "A": "folding hands",
+  "why": "Four hands fold the red coat like a napkin: half, half, half again.",
+  "reason": "very careful hands, no hurry",
+  "place": "SAM'S HALLWAY, RAINY NIGHT",
+  "sizeMul": 0.54,
+  "words": "Grimthumb folded it up very small, and swallowed it.",
+  "n": 82,
+  "startFrame": 4529,
+  "endFrame": 4604
+ },
+ {
+  "clips": [
+   138,
+   138
+  ],
+  "emotion": "joy",
+  "move": "rise_over",
+  "A": "front row of kids",
+  "why": "Pink and peach morning light, all 24 kids at their desks, Lily and Jake too, the 1985 kid waves at the door.",
+  "reason": "rises over the first row: nobody is missing",
+  "place": "CLASSROOM, MONDAY SUNRISE",
+  "B": "full classroom",
+  "sizeMul": 0.93,
+  "words": "On Monday, every chair was full.",
+  "n": 83,
+  "startFrame": 4604,
+  "endFrame": 4656
+ },
+ {
+  "clips": [
+   139,
+   140
+  ],
+  "emotion": "joy",
+  "move": "arc",
+  "A": "hero between wall and coats",
+  "why": "24 paper hands with names on the wall, all in the sun.",
+  "reason": "swings from the names to the coats",
+  "place": "SCHOOL HALLWAY, MONDAY SUNRISE",
+  "sizeMul": 0.62,
+  "words": "Twenty-four names. Twenty-four coats.",
+  "n": 84,
+  "startFrame": 4656,
+  "endFrame": 4714
+ },
+ {
+  "clips": [
+   141,
+   141
+  ],
+  "emotion": "suspense",
+  "move": "push_steady",
+  "A": "the light switch",
+  "why": "Golden stripes again. Our boy puts his feet up, all relaxed. On \"Click\": The switch goes down by itself.",
+  "reason": "straight to the switch, nobody is near it",
+  "place": "CLASSROOM, 2 PM BLINDS DOWN",
+  "sizeMul": 0.54,
+  "words": "Then came Friday. Click.",
+  "n": 85,
+  "startFrame": 4714,
+  "endFrame": 4754
+ },
+ {
+  "clips": [
+   142,
+   142
+  ],
+  "emotion": "dread",
+  "move": "wide_drift",
+  "A": "empty place by the switch and the class",
+  "why": "Dark. The spot by the switch is empty, all kids sit at their desks and stare at it.",
+  "reason": "wide, so we can check: nobody",
+  "place": "CLASSROOM, DARK 2 PM",
+  "words": "And nobody had touched the switch.",
+  "n": 86,
+  "startFrame": 4754,
+  "endFrame": 4799
+ },
+ {
+  "clips": [
+   143,
+   143
+  ],
+  "emotion": "dread",
+  "move": "worm_push",
+  "A": "Grimthumb over the desks",
+  "why": "The long arms step over the heads again. All thumbs are up.",
+  "reason": "the same climb as at the start",
+  "place": "CLASSROOM, DARK 2 PM",
+  "sizeMul": 0.51,
+  "words": "Grimthumb climbed over every desk.",
+  "n": 87,
+  "startFrame": 4799,
+  "endFrame": 4850
+ },
+ {
+  "clips": [
+   144,
+   144
+  ],
+  "emotion": "suspense",
+  "move": "follow_behind",
+  "A": "the giant thumb passing over the thumbs",
+  "why": "The giant thumb passes over Sam, Lily, Jake. On \"a single thumb\": It passes our boy too, and goes on to the front.",
+  "reason": "goes along with the thumb that never lands",
+  "place": "CLASSROOM, DARK 2 PM",
+  "sizeMul": 0.81,
+  "words": "It didn't press a single thumb.",
+  "n": 88,
+  "startFrame": 4850,
+  "endFrame": 4892
+ },
+ {
+  "clips": [
+   145,
+   145
+  ],
+  "emotion": "fear",
+  "move": "over_shoulder",
+  "A": "hero",
+  "why": "Four hands land round the teacher's desk, the desk tower bends down over it.",
+  "reason": "over his shoulder to where it stopped",
+  "place": "CLASSROOM, DARK 2 PM",
+  "B": "Grimthumb over Mrs. Bell's desk",
+  "sizeMul": 0.51,
+  "words": "It stopped at Mrs. Bell's desk.",
+  "n": 89,
+  "startFrame": 4892,
+  "endFrame": 4939
+ },
+ {
+  "clips": [
+   146,
+   147
+  ],
+  "emotion": "understanding",
+  "move": "push_ramp",
+  "A": "two shining eyes at the front",
+  "why": "The first peek again: two shining eyes in the dark at the front.",
+  "reason": "the old picture again, further in this time",
+  "place": "CLASSROOM, DARK 2 PM",
+  "sizeMul": 0.57,
+  "words": "Those two eyes in the dark were never Penny's.",
+  "n": 90,
+  "startFrame": 4939,
+  "endFrame": 5001
+ },
+ {
+  "clips": [
+   148,
+   148
+  ],
+  "emotion": "face_off",
+  "move": "wide_drift",
+  "A": "Mrs. Bell and Grimthumb",
+  "why": "She slides both hands behind her back, step by step to the wall.",
+  "reason": "holds both, nobody moves",
+  "place": "CLASSROOM, DARK 2 PM",
+  "words": "\"Teachers don't play,\" she whispered.",
+  "n": 91,
+  "startFrame": 5001,
+  "endFrame": 5052
+ },
+ {
+  "clips": [
+   149,
+   150
+  ],
+  "emotion": "triumph",
+  "move": "turn_to",
+  "A": "hero with his thumb up",
+  "why": "Our boy lifts his head from the desk, one eye open, and grins.",
+  "reason": "from his thumb to hers, and out",
+  "place": "CLASSROOM, DARK 2 PM",
+  "B": "Mrs. Bell under the giant thumb",
+  "sizeMul": 0.54,
+  "words": "I peeked. \"Thumbs up, Mrs. Bell.\"",
+  "n": 92,
+  "startFrame": 5052,
+  "endFrame": 5124
+ }
+]
