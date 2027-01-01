@@ -1,0 +1,1145 @@
+{
+ "takes": [
+  {
+   "clips": [
+    1,
+    3
+   ],
+   "emotion": "fear",
+   "move": "fly_in_settle",
+   "A": "the ship town with our boy at the back and Wrathmoor behind it",
+   "why": "FIRST FRAME, wide: the whole wooden ship town with houses, sails and lit windows flies through gold clouds. Our boy stands whole on the back rail, holding on. Right behind the town two huge violet hands dig through the clouds.",
+   "reason": "the first second must be wide and fast (OPENING.md)",
+   "place": "SKY FROM FAR, SUNSET",
+   "emotionWhy": "the first second must be wide and fast (OPENING.md)",
+   "sizeMul": 0.66
+  },
+  {
+   "clips": [
+    4,
+    5
+   ],
+   "emotion": "dread",
+   "move": "worm_push",
+   "A": "the giant hand over the rowing boat",
+   "why": "A giant finger and thumb come down over an empty rowing boat hanging at the back.",
+   "reason": "from below, the hand is as big as a house",
+   "place": "BACK DECK, SUNSET",
+   "sizeMul": 0.51
+  },
+  {
+   "clips": [
+    6,
+    7
+   ],
+   "emotion": "curiosity",
+   "move": "push_steady",
+   "A": "the town at rest and the big iron anchor",
+   "why": "Sixty years ago, pale brown light: the same town stands still, small and new. People in old clothes have a picnic, the anchor hangs down on its rope.",
+   "reason": "calm look at the only quiet day",
+   "place": "MARKET DECK, OLD DAYS",
+   "sizeMul": 0.54
+  },
+  {
+   "clips": [
+    8,
+    8
+   ],
+   "emotion": "wonder",
+   "move": "tilt_up_to",
+   "A": "the picnic at the rail",
+   "why": "The flat cloud floor swells and two arms and a huge violet head rise out of it beside the tiny town.",
+   "reason": "from the small picnic up to the huge thing",
+   "place": "SKY FROM FAR, OLD DAYS",
+   "B": "the rising giant",
+   "sizeMul": 0.81
+  },
+  {
+   "clips": [
+    9,
+    10
+   ],
+   "emotion": "panic",
+   "move": "launch_back",
+   "A": "the running town",
+   "why": "All sails open, the town tears off, sandwiches stay in the air for one beat.",
+   "reason": "speed shown by what stays behind",
+   "place": "SKY FROM FAR, OLD DAYS",
+   "B": "the whole giant",
+   "sizeMul": 0.81
+  },
+  {
+   "clips": [
+    11,
+    12
+   ],
+   "emotion": "joke",
+   "move": "truck_past",
+   "A": "the thick rope full of coloured socks",
+   "why": "Today, bright sun: an old lady clips a wet striped sock on the thick rope at the back rail.",
+   "reason": "slides along the socks",
+   "place": "BACK DECK, BRIGHT DAY",
+   "sizeMul": 0.81
+  },
+  {
+   "clips": [
+    13,
+    14
+   ],
+   "emotion": "curiosity",
+   "move": "over_shoulder",
+   "A": "the class",
+   "why": "A small teacher writes on a school board: GIANT WORDS, and under it only the number 1.",
+   "reason": "we look over the kids at the answer",
+   "place": "BACK DECK, BRIGHT DAY",
+   "B": "the teacher at the board",
+   "sizeMul": 0.51
+  },
+  {
+   "clips": [
+    15,
+    16
+   ],
+   "emotion": "joke",
+   "move": "push_steady",
+   "A": "the mayor on the barrel with his drawing",
+   "why": "The round mayor stands on a fish barrel and holds up a drawing.",
+   "reason": "straight to the silly proof",
+   "place": "MARKET DECK, BRIGHT DAY",
+   "sizeMul": 0.54
+  },
+  {
+   "clips": [
+    17,
+    18
+   ],
+   "emotion": "suspense",
+   "move": "wide_drift",
+   "A": "the deck in the gust",
+   "why": "A gust: flags turn stiff, a hat rolls over the deck.",
+   "reason": "wide and calm before the scream",
+   "place": "MARKET DECK, BRIGHT DAY"
+  },
+  {
+   "clips": [
+    19,
+    19
+   ],
+   "emotion": "joke",
+   "move": "detail_in",
+   "A": "the painter and his ruined sign",
+   "why": "A painter on a ladder is writing WELCOME on a sign and draws a line straight across it.",
+   "reason": "quick look at a silly picture",
+   "place": "MARKET DECK, BRIGHT DAY",
+   "sizeMul": 0.86
+  },
+  {
+   "clips": [
+    20,
+    21
+   ],
+   "emotion": "joke",
+   "move": "fly_in_settle",
+   "A": "the bride and groom under the arch",
+   "why": "Flower arch on deck, bride in a very wide white dress, groom, guests. The scream blows the cake off its table in one piece.",
+   "reason": "arrives as it goes wrong",
+   "place": "WEDDING DECK, BRIGHT DAY",
+   "sizeMul": 0.66
+  },
+  {
+   "clips": [
+    22,
+    23
+   ],
+   "emotion": "joke",
+   "move": "side_run",
+   "A": "Dad sewing",
+   "why": "Dad runs in with a big needle and sews very fast, thread flies.",
+   "reason": "keeps up with his fast hands",
+   "place": "WEDDING DECK, BRIGHT DAY",
+   "emotionWhy": "keeps up with his fast hands",
+   "sizeMul": 0.81
+  },
+  {
+   "clips": [
+    24,
+    24
+   ],
+   "emotion": "joke",
+   "move": "rise_over",
+   "A": "the groom on the deck",
+   "why": "High on the mast: the bride hangs in the middle of the sail, arms folded. The groom waves at her from below.",
+   "reason": "rises to the punchline",
+   "place": "SKY FROM FAR, BRIGHT DAY",
+   "B": "the bride in the sail",
+   "emotionWhy": "rises to the punchline",
+   "sizeMul": 0.93
+  },
+  {
+   "clips": [
+    25,
+    26
+   ],
+   "emotion": "joke",
+   "move": "push_steady",
+   "A": "the barber behind the chair",
+   "why": "The barber cuts a boy's hair, a scream shakes the mirror, he jumps with the clippers.",
+   "reason": "set the joke up calmly",
+   "place": "BARBER SHOP, BRIGHT DAY",
+   "sizeMul": 0.54
+  },
+  {
+   "clips": [
+    27,
+    27
+   ],
+   "emotion": "joke",
+   "move": "truck_past",
+   "A": "ten kids with half a haircut",
+   "why": "Class photo: ten kids in two rows, everybody has hair on the left side only.",
+   "reason": "slides along the row, one fact after the other",
+   "place": "BARBER SHOP, BRIGHT DAY",
+   "emotionWhy": "slides along the row, one fact after the other",
+   "sizeMul": 0.81
+  },
+  {
+   "clips": [
+    28,
+    29
+   ],
+   "emotion": "joke",
+   "move": "wide_drift",
+   "A": "the old lady and the sock rope",
+   "why": "The sock rope hangs still, the old lady clips on the very last sock and smiles.",
+   "reason": "lets us wait for it",
+   "place": "BACK DECK, BRIGHT DAY"
+  },
+  {
+   "clips": [
+    30,
+    30
+   ],
+   "emotion": "joke",
+   "move": "push_steady",
+   "A": "hero on the fishing plank",
+   "why": "Our boy sits on the fishing plank with a rod. A red sock lands on his head.",
+   "reason": "arrives on him as the joke lands",
+   "place": "BACK DECK, BRIGHT DAY",
+   "sizeMul": 0.54
+  },
+  {
+   "clips": [
+    31,
+    32
+   ],
+   "emotion": "love",
+   "move": "arc",
+   "A": "hero and Dad on the fishing plank",
+   "why": "He throws his line down into the soft white clouds under his feet.",
+   "reason": "one calm circle round the two",
+   "place": "BACK DECK, BRIGHT DAY",
+   "sizeMul": 0.62
+  },
+  {
+   "clips": [
+    33,
+    33
+   ],
+   "emotion": "surprise",
+   "move": "crash_in",
+   "A": "hero jumping on the plank",
+   "why": "Scream wind from the side. The boy jumps with the rod, his feet leave the plank.",
+   "reason": "exactly on the jump",
+   "place": "BACK DECK, BRIGHT DAY",
+   "sizeMul": 0.49
+  },
+  {
+   "clips": [
+    34,
+    35
+   ],
+   "emotion": "joke",
+   "move": "follow_behind",
+   "A": "the flying hook",
+   "why": "The big shiny hook whips over the roofs on its line.",
+   "reason": "flies behind the hook to see what it gets",
+   "place": "MARKET DECK, BRIGHT DAY",
+   "emotionWhy": "flies behind the hook to see what it gets",
+   "sizeMul": 0.81
+  },
+  {
+   "clips": [
+    36,
+    36
+   ],
+   "emotion": "surprise",
+   "move": "tilt_up_to",
+   "A": "hero with the bent rod",
+   "why": "The hook sits in the edge of the giant middle sail. The boy pulls at his rod, the whole sail folds and comes down.",
+   "reason": "from his small rod to the huge sail",
+   "place": "SKY FROM FAR, BRIGHT DAY",
+   "B": "the biggest sail coming down",
+   "sizeMul": 0.81
+  },
+  {
+   "clips": [
+    37,
+    37
+   ],
+   "emotion": "fear",
+   "move": "wide_drift",
+   "A": "the slow town and the giant close behind",
+   "why": "The town brakes hard, everybody leans forward at the same time, plates slide. Wrathmoor's fingers come close behind the rail.",
+   "reason": "wide, so the town's speed and his distance are clear for later",
+   "place": "SKY FROM FAR, BRIGHT DAY",
+   "emotionWhy": "wide, so the town's speed and his distance are clear for later"
+  },
+  {
+   "clips": [
+    38,
+    38
+   ],
+   "emotion": "mocked",
+   "move": "truck_past",
+   "A": "hero walking past closing doors",
+   "why": "Our boy walks along with his rod and a friendly wave. Shutters shut one after the other, a man climbs into the fish barrel.",
+   "reason": "slides past the doors that close on him",
+   "place": "MARKET DECK, BRIGHT DAY",
+   "sizeMul": 0.81
+  },
+  {
+   "clips": [
+    39,
+    39
+   ],
+   "emotion": "love",
+   "move": "push_steady",
+   "A": "hero and Dad alone on the plank",
+   "why": "The plank is empty for 5 m on both sides. Dad sits right beside him, with a cooking pot on his head, and gives him half a sandwich.",
+   "reason": "the calmest camera, both in one picture",
+   "place": "BACK DECK, BRIGHT DAY",
+   "sizeMul": 0.54
+  },
+  {
+   "clips": [
+    40,
+    41
+   ],
+   "emotion": "surprise",
+   "move": "turn_to",
+   "A": "the open mouth far behind",
+   "why": "Same plank, warm summer light. Scream wind bends both rods.",
+   "reason": "from the reason to him",
+   "place": "BACK DECK, BRIGHT DAY",
+   "B": "hero jumping",
+   "sizeMul": 0.54
+  },
+  {
+   "clips": [
+    42,
+    42
+   ],
+   "emotion": "joke",
+   "move": "detail_in",
+   "A": "Dad with the hook in his pants",
+   "why": "The hook sits in the seat of Dad's pants, the line is tight. Dad stands on his toes, eyes wide.",
+   "reason": "land on the joke and leave it alone",
+   "place": "BACK DECK, BRIGHT DAY",
+   "sizeMul": 0.86
+  },
+  {
+   "clips": [
+    43,
+    43
+   ],
+   "emotion": "surprise",
+   "move": "push_steady",
+   "A": "Dad's hand squeezing the boy's hand",
+   "why": "Two hands in the middle: Dad's hand closes hard round the boy's hand, the knuckles go tight.",
+   "reason": "remember this picture: it comes back in the memory and at the end",
+   "place": "BACK DECK, BRIGHT DAY",
+   "emotionWhy": "remember this picture: it comes back in the memory and at the end",
+   "sizeMul": 0.54
+  },
+  {
+   "clips": [
+    44,
+    44
+   ],
+   "emotion": "joke",
+   "move": "wide_drift",
+   "A": "Dad hopping, hero beside him",
+   "why": "Dad hops on the spot on every ow, still holding the hand.",
+   "reason": "wide and still, Dad does the joke",
+   "place": "BACK DECK, BRIGHT DAY"
+  },
+  {
+   "clips": [
+    45,
+    46
+   ],
+   "emotion": "understanding",
+   "move": "push_steady",
+   "A": "the line that goes soft",
+   "why": "The boy opens his fingers. The rod drops on the plank, the line hangs soft.",
+   "reason": "one calm push for the rule of the whole story",
+   "place": "BACK DECK, BRIGHT DAY",
+   "sizeMul": 0.54
+  },
+  {
+   "clips": [
+    47,
+    47
+   ],
+   "emotion": "joy",
+   "move": "arc",
+   "A": "Dad and hero laughing",
+   "why": "They lie on their backs on the plank and laugh, the sky goes from blue to evening behind them.",
+   "reason": "moves with them",
+   "place": "BACK DECK, BRIGHT DAY",
+   "sizeMul": 0.62
+  },
+  {
+   "clips": [
+    48,
+    48
+   ],
+   "emotion": "suspense",
+   "move": "wide_drift",
+   "A": "the ship in the night wind",
+   "why": "Teal night, moonlit clouds race past the ship, all ropes hum, lamps swing.",
+   "reason": "wide and calm before it breaks",
+   "place": "BIGGEST SAIL, NIGHT"
+  },
+  {
+   "clips": [
+    49,
+    50
+   ],
+   "emotion": "suspense",
+   "move": "tilt_up_to",
+   "A": "our boy at the foot of the mast",
+   "why": "High up on the crossbeam of the middle mast sits tiny Dad with a lamp.",
+   "reason": "shows how high he is",
+   "place": "BIGGEST SAIL, NIGHT",
+   "B": "Dad high on the sail",
+   "sizeMul": 0.81
+  },
+  {
+   "clips": [
+    51,
+    51
+   ],
+   "emotion": "surprise",
+   "move": "crash_in",
+   "A": "Wrathmoor's screaming face behind the town",
+   "why": "The clouds behind the mast light up violet from inside and Wrathmoor's face opens, mouth wide, right behind the town.",
+   "reason": "sudden, exactly on the word",
+   "place": "BIGGEST SAIL, NIGHT",
+   "sizeMul": 0.49
+  },
+  {
+   "clips": [
+    52,
+    52
+   ],
+   "emotion": "panic",
+   "move": "side_run",
+   "A": "the mayor and the men running to the ropes",
+   "why": "The mayor in a night cap rings the big brass bell and points at the ropes. Men grab them.",
+   "reason": "runs with them",
+   "place": "MARKET DECK, NIGHT",
+   "sizeMul": 0.81
+  },
+  {
+   "clips": [
+    53,
+    53
+   ],
+   "emotion": "fear",
+   "move": "over_shoulder",
+   "A": "hero pointing up",
+   "why": "Our boy holds the mayor's sleeve and points up at the small lamp on the mast.",
+   "reason": "past his arm up to Dad",
+   "place": "MARKET DECK, NIGHT",
+   "B": "Dad's lamp high on the mast",
+   "sizeMul": 0.51
+  },
+  {
+   "clips": [
+    54,
+    54
+   ],
+   "emotion": "dread",
+   "move": "push_steady",
+   "A": "the mayor under the rule sign",
+   "why": "A big sign on the mast: HE SCREAMS, WE GO FASTER. The mayor looks at it, then away, and nods to the men.",
+   "reason": "straight at the rule",
+   "place": "MARKET DECK, NIGHT",
+   "sizeMul": 0.54
+  },
+  {
+   "clips": [
+    55,
+    56
+   ],
+   "emotion": "surprise",
+   "move": "launch_back",
+   "A": "Dad on the beam",
+   "why": "The folded sail bangs open under Dad.",
+   "reason": "exactly on the snap, the fall opens under him",
+   "place": "BIGGEST SAIL, NIGHT",
+   "B": "the whole open sail and the clouds below",
+   "emotionWhy": "exactly on the snap, the fall opens under him",
+   "sizeMul": 0.81
+  },
+  {
+   "clips": [
+    57,
+    59
+   ],
+   "emotion": "fear",
+   "move": "worm_push",
+   "A": "the giant hand closing round Dad",
+   "why": "A huge violet hand rises out of the cloud, opens and closes round Dad. Only his head and one arm look out.",
+   "reason": "from below, Dad is tiny in it",
+   "place": "GIANT'S HAND, NIGHT",
+   "sizeMul": 0.51
+  },
+  {
+   "clips": [
+    60,
+    60
+   ],
+   "emotion": "joke",
+   "move": "push_steady",
+   "A": "Dad in the hand",
+   "why": "Dad waves with his free arm, his voice is very high.",
+   "reason": "leave the joke alone",
+   "place": "GIANT'S HAND, NIGHT",
+   "sizeMul": 0.54
+  },
+  {
+   "clips": [
+    61,
+    61
+   ],
+   "emotion": "joke",
+   "move": "face_drift",
+   "A": "Dad with three fingers up",
+   "why": "He holds up three fingers and looks at them, worried.",
+   "reason": "rests on his face for the number we must remember",
+   "place": "GIANT'S HAND, NIGHT",
+   "sizeMul": 0.4
+  },
+  {
+   "clips": [
+    62,
+    62
+   ],
+   "emotion": "determination",
+   "move": "fly_in_settle",
+   "A": "the men with the red ladder",
+   "why": "Forty men in rows, shirts and night caps, run up with a very long red ladder.",
+   "reason": "help arrives, fast and strong",
+   "place": "BACK DECK, NIGHT",
+   "sizeMul": 0.66
+  },
+  {
+   "clips": [
+    63,
+    64
+   ],
+   "emotion": "determination",
+   "move": "over_shoulder",
+   "A": "the men at the ladder",
+   "why": "The ladder slides out over the back rail, longer and longer, across the gap.",
+   "reason": "along the ladder to Dad",
+   "place": "BACK DECK, NIGHT",
+   "B": "the ladder reaching for Dad",
+   "emotionWhy": "along the ladder to Dad",
+   "sizeMul": 0.51
+  },
+  {
+   "clips": [
+    65,
+    66
+   ],
+   "emotion": "joy",
+   "move": "turn_to",
+   "A": "the mayor",
+   "why": "The mayor swings his night cap.",
+   "reason": "from the order to the men who trust it",
+   "place": "BACK DECK, NIGHT",
+   "B": "the cheering men",
+   "emotionWhy": "from the order to the men who trust it",
+   "sizeMul": 0.54
+  },
+  {
+   "clips": [
+    67,
+    67
+   ],
+   "emotion": "suspense",
+   "move": "side_run",
+   "A": "the racing town and the giant behind it",
+   "why": "From the side: the town races, sails round and full, long cloud lines, the ladder tight between the town and the hand.",
+   "reason": "we fly along so the speed can be felt",
+   "place": "SKY FROM FAR, NIGHT",
+   "emotionWhy": "we fly along so the speed can be felt",
+   "sizeMul": 0.81
+  },
+  {
+   "clips": [
+    68,
+    69
+   ],
+   "emotion": "fear",
+   "move": "worm_push",
+   "A": "Wrathmoor's face over the hand",
+   "why": "His mouth is wide open right over Dad, pink light in the cracks flashes, tears of rain at his eyes.",
+   "reason": "low under the scream",
+   "place": "GIANT'S HAND, NIGHT",
+   "sizeMul": 0.51
+  },
+  {
+   "clips": [
+    70,
+    70
+   ],
+   "emotion": "surprise",
+   "move": "crash_in",
+   "A": "the breaking ladder",
+   "why": "The ladder bends, cracks in the middle and the pieces turn slowly down into the clouds.",
+   "reason": "exactly on the crack",
+   "place": "GIANT'S HAND, NIGHT",
+   "sizeMul": 0.49
+  },
+  {
+   "clips": [
+    71,
+    71
+   ],
+   "emotion": "sadness",
+   "move": "face_drift",
+   "A": "Dad in the hand",
+   "why": "Dad holds up two fingers. His hair is wet, he tries to smile.",
+   "reason": "rests on his face, first quiet moment",
+   "place": "GIANT'S HAND, NIGHT",
+   "sizeMul": 0.4
+  },
+  {
+   "clips": [
+    72,
+    73
+   ],
+   "emotion": "sadness",
+   "move": "follow_behind",
+   "A": "hero running to the last rail",
+   "why": "Our boy runs between the men and the broken ladder to the last rail.",
+   "reason": "one move towards the empty place",
+   "place": "BACK DECK, NIGHT",
+   "sizeMul": 0.81
+  },
+  {
+   "clips": [
+    74,
+    74
+   ],
+   "emotion": "lonely",
+   "move": "wide_drift",
+   "A": "hero at the rope and Dad far out in the hand",
+   "why": "Over his shoulder: the rope goes out into the dark cloud under the giant's chin, Dad's small face above it.",
+   "reason": "the gap between them does the work",
+   "place": "BACK DECK, NIGHT"
+  },
+  {
+   "clips": [
+    75,
+    76
+   ],
+   "emotion": "suspense",
+   "move": "push_steady",
+   "A": "hero holding the rope",
+   "why": "Sails crack full behind him, his jacket flaps.",
+   "reason": "closer while the clue happens in his arms",
+   "place": "BACK DECK, NIGHT",
+   "sizeMul": 0.54
+  },
+  {
+   "clips": [
+    77,
+    77
+   ],
+   "emotion": "suspense",
+   "move": "over_shoulder",
+   "A": "hero with the tight rope",
+   "why": "First the rope is tight, THEN the mouth behind it opens. Both in one picture.",
+   "reason": "past the tight rope to the mouth: first this, then that",
+   "place": "BACK DECK, NIGHT",
+   "B": "the screaming mouth far behind",
+   "sizeMul": 0.51
+  },
+  {
+   "clips": [
+    78,
+    78
+   ],
+   "emotion": "dread",
+   "move": "crash_in",
+   "A": "the closing hand with Dad",
+   "why": "The hand closes.",
+   "reason": "one short hard fact",
+   "place": "BACK DECK, NIGHT",
+   "emotionWhy": "one short hard fact",
+   "sizeMul": 0.49
+  },
+  {
+   "clips": [
+    79,
+    79
+   ],
+   "emotion": "sadness",
+   "move": "face_drift",
+   "A": "Dad",
+   "why": "One finger up. He nods to his boy, as if it were all right.",
+   "reason": "rests on him",
+   "place": "BACK DECK, NIGHT",
+   "sizeMul": 0.4
+  },
+  {
+   "clips": [
+    80,
+    80
+   ],
+   "emotion": "understanding",
+   "move": "turn_to",
+   "A": "the giant's hand",
+   "why": "The boy looks from the giant's hand to his own hand and slowly closes it.",
+   "reason": "from the big hand to the small one",
+   "place": "BACK DECK, NIGHT",
+   "B": "the boy's own hand",
+   "emotionWhy": "from the big hand to the small one",
+   "sizeMul": 0.54
+  },
+  {
+   "clips": [
+    81,
+    82
+   ],
+   "emotion": "understanding",
+   "move": "push_steady",
+   "A": "Dad's hand squeezing the boy's hand",
+   "why": "Warm memory, same picture as before: Dad's hand squeezes the boy's hand, the knuckles go tight.",
+   "reason": "exactly the same camera as 'He squeezed my hand hard'",
+   "place": "BACK DECK, SUMMER MEMORY",
+   "emotionWhy": "exactly the same camera as 'He squeezed my hand hard'",
+   "sizeMul": 0.54
+  },
+  {
+   "clips": [
+    83,
+    83
+   ],
+   "emotion": "understanding",
+   "move": "face_drift",
+   "A": "hero at the rope",
+   "why": "Our boy stands up at the rail, holds the tight rope with one hand and turns to the mayor and the men.",
+   "reason": "the camera rests on the line of the film",
+   "place": "BACK DECK, NIGHT",
+   "sizeMul": 0.4
+  },
+  {
+   "clips": [
+    84,
+    84
+   ],
+   "emotion": "understanding",
+   "move": "push_ramp",
+   "A": "hero with his hand on the humming rope",
+   "why": "He puts his hand flat on the humming rope. Everybody's eyes follow the rope out into the cloud.",
+   "reason": "closer on the deciding words",
+   "place": "BACK DECK, NIGHT",
+   "sizeMul": 0.57
+  },
+  {
+   "clips": [
+    85,
+    86
+   ],
+   "emotion": "wonder",
+   "move": "pull_reveal",
+   "A": "the end of the cloud at the rope",
+   "why": "The dark cloud tears open and moonlight falls through.",
+   "reason": "pulls back until the riddle is solved",
+   "place": "GIANT'S SHOULDER, NIGHT",
+   "B": "Wrathmoor's whole back in the moonlight",
+   "sizeMul": 0.62
+  },
+  {
+   "clips": [
+    87,
+    87
+   ],
+   "emotion": "curiosity",
+   "move": "rise_over",
+   "A": "the rope on his shoulder",
+   "why": "We follow the rope over a shoulder like a hill.",
+   "reason": "over the shoulder to what is behind it",
+   "place": "GIANT'S SHOULDER, NIGHT",
+   "B": "the anchor in his back",
+   "emotionWhy": "over the shoulder to what is behind it",
+   "sizeMul": 0.93
+  },
+  {
+   "clips": [
+    88,
+    89
+   ],
+   "emotion": "curiosity",
+   "move": "push_steady",
+   "A": "the anchor in his back",
+   "why": "There sits the huge rusty iron anchor in the back of his cloud coat, the violet cloud round it has gone dull grey.",
+   "reason": "straight at the answer, everybody must see it",
+   "place": "GIANT'S SHOULDER, NIGHT",
+   "sizeMul": 0.54
+  },
+  {
+   "clips": [
+    90,
+    90
+   ],
+   "emotion": "understanding",
+   "move": "wide_drift",
+   "A": "the town, the rope and the giant",
+   "why": "From the side: town, tight rope, giant. His fingers do not reach for us, they dig into the clouds to brake.",
+   "reason": "wide, so everybody can see who pulls whom",
+   "place": "SKY FROM FAR, NIGHT",
+   "emotionWhy": "wide, so everybody can see who pulls whom"
+  },
+  {
+   "clips": [
+    91,
+    91
+   ],
+   "emotion": "sadness",
+   "move": "fly_in_settle",
+   "A": "the furrows behind Wrathmoor",
+   "why": "Two long furrows of his hands in the cloud floor run far back to the horizon.",
+   "reason": "shows the sixty years",
+   "place": "SKY FROM FAR, NIGHT",
+   "sizeMul": 0.66
+  },
+  {
+   "clips": [
+    92,
+    92
+   ],
+   "emotion": "determination",
+   "move": "push_steady",
+   "A": "hero in front of the crowd",
+   "why": "Our boy runs onto the market with both arms up.",
+   "reason": "straight at him",
+   "place": "MARKET DECK, NIGHT",
+   "sizeMul": 0.54
+  },
+  {
+   "clips": [
+    93,
+    94
+   ],
+   "emotion": "panic",
+   "move": "turn_to",
+   "A": "the mayor at the bell",
+   "why": "The mayor rings the bell with his whole body.",
+   "reason": "from his shout to all who obey",
+   "place": "MARKET DECK, NIGHT",
+   "B": "the crowd at the ropes",
+   "emotionWhy": "from his shout to all who obey",
+   "sizeMul": 0.54
+  },
+  {
+   "clips": [
+    95,
+    96
+   ],
+   "emotion": "suspense",
+   "move": "push_steady",
+   "A": "the hands on the rope",
+   "why": "The ropes creak, the folded sail begins to open.",
+   "reason": "one push for every word",
+   "place": "MARKET DECK, NIGHT",
+   "sizeMul": 0.54
+  },
+  {
+   "clips": [
+    97,
+    98
+   ],
+   "emotion": "determination",
+   "move": "arc",
+   "A": "hero with the rod and the hook",
+   "why": "Our boy takes his fishing rod from the wall. The big hook shines in the lamp light.",
+   "reason": "round him as he turns from trouble to hero",
+   "place": "MARKET DECK, NIGHT",
+   "sizeMul": 0.62
+  },
+  {
+   "clips": [
+    99,
+    99
+   ],
+   "emotion": "determination",
+   "move": "side_run",
+   "A": "hero throwing",
+   "why": "He plants his feet, swings the rod far back and throws with everything he has.",
+   "reason": "with the swing",
+   "place": "MARKET DECK, NIGHT",
+   "sizeMul": 0.81
+  },
+  {
+   "clips": [
+    100,
+    101
+   ],
+   "emotion": "triumph",
+   "move": "tilt_up_to",
+   "A": "the flying hook",
+   "why": "The hook flies up along the mast and bites into the edge of the sail, exactly in the sewn place.",
+   "reason": "up with the hook to the hit",
+   "place": "BIGGEST SAIL, NIGHT",
+   "B": "the edge of the biggest sail",
+   "sizeMul": 0.81
+  },
+  {
+   "clips": [
+    102,
+    102
+   ],
+   "emotion": "surprise",
+   "move": "wide_drift",
+   "A": "the falling sail and the stopping town",
+   "why": "The biggest sail falls like a curtain. The town brakes, everybody slides forward over the deck, then it is still.",
+   "reason": "wide, so the stop can be felt",
+   "place": "BIGGEST SAIL, NIGHT",
+   "emotionWhy": "wide, so the stop can be felt"
+  },
+  {
+   "clips": [
+    103,
+    104
+   ],
+   "emotion": "fear",
+   "move": "worm_push",
+   "A": "Wrathmoor sliding at us",
+   "why": "Wrathmoor slides on over the clouds on his hands, eyes wide, no scream now.",
+   "reason": "low, he gets bigger and bigger",
+   "place": "SKY FROM FAR, NIGHT",
+   "sizeMul": 0.51
+  },
+  {
+   "clips": [
+    105,
+    105
+   ],
+   "emotion": "fear",
+   "move": "boom_to_top",
+   "A": "the people on the deck under the giant mouth",
+   "why": "His open mouth stands over the chimneys, amber teeth like towers. His breath is warm and blows all lamps out but one.",
+   "reason": "rises until the mouth is the ceiling of the town",
+   "place": "MARKET DECK, NIGHT",
+   "sizeMul": 0.81
+  },
+  {
+   "clips": [
+    106,
+    106
+   ],
+   "emotion": "panic",
+   "move": "side_run",
+   "A": "the people about to run",
+   "why": "Everybody holds a rope, a sail or a door, one foot in the air.",
+   "reason": "along the row of those who want to run",
+   "place": "MARKET DECK, NIGHT",
+   "sizeMul": 0.81
+  },
+  {
+   "clips": [
+    107,
+    107
+   ],
+   "emotion": "determination",
+   "move": "push_steady",
+   "A": "hero in the middle with open hands",
+   "why": "Our boy stands alone in the middle, both hands open and flat: stop.",
+   "reason": "straight at him",
+   "place": "MARKET DECK, NIGHT",
+   "sizeMul": 0.54
+  },
+  {
+   "clips": [
+    108,
+    109
+   ],
+   "emotion": "joke",
+   "move": "tilt_up_to",
+   "A": "the frozen people",
+   "why": "Everybody looks up: the closed hand hangs over the deck.",
+   "reason": "up to where the voice comes from",
+   "place": "MARKET DECK, NIGHT",
+   "B": "the closed giant hand",
+   "emotionWhy": "up to where the voice comes from",
+   "sizeMul": 0.81
+  },
+  {
+   "clips": [
+    110,
+    111
+   ],
+   "emotion": "suspense",
+   "move": "wide_drift",
+   "A": "the frozen people under the giant",
+   "why": "All stand still like dolls. A man holds a falling plate with his foot.",
+   "reason": "wide and nearly still",
+   "place": "MARKET DECK, NIGHT"
+  },
+  {
+   "clips": [
+    112,
+    113
+   ],
+   "emotion": "understanding",
+   "move": "push_steady",
+   "A": "the rope that goes soft",
+   "why": "The tight rope sinks and hangs in a soft curve, the hum stops.",
+   "reason": "the same calm push as the soft fishing line",
+   "place": "GIANT'S SHOULDER, NIGHT",
+   "sizeMul": 0.54
+  },
+  {
+   "clips": [
+    114,
+    115
+   ],
+   "emotion": "wonder",
+   "move": "rise_over",
+   "A": "the people on the deck",
+   "why": "First gold light. Wrathmoor closes his mouth, then breathes in, his chest grows and grows, the pink cracks turn soft gold.",
+   "reason": "rises with his chest",
+   "place": "MARKET DECK, DAWN",
+   "B": "Wrathmoor breathing in",
+   "emotionWhy": "rises with his chest",
+   "sizeMul": 0.93
+  },
+  {
+   "clips": [
+    116,
+    116
+   ],
+   "emotion": "joy",
+   "move": "launch_back",
+   "A": "the mayor's bald head",
+   "why": "All hats, caps, the mayor's wig and one sock fly up into the morning sky.",
+   "reason": "opens up to the joy",
+   "place": "MARKET DECK, DAWN",
+   "B": "the whole deck and the sky full of hats",
+   "sizeMul": 0.81
+  },
+  {
+   "clips": [
+    117,
+    118
+   ],
+   "emotion": "love",
+   "move": "push_steady",
+   "A": "the opening hand with Dad",
+   "why": "The huge hand lies down on the deck, palm up, and opens finger by finger, very carefully.",
+   "reason": "slow and calm",
+   "place": "MARKET DECK, DAWN",
+   "sizeMul": 0.54
+  },
+  {
+   "clips": [
+    119,
+    119
+   ],
+   "emotion": "love",
+   "move": "face_drift",
+   "A": "Dad and hero hand in hand",
+   "why": "Two hands in the middle, same picture as before: Dad's hand closes round the boy's hand, very softly this time.",
+   "reason": "the same hands as before, now soft",
+   "place": "MARKET DECK, DAWN",
+   "emotionWhy": "the same hands as before, now soft",
+   "sizeMul": 0.4
+  },
+  {
+   "clips": [
+    120,
+    120
+   ],
+   "emotion": "joy",
+   "move": "fly_in_settle",
+   "A": "the town at rest beside the white cloud",
+   "why": "Bright blue day: the town floats still beside a white cloud, sails tied up, kids slide down the cloud from the rail.",
+   "reason": "arrives on the quiet day",
+   "place": "SKY FROM FAR, SUNNY SUNDAY",
+   "sizeMul": 0.66
+  },
+  {
+   "clips": [
+    121,
+    121
+   ],
+   "emotion": "joy",
+   "move": "side_run",
+   "A": "the long row of people fishing",
+   "why": "The whole fishing plank is full of people with rods, the mayor too, with a pot on his head to be safe.",
+   "reason": "along the full row, it was empty before",
+   "place": "BACK DECK, SUNNY SUNDAY",
+   "sizeMul": 0.81
+  },
+  {
+   "clips": [
+    122,
+    123
+   ],
+   "emotion": "joke",
+   "move": "push_steady",
+   "A": "hero throwing his line",
+   "why": "Our boy swings the rod. The hook flies the wrong way, backwards over the roofs.",
+   "reason": "set the last joke up calmly",
+   "place": "BACK DECK, SUNNY SUNDAY",
+   "sizeMul": 0.54
+  },
+  {
+   "clips": [
+    124,
+    125
+   ],
+   "emotion": "joke",
+   "move": "turn_to",
+   "A": "hero's face",
+   "why": "Slowly he leans back and looks. Dad looks too. The pants are fine.",
+   "reason": "from his eyes to the place we all expect",
+   "place": "BACK DECK, SUNNY SUNDAY",
+   "B": "Dad's pants without a hook",
+   "emotionWhy": "from his eyes to the place we all expect",
+   "sizeMul": 0.54
+  },
+  {
+   "clips": [
+    126,
+    128
+   ],
+   "emotion": "joke",
+   "move": "over_shoulder",
+   "A": "hero and Dad from the front",
+   "why": "Behind them over the roofs a huge soft shadow rises.",
+   "reason": "past the two to who is there",
+   "place": "BACK DECK, SUNNY SUNDAY",
+   "B": "Wrathmoor behind the roofs",
+   "emotionWhy": "past the two to who is there",
+   "sizeMul": 0.51
+  }
+ ]
+}

@@ -1,0 +1,1933 @@
+[
+{
+"n": 1,
+"startFrame": 0,
+"words": "My town is a flying ship,",
+"place": "SKY FROM FAR, SUNSET",
+"picture": "FIRST FRAME, wide: the whole wooden ship town with houses, sails and lit windows flies through gold clouds. Our boy stands whole on the back rail, holding on. Right behind the town two huge violet hands dig through the clouds.",
+"faces": "hero scared look back",
+"speaker": [
+"narrator"
+],
+"endFrame": 45,
+"start": 0.0,
+"end": 1.5,
+"text": "My town is a flying ship,"
+},
+{
+"n": 2,
+"startFrame": 45,
+"words": "and every time the giant behind us screams,",
+"place": "SKY FROM FAR, SUNSET",
+"picture": "Wrathmoor's face breaks out of the cloud behind the town, his mouth opens as wide as the town and he screams. Hats and washing blow forward.",
+"faces": "giant scream, hero panic yell",
+"speaker": [
+"narrator"
+],
+"endFrame": 104,
+"start": 1.5,
+"end": 3.467,
+"text": "and every time the giant behind us screams,"
+},
+{
+"n": 3,
+"startFrame": 104,
+"words": "we have to fly faster.",
+"place": "SKY FROM FAR, SUNSET",
+"picture": "All sails snap open at once and the town shoots away from his closing fingers.",
+"faces": "hero holds his hair",
+"speaker": [
+"narrator"
+],
+"endFrame": 139,
+"start": 3.467,
+"end": 4.633,
+"text": "we have to fly faster."
+},
+{
+"n": 4,
+"startFrame": 139,
+"words": "Because if he catches you,",
+"place": "BACK DECK, SUNSET",
+"picture": "A giant finger and thumb come down over an empty rowing boat hanging at the back.",
+"faces": "people step back",
+"speaker": [
+"narrator"
+],
+"endFrame": 169,
+"start": 4.633,
+"end": 5.633,
+"text": "Because if he catches you,"
+},
+{
+"n": 5,
+"startFrame": 169,
+"words": "he squeezes you like toothpaste.",
+"place": "BACK DECK, SUNSET",
+"picture": "He squeezes the boat: a barrel of white paint shoots out of the end in one long string like toothpaste. The baker next to our boy drops his toothbrush.",
+"faces": "hero gulps",
+"speaker": [
+"narrator"
+],
+"endFrame": 220,
+"start": 5.633,
+"end": 7.333,
+"text": "he squeezes you like toothpaste."
+},
+{
+"n": 6,
+"startFrame": 220,
+"words": "We stopped only once,",
+"place": "MARKET DECK, OLD DAYS",
+"picture": "Sixty years ago, pale brown light: the same town stands still, small and new. People in old clothes have a picnic, the anchor hangs down on its rope.",
+"faces": "old people happy",
+"speaker": [
+"narrator"
+],
+"endFrame": 249,
+"start": 7.333,
+"end": 8.3,
+"text": "We stopped only once,"
+},
+{
+"n": 7,
+"startFrame": 249,
+"words": "sixty years ago.",
+"place": "MARKET DECK, OLD DAYS",
+"picture": "A young captain with a moustache drops the last bit of rope over the rail and dusts off his hands.",
+"faces": "young captain proud",
+"speaker": [
+"narrator"
+],
+"endFrame": 279,
+"start": 8.3,
+"end": 9.3,
+"text": "sixty years ago."
+},
+{
+"n": 8,
+"startFrame": 279,
+"words": "The giant came up out of the clouds,",
+"place": "SKY FROM FAR, OLD DAYS",
+"picture": "The flat cloud floor swells and two arms and a huge violet head rise out of it beside the tiny town.",
+"faces": "giant surprised, not angry",
+"speaker": [
+"narrator"
+],
+"endFrame": 314,
+"start": 9.3,
+"end": 10.467,
+"text": "The giant came up out of the clouds,"
+},
+{
+"n": 9,
+"startFrame": 314,
+"words": "and we raced away so fast",
+"place": "SKY FROM FAR, OLD DAYS",
+"picture": "All sails open, the town tears off, sandwiches stay in the air for one beat.",
+"faces": "people panic yell",
+"speaker": [
+"narrator"
+],
+"endFrame": 355,
+"start": 10.467,
+"end": 11.833,
+"text": "and we raced away so fast"
+},
+{
+"n": 10,
+"startFrame": 355,
+"words": "that nobody pulled the anchor back in.",
+"place": "SKY FROM FAR, OLD DAYS",
+"picture": "The rope runs out over the rail behind the town and the anchor swings down out of sight into the cloud.",
+"faces": "young captain looks away",
+"speaker": [
+"narrator"
+],
+"endFrame": 409,
+"start": 11.833,
+"end": 13.633,
+"text": "that nobody pulled the anchor back in."
+},
+{
+"n": 11,
+"startFrame": 409,
+"words": "Now everybody dries their socks",
+"place": "BACK DECK, BRIGHT DAY",
+"picture": "Today, bright sun: an old lady clips a wet striped sock on the thick rope at the back rail.",
+"faces": "old lady cheerful",
+"speaker": [
+"narrator"
+],
+"endFrame": 448,
+"start": 13.633,
+"end": 14.933,
+"text": "Now everybody dries their socks"
+},
+{
+"n": 12,
+"startFrame": 448,
+"words": "on the rope.",
+"place": "BACK DECK, BRIGHT DAY",
+"picture": "The rope goes out over the clouds, full of socks, and disappears in the white cloud far behind.",
+"faces": "none",
+"speaker": [
+"narrator"
+],
+"endFrame": 470,
+"start": 14.933,
+"end": 15.667,
+"text": "on the rope."
+},
+{
+"n": 13,
+"startFrame": 470,
+"words": "The giant only knows one word.",
+"place": "BACK DECK, BRIGHT DAY",
+"picture": "A small teacher writes on a school board: GIANT WORDS, and under it only the number 1.",
+"faces": "teacher serious",
+"speaker": [
+"narrator"
+],
+"endFrame": 519,
+"start": 15.667,
+"end": 17.3,
+"text": "The giant only knows one word."
+},
+{
+"n": 14,
+"startFrame": 519,
+"words": "\"Hook!\"",
+"place": "BACK DECK, BRIGHT DAY",
+"picture": "The board, the chalk and all the kids' hair blow sideways. Far behind them Wrathmoor's mouth is wide open.",
+"faces": "kids calm, used to it",
+"speaker": [
+"giant"
+],
+"endFrame": 537,
+"start": 17.3,
+"end": 17.9,
+"text": "\"Hook!\""
+},
+{
+"n": 15,
+"startFrame": 537,
+"words": "The mayor says",
+"place": "MARKET DECK, BRIGHT DAY",
+"picture": "The round mayor stands on a fish barrel and holds up a drawing.",
+"faces": "mayor very sure",
+"speaker": [
+"narrator"
+],
+"endFrame": 549,
+"start": 17.9,
+"end": 18.3,
+"text": "The mayor says"
+},
+{
+"n": 16,
+"startFrame": 549,
+"words": "he wants to hook us like fish.",
+"place": "MARKET DECK, BRIGHT DAY",
+"picture": "The drawing shows the mayor as a fish on a hook. A real fish in the barrel under him looks up at it.",
+"faces": "mayor proud, fish speechless",
+"speaker": [
+"narrator"
+],
+"endFrame": 594,
+"start": 18.3,
+"end": 19.8,
+"text": "he wants to hook us like fish."
+},
+{
+"n": 17,
+"startFrame": 594,
+"words": "Every time the wind blows hard,",
+"place": "MARKET DECK, BRIGHT DAY",
+"picture": "A gust: flags turn stiff, a hat rolls over the deck.",
+"faces": "people look up",
+"speaker": [
+"narrator"
+],
+"endFrame": 633,
+"start": 19.8,
+"end": 21.1,
+"text": "Every time the wind blows hard,"
+},
+{
+"n": 18,
+"startFrame": 633,
+"words": "he screams,",
+"place": "MARKET DECK, BRIGHT DAY",
+"picture": "Violet scream wind rolls over the roofs, windows rattle.",
+"faces": "people hold their ears",
+"speaker": [
+"narrator"
+],
+"endFrame": 657,
+"start": 21.1,
+"end": 21.9,
+"text": "he screams,"
+},
+{
+"n": 19,
+"startFrame": 657,
+"words": "and it's always the worst moment.",
+"place": "MARKET DECK, BRIGHT DAY",
+"picture": "A painter on a ladder is writing WELCOME on a sign and draws a line straight across it.",
+"faces": "painter tired",
+"speaker": [
+"narrator"
+],
+"endFrame": 703,
+"start": 21.9,
+"end": 23.433,
+"text": "and it's always the worst moment."
+},
+{
+"n": 20,
+"startFrame": 703,
+"words": "Once he screamed in the middle of a wedding,",
+"place": "WEDDING DECK, BRIGHT DAY",
+"picture": "Flower arch on deck, bride in a very wide white dress, groom, guests. The scream blows the cake off its table in one piece.",
+"faces": "bride shocked, groom shocked",
+"speaker": [
+"narrator"
+],
+"endFrame": 750,
+"start": 23.433,
+"end": 25.0,
+"text": "Once he screamed in the middle of a wedding,"
+},
+{
+"n": 21,
+"startFrame": 750,
+"words": "and we needed one more sail,",
+"place": "WEDDING DECK, BRIGHT DAY",
+"picture": "The mayor points at an empty mast, then slowly turns his head to the wide white dress.",
+"faces": "mayor has an idea",
+"speaker": [
+"narrator"
+],
+"endFrame": 787,
+"start": 25.0,
+"end": 26.233,
+"text": "and we needed one more sail,"
+},
+{
+"n": 22,
+"startFrame": 787,
+"words": "so Dad sewed the bride's dress",
+"place": "WEDDING DECK, BRIGHT DAY",
+"picture": "Dad runs in with a big needle and sews very fast, thread flies.",
+"faces": "dad concentrated",
+"speaker": [
+"narrator"
+],
+"endFrame": 825,
+"start": 26.233,
+"end": 27.5,
+"text": "so Dad sewed the bride's dress"
+},
+{
+"n": 23,
+"startFrame": 825,
+"words": "onto the mast.",
+"place": "WEDDING DECK, BRIGHT DAY",
+"picture": "The dress swells up in the wind like a perfect sail. Dad gives a thumbs up.",
+"faces": "dad proud",
+"speaker": [
+"narrator"
+],
+"endFrame": 852,
+"start": 27.5,
+"end": 28.4,
+"text": "onto the mast."
+},
+{
+"n": 24,
+"startFrame": 852,
+"words": "The bride was still in it.",
+"place": "SKY FROM FAR, BRIGHT DAY",
+"picture": "High on the mast: the bride hangs in the middle of the sail, arms folded. The groom waves at her from below.",
+"faces": "bride very annoyed",
+"speaker": [
+"narrator"
+],
+"endFrame": 882,
+"start": 28.4,
+"end": 29.4,
+"text": "The bride was still in it."
+},
+{
+"n": 25,
+"startFrame": 882,
+"words": "The barber jumps every time,",
+"place": "BARBER SHOP, BRIGHT DAY",
+"picture": "The barber cuts a boy's hair, a scream shakes the mirror, he jumps with the clippers.",
+"faces": "barber shocked",
+"speaker": [
+"narrator"
+],
+"endFrame": 931,
+"start": 29.4,
+"end": 31.033,
+"text": "The barber jumps every time,"
+},
+{
+"n": 26,
+"startFrame": 931,
+"words": "so my whole class",
+"place": "BARBER SHOP, BRIGHT DAY",
+"picture": "The next one, please: a queue of kids on the bench.",
+"faces": "kids nervous",
+"speaker": [
+"narrator"
+],
+"endFrame": 950,
+"start": 31.033,
+"end": 31.667,
+"text": "so my whole class"
+},
+{
+"n": 27,
+"startFrame": 950,
+"words": "has half a haircut.",
+"place": "BARBER SHOP, BRIGHT DAY",
+"picture": "Class photo: ten kids in two rows, everybody has hair on the left side only.",
+"faces": "kids smile bravely",
+"speaker": [
+"narrator"
+],
+"endFrame": 979,
+"start": 31.667,
+"end": 32.633,
+"text": "has half a haircut."
+},
+{
+"n": 28,
+"startFrame": 979,
+"words": "And all the socks",
+"place": "BACK DECK, BRIGHT DAY",
+"picture": "The sock rope hangs still, the old lady clips on the very last sock and smiles.",
+"faces": "old lady happy",
+"speaker": [
+"narrator"
+],
+"endFrame": 1002,
+"start": 32.633,
+"end": 33.4,
+"text": "And all the socks"
+},
+{
+"n": 29,
+"startFrame": 1002,
+"words": "fly off the rope.",
+"place": "BACK DECK, BRIGHT DAY",
+"picture": "Scream wind: every sock flies off at once. One lands on the mayor's face.",
+"faces": "old lady speechless",
+"speaker": [
+"narrator"
+],
+"endFrame": 1035,
+"start": 33.4,
+"end": 34.5,
+"text": "fly off the rope."
+},
+{
+"n": 30,
+"startFrame": 1035,
+"words": "Then there's me.",
+"place": "BACK DECK, BRIGHT DAY",
+"picture": "Our boy sits on the fishing plank with a rod. A red sock lands on his head.",
+"faces": "hero nervous grin",
+"speaker": [
+"narrator"
+],
+"endFrame": 1057,
+"start": 34.5,
+"end": 35.233,
+"text": "Then there's me."
+},
+{
+"n": 31,
+"startFrame": 1057,
+"words": "Every Sunday I fish in the clouds",
+"place": "BACK DECK, BRIGHT DAY",
+"picture": "He throws his line down into the soft white clouds under his feet.",
+"faces": "hero happy",
+"speaker": [
+"narrator"
+],
+"endFrame": 1096,
+"start": 35.233,
+"end": 36.533,
+"text": "Every Sunday I fish in the clouds"
+},
+{
+"n": 32,
+"startFrame": 1096,
+"words": "with my dad.",
+"place": "BACK DECK, BRIGHT DAY",
+"picture": "Dad sits close beside him with his own little stool and two sandwiches. They bump shoulders.",
+"faces": "dad smiling, hero happy",
+"speaker": [
+"narrator"
+],
+"endFrame": 1118,
+"start": 36.533,
+"end": 37.267,
+"text": "with my dad."
+},
+{
+"n": 33,
+"startFrame": 1118,
+"words": "But every scream makes me jump,",
+"place": "BACK DECK, BRIGHT DAY",
+"picture": "Scream wind from the side. The boy jumps with the rod, his feet leave the plank.",
+"faces": "hero startled",
+"speaker": [
+"narrator"
+],
+"endFrame": 1163,
+"start": 37.267,
+"end": 38.767,
+"text": "But every scream makes me jump,"
+},
+{
+"n": 34,
+"startFrame": 1163,
+"words": "and my hook flies off",
+"place": "MARKET DECK, BRIGHT DAY",
+"picture": "The big shiny hook whips over the roofs on its line.",
+"faces": "none",
+"speaker": [
+"narrator"
+],
+"endFrame": 1190,
+"start": 38.767,
+"end": 39.667,
+"text": "and my hook flies off"
+},
+{
+"n": 35,
+"startFrame": 1190,
+"words": "and catches something.",
+"place": "MARKET DECK, BRIGHT DAY",
+"picture": "It lifts the mayor's hat with the mayor's wig in it. He feels his bald head.",
+"faces": "mayor shocked",
+"speaker": [
+"narrator"
+],
+"endFrame": 1219,
+"start": 39.667,
+"end": 40.633,
+"text": "and catches something."
+},
+{
+"n": 36,
+"startFrame": 1219,
+"words": "Once it pulled down our biggest sail,",
+"place": "SKY FROM FAR, BRIGHT DAY",
+"picture": "The hook sits in the edge of the giant middle sail. The boy pulls at his rod, the whole sail folds and comes down.",
+"faces": "hero panic",
+"speaker": [
+"narrator"
+],
+"endFrame": 1265,
+"start": 40.633,
+"end": 42.167,
+"text": "Once it pulled down our biggest sail,"
+},
+{
+"n": 37,
+"startFrame": 1265,
+"words": "and the whole town almost stopped.",
+"place": "SKY FROM FAR, BRIGHT DAY",
+"picture": "The town brakes hard, everybody leans forward at the same time, plates slide. Wrathmoor's fingers come close behind the rail.",
+"faces": "people panic yell",
+"speaker": [
+"narrator"
+],
+"endFrame": 1312,
+"start": 42.167,
+"end": 43.733,
+"text": "and the whole town almost stopped."
+},
+{
+"n": 38,
+"startFrame": 1312,
+"words": "Now everybody hides when I fish.",
+"place": "MARKET DECK, BRIGHT DAY",
+"picture": "Our boy walks along with his rod and a friendly wave. Shutters shut one after the other, a man climbs into the fish barrel.",
+"faces": "hero embarrassed, people scared",
+"speaker": [
+"narrator"
+],
+"endFrame": 1361,
+"start": 43.733,
+"end": 45.367,
+"text": "Now everybody hides when I fish."
+},
+{
+"n": 39,
+"startFrame": 1361,
+"words": "Only Dad still sits next to me.",
+"place": "BACK DECK, BRIGHT DAY",
+"picture": "The plank is empty for 5 m on both sides. Dad sits right beside him, with a cooking pot on his head, and gives him half a sandwich.",
+"faces": "dad warm smile, hero happy",
+"speaker": [
+"narrator"
+],
+"endFrame": 1407,
+"start": 45.367,
+"end": 46.9,
+"text": "Only Dad still sits next to me."
+},
+{
+"n": 40,
+"startFrame": 1407,
+"words": "Last summer the giant screamed,",
+"place": "BACK DECK, BRIGHT DAY",
+"picture": "Same plank, warm summer light. Scream wind bends both rods.",
+"faces": "hero startled",
+"speaker": [
+"narrator"
+],
+"endFrame": 1453,
+"start": 46.9,
+"end": 48.433,
+"text": "Last summer the giant screamed,"
+},
+{
+"n": 41,
+"startFrame": 1453,
+"words": "I pulled,",
+"place": "BACK DECK, BRIGHT DAY",
+"picture": "He pulls the rod with both hands. It is stuck on something heavy.",
+"faces": "hero straining",
+"speaker": [
+"narrator"
+],
+"endFrame": 1471,
+"start": 48.433,
+"end": 49.033,
+"text": "I pulled,"
+},
+{
+"n": 42,
+"startFrame": 1471,
+"words": "and my hook was in Dad's pants.",
+"place": "BACK DECK, BRIGHT DAY",
+"picture": "The hook sits in the seat of Dad's pants, the line is tight. Dad stands on his toes, eyes wide.",
+"faces": "dad shocked, hero speechless",
+"speaker": [
+"narrator"
+],
+"endFrame": 1517,
+"start": 49.033,
+"end": 50.567,
+"text": "and my hook was in Dad's pants."
+},
+{
+"n": 43,
+"startFrame": 1517,
+"words": "He squeezed my hand hard.",
+"place": "BACK DECK, BRIGHT DAY",
+"picture": "Two hands in the middle: Dad's hand closes hard round the boy's hand, the knuckles go tight.",
+"faces": "dad pain, hero pain",
+"speaker": [
+"narrator"
+],
+"endFrame": 1559,
+"start": 50.567,
+"end": 51.967,
+"text": "He squeezed my hand hard."
+},
+{
+"n": 44,
+"startFrame": 1559,
+"words": "\"Ow, ow, ow, don't pull!\"",
+"place": "BACK DECK, BRIGHT DAY",
+"picture": "Dad hops on the spot on every ow, still holding the hand.",
+"faces": "dad pain",
+"speaker": [
+"dad"
+],
+"endFrame": 1605,
+"start": 51.967,
+"end": 53.5,
+"text": "\"Ow, ow, ow, don't pull!\""
+},
+{
+"n": 45,
+"startFrame": 1605,
+"words": "So I let go,",
+"place": "BACK DECK, BRIGHT DAY",
+"picture": "The boy opens his fingers. The rod drops on the plank, the line hangs soft.",
+"faces": "hero scared to move",
+"speaker": [
+"narrator"
+],
+"endFrame": 1627,
+"start": 53.5,
+"end": 54.233,
+"text": "So I let go,"
+},
+{
+"n": 46,
+"startFrame": 1627,
+"words": "the hook fell out by itself,",
+"place": "BACK DECK, BRIGHT DAY",
+"picture": "The hook slips out of the pants and falls, cling, on the wood.",
+"faces": "dad relieved",
+"speaker": [
+"narrator"
+],
+"endFrame": 1661,
+"start": 54.233,
+"end": 55.367,
+"text": "the hook fell out by itself,"
+},
+{
+"n": 47,
+"startFrame": 1661,
+"words": "and we laughed until it got dark.",
+"place": "BACK DECK, BRIGHT DAY",
+"picture": "They lie on their backs on the plank and laugh, the sky goes from blue to evening behind them.",
+"faces": "dad laughing, hero laughing",
+"speaker": [
+"narrator"
+],
+"endFrame": 1708,
+"start": 55.367,
+"end": 56.933,
+"text": "and we laughed until it got dark."
+},
+{
+"n": 48,
+"startFrame": 1708,
+"words": "That night the wind got stronger,",
+"place": "BIGGEST SAIL, NIGHT",
+"picture": "Teal night, moonlit clouds race past the ship, all ropes hum, lamps swing.",
+"faces": "none",
+"speaker": [
+"narrator"
+],
+"endFrame": 1751,
+"start": 56.933,
+"end": 58.367,
+"text": "That night the wind got stronger,"
+},
+{
+"n": 49,
+"startFrame": 1751,
+"words": "and Dad was up on the biggest sail,",
+"place": "BIGGEST SAIL, NIGHT",
+"picture": "High up on the crossbeam of the middle mast sits tiny Dad with a lamp.",
+"faces": "dad concentrated",
+"speaker": [
+"narrator"
+],
+"endFrame": 1794,
+"start": 58.367,
+"end": 59.8,
+"text": "and Dad was up on the biggest sail,"
+},
+{
+"n": 50,
+"startFrame": 1794,
+"words": "sewing up the hole from my hook.",
+"place": "BIGGEST SAIL, NIGHT",
+"picture": "Dad pulls the thread through a hook-shaped hole, winks down.",
+"faces": "dad kind",
+"speaker": [
+"narrator"
+],
+"endFrame": 1838,
+"start": 59.8,
+"end": 61.267,
+"text": "sewing up the hole from my hook."
+},
+{
+"n": 51,
+"startFrame": 1838,
+"words": "\"Hook!\"",
+"place": "BIGGEST SAIL, NIGHT",
+"picture": "The clouds behind the mast light up violet from inside and Wrathmoor's face opens, mouth wide, right behind the town.",
+"faces": "giant scream",
+"speaker": [
+"giant"
+],
+"endFrame": 1855,
+"start": 61.267,
+"end": 61.833,
+"text": "\"Hook!\""
+},
+{
+"n": 52,
+"startFrame": 1855,
+"words": "\"Faster!\" the mayor shouted.",
+"place": "MARKET DECK, NIGHT",
+"picture": "The mayor in a night cap rings the big brass bell and points at the ropes. Men grab them.",
+"faces": "mayor shouting",
+"speaker": [
+"mayor",
+"narrator"
+],
+"endFrame": 1893,
+"start": 61.833,
+"end": 63.1,
+"text": "\"Faster!\" the mayor shouted."
+},
+{
+"n": 53,
+"startFrame": 1893,
+"words": "\"My dad's still up there!\" I shouted.",
+"place": "MARKET DECK, NIGHT",
+"picture": "Our boy holds the mayor's sleeve and points up at the small lamp on the mast.",
+"faces": "hero desperate",
+"speaker": [
+"hero",
+"narrator"
+],
+"endFrame": 1944,
+"start": 63.1,
+"end": 64.8,
+"text": "\"My dad's still up there!\" I shouted."
+},
+{
+"n": 54,
+"startFrame": 1944,
+"words": "But a rule is a rule.",
+"place": "MARKET DECK, NIGHT",
+"picture": "A big sign on the mast: HE SCREAMS, WE GO FASTER. The mayor looks at it, then away, and nods to the men.",
+"faces": "mayor sorry",
+"speaker": [
+"narrator"
+],
+"endFrame": 1981,
+"start": 64.8,
+"end": 66.033,
+"text": "But a rule is a rule."
+},
+{
+"n": 55,
+"startFrame": 1981,
+"words": "The sail snapped open",
+"place": "BIGGEST SAIL, NIGHT",
+"picture": "The folded sail bangs open under Dad.",
+"faces": "dad startled",
+"speaker": [
+"narrator"
+],
+"endFrame": 2010,
+"start": 66.033,
+"end": 67.0,
+"text": "The sail snapped open"
+},
+{
+"n": 56,
+"startFrame": 2010,
+"words": "and threw Dad off like a crumb.",
+"place": "BIGGEST SAIL, NIGHT",
+"picture": "Dad flies off the beam in a high curve, his lamp and needle fly beside him, small against the clouds.",
+"faces": "dad panic yell",
+"speaker": [
+"narrator"
+],
+"endFrame": 2059,
+"start": 67.0,
+"end": 68.633,
+"text": "and threw Dad off like a crumb."
+},
+{
+"n": 57,
+"startFrame": 2059,
+"words": "The giant caught him,",
+"place": "GIANT'S HAND, NIGHT",
+"picture": "A huge violet hand rises out of the cloud, opens and closes round Dad. Only his head and one arm look out.",
+"faces": "dad shocked",
+"speaker": [
+"narrator"
+],
+"endFrame": 2084,
+"start": 68.633,
+"end": 69.467,
+"text": "The giant caught him,"
+},
+{
+"n": 58,
+"startFrame": 2084,
+"words": "screamed,",
+"place": "GIANT'S HAND, NIGHT",
+"picture": "Wrathmoor screams with his eyes shut, his whole body jerks back as if something pulls him.",
+"faces": "giant scream, eyes shut",
+"speaker": [
+"narrator"
+],
+"endFrame": 2094,
+"start": 69.467,
+"end": 69.8,
+"text": "screamed,"
+},
+{
+"n": 59,
+"startFrame": 2094,
+"words": "and squeezed.",
+"place": "GIANT'S HAND, NIGHT",
+"picture": "The fingers close tighter, Dad's cheeks blow up, his hair stands up.",
+"faces": "dad cheeks full of air",
+"speaker": [
+"narrator"
+],
+"endFrame": 2124,
+"start": 69.8,
+"end": 70.8,
+"text": "and squeezed."
+},
+{
+"n": 60,
+"startFrame": 2124,
+"words": "\"I'm fine!\" Dad yelled.",
+"place": "GIANT'S HAND, NIGHT",
+"picture": "Dad waves with his free arm, his voice is very high.",
+"faces": "dad brave grin",
+"speaker": [
+"dad",
+"narrator"
+],
+"endFrame": 2164,
+"start": 70.8,
+"end": 72.133,
+"text": "\"I'm fine!\" Dad yelled."
+},
+{
+"n": 61,
+"startFrame": 2164,
+"words": "\"But I can only take three more of those!\"",
+"place": "GIANT'S HAND, NIGHT",
+"picture": "He holds up three fingers and looks at them, worried.",
+"faces": "dad worried",
+"speaker": [
+"dad"
+],
+"endFrame": 2216,
+"start": 72.133,
+"end": 73.867,
+"text": "\"But I can only take three more of those!\""
+},
+{
+"n": 62,
+"startFrame": 2216,
+"words": "Our forty strongest men",
+"place": "BACK DECK, NIGHT",
+"picture": "Forty men in rows, shirts and night caps, run up with a very long red ladder.",
+"faces": "men determined",
+"speaker": [
+"narrator"
+],
+"endFrame": 2248,
+"start": 73.867,
+"end": 74.933,
+"text": "Our forty strongest men"
+},
+{
+"n": 63,
+"startFrame": 2248,
+"words": "pushed the fire ladder out to him,",
+"place": "BACK DECK, NIGHT",
+"picture": "The ladder slides out over the back rail, longer and longer, across the gap.",
+"faces": "men straining",
+"speaker": [
+"narrator"
+],
+"endFrame": 2293,
+"start": 74.933,
+"end": 76.433,
+"text": "pushed the fire ladder out to him,"
+},
+{
+"n": 64,
+"startFrame": 2293,
+"words": "and Dad grabbed it.",
+"place": "BACK DECK, NIGHT",
+"picture": "Dad's free hand closes round the last step. All cheer.",
+"faces": "dad hopeful",
+"speaker": [
+"narrator"
+],
+"endFrame": 2321,
+"start": 76.433,
+"end": 77.367,
+"text": "and Dad grabbed it."
+},
+{
+"n": 65,
+"startFrame": 2321,
+"words": "\"Now faster!",
+"place": "BACK DECK, NIGHT",
+"picture": "The mayor swings his night cap.",
+"faces": "mayor excited",
+"speaker": [
+"mayor"
+],
+"endFrame": 2344,
+"start": 77.367,
+"end": 78.133,
+"text": "\"Now faster!"
+},
+{
+"n": 66,
+"startFrame": 2344,
+"words": "We'll pull him out!\" the mayor shouted.",
+"place": "BACK DECK, NIGHT",
+"picture": "The men sit down against the rail with their feet and hold the ladder.",
+"faces": "men sure",
+"speaker": [
+"mayor",
+"narrator"
+],
+"endFrame": 2389,
+"start": 78.133,
+"end": 79.633,
+"text": "We'll pull him out!\" the mayor shouted."
+},
+{
+"n": 67,
+"startFrame": 2389,
+"words": "We had never been so fast.",
+"place": "SKY FROM FAR, NIGHT",
+"picture": "From the side: the town races, sails round and full, long cloud lines, the ladder tight between the town and the hand.",
+"faces": "none",
+"speaker": [
+"narrator"
+],
+"endFrame": 2433,
+"start": 79.633,
+"end": 81.1,
+"text": "We had never been so fast."
+},
+{
+"n": 68,
+"startFrame": 2433,
+"words": "But the giant screamed louder than ever,",
+"place": "GIANT'S HAND, NIGHT",
+"picture": "His mouth is wide open right over Dad, pink light in the cracks flashes, tears of rain at his eyes.",
+"faces": "giant scream",
+"speaker": [
+"narrator"
+],
+"endFrame": 2483,
+"start": 81.1,
+"end": 82.767,
+"text": "But the giant screamed louder than ever,"
+},
+{
+"n": 69,
+"startFrame": 2483,
+"words": "his hand closed even tighter,",
+"place": "GIANT'S HAND, NIGHT",
+"picture": "The fingers press, knuckles go bright pink. Dad's one arm shoots straight up.",
+"faces": "dad pressed",
+"speaker": [
+"narrator"
+],
+"endFrame": 2526,
+"start": 82.767,
+"end": 84.2,
+"text": "his hand closed even tighter,"
+},
+{
+"n": 70,
+"startFrame": 2526,
+"words": "and the ladder broke.",
+"place": "GIANT'S HAND, NIGHT",
+"picture": "The ladder bends, cracks in the middle and the pieces turn slowly down into the clouds.",
+"faces": "dad looks after it",
+"speaker": [
+"narrator"
+],
+"endFrame": 2556,
+"start": 84.2,
+"end": 85.2,
+"text": "and the ladder broke."
+},
+{
+"n": 71,
+"startFrame": 2556,
+"words": "\"Two more,\" said Dad, very quietly.",
+"place": "GIANT'S HAND, NIGHT",
+"picture": "Dad holds up two fingers. His hair is wet, he tries to smile.",
+"faces": "dad tired smile",
+"speaker": [
+"dad",
+"narrator"
+],
+"endFrame": 2615,
+"start": 85.2,
+"end": 87.167,
+"text": "\"Two more,\" said Dad, very quietly."
+},
+{
+"n": 72,
+"startFrame": 2615,
+"words": "I ran to the back",
+"place": "BACK DECK, NIGHT",
+"picture": "Our boy runs between the men and the broken ladder to the last rail.",
+"faces": "hero crying",
+"speaker": [
+"narrator"
+],
+"endFrame": 2635,
+"start": 87.167,
+"end": 87.833,
+"text": "I ran to the back"
+},
+{
+"n": 73,
+"startFrame": 2635,
+"words": "and held on to the old sock rope,",
+"place": "BACK DECK, NIGHT",
+"picture": "He throws both arms round the thick rope. One red sock is still on it.",
+"faces": "hero crying",
+"speaker": [
+"narrator"
+],
+"endFrame": 2677,
+"start": 87.833,
+"end": 89.233,
+"text": "and held on to the old sock rope,"
+},
+{
+"n": 74,
+"startFrame": 2677,
+"words": "as close to Dad as I could get.",
+"place": "BACK DECK, NIGHT",
+"picture": "Over his shoulder: the rope goes out into the dark cloud under the giant's chin, Dad's small face above it.",
+"faces": "hero looks at dad, dad looks at hero",
+"speaker": [
+"narrator"
+],
+"endFrame": 2719,
+"start": 89.233,
+"end": 90.633,
+"text": "as close to Dad as I could get."
+},
+{
+"n": 75,
+"startFrame": 2719,
+"words": "We flew faster,",
+"place": "BACK DECK, NIGHT",
+"picture": "Sails crack full behind him, his jacket flaps.",
+"faces": "hero looks round",
+"speaker": [
+"narrator"
+],
+"endFrame": 2745,
+"start": 90.633,
+"end": 91.5,
+"text": "We flew faster,"
+},
+{
+"n": 76,
+"startFrame": 2745,
+"words": "the rope went tight in my arms,",
+"place": "BACK DECK, NIGHT",
+"picture": "The soft rope pulls straight and hums, the red sock jumps off it. He feels it with his chest.",
+"faces": "hero puzzled",
+"speaker": [
+"narrator"
+],
+"endFrame": 2785,
+"start": 91.5,
+"end": 92.833,
+"text": "the rope went tight in my arms,"
+},
+{
+"n": 77,
+"startFrame": 2785,
+"words": "and then the giant screamed.",
+"place": "BACK DECK, NIGHT",
+"picture": "First the rope is tight, THEN the mouth behind it opens. Both in one picture.",
+"faces": "giant scream, hero puzzled",
+"speaker": [
+"narrator"
+],
+"endFrame": 2829,
+"start": 92.833,
+"end": 94.3,
+"text": "and then the giant screamed."
+},
+{
+"n": 78,
+"startFrame": 2829,
+"words": "And squeezed.",
+"place": "BACK DECK, NIGHT",
+"picture": "The hand closes.",
+"faces": "dad pressed",
+"speaker": [
+"narrator"
+],
+"endFrame": 2857,
+"start": 94.3,
+"end": 95.233,
+"text": "And squeezed."
+},
+{
+"n": 79,
+"startFrame": 2857,
+"words": "\"One more,\" Dad whispered.",
+"place": "BACK DECK, NIGHT",
+"picture": "One finger up. He nods to his boy, as if it were all right.",
+"faces": "dad brave smile, hero crying",
+"speaker": [
+"dad",
+"narrator"
+],
+"endFrame": 2895,
+"start": 95.233,
+"end": 96.5,
+"text": "\"One more,\" Dad whispered."
+},
+{
+"n": 80,
+"startFrame": 2895,
+"words": "And I knew that squeeze.",
+"place": "BACK DECK, NIGHT",
+"picture": "The boy looks from the giant's hand to his own hand and slowly closes it.",
+"faces": "hero understands slowly",
+"speaker": [
+"narrator"
+],
+"endFrame": 2930,
+"start": 96.5,
+"end": 97.667,
+"text": "And I knew that squeeze."
+},
+{
+"n": 81,
+"startFrame": 2930,
+"words": "That's what Dad did",
+"place": "BACK DECK, SUMMER MEMORY",
+"picture": "Warm memory, same picture as before: Dad's hand squeezes the boy's hand, the knuckles go tight.",
+"faces": "dad pain",
+"speaker": [
+"narrator"
+],
+"endFrame": 2950,
+"start": 97.667,
+"end": 98.333,
+"text": "That's what Dad did"
+},
+{
+"n": 82,
+"startFrame": 2950,
+"words": "when my hook was in his pants and I pulled.",
+"place": "BACK DECK, SUMMER MEMORY",
+"picture": "A little wider: the hook in the pants, the tight line, the boy's hands that pull.",
+"faces": "hero straining, dad pain",
+"speaker": [
+"narrator"
+],
+"endFrame": 3005,
+"start": 98.333,
+"end": 100.167,
+"text": "when my hook was in his pants and I pulled."
+},
+{
+"n": 83,
+"startFrame": 3005,
+"words": "\"We don't go faster because he screams,\" I said.",
+"place": "BACK DECK, NIGHT",
+"picture": "Our boy stands up at the rail, holds the tight rope with one hand and turns to the mayor and the men.",
+"faces": "hero sure, mayor puzzled",
+"speaker": [
+"hero",
+"narrator"
+],
+"endFrame": 3073,
+"start": 100.167,
+"end": 102.433,
+"text": "\"We don't go faster because he screams,\" I said."
+},
+{
+"n": 84,
+"startFrame": 3073,
+"words": "\"He screams because we go faster.\"",
+"place": "BACK DECK, NIGHT",
+"picture": "He puts his hand flat on the humming rope. Everybody's eyes follow the rope out into the cloud.",
+"faces": "hero sure, people speechless",
+"speaker": [
+"hero"
+],
+"endFrame": 3125,
+"start": 102.433,
+"end": 104.167,
+"text": "\"He screams because we go faster.\""
+},
+{
+"n": 85,
+"startFrame": 3125,
+"words": "The clouds opened,",
+"place": "GIANT'S SHOULDER, NIGHT",
+"picture": "The dark cloud tears open and moonlight falls through.",
+"faces": "none",
+"speaker": [
+"narrator"
+],
+"endFrame": 3149,
+"start": 104.167,
+"end": 104.967,
+"text": "The clouds opened,"
+},
+{
+"n": 86,
+"startFrame": 3149,
+"words": "and I saw the end of our sock rope.",
+"place": "GIANT'S SHOULDER, NIGHT",
+"picture": "The rope comes out of the cloud with a few old grey socks on it and goes up.",
+"faces": "none",
+"speaker": [
+"narrator"
+],
+"endFrame": 3195,
+"start": 104.967,
+"end": 106.5,
+"text": "and I saw the end of our sock rope."
+},
+{
+"n": 87,
+"startFrame": 3195,
+"words": "It went over the giant's shoulder,",
+"place": "GIANT'S SHOULDER, NIGHT",
+"picture": "We follow the rope over a shoulder like a hill.",
+"faces": "none",
+"speaker": [
+"narrator"
+],
+"endFrame": 3235,
+"start": 106.5,
+"end": 107.833,
+"text": "It went over the giant's shoulder,"
+},
+{
+"n": 88,
+"startFrame": 3235,
+"words": "and our anchor was stuck in his back",
+"place": "GIANT'S SHOULDER, NIGHT",
+"picture": "There sits the huge rusty iron anchor in the back of his cloud coat, the violet cloud round it has gone dull grey.",
+"faces": "none",
+"speaker": [
+"narrator"
+],
+"endFrame": 3274,
+"start": 107.833,
+"end": 109.133,
+"text": "and our anchor was stuck in his back"
+},
+{
+"n": 89,
+"startFrame": 3274,
+"words": "like a big rusty hook.",
+"place": "GIANT'S SHOULDER, NIGHT",
+"picture": "The rope pulls, the anchor moves a little, he jerks.",
+"faces": "none",
+"speaker": [
+"narrator"
+],
+"endFrame": 3307,
+"start": 109.133,
+"end": 110.233,
+"text": "like a big rusty hook."
+},
+{
+"n": 90,
+"startFrame": 3307,
+"words": "He was never chasing us.",
+"place": "SKY FROM FAR, NIGHT",
+"picture": "From the side: town, tight rope, giant. His fingers do not reach for us, they dig into the clouds to brake.",
+"faces": "giant tired",
+"speaker": [
+"narrator"
+],
+"endFrame": 3348,
+"start": 110.233,
+"end": 111.6,
+"text": "He was never chasing us."
+},
+{
+"n": 91,
+"startFrame": 3348,
+"words": "We were dragging him.",
+"place": "SKY FROM FAR, NIGHT",
+"picture": "Two long furrows of his hands in the cloud floor run far back to the horizon.",
+"faces": "giant tired",
+"speaker": [
+"narrator"
+],
+"endFrame": 3382,
+"start": 111.6,
+"end": 112.733,
+"text": "We were dragging him."
+},
+{
+"n": 92,
+"startFrame": 3382,
+"words": "\"Stop the town!\" I yelled.",
+"place": "MARKET DECK, NIGHT",
+"picture": "Our boy runs onto the market with both arms up.",
+"faces": "hero shouting",
+"speaker": [
+"hero",
+"narrator"
+],
+"endFrame": 3426,
+"start": 112.733,
+"end": 114.2,
+"text": "\"Stop the town!\" I yelled."
+},
+{
+"n": 93,
+"startFrame": 3426,
+"words": "\"Faster!\" yelled the mayor,",
+"place": "MARKET DECK, NIGHT",
+"picture": "The mayor rings the bell with his whole body.",
+"faces": "mayor shouting, not listening",
+"speaker": [
+"mayor",
+"narrator"
+],
+"endFrame": 3466,
+"start": 114.2,
+"end": 115.533,
+"text": "\"Faster!\" yelled the mayor,"
+},
+{
+"n": 94,
+"startFrame": 3466,
+"words": "and everybody grabbed the ropes.",
+"place": "MARKET DECK, NIGHT",
+"picture": "Forty hands take the ropes at the same time.",
+"faces": "people scared",
+"speaker": [
+"narrator"
+],
+"endFrame": 3508,
+"start": 115.533,
+"end": 116.933,
+"text": "and everybody grabbed the ropes."
+},
+{
+"n": 95,
+"startFrame": 3508,
+"words": "One more pull,",
+"place": "MARKET DECK, NIGHT",
+"picture": "The ropes creak, the folded sail begins to open.",
+"faces": "people straining",
+"speaker": [
+"narrator"
+],
+"endFrame": 3533,
+"start": 116.933,
+"end": 117.767,
+"text": "One more pull,"
+},
+{
+"n": 96,
+"startFrame": 3533,
+"words": "and that was Dad's last squeeze.",
+"place": "MARKET DECK, NIGHT",
+"picture": "Far behind over the roofs: Dad in the hand, his eyes shut.",
+"faces": "dad eyes shut",
+"speaker": [
+"narrator"
+],
+"endFrame": 3591,
+"start": 117.767,
+"end": 119.7,
+"text": "and that was Dad's last squeeze."
+},
+{
+"n": 97,
+"startFrame": 3591,
+"words": "So I took the hook",
+"place": "MARKET DECK, NIGHT",
+"picture": "Our boy takes his fishing rod from the wall. The big hook shines in the lamp light.",
+"faces": "hero determined",
+"speaker": [
+"narrator"
+],
+"endFrame": 3609,
+"start": 119.7,
+"end": 120.3,
+"text": "So I took the hook"
+},
+{
+"n": 98,
+"startFrame": 3609,
+"words": "that everybody hides from,",
+"place": "MARKET DECK, NIGHT",
+"picture": "The people in front see the hook, let go of the ropes and duck behind barrels.",
+"faces": "people scared",
+"speaker": [
+"narrator"
+],
+"endFrame": 3646,
+"start": 120.3,
+"end": 121.533,
+"text": "that everybody hides from,"
+},
+{
+"n": 99,
+"startFrame": 3646,
+"words": "and this time I threw it on purpose.",
+"place": "MARKET DECK, NIGHT",
+"picture": "He plants his feet, swings the rod far back and throws with everything he has.",
+"faces": "hero shouting",
+"speaker": [
+"narrator"
+],
+"endFrame": 3699,
+"start": 121.533,
+"end": 123.3,
+"text": "and this time I threw it on purpose."
+},
+{
+"n": 100,
+"startFrame": 3699,
+"words": "It caught the biggest sail,",
+"place": "BIGGEST SAIL, NIGHT",
+"picture": "The hook flies up along the mast and bites into the edge of the sail, exactly in the sewn place.",
+"faces": "none",
+"speaker": [
+"narrator"
+],
+"endFrame": 3734,
+"start": 123.3,
+"end": 124.467,
+"text": "It caught the biggest sail,"
+},
+{
+"n": 101,
+"startFrame": 3734,
+"words": "I pulled,",
+"place": "BIGGEST SAIL, NIGHT",
+"picture": "He leans back with his whole body, the rod bends like a bow.",
+"faces": "hero straining",
+"speaker": [
+"narrator"
+],
+"endFrame": 3752,
+"start": 124.467,
+"end": 125.067,
+"text": "I pulled,"
+},
+{
+"n": 102,
+"startFrame": 3752,
+"words": "and the whole town stopped.",
+"place": "BIGGEST SAIL, NIGHT",
+"picture": "The biggest sail falls like a curtain. The town brakes, everybody slides forward over the deck, then it is still.",
+"faces": "people shocked",
+"speaker": [
+"narrator"
+],
+"endFrame": 3796,
+"start": 125.067,
+"end": 126.533,
+"text": "and the whole town stopped."
+},
+{
+"n": 103,
+"startFrame": 3796,
+"words": "But the giant couldn't stop.",
+"place": "SKY FROM FAR, NIGHT",
+"picture": "Wrathmoor slides on over the clouds on his hands, eyes wide, no scream now.",
+"faces": "giant shocked",
+"speaker": [
+"narrator"
+],
+"endFrame": 3835,
+"start": 126.533,
+"end": 127.833,
+"text": "But the giant couldn't stop."
+},
+{
+"n": 104,
+"startFrame": 3835,
+"words": "He came sliding closer and closer,",
+"place": "SKY FROM FAR, NIGHT",
+"picture": "Cloud piles up in front of his hands like snow before a plough.",
+"faces": "giant shocked",
+"speaker": [
+"narrator"
+],
+"endFrame": 3890,
+"start": 127.833,
+"end": 129.667,
+"text": "He came sliding closer and closer,"
+},
+{
+"n": 105,
+"startFrame": 3890,
+"words": "until his mouth was right above our roofs.",
+"place": "MARKET DECK, NIGHT",
+"picture": "His open mouth stands over the chimneys, amber teeth like towers. His breath is warm and blows all lamps out but one.",
+"faces": "giant mouth open, people frozen",
+"speaker": [
+"narrator"
+],
+"endFrame": 3945,
+"start": 129.667,
+"end": 131.5,
+"text": "until his mouth was right above our roofs."
+},
+{
+"n": 106,
+"startFrame": 3945,
+"words": "Everybody wanted to run.",
+"place": "MARKET DECK, NIGHT",
+"picture": "Everybody holds a rope, a sail or a door, one foot in the air.",
+"faces": "people panic",
+"speaker": [
+"narrator"
+],
+"endFrame": 3980,
+"start": 131.5,
+"end": 132.667,
+"text": "Everybody wanted to run."
+},
+{
+"n": 107,
+"startFrame": 3980,
+"words": "\"Don't pull!\" I shouted.",
+"place": "MARKET DECK, NIGHT",
+"picture": "Our boy stands alone in the middle, both hands open and flat: stop.",
+"faces": "hero shouting, calm eyes",
+"speaker": [
+"hero",
+"narrator"
+],
+"endFrame": 4018,
+"start": 132.667,
+"end": 133.933,
+"text": "\"Don't pull!\" I shouted."
+},
+{
+"n": 108,
+"startFrame": 4018,
+"words": "\"Please don't,\" said a tiny voice",
+"place": "MARKET DECK, NIGHT",
+"picture": "Everybody looks up: the closed hand hangs over the deck.",
+"faces": "people puzzled",
+"speaker": [
+"dad",
+"narrator"
+],
+"endFrame": 4061,
+"start": 133.933,
+"end": 135.367,
+"text": "\"Please don't,\" said a tiny voice"
+},
+{
+"n": 109,
+"startFrame": 4061,
+"words": "out of the giant's hand.",
+"place": "MARKET DECK, NIGHT",
+"picture": "Only Dad's one arm looks out between two fingers and waves a little.",
+"faces": "dad's hand",
+"speaker": [
+"narrator"
+],
+"endFrame": 4094,
+"start": 135.367,
+"end": 136.467,
+"text": "out of the giant's hand."
+},
+{
+"n": 110,
+"startFrame": 4094,
+"words": "So nobody moved,",
+"place": "MARKET DECK, NIGHT",
+"picture": "All stand still like dolls. A man holds a falling plate with his foot.",
+"faces": "people frozen",
+"speaker": [
+"narrator"
+],
+"endFrame": 4119,
+"start": 136.467,
+"end": 137.3,
+"text": "So nobody moved,"
+},
+{
+"n": 111,
+"startFrame": 4119,
+"words": "not even the mayor.",
+"place": "MARKET DECK, NIGHT",
+"picture": "The mayor holds the bell quiet with both hands, sweat on his nose, his hat slides slowly over his eyes.",
+"faces": "mayor sweating",
+"speaker": [
+"narrator"
+],
+"endFrame": 4147,
+"start": 137.3,
+"end": 138.233,
+"text": "not even the mayor."
+},
+{
+"n": 112,
+"startFrame": 4147,
+"words": "The sock rope went soft,",
+"place": "GIANT'S SHOULDER, NIGHT",
+"picture": "The tight rope sinks and hangs in a soft curve, the hum stops.",
+"faces": "none",
+"speaker": [
+"narrator"
+],
+"endFrame": 4183,
+"start": 138.233,
+"end": 139.433,
+"text": "The sock rope went soft,"
+},
+{
+"n": 113,
+"startFrame": 4183,
+"words": "and the anchor fell out by itself.",
+"place": "GIANT'S SHOULDER, NIGHT",
+"picture": "The anchor tips, slides out of the cloud coat and falls, turning slowly, without any blood, only a little rain.",
+"faces": "none",
+"speaker": [
+"narrator"
+],
+"endFrame": 4230,
+"start": 139.433,
+"end": 141.0,
+"text": "and the anchor fell out by itself."
+},
+{
+"n": 114,
+"startFrame": 4230,
+"words": "The giant took his first deep breath",
+"place": "MARKET DECK, DAWN",
+"picture": "First gold light. Wrathmoor closes his mouth, then breathes in, his chest grows and grows, the pink cracks turn soft gold.",
+"faces": "giant relieved",
+"speaker": [
+"narrator"
+],
+"endFrame": 4275,
+"start": 141.0,
+"end": 142.5,
+"text": "The giant took his first deep breath"
+},
+{
+"n": 115,
+"startFrame": 4275,
+"words": "in sixty years,",
+"place": "MARKET DECK, DAWN",
+"picture": "The grey spot closes, white cloud grows over it. He breathes out.",
+"faces": "giant smiling a little",
+"speaker": [
+"narrator"
+],
+"endFrame": 4309,
+"start": 142.5,
+"end": 143.633,
+"text": "in sixty years,"
+},
+{
+"n": 116,
+"startFrame": 4309,
+"words": "and every hat in town flew off.",
+"place": "MARKET DECK, DAWN",
+"picture": "All hats, caps, the mayor's wig and one sock fly up into the morning sky.",
+"faces": "people laughing",
+"speaker": [
+"narrator"
+],
+"endFrame": 4361,
+"start": 143.633,
+"end": 145.367,
+"text": "and every hat in town flew off."
+},
+{
+"n": 117,
+"startFrame": 4361,
+"words": "Then his hand opened,",
+"place": "MARKET DECK, DAWN",
+"picture": "The huge hand lies down on the deck, palm up, and opens finger by finger, very carefully.",
+"faces": "giant gentle",
+"speaker": [
+"narrator"
+],
+"endFrame": 4394,
+"start": 145.367,
+"end": 146.467,
+"text": "Then his hand opened,"
+},
+{
+"n": 118,
+"startFrame": 4394,
+"words": "and Dad climbed out",
+"place": "MARKET DECK, DAWN",
+"picture": "Dad climbs over the giant thumb, hair in all directions, legs like rubber.",
+"faces": "dad dizzy smile",
+"speaker": [
+"narrator"
+],
+"endFrame": 4422,
+"start": 146.467,
+"end": 147.4,
+"text": "and Dad climbed out"
+},
+{
+"n": 119,
+"startFrame": 4422,
+"words": "and squeezed mine, very softly.",
+"place": "MARKET DECK, DAWN",
+"picture": "Two hands in the middle, same picture as before: Dad's hand closes round the boy's hand, very softly this time.",
+"faces": "dad crying smile, hero crying smile",
+"speaker": [
+"narrator"
+],
+"endFrame": 4471,
+"start": 147.4,
+"end": 149.033,
+"text": "and squeezed mine, very softly."
+},
+{
+"n": 120,
+"startFrame": 4471,
+"words": "Now the whole town stops every Sunday,",
+"place": "SKY FROM FAR, SUNNY SUNDAY",
+"picture": "Bright blue day: the town floats still beside a white cloud, sails tied up, kids slide down the cloud from the rail.",
+"faces": "kids happy",
+"speaker": [
+"narrator"
+],
+"endFrame": 4542,
+"start": 149.033,
+"end": 151.4,
+"text": "Now the whole town stops every Sunday,"
+},
+{
+"n": 121,
+"startFrame": 4542,
+"words": "and nobody hides when I fish.",
+"place": "BACK DECK, SUNNY SUNDAY",
+"picture": "The whole fishing plank is full of people with rods, the mayor too, with a pot on his head to be safe.",
+"faces": "people happy, mayor careful",
+"speaker": [
+"narrator"
+],
+"endFrame": 4587,
+"start": 151.4,
+"end": 152.9,
+"text": "and nobody hides when I fish."
+},
+{
+"n": 122,
+"startFrame": 4587,
+"words": "Last Sunday I threw out my line,",
+"place": "BACK DECK, SUNNY SUNDAY",
+"picture": "Our boy swings the rod. The hook flies the wrong way, backwards over the roofs.",
+"faces": "hero cheerful",
+"speaker": [
+"narrator"
+],
+"endFrame": 4631,
+"start": 152.9,
+"end": 154.367,
+"text": "Last Sunday I threw out my line,"
+},
+{
+"n": 123,
+"startFrame": 4631,
+"words": "and it went tight.",
+"place": "BACK DECK, SUNNY SUNDAY",
+"picture": "The rod bends backwards. The boy and Dad freeze.",
+"faces": "hero startled",
+"speaker": [
+"narrator"
+],
+"endFrame": 4655,
+"start": 154.367,
+"end": 155.167,
+"text": "and it went tight."
+},
+{
+"n": 124,
+"startFrame": 4655,
+"words": "I looked at Dad's pants,",
+"place": "BACK DECK, SUNNY SUNDAY",
+"picture": "Slowly he leans back and looks. Dad looks too. The pants are fine.",
+"faces": "hero scared, dad checks",
+"speaker": [
+"narrator"
+],
+"endFrame": 4686,
+"start": 155.167,
+"end": 156.2,
+"text": "I looked at Dad's pants,"
+},
+{
+"n": 125,
+"startFrame": 4686,
+"words": "but it wasn't him.",
+"place": "BACK DECK, SUNNY SUNDAY",
+"picture": "Dad shakes his head and shows both empty hands.",
+"faces": "dad innocent",
+"speaker": [
+"narrator"
+],
+"endFrame": 4710,
+"start": 156.2,
+"end": 157.0,
+"text": "but it wasn't him."
+},
+{
+"n": 126,
+"startFrame": 4710,
+"words": "Behind us,",
+"place": "BACK DECK, SUNNY SUNDAY",
+"picture": "Behind them over the roofs a huge soft shadow rises.",
+"faces": "hero and dad turn round slowly",
+"speaker": [
+"narrator"
+],
+"endFrame": 4722,
+"start": 157.0,
+"end": 157.4,
+"text": "Behind us,"
+},
+{
+"n": 127,
+"startFrame": 4722,
+"words": "somebody said, very politely,",
+"place": "BACK DECK, SUNNY SUNDAY",
+"picture": "Wrathmoor peeks over the roofs, now white and pale violet in the sun, a tiny napkin sail round his neck, the hook sits in his cloud sleeve.",
+"faces": "giant shy smile",
+"speaker": [
+"narrator"
+],
+"endFrame": 4771,
+"start": 157.4,
+"end": 159.033,
+"text": "somebody said, very politely,"
+},
+{
+"n": 128,
+"startFrame": 4771,
+"words": "\"Hook.\"",
+"place": "BACK DECK, SUNNY SUNDAY",
+"picture": "He lifts the sleeve with the little hook between two fingers and says it quite softly. One sock flies off the line.",
+"faces": "giant kind smile, hero laughing",
+"speaker": [
+"giant"
+],
+"endFrame": 4801,
+"start": 159.033,
+"end": 160.033,
+"text": "\"Hook.\""
+}
+]
