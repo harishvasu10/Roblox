@@ -1,0 +1,110 @@
+# (*16*) Tilt: studio brief (30 Dec 2026)
+
+**Machines (owner 30 Dec):** Roblox Studio only on **Studio PC**. Cast files, textures, light kit, sound, captions, joining and the 4K file on **main PC**. Every message to him starts with (*16*).
+**Folder:** `Downloads\roblox_studio_short16` on both. Copy tools and models from the newest finished Short, never change the old folder. PROGRESS.md, save after every step. Delete nothing outside the new folder. No purchases, uploads, publishing or sign-in.
+**Approved:** script v12, voice (155.4 s, locked), Undermaw = `3b_sticky_flower_gripping.png`. Street look: see LOOKS at the end.
+**Order (new, owner 31 Dec 02:13 IST, all Shorts):** our real kit on Studio PC > ALL places and lights > Undermaw > 10-SECOND SAMPLE mixed from the whole film (clips 2, 34, 45, 55, 74, 86, 99, 116; do not wait for his yes) > FULL REVIEW FILM with clip numbers and THREE starting hooks (THREE_OPENINGS.md) > his fixes and his hook > 4K. No 4K without his word. No 30-second sample any more. NOTHING is filmed with stand-ins.
+
+Files: `COLOR_PLAN.md` (read before lighting and before placing the houses), `tilt_plan.md` (all clips), `tilt_full_clips.json`, `tilt_camera_frames.json`, `sens_moves.json`, `tilt_words_exact.json` (captions), `SFX_CUES.md`. Edit `tools/plan.txt`, then run `tools/build_plan.py`, `plan.mjs`, `tools/cues.py`.
+
+## 1. Studio PC limits (measured, memory hp_abi.md + hp_abi_crowd.md)
+Claude + ONE Studio only. Guard: close Studio when memory + page file left is under 0.6 GB, or free memory under 0.10 GB for 5 s. One place loaded at a time. Pieces of 15 to 20 pictures. Film at 2160x3840 (1080 writes 1072 lines). About 4.3 s a picture with unpacking, so 4,680 pictures are about 5.5 h: a projection, measure again on the first clip and report it at once.
+Crowd: the near half (up to 25 people) real cast, the rest simple figures without shadows. Most clips need under 25 people. Only 80, 81, 82, 117, 130, 131 need many.
+
+## 2. How the tipping is built
+- Build the street FLAT once, as one model, with the hill at its top end. "Tipped" = the whole model turned about its low end: **45 degrees** normally, **55 degrees** from clip 77 on (tested on the first pictures: less does not look steep). Real gravity is off: every slide is written from the picture number, so the same picture is always identical.
+- Camera, moon and stars stay upright, so the street really looks steep. Never fake it by rolling the camera.
+- Things slide faster and faster, turn a little, bump on kerbs. People slide on the tummy or back, clothes flap uphill, hair flies up.
+- What is fixed: lamp posts, belts, beds, houses. Doors and shutters hang open downhill.
+- Far view (87, 88, 115, 116): a separate small model of the whole town on its round piece of earth, in the giant's hands.
+
+## 3. The street (one floor plan, H = hero height; x right, z up the hill)
+- Road 5 H wide, 60 H long, smooth clean asphalt, one thin yellow line. Pavements 2 H, calm large slabs. Houses both sides, all different, real rooms or curtains behind lit windows.
+- **Bottom z = 0:** the edge. By day a railing and a view. At night the Undermaw's flower fills it.
+- **Last three lamp posts** on the right side at z 6, 13, 20. The LAST one is z 6. All posts look the same.
+- **Our house:** left side, z 40, gate at z 39. Grandma's window next to the door. Fire station: right side, z 50. Pizza shop: left side, z 56. Toy shop: right side, z 28. Mayor's tree: right side, z 9.
+- **Hilltop z 58 to 60:** the EIGHT potholes, two rows of four, one row for each hand. Always the same places. Round, 0.7 H wide.
+- States: lamp posts whole until 75; the last one leans from 75, has one screw in 82, breaks in 94. Road torn from z 6 up to the top from 96 on (flat repaired road in 130 to 134, no potholes left). Fingers: 8 until 98, 7 in 99 and 100, 5 in 101 to 104, 3 in 105 to 107, 1 in 108 to 113, 0 from 114. **Count them on every picture.**
+
+## 4. The Undermaw: match 3b_sticky_flower_gripping.png
+- Five petals, hot magenta wet inside, lime green outside with dark veins, curved needle teeth along every edge, gold sticky drops, deep dark throat, a ring of shiny black seed eyes round it, one long curling yellow tongue. Root body. Two very long arms of twisted roots, EXACTLY four root fingers on each hand, no thumb.
+- Flower 8 H wide at the end of the street, so it fills the road from wall to wall. In the far view it carries the whole town.
+- It must not look like the petal-head monster of a famous series: keep the bright colours, the seed eyes, the tongue and the green outside visible in every shot.
+- Character: greedy, sly, a plant that waits. Slow, then a sudden snap. At the end a coward: petals fold like hands when it begs (110).
+- Moves: `snap` (petals close in 5 pictures), `open_slow`, `tongue_reach`, `eyes_turn`, `shake_town`, `finger_squeeze`, `scream`, `beg`.
+- Nobody is chewed, no blood. What falls in is a sofa, gnomes, bins, cars.
+
+## 5. Cast
+- **Our boy (Glue):** approved family model, teal jacket, the same clothes in bed so everybody knows him. Red shiny jam on both palms with thin threads, never like blood: thick, glossy, with small seeds.
+- **Lily:** the approved little sister, pink dress, blonde with bow. **Dad:** approved, royal blue tweed. **Mom:** approved, only in 24 and 130.
+- **Grandma:** small, round, white bun, lilac nightdress, pink motorbike helmet with visor, all film long.
+- **Mayor:** big belly, dark green suit, gold chain, top hat, red striped socks (white shoes only in 15 and 17; barefoot after 107; green socks in 131).
+- **Captain + 9 firemen:** yellow helmets, dark blue coats. **Pizza man:** white cap, thin moustache. **Shopkeeper:** old, brown apron, round glasses. **Old lady with tea.** Children and neighbours: all different, no teal, no pink.
+- **Lily's belt** = orange, open and WHOLE in 50 and 121. Her teddy stays buckled in.
+
+## 6. Light (colour strength 15 to 22, monster clearly brighter than its background)
+| Light | Colours | Clips |
+|---|---|---|
+| Midnight tipped | deep blue sky, crisp stars, clear cool moon from the left, warm windows and lamps, magenta and lime flower with its own soft light on it. Never dark: every face readable on a phone | 56 % of the film |
+| Bright day | clear sun, blue sky, white clouds | jokes, last scene |
+| Golden evening | low warm sun through the window | Lily scenes |
+| Monday morning, sunrise | pale peach and pink, long shadows | 17, 18, 21, 36, 115 to 117 |
+| Night room | blue night light, one warm lamp | 41 to 46, 124 to 127 |
+No glow haze anywhere.
+**Light on the main ones in every dark clip (owner 31 Dec 02:09 IST: "a little glow like in our 14th shot ... the monster gets that little light glow ... also do this for our main character"):** in midnight and night-room clips our boy AND the Undermaw each carry their own small soft light (no shadow, from the camera side and a little above, moving with them), so they are clearly brighter than everything around them, about 1.3 to 1.6 times. The light lies ON them: no halo, no bloom, no haze. Lily only gets it when the line is about her. Take the exact Short 14 numbers from memory `lighting_agent.md` as soon as they are there.
+**Clouds v2 (owner 31 Dec 02:15 IST: no simple clouds, no straight line, not messy, over the whole sky of the picture, SensBlox first):** use the NEW sky files (same names, version of 02:18 IST or later). The Up picture now has clouds too, so it must join: in Studio the Up picture must be mirrored top to bottom and then turned by 90 degrees; look straight up and check that no cloud breaks at an edge. Every sky seen on the picture has 2 or more clouds at different heights. If a clip shows an empty piece or a cloud right behind a face, turn the sky (SkyboxOrientation), once per place, never during a clip. 
+**Clouds (owner 31 Dec 02:08 IST):** every morning or day clip where the sky is seen, also through a window, has clouds with good, real texture: many small puffs, wispy edges, bright sunlit side, soft grey underside, 1024 px per sky side (the picture memory is limited), no seam, no blurry blobs. They stay in the top 25 % as background. In sunrise and evening they take the peach and gold light.
+
+## 7. Camera and acting
+All rules of Short 14 count: SensBlox moves only, real keys from `sens_moves.json`; 6 of 10 shots wide with feet; the thing the words are about at x 42 to 58 %; the whole Undermaw under the 25 % line; moves eased over 8 to 10 pictures, no shake (only the subtle one of section 8 when something big breaks), speed changes under 15 % a picture; start on the hero, then go to the thing.
+- Every clip acts out its exact words. Hands really touch what they hold.
+- What he touches STICKS, then comes off with a small pop: sign, door, cat, buckle, post, road slabs, fingers. The same pop, bigger every time.
+- 45, 129 and 134 = the same two hands in the middle of the picture. 44 and 133 = the same face of Lily.
+- 20 and 21: same camera, holes closed, then open. 22 and 118: same camera, sad, then happy.
+- 63: exactly ONE arm of air between Dad's hand and Lily's.
+
+## 7b. The frame (owner 30 Dec 23:32 IST, on Short 14, counts for every Short; wins over anything above)
+"I want like above 25% and below 25%, and our characters or main thing should fully sit in the center of the frame."
+- owner 23:41 IST: use the same frame template and everything learned on Short 14 for this Short too. **Before building AND before the sample, read again:** memory `safe_zones.md` (newest template and its file) and the RBLX checklist page (`sop_checklist.md`). Lay `framing_template_v2.png` (or a newer one from `short17/template/`) over the pictures, and measure the framing of every clip BEFORE filming it. Checklist steps: template, framesheet, herofirst, widemonster, monsterbright, handsigns. If it differs from this section, the template wins.
+- **Top 25 % (y 0 to 480 of 1920) and bottom 25 % (y 1440 to 1920): only background.** Sky, roofs, houses, lamp posts, road. No head, hand, foot, monster part that acts, or prop the words are about.
+- **The whole main character or main thing sits between them**, x 42 to 58 %, middle of the body at y 48 to 52 %, at most 50 % high. The camera book's sizes are already scaled to that in `tilt_camera_frames.json` (`sizeMul`), face shots too. The aim point (`at`) of a move is moved so that the body middle lands there on EVERY picture, not only at the end.
+- **MORE EXACT (owner 30 Dec 23:38 IST): "when some action is happening, it should be in the center of the intersection of both the x and y axis."** The clip's action point (the thing the words are about: hand on finger, petals on sofa, jam on door) sits where the two middle lines cross: x 50 %, y 50 %, at most 5 % off, at the moment it happens. Faces are always below the 25 % line. If face and action pull apart, the action gets the crossing and the camera goes a little further away so the face stays under the line. Things around it may be anywhere. (The 15 % line he allowed is only for Short 14's monster.)
+- **Captions lie at y 1229 to 1382 (64 to 72 %).** Nothing the viewer must see is there: faces, hands, mouth, the thing touched. So faces and the action sit between **25 and 63 %**. Legs or plain ground may lie behind the words.
+- Flying starts and pulls away may show the subject small, but still in the centre.
+- **Undermaw:** the surroundings (street, houses, petal tips of the far edge, root arms that only hold the town) may reach over the lines. Its mouth, seed eyes, tongue and the fingers in action may not: 25 to 63 %.
+- Action near the ground is the danger here. Aim at the thing itself, not at the person's middle: 3 (petals snap on the sofa), 17 (shoes), 21 and 85 (potholes), 47 to 50 (buckle and belt), 62 and 63 (the two hands), 75, 82 and 92 (foot of the post, the screw), 87 to 90 (eight fingers), 98 to 114 (finger and jam hands), 106 and 107 (tongue and socks), 122 (pillow), 129 and 134 (the two hands).
+- Two people or a long row: the middle BETWEEN them is the centre, and all heads are under the 25 % line. The people chain (79 to 82) may run out at the bottom, but our boy, Lily and the hands that hold stay in 25 to 63 %.
+- **HARD STOP BEFORE FILMING (owner 31 Dec 00:51 IST: "Make sure to check exactly these positions before making"):** no clip is filmed until its measured positions (start, middle, end, and the moment of the action) are inside the template. Write them per clip in `framesheet.csv`: head top, feet, both hands, action point x and y, pass or fail. A fail is fixed first, never filmed.
+- **Proof before every review:** for every picture write the screen places of head top, feet, both hands and the clip's action point; list each picture that breaks 25 / 63 / 75 %, and each clip whose action point is more than 5 % away from the crossing. Then look at start, middle and end of all 134 clips with the lines AND the real captions laid on top. Fix all of them first.
+
+## 8. Checks (all required, before he sees anything)
+**owner 31 Dec 01:39 IST: "Make sure nothing passes through anything ... the legs or anything is not going on inside the ground or inside any objects or even passing through any objects."**
+- Overlap test on EVERY picture of EVERY clip, before filming: each body part, hair, clothes, prop, monster part and tongue against the ground, walls, props, other bodies and each other. Report the clip, picture, the two parts and how deep.
+- Feet: the sole is 0 to 0.02 H above the ground in every picture where he stands or walks, never below it, never floating. On the tipped street the foot turns with the road. Hands close AROUND a post or belt, fingers do not go into it.
+- Sliding things (sofa, tub, bin, bike, car, gnomes) touch the road from above and keep 0.05 H away from each other, houses, lamps and people. What the flower swallows goes through the open mouth, not through a petal or tooth.
+- The petals, teeth and tongue: tested in every step of snap, open_slow, tongue_reach and shake. The arms and fingers lie ON the road, not in it.
+- Only what is really built in may touch inside: a post in its foot plate, roots in the earth, a wall in the ground.
+- A clip with one hit is not filmed.
+**No flicker, no missing backs (owner 31 Dec 02:06 IST, after Short 14: door frames, entrances, window frames and grills flickered; "even in our 15 and 16").**
+- ZERO double surfaces: every pair of faces that lies in the same direction and overlaps is at least 0.05 studs apart near the camera and 0.15 studs when further than 15 H. Doors, door arches, window rims, window bars, glass, curtains, belts, buckles, roof nets, tiles, lamp plates and road line first. Small ones count too.
+- Thin bars and nets far away shimmer even without double surfaces: make them thicker far away or leave them out there.
+- Flicker test in MOTION: film every camera move small first, compare neighbouring pictures of the whole clip (flicker_check.py), look at every door and window at full size.
+- Doors and windows are whole: frame on all four sides, real thickness, glass and bars in their own depth. Everything seen from behind or from the side has a back (clothes, coats, petals, houses, signs).
+- When someone looks at something, the camera goes the same way, not to the other side.
+- A hand goes through a window only when the glass visibly breaks first. When something big breaks (clips 75, 92, 96, 114): a subtle, short camera shake, 6 to 8 pictures, never more.
+Nothing goes through anything (people chain 79 to 82, tongue, roots and road above all), same-surface test, one picture filmed twice is identical, one pass in order, flicker check, every 12th picture by eye, lines at 25 / 63 / 75 % down and 42 / 58 % across, plus the crossing at 50 / 50 %, with captions on (section 7b), `check.mjs`, smoothness report, colour check, finger count, every clip against its words. Prove that each test reads every picture.
+
+## 9. Captions and sound
+Tahoma Bold, one word at a time, baseline y 1335, spelling from `tilt_words_exact.json`, no quote marks. Narrator and hero white, Lily pink #FF7AB8, Undermaw lime #A6FF3D. Voice exactly as delivered. Effects 12 to 20 dB under the voice, hits up to 8 dB under. Music: `music_agent.md`, warm at the end.
+
+## LOOKS
+**Street LOCKED by owner 30 Dec 23:27 IST: 3 Strapped town** = `street_looks/street_3_strapped_town.png`. Match it:
+- Tall narrow row houses wall to wall, sturdy plaster with a rough hand-made surface: deep teal, terracotta, cream, brick, no two neighbours the same. Rough stone door arches and corners, dark slate roofs, brick chimneys.
+- Every house is tied down: two or three thick ORANGE belts (0.25 H wide, real cloth thickness, stitched edge) from the roof edge to steel anchors with bolts in the pavement. Rope nets over the roofs. Orange = "strap" in the whole film: the bed belts, Dad's belt and Lily's belt are the same cloth.
+- Round porthole windows with brass or steel rims and bolts, warm light, a real room or curtain behind the glass. Climbing grips and steel handrails along the walls, benches bolted down with a belt, plant pots chained.
+- Copper lamp posts with a glass lantern, all in one line on the RIGHT side. Foot plate with four big screws (needed in 75 and 82).
+- Road and pavement as in section 3: smooth asphalt, thin yellow line, large flat slabs, no cobbles.
+- Behind the lower end by day: sea, small harbor, lighthouse. At night the flower covers it.
+- For Studio PC: build 5 different house fronts well and reuse them with other colours, doors and heights. Near houses with full detail, houses more than 25 H away simple and without shadows. No big trees except the mayor's tree.
+- In 78 and 95 people come out of and hold on to these round windows and belts.
+Insides (kids' room, hallway, kitchen): same teal, cream and copper, furniture screwed to the floor, orange belts, INTERIORS.md of Short 14 counts.

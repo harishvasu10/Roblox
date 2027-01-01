@@ -1,0 +1,47 @@
+(*16*) TILT, HP ABI, NIGHT 1: THE EMPTY STREET AND THE STICKY FLOWER (31 Dec 2026)
+No people tonight. Our real cast comes from main PC later (about 5 AM IST). Do not build stand-in people. Units: H = 5.6 studs = hero height. y up. x right, z up the hill (z 0 = low end).
+
+0. BEFORE BUILDING
+- Read Downloads\roblox_studio_short16\PROGRESS.md and Downloads\roblox_studio_abi_test\PROGRESS.md (how Studio is started and driven, recorder, memory guard, take_out.py).
+- Work only in Downloads\roblox_studio_short16. New place file tilt_street.rbxl. Save after every step, note it in PROGRESS.md. Delete nothing outside your own new files. No purchases, no publishing, no uploads to Roblox, no toolbox models, no other installs.
+- Only ONE Studio, nothing else heavy. Guard always on: close Studio when memory + page file left is under 0.6 GB, or free memory under 0.10 GB for 5 s.
+- Light kit: senslight.luau.txt here (same as repo this repo, branch claude/project-thread-pf2gk4, studio/src/senslight.luau). Read STUDIO_BRIEF.txt sections 2, 3, 4, 6, 7b, LOOKS. street_method_example.luau.txt, geo.py.txt, pics.py.txt show how our last Short made its places: own meshes (python + numpy, normals, UVs) and own painted textures (Pillow), loaded from the Studio content folder. Use that way for the look, not plain blocks.
+
+1. LOOK: match street_3_strapped_town.jpg. The picture he chose is the target; put your picture beside it after each step and fix the biggest difference first.
+- Textures made with Pillow/numpy, 1024 px, colour + normal + roughness (SurfaceAppearance if it works from local files there, else MaterialVariant or plain texture): rough plaster, wet-dry asphalt with fine grain, large stone slabs, rough stone blocks, dark slate tiles, brick, orange belt webbing with stitched edge, knotted rope net (alpha), copper, brushed steel, painted door wood. No visible repeats, no stretched pictures.
+- FIVE different house fronts as own meshes with rounded edges and real depth (walls 0.3 H thick, windows set in 0.15 H, door arch standing out): tall and narrow, 1.3 to 1.8 H wide per window axis, 2 to 3 floors, 3.2 to 5 H high to the roof edge, steep slate roof, brick chimney. Colours deep teal, terracotta, cream, brick, dark blue-green. Reuse with other colours, doors, heights, mirrored: no two neighbours the same.
+- Every house: 2 or 3 thick orange belts (0.25 H wide, 0.04 H thick) from roof edge over the wall to a steel anchor with 4 bolts in the pavement, rope net on the roof, round porthole windows with rim and bolts, warm light and a small real room or curtain behind the glass, handrail, climbing grips, bolted bench with belt, chained plant pots. These things sit ON the walls, nothing in the same plane (at least 0.03 studs apart).
+- Behind the low end: sea to the horizon, small harbor with lit houses, lighthouse, dark hills. Painted far backdrop + a few real boats is fine.
+- Performance: near houses full detail; more than 25 H away simple and without shadows. Target under 9,000 parts, under 1 million triangles.
+
+2. FLOOR PLAN (never changes)
+- Road 5 H wide (x -2.5 to 2.5), z 0 to 60 H, smooth clean asphalt, ONE thin yellow line in the middle. Pavement 2 H each side, kerb 0.12 H. Houses both sides, wall to wall.
+- Lamp posts: copper, glass lantern, foot plate with FOUR big screws, ALL on the RIGHT side in one line (x 2.9 H), at z 6, 13, 20, then every 7 H. The post at z 6 is "the last lamp post": make it a separate model with separate foot plate and 4 separate screws.
+- Our house: left, z 40, garden gate at z 39, Grandma's window next to the door. Fire station (big red door): right, z 50. Pizza shop (big round window): left, z 56. Toy shop: right, z 28. Mayor's tree in an iron ring: right, z 9.
+- Hilltop z 58 to 60: EIGHT round potholes, 0.7 H wide, two rows of four, with a lid part each (closed / open), dark hole under them.
+- z 0: the edge of the town, with railing (day) that can be hidden (night).
+
+3. THE TIPPING
+- Build flat. The whole street is ONE model with a pivot on the low end line (x 0, y 0, z 0). TILT(angle) turns that model about the x axis so the hill end goes up: 0, 45, 55 degrees. Camera, moon, stars, sea and sky stay upright.
+- Everything is anchored, gravity off. Moving things are placed by code from the picture number: position = function(frame). The same picture must be identical twice.
+- Hanging things (doors, shutters, lantern hooks, plants) get a second pose for tipped.
+
+4. LIGHT: five presets as a module Light16.use(name): "midnight", "day", "evening", "monday" (sunrise), "nightroom" (later). Tonight: midnight + day. Deep blue sky, crisp stars, clear cool moon from the left, warm windows and lamps. Never dark: a face must be readable on a phone. No bloom, no haze, no glow. Low ambient, clear ground shadows. Only ONE moon, no second round white light.
+
+5. THE UNDERMAW: match 3b_sticky_flower_gripping.jpg, own meshes and textures.
+- Flower 8 H across, five petals, each with 2 bones or a hinge at the throat: open 0 to 1. Inside hot magenta, wet, dark veins running to the throat; outside lime green with darker veins; curved ivory needle teeth along every petal edge, about 14 per petal, all different; gold sticky drops; deep dark throat; a ring of about 22 shiny black seed eyes, each with a small light spot, that can turn a little; one thick golden yellow tongue, a curling tube of at least 12 joints with a rounded tip.
+- Body and two long arms of many twisted roots with moss and a few leaves. EXACTLY FOUR root fingers per hand, no thumb, each finger a separate model (they are pulled off one by one later).
+- At night it fills the low end of the street (z 0 to -3 H) from wall to wall, facing up the hill, eyes looking at us. It must be the brightest, clearest thing at that end, with its own soft light on it.
+- Must not look like the petal-headed monster of a famous series: seed eyes, tongue, bright magenta and green outside always visible.
+- Moves as functions of the picture number: snap (petals close in 5 pictures), open_slow, tongue_reach, eyes_turn, shake.
+
+6. THINGS THAT SLIDE: red sofa with cushion, bath tub, 3 different bins, 2 bikes, small old car, 6 garden gnomes, bench, mailbox. Real shapes with thickness and rounded edges.
+
+7. THE FIRST PICTURE FOR OWNER (send as soon as it is good, 2160x3840, portrait)
+- Midnight, tipped 45 degrees, camera in the street looking down the hill. The flower wide open where the middle lines cross (x 50, y 50 %), its mouth and eyes between 25 and 63 % of the height. Sofa, bin and bike in the air or sliding, not over the mouth. Lamp posts in line on the right, two or three strapped houses clear on the left, moon small, sky behind. Top 25 % and bottom 25 % = only background and road.
+- Second picture: the same street flat, bright day, from the hilltop, with the sea.
+- Lay framing_template_v2.png over both and check. Compare with the two target pictures side by side and be honest about what is still worse.
+
+8. CHECKS: nothing goes through anything, no two surfaces in one plane (flicker), one picture taken twice is identical, 4 fingers per hand, no white Studio marker (remove CoreGui.DraggerUI for the session), parts and triangles, free memory, live pictures per second.
+
+9. REPORT after each of: street without houses, first house, street full, light, flower, first picture. Each time one picture and what is not good yet. Go on without waiting for an answer. When told "Short 14 is done": save, close Studio, say so.

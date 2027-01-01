@@ -1,0 +1,2 @@
+﻿# start16.ps1 : everything that has to happen after Studio was opened or after Play: stage, surfaces, film, and a warm-up so that no surface is still grey
+$t = "$PSScriptRoot"; & "$t\push.ps1" -Run "K.skinAll() return 'init '..tostring(shared.T.init())" 2>$null | Where-Object { $_ -notmatch 'WARN' }; & "$t\film_go.ps1" 2>$null | Where-Object { $_ -notmatch 'WARN' }; & "$t\lua.ps1" -File warm.luau 2>$null | Where-Object { $_ -notmatch 'WARN' }

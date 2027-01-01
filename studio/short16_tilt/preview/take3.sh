@@ -1,0 +1,3 @@
+# take3.sh a b c.. : newest downloads (in order) -> film_parts_v3/p_a.mp4 ...
+D=/tmp/claude-tool-results/903e2056-daef-5b1f-a211-ed9117c62a45; O=/mnt/project-files/short19/film_parts_v3
+F=($(ls $D/*.mp4 | sort | tail -$#)); i=0; for a in "$@"; do cp ${F[$i]} $O/p_$a.mp4; echo $a $(ffprobe -v error -count_packets -select_streams v -show_entries stream=nb_read_packets,width -of csv=p=0 $O/p_$a.mp4); i=$((i+1)); done

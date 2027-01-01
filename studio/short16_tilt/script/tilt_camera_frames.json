@@ -1,0 +1,1438 @@
+[
+ {
+  "clips": [
+   1,
+   3
+  ],
+  "emotion": "fear",
+  "move": "fly_in_settle",
+  "A": "hero on the lamp post with the Undermaw below him",
+  "why": "FIRST FRAME, wide: the whole street stands steep like a slide, the giant flower mouth wide open at the bottom. A red sofa and a car already race down the road, our boy hangs from a lamp post by one hand in the middle. The sofa shoots past under his feet.",
+  "reason": "the first second must be wide and fast: we race down the street with the sofa (OPENING.md)",
+  "place": "STREET, MIDNIGHT TIPPED",
+  "emotionWhy": "the first second must be wide and fast: we race down the street with the sofa (OPENING.md)",
+  "sizeMul": 0.66,
+  "words": "Every night at midnight, our whole town tips over into a giant mouth.",
+  "n": 1,
+  "startFrame": 0,
+  "endFrame": 105
+ },
+ {
+  "clips": [
+   4,
+   4
+  ],
+  "emotion": "dread",
+  "move": "worm_push",
+  "A": "the Undermaw",
+  "why": "The petals open again, needle teeth all round, the ring of black seed eyes turns up to us.",
+  "reason": "from below it is as big as the street",
+  "place": "STREET, MIDNIGHT TIPPED",
+  "sizeMul": 0.51,
+  "words": "We call it the Undermaw,",
+  "n": 2,
+  "startFrame": 105,
+  "endFrame": 145
+ },
+ {
+  "clips": [
+   5,
+   6
+  ],
+  "emotion": "suspense",
+  "move": "wide_drift",
+  "A": "sliding garden gnomes and the open mouth",
+  "why": "A row of garden gnomes slides over the kerb, one after the other, into the throat.",
+  "reason": "wide and calm, so the row can be counted",
+  "place": "STREET, MIDNIGHT TIPPED",
+  "words": "and whatever slides in never comes back.",
+  "n": 3,
+  "startFrame": 145,
+  "endFrame": 205
+ },
+ {
+  "clips": [
+   7,
+   7
+  ],
+  "emotion": "joke",
+  "move": "truck_past",
+  "A": "Lily and hero in two belted beds",
+  "why": "Evening sun in the kids' room: two beds screwed to the floor, thick orange belts over the blankets. Lily pulls her belt shut, click.",
+  "reason": "slides along the odd beds so the rule is clear",
+  "place": "KIDS' BEDROOM, GOLDEN EVENING",
+  "sizeMul": 0.81,
+  "words": "So at bedtime everybody straps in.",
+  "n": 4,
+  "startFrame": 205,
+  "endFrame": 257
+ },
+ {
+  "clips": [
+   8,
+   8
+  ],
+  "emotion": "joke",
+  "move": "detail_in",
+  "A": "Grandma with the helmet",
+  "why": "Grandma lies in bed with a belt, a pink motorbike helmet and a sleeping mask over the visor. She snores, the visor goes up and down.",
+  "reason": "straight to the silly thing",
+  "place": "GRANDMA'S ROOM, NIGHT",
+  "sizeMul": 0.86,
+  "words": "Grandma sleeps in a helmet.",
+  "n": 5,
+  "startFrame": 257,
+  "endFrame": 293
+ },
+ {
+  "clips": [
+   9,
+   10
+  ],
+  "emotion": "love",
+  "move": "push_steady",
+  "A": "Lily with her teddy",
+  "why": "Lily sits on her bed and holds up her brown teddy.",
+  "reason": "calm, so we learn her face and like her",
+  "place": "KIDS' BEDROOM, GOLDEN EVENING",
+  "sizeMul": 0.54,
+  "words": "My little sister Lily buckles in her teddy bear.",
+  "n": 6,
+  "startFrame": 293,
+  "endFrame": 351
+ },
+ {
+  "clips": [
+   11,
+   12
+  ],
+  "emotion": "joke",
+  "move": "wide_drift",
+  "A": "Dad in the front door",
+  "why": "Dad stands on his belt in the doorway of the tipped house, two bin bags beside him, looks at his watch.",
+  "reason": "wide, so we see where the bags will go",
+  "place": "FRONT GARDEN, MIDNIGHT TIPPED",
+  "words": "Dad never takes out the trash, he just opens the front door.",
+  "n": 7,
+  "startFrame": 351,
+  "endFrame": 428
+ },
+ {
+  "clips": [
+   13,
+   14
+  ],
+  "emotion": "joke",
+  "move": "fly_in_settle",
+  "A": "the pizza man in his window",
+  "why": "Top of the street: the pizza man leans out of his shop window with a tower of boxes.",
+  "reason": "swoops to the man and lands as he lets go",
+  "place": "STREET, MIDNIGHT TIPPED",
+  "sizeMul": 0.66,
+  "words": "The pizza place delivers at midnight, they just let go of the boxes.",
+  "n": 8,
+  "startFrame": 428,
+  "endFrame": 509
+ },
+ {
+  "clips": [
+   15,
+   16
+  ],
+  "emotion": "joke",
+  "move": "push_steady",
+  "A": "the mayor in the glue",
+  "why": "Bright day, flat street: the mayor with top hat and gold chain stands in a big white glue puddle, very sure of himself.",
+  "reason": "set it up calmly",
+  "place": "STREET, BRIGHT DAY",
+  "sizeMul": 0.54,
+  "words": "The mayor once glued his shoes to the road,",
+  "n": 9,
+  "startFrame": 509,
+  "endFrame": 565
+ },
+ {
+  "clips": [
+   17,
+   18
+  ],
+  "emotion": "joke",
+  "move": "tilt_up_to",
+  "A": "two empty shoes",
+  "why": "Early peach light. Two empty shoes stand in the glue.",
+  "reason": "from the shoes up to the punchline",
+  "place": "STREET, MONDAY MORNING",
+  "B": "the mayor in the tree",
+  "sizeMul": 0.81,
+  "words": "and in the morning he was up a tree in his socks.",
+  "n": 10,
+  "startFrame": 565,
+  "endFrame": 625
+ },
+ {
+  "clips": [
+   19,
+   20
+  ],
+  "emotion": "curiosity",
+  "move": "rise_over",
+  "A": "the mayor with a bucket",
+  "why": "Top of the hill: the mayor in his socks pours tar in the holes. Two rows of four round holes in the road.",
+  "reason": "rises until all eight can be counted",
+  "place": "HILLTOP ROAD, BRIGHT DAY",
+  "B": "the eight potholes",
+  "emotionWhy": "rises until all eight can be counted",
+  "sizeMul": 0.93,
+  "words": "He also fills the same eight potholes at the top of the hill,",
+  "n": 11,
+  "startFrame": 625,
+  "endFrame": 697
+ },
+ {
+  "clips": [
+   21,
+   21
+  ],
+  "emotion": "surprise",
+  "move": "truck_past",
+  "A": "the eight open potholes",
+  "why": "Same picture, morning light: all eight holes are open again, tar crumbs around them. The mayor drops the bucket.",
+  "reason": "slides along the holes, one hard fact after the other",
+  "place": "HILLTOP ROAD, MONDAY MORNING",
+  "sizeMul": 0.81,
+  "words": "and every night they come back.",
+  "n": 12,
+  "startFrame": 697,
+  "endFrame": 739
+ },
+ {
+  "clips": [
+   22,
+   23
+  ],
+  "emotion": "joke",
+  "move": "push_steady",
+  "A": "the shopkeeper and a full jar of marbles",
+  "why": "The toy shop window: empty street outside, dusty jars.",
+  "reason": "straight to the jar nobody buys",
+  "place": "TOY SHOP, BRIGHT DAY",
+  "sizeMul": 0.54,
+  "words": "Nobody in town has ever owned a marble.",
+  "n": 13,
+  "startFrame": 739,
+  "endFrame": 798
+ },
+ {
+  "clips": [
+   24,
+   26
+  ],
+  "emotion": "curiosity",
+  "move": "over_shoulder",
+  "A": "hero at the table",
+  "why": "Breakfast table: toast on every plate, sun in the window.",
+  "reason": "we look past our boy at a small riddle",
+  "place": "KITCHEN, BRIGHT DAY",
+  "B": "Dad with the empty jam shelf",
+  "sizeMul": 0.51,
+  "words": "And in our house there's never any jam, and Dad blames Grandma.",
+  "n": 14,
+  "startFrame": 798,
+  "endFrame": 890
+ },
+ {
+  "clips": [
+   27,
+   28
+  ],
+  "emotion": "suspense",
+  "move": "truck_past",
+  "A": "people hanging from a long pole",
+  "why": "Sunset, the people practise: a whole row hangs from a long pole over the pavement, legs swinging.",
+  "reason": "slides along the row, everybody does it well",
+  "place": "HILLTOP ROAD, SUNSET",
+  "emotionWhy": "slides along the row, everybody does it well",
+  "sizeMul": 0.81,
+  "words": "The one thing you have to be good at here is holding on.",
+  "n": 15,
+  "startFrame": 890,
+  "endFrame": 963
+ },
+ {
+  "clips": [
+   29,
+   29
+  ],
+  "emotion": "joke",
+  "move": "push_steady",
+  "A": "hero with the pole in his hands",
+  "why": "Our boy at the end of the pole. The pole comes off in his hands, the whole row falls on the grass.",
+  "reason": "arrives on him as the joke lands",
+  "place": "STREET, BRIGHT DAY",
+  "sizeMul": 0.54,
+  "words": "Then there's me.",
+  "n": 16,
+  "startFrame": 963,
+  "endFrame": 985
+ },
+ {
+  "clips": [
+   30,
+   31
+  ],
+  "emotion": "curiosity",
+  "move": "turn_to",
+  "A": "hero's face",
+  "why": "He looks at his palms: shiny red threads stretch between the fingers.",
+  "reason": "from his face to the thing the story is about",
+  "place": "STREET, BRIGHT DAY",
+  "B": "his sticky hands",
+  "sizeMul": 0.54,
+  "words": "My hands are so sticky that everything I hold comes off.",
+  "n": 17,
+  "startFrame": 985,
+  "endFrame": 1060
+ },
+ {
+  "clips": [
+   32,
+   32
+  ],
+  "emotion": "joke",
+  "move": "detail_in",
+  "A": "hero carrying the door",
+  "why": "He opens the bathroom door and walks away with it. Dad sits in the bath with a duck and stares.",
+  "reason": "quick look at a silly picture",
+  "place": "HOME HALLWAY, BRIGHT DAY",
+  "sizeMul": 0.86,
+  "words": "Doors come off.",
+  "n": 18,
+  "startFrame": 1060,
+  "endFrame": 1087
+ },
+ {
+  "clips": [
+   33,
+   33
+  ],
+  "emotion": "joke",
+  "move": "push_steady",
+  "A": "hero and the orange cat",
+  "why": "He strokes a fat orange cat on a wall. He lifts his hand, the cat comes with it.",
+  "reason": "leave the joke alone",
+  "place": "STREET, BRIGHT DAY",
+  "sizeMul": 0.54,
+  "words": "Once I pet a cat,",
+  "n": 19,
+  "startFrame": 1087,
+  "endFrame": 1114
+ },
+ {
+  "clips": [
+   34,
+   34
+  ],
+  "emotion": "joke",
+  "move": "side_run",
+  "A": "hero with the cat on his hand",
+  "why": "He walks through the school gate, the cat sits on his hand like a glove, tail over his arm. Kids stare.",
+  "reason": "walks beside him past the staring kids",
+  "place": "SCHOOL GATE, BRIGHT DAY",
+  "emotionWhy": "walks beside him past the staring kids",
+  "sizeMul": 0.81,
+  "words": "and wore it to school.",
+  "n": 20,
+  "startFrame": 1114,
+  "endFrame": 1143
+ },
+ {
+  "clips": [
+   35,
+   35
+  ],
+  "emotion": "determination",
+  "move": "arc",
+  "A": "hero at the sink",
+  "why": "He scrubs with a big brush, foam up to the ceiling, sunset in the window.",
+  "reason": "circles the hard work",
+  "place": "BATHROOM, SUNSET",
+  "sizeMul": 0.62,
+  "words": "I scrub them all day,",
+  "n": 21,
+  "startFrame": 1143,
+  "endFrame": 1180,
+  "part": "short"
+ },
+ {
+  "clips": [
+   36,
+   36
+  ],
+  "emotion": "joke",
+  "move": "push_steady",
+  "A": "hero in bed with the pillow on his hand",
+  "why": "Morning: he wakes up, his hand sticks to his own face, the pillow hangs from the other hand.",
+  "reason": "straight to the bad news",
+  "place": "KIDS' BEDROOM, MONDAY MORNING",
+  "sizeMul": 0.54,
+  "words": "and every morning they're worse.",
+  "n": 22,
+  "startFrame": 1180,
+  "endFrame": 1221
+ },
+ {
+  "clips": [
+   37,
+   38
+  ],
+  "emotion": "mocked",
+  "move": "turn_to",
+  "A": "laughing kids",
+  "why": "Kids point and laugh, one holds up a glue bottle with a drawn face that looks like him.",
+  "reason": "turns from the laughing ones to him",
+  "place": "SCHOOL YARD, BRIGHT DAY",
+  "B": "hero alone",
+  "sizeMul": 0.54,
+  "words": "So everybody calls me Glue, and nobody touches my hand.",
+  "n": 23,
+  "startFrame": 1221,
+  "endFrame": 1305
+ },
+ {
+  "clips": [
+   39,
+   40
+  ],
+  "emotion": "love",
+  "move": "push_steady",
+  "A": "Lily and hero hand in hand",
+  "why": "Golden light. Lily takes his sticky hand with both of hers.",
+  "reason": "the calmest camera, both in one picture",
+  "place": "KIDS' BEDROOM, GOLDEN EVENING",
+  "sizeMul": 0.54,
+  "words": "Only Lily does. Every night she buckles me in,",
+  "n": 24,
+  "startFrame": 1305,
+  "endFrame": 1374
+ },
+ {
+  "clips": [
+   41,
+   41
+  ],
+  "emotion": "joke",
+  "move": "wide_drift",
+  "A": "hero with the buckle on his finger",
+  "why": "Blue night light: he tries it himself, the metal buckle is stuck to his finger. Lily takes it off him.",
+  "reason": "wide and quiet, the hands tell it",
+  "place": "KIDS' BEDROOM, NIGHT",
+  "words": "because my buckle comes off too.",
+  "n": 25,
+  "startFrame": 1374,
+  "endFrame": 1416
+ },
+ {
+  "clips": [
+   42,
+   43
+  ],
+  "emotion": "love",
+  "move": "push_steady",
+  "A": "Lily and hero between the two beds",
+  "why": "Both lie in their beds, Lily stretches her arm over the gap.",
+  "reason": "slowly to the two hands",
+  "place": "KIDS' BEDROOM, NIGHT",
+  "sizeMul": 0.54,
+  "words": "Then she reaches over from her bed and takes my hand.",
+  "n": 26,
+  "startFrame": 1416,
+  "endFrame": 1483
+ },
+ {
+  "clips": [
+   44,
+   44
+  ],
+  "emotion": "love",
+  "move": "face_drift",
+  "A": "Lily",
+  "why": "Lily pulls a face and does not let go.",
+  "reason": "rests on her face for the line we need later",
+  "place": "KIDS' BEDROOM, NIGHT",
+  "sizeMul": 0.4,
+  "words": "\"Ew,\" she says.",
+  "n": 27,
+  "startFrame": 1483,
+  "endFrame": 1517
+ },
+ {
+  "clips": [
+   45,
+   46
+  ],
+  "emotion": "love",
+  "move": "wide_drift",
+  "A": "both beds from the foot end",
+  "why": "He grins at her.",
+  "reason": "one long calm look at both",
+  "place": "KIDS' BEDROOM, NIGHT",
+  "words": "\"You're stuck with me,\" I say, and she holds on until I'm asleep.",
+  "n": 28,
+  "startFrame": 1517,
+  "endFrame": 1603
+ },
+ {
+  "clips": [
+   47,
+   47
+  ],
+  "emotion": "suspense",
+  "move": "tilt_up_to",
+  "A": "roofs of the town",
+  "why": "The big tower clock jumps to twelve, the bell swings. Behind it the lights of the town start to tilt.",
+  "reason": "up to the hour that starts it",
+  "place": "CLOCK TOWER, MIDNIGHT",
+  "B": "the tower clock",
+  "sizeMul": 0.81,
+  "words": "Then one night the bell rang midnight,",
+  "n": 29,
+  "startFrame": 1603,
+  "endFrame": 1652
+ },
+ {
+  "clips": [
+   48,
+   49
+  ],
+  "emotion": "dread",
+  "move": "turn_to",
+  "A": "hero in bed",
+  "why": "His eyes shoot open. The room stands crooked, toys roll past.",
+  "reason": "from his empty hand to her empty bed",
+  "place": "KIDS' BEDROOM, MIDNIGHT TIPPED",
+  "B": "Lily's empty bed",
+  "sizeMul": 0.54,
+  "words": "and I woke up with nobody holding my hand.",
+  "n": 30,
+  "startFrame": 1652,
+  "endFrame": 1709
+ },
+ {
+  "clips": [
+   50,
+   50
+  ],
+  "emotion": "dread",
+  "move": "push_steady",
+  "A": "the open belt",
+  "why": "Lily's orange belt swings open, not broken, beside the empty blanket. The teddy is still buckled in.",
+  "reason": "one push for one hard fact",
+  "place": "KIDS' BEDROOM, MIDNIGHT TIPPED",
+  "sizeMul": 0.54,
+  "words": "Lily's strap was open.",
+  "n": 31,
+  "startFrame": 1709,
+  "endFrame": 1743
+ },
+ {
+  "clips": [
+   51,
+   51
+  ],
+  "emotion": "panic",
+  "move": "follow_behind",
+  "A": "Lily sliding",
+  "why": "Lily slides on her tummy over the hall carpet and out of the open door.",
+  "reason": "runs behind her and can't reach her",
+  "place": "FRONT GARDEN, MIDNIGHT TIPPED",
+  "sizeMul": 0.81,
+  "words": "She was sliding out the front door,",
+  "n": 32,
+  "startFrame": 1743,
+  "endFrame": 1796
+ },
+ {
+  "clips": [
+   52,
+   52
+  ],
+  "emotion": "fear",
+  "move": "over_shoulder",
+  "A": "Lily",
+  "why": "From above: the long steep street, tiny Lily, and the flower mouth opens for her at the bottom.",
+  "reason": "past her down into the mouth",
+  "place": "STREET, MIDNIGHT TIPPED",
+  "B": "the Undermaw",
+  "sizeMul": 0.51,
+  "words": "straight down to the Undermaw.",
+  "n": 33,
+  "startFrame": 1796,
+  "endFrame": 1827,
+  "part": "short"
+ },
+ {
+  "clips": [
+   53,
+   55
+  ],
+  "emotion": "determination",
+  "move": "fly_in_settle",
+  "A": "firemen with the net",
+  "why": "Ten firemen with yellow helmets jump out and pull a big white net across the road.",
+  "reason": "help arrives, fast and strong",
+  "place": "STREET, MIDNIGHT TIPPED",
+  "sizeMul": 0.66,
+  "words": "The firemen's net had never missed anybody. It caught her,",
+  "n": 34,
+  "startFrame": 1827,
+  "endFrame": 1902
+ },
+ {
+  "clips": [
+   56,
+   57
+  ],
+  "emotion": "determination",
+  "move": "side_run",
+  "A": "ten firemen on the rope",
+  "why": "Ten firemen pull the rope step by step up the hill.",
+  "reason": "walks beside them, every step counts",
+  "place": "STREET, MIDNIGHT TIPPED",
+  "sizeMul": 0.81,
+  "words": "and ten firemen pulled her all the way back to our gate.",
+  "n": 35,
+  "startFrame": 1902,
+  "endFrame": 1975
+ },
+ {
+  "clips": [
+   58,
+   59
+  ],
+  "emotion": "surprise",
+  "move": "turn_to",
+  "A": "the captain",
+  "why": "Behind them: three red fire trucks in a row. The first wheel begins to roll.",
+  "reason": "he turns, we turn with him",
+  "place": "STREET, MIDNIGHT TIPPED",
+  "B": "three fire trucks",
+  "sizeMul": 0.54,
+  "words": "Then all three fire trucks began to slide,",
+  "n": 36,
+  "startFrame": 1975,
+  "endFrame": 2037
+ },
+ {
+  "clips": [
+   60,
+   60
+  ],
+  "emotion": "panic",
+  "move": "follow_behind",
+  "A": "the net with Lily",
+  "why": "The rope pulls tight, the net with Lily is torn away from the gate, down the hill.",
+  "reason": "rushes after her",
+  "place": "STREET, MIDNIGHT TIPPED",
+  "sizeMul": 0.81,
+  "words": "and the net went with them.",
+  "n": 37,
+  "startFrame": 2037,
+  "endFrame": 2070
+ },
+ {
+  "clips": [
+   61,
+   61
+  ],
+  "emotion": "determination",
+  "move": "side_run",
+  "A": "Dad flying on his belt",
+  "why": "Dad dives out of the window in his blue jacket, his long orange belt rolls out behind him.",
+  "reason": "flies beside him",
+  "place": "STREET, MIDNIGHT TIPPED",
+  "sizeMul": 0.81,
+  "words": "Dad jumped after her on his own strap.",
+  "n": 38,
+  "startFrame": 2070,
+  "endFrame": 2122
+ },
+ {
+  "clips": [
+   62,
+   63
+  ],
+  "emotion": "suspense",
+  "move": "wide_drift",
+  "A": "Dad's hand and Lily's hand",
+  "why": "The belt gets thin and long. Dad's fingers come close to Lily's hand.",
+  "reason": "still camera, the gap does the work",
+  "place": "STREET, MIDNIGHT TIPPED",
+  "words": "It stretched, and stopped one arm too short.",
+  "n": 39,
+  "startFrame": 2122,
+  "endFrame": 2181
+ },
+ {
+  "clips": [
+   64,
+   65
+  ],
+  "emotion": "determination",
+  "move": "push_steady",
+  "A": "hero and his buckle",
+  "why": "Our boy looks at his belt, grabs the buckle.",
+  "reason": "straight at his decision",
+  "place": "KIDS' BEDROOM, MIDNIGHT TIPPED",
+  "sizeMul": 0.54,
+  "words": "So I grabbed my buckle, it came off,",
+  "n": 40,
+  "startFrame": 2181,
+  "endFrame": 2234
+ },
+ {
+  "clips": [
+   66,
+   66
+  ],
+  "emotion": "panic",
+  "move": "launch_back",
+  "A": "hero sliding",
+  "why": "He shoots out of the front door on his tummy, head first, jacket flapping.",
+  "reason": "he comes at us and the whole danger opens behind",
+  "place": "STREET, MIDNIGHT TIPPED",
+  "B": "the whole steep street",
+  "sizeMul": 0.81,
+  "words": "and I slid after her.",
+  "n": 41,
+  "startFrame": 2234,
+  "endFrame": 2267,
+  "part": "short"
+ },
+ {
+  "clips": [
+   67,
+   68
+  ],
+  "emotion": "suspense",
+  "move": "over_shoulder",
+  "A": "hero sliding",
+  "why": "Three lamp posts in a line down the hill, lamps on, then only the mouth.",
+  "reason": "past him to what is left",
+  "place": "STREET, MIDNIGHT TIPPED",
+  "B": "three lamp posts and the mouth",
+  "sizeMul": 0.51,
+  "words": "Only three lamp posts were left before that mouth.",
+  "n": 42,
+  "startFrame": 2267,
+  "endFrame": 2335
+ },
+ {
+  "clips": [
+   69,
+   70
+  ],
+  "emotion": "panic",
+  "move": "side_run",
+  "A": "hero passing the first lamp post",
+  "why": "His fingers touch the first post and slip past, the lamp rings like a bell.",
+  "reason": "runs beside him past the chance",
+  "place": "STREET, MIDNIGHT TIPPED",
+  "sizeMul": 0.81,
+  "words": "I missed the first one. I missed the second one,",
+  "n": 43,
+  "startFrame": 2335,
+  "endFrame": 2393
+ },
+ {
+  "clips": [
+   71,
+   72
+  ],
+  "emotion": "joke",
+  "move": "turn_to",
+  "A": "the pizza man",
+  "why": "Quick look up the hill: the pizza man lets go of another tower of boxes.",
+  "reason": "from the reason to the result",
+  "place": "STREET, MIDNIGHT TIPPED",
+  "B": "hero with a pizza box on his face",
+  "emotionWhy": "from the reason to the result",
+  "sizeMul": 0.54,
+  "words": "because the pizza place was still delivering.",
+  "n": 44,
+  "startFrame": 2393,
+  "endFrame": 2445
+ },
+ {
+  "clips": [
+   73,
+   74
+  ],
+  "emotion": "suspense",
+  "move": "push_ramp",
+  "A": "hero and Lily on the last lamp post",
+  "why": "His hand slaps round Lily's hand. Red threads hold.",
+  "reason": "faster and faster until both hands hold",
+  "place": "STREET, MIDNIGHT TIPPED",
+  "emotionWhy": "faster and faster until both hands hold",
+  "sizeMul": 0.57,
+  "words": "I caught Lily with one hand and the last lamp post with the other.",
+  "n": 45,
+  "startFrame": 2445,
+  "endFrame": 2530
+ },
+ {
+  "clips": [
+   75,
+   75
+  ],
+  "emotion": "dread",
+  "move": "worm_push",
+  "A": "the foot of the lamp post",
+  "why": "One screw turns out of the foot of the post, then a second one. The post leans.",
+  "reason": "low under the post, it gets big and weak above us",
+  "place": "STREET, MIDNIGHT TIPPED",
+  "sizeMul": 0.51,
+  "words": "Then it started coming off too.",
+  "n": 46,
+  "startFrame": 2530,
+  "endFrame": 2569
+ },
+ {
+  "clips": [
+   76,
+   76
+  ],
+  "emotion": "love",
+  "move": "push_steady",
+  "A": "hero with Lily on his back",
+  "why": "Lily climbs up his arm and holds on round his neck.",
+  "reason": "one calm beat for the two of them",
+  "place": "STREET, MIDNIGHT TIPPED",
+  "sizeMul": 0.54,
+  "words": "Lily climbed onto my back.",
+  "n": 47,
+  "startFrame": 2569,
+  "endFrame": 2605
+ },
+ {
+  "clips": [
+   77,
+   77
+  ],
+  "emotion": "dread",
+  "move": "wide_drift",
+  "A": "the whole tipped town",
+  "why": "Far view: the whole town tips a bit more, chimneys and cars hang over.",
+  "reason": "wide, so we see the town as one piece",
+  "place": "STREET, MIDNIGHT TIPPED",
+  "emotionWhy": "wide, so we see the town as one piece",
+  "words": "But the town tipped even steeper,",
+  "n": 48,
+  "startFrame": 2605,
+  "endFrame": 2649
+ },
+ {
+  "clips": [
+   78,
+   78
+  ],
+  "emotion": "panic",
+  "move": "drop_with",
+  "A": "people falling out of their windows",
+  "why": "Belts tear in three windows one after the other: snap, snap, snap. People tumble out in pyjamas.",
+  "reason": "falls with them",
+  "place": "BEDROOMS, MIDNIGHT TIPPED",
+  "sizeMul": 0.91,
+  "words": "and the straps began to snap.",
+  "n": 49,
+  "startFrame": 2649,
+  "endFrame": 2690
+ },
+ {
+  "clips": [
+   79,
+   80
+  ],
+  "emotion": "panic",
+  "move": "dive",
+  "A": "firemen on hero's legs",
+  "why": "Two firemen catch his legs, the captain holds their boots.",
+  "reason": "down along the bodies to the next hands",
+  "place": "STREET, MIDNIGHT TIPPED",
+  "sizeMul": 0.89,
+  "words": "The firemen grabbed my legs, and everybody else grabbed the firemen.",
+  "n": 50,
+  "startFrame": 2690,
+  "endFrame": 2776
+ },
+ {
+  "clips": [
+   81,
+   82
+  ],
+  "emotion": "fear",
+  "move": "boom_to_top",
+  "A": "the whole chain of people",
+  "why": "Wide: the whole chain hangs down the street right over the petals.",
+  "reason": "rises until the chain is one long line over the mouth",
+  "place": "STREET, MIDNIGHT TIPPED",
+  "sizeMul": 0.81,
+  "words": "The whole town was hanging from one loose lamp post.",
+  "n": 51,
+  "startFrame": 2776,
+  "endFrame": 2855
+ },
+ {
+  "clips": [
+   83,
+   84
+  ],
+  "emotion": "curiosity",
+  "move": "over_shoulder",
+  "A": "hero looking up",
+  "why": "High above him at the top of the street, eight dark holes in two rows of four.",
+  "reason": "past his shoulder up the hill",
+  "place": "HILLTOP ROAD, MIDNIGHT TIPPED",
+  "B": "the eight potholes",
+  "sizeMul": 0.51,
+  "words": "I looked up at the eight potholes, and they squeezed.",
+  "n": 52,
+  "startFrame": 2855,
+  "endFrame": 2923
+ },
+ {
+  "clips": [
+   85,
+   86
+  ],
+  "emotion": "understanding",
+  "move": "sink_through",
+  "A": "eight potholes",
+  "why": "Tar crumbles off: brown bark skin and a pointed nail in every hole.",
+  "reason": "down through the road to what is really there",
+  "place": "HILLTOP ROAD, MIDNIGHT TIPPED",
+  "B": "eight root fingertips",
+  "words": "Those weren't holes. Those were fingertips.",
+  "n": 53,
+  "startFrame": 2923,
+  "endFrame": 2983
+ },
+ {
+  "clips": [
+   87,
+   88
+  ],
+  "emotion": "wonder",
+  "move": "pull_reveal",
+  "A": "eight fingers on the edge",
+  "why": "Far view: the giant plant stands under the town, both root arms reach up round the hill and tilt the whole town with houses, trees and street into its own flower mouth.",
+  "reason": "pulls back until the riddle is solved",
+  "place": "TOWN FROM FAR, MIDNIGHT TIPPED",
+  "B": "the giant plant holding the whole town",
+  "sizeMul": 0.62,
+  "words": "A giant was tipping our whole town, like the last chips in a bag.",
+  "n": 54,
+  "startFrame": 2983,
+  "endFrame": 3082
+ },
+ {
+  "clips": [
+   89,
+   89
+  ],
+  "emotion": "understanding",
+  "move": "face_drift",
+  "A": "hero with Lily",
+  "why": "Our boy hangs there with Lily on his back, quite still. His eyes go to his own hand.",
+  "reason": "the camera rests while he gets it",
+  "place": "STREET, MIDNIGHT TIPPED",
+  "sizeMul": 0.4,
+  "words": "That's when it hit me.",
+  "n": 55,
+  "startFrame": 3082,
+  "endFrame": 3107
+ },
+ {
+  "clips": [
+   90,
+   90
+  ],
+  "emotion": "understanding",
+  "move": "push_steady",
+  "A": "the eight fingers holding the road",
+  "why": "The eight fingers above dig deeper in the road.",
+  "reason": "straight at the weak point",
+  "place": "STREET, MIDNIGHT TIPPED",
+  "sizeMul": 0.54,
+  "words": "To tip us, it has to hold us.",
+  "n": 56,
+  "startFrame": 3107,
+  "endFrame": 3157
+ },
+ {
+  "clips": [
+   91,
+   91
+  ],
+  "emotion": "determination",
+  "move": "arc",
+  "A": "hero grinning",
+  "why": "He looks at the post in his hand, at his sticky palm, and grins.",
+  "reason": "round him as he turns from victim to hero",
+  "place": "STREET, MIDNIGHT TIPPED",
+  "sizeMul": 0.62,
+  "words": "And everything I hold comes off.",
+  "n": 57,
+  "startFrame": 3157,
+  "endFrame": 3205
+ },
+ {
+  "clips": [
+   92,
+   92
+  ],
+  "emotion": "surprise",
+  "move": "crash_in",
+  "A": "the breaking lamp post",
+  "why": "Crack. The post tips over with all of them on it.",
+  "reason": "sudden, exactly on the word",
+  "place": "STREET, MIDNIGHT TIPPED",
+  "sizeMul": 0.49,
+  "words": "The lamp post broke.",
+  "n": 58,
+  "startFrame": 3205,
+  "endFrame": 3233
+ },
+ {
+  "clips": [
+   93,
+   93
+  ],
+  "emotion": "suspense",
+  "move": "truck_past",
+  "A": "people on the windows",
+  "why": "People grab window frames left and right, legs in the air.",
+  "reason": "slides past, so we know that they are safe",
+  "place": "STREET, MIDNIGHT TIPPED",
+  "emotionWhy": "slides past, so we know that they are safe",
+  "sizeMul": 0.81,
+  "words": "Everybody grabbed a window,",
+  "n": 59,
+  "startFrame": 3233,
+  "endFrame": 3265,
+  "part": "short"
+ },
+ {
+  "clips": [
+   94,
+   94
+  ],
+  "emotion": "determination",
+  "move": "push_steady",
+  "A": "hero on the steep road",
+  "why": "Slap, his hand sticks flat on the road. Lily holds on to his back.",
+  "reason": "straight at him",
+  "place": "STREET, MIDNIGHT TIPPED",
+  "sizeMul": 0.54,
+  "words": "and I grabbed the road.",
+  "n": 60,
+  "startFrame": 3265,
+  "endFrame": 3295
+ },
+ {
+  "clips": [
+   95,
+   97
+  ],
+  "emotion": "determination",
+  "move": "side_run",
+  "A": "hero climbing the road with Lily",
+  "why": "A slab of road comes off under his hand and slides away.",
+  "reason": "climbs beside him",
+  "place": "STREET, MIDNIGHT TIPPED",
+  "sizeMul": 0.81,
+  "words": "Every time a piece broke, I grabbed the next one, all the way up.",
+  "n": 61,
+  "startFrame": 3295,
+  "endFrame": 3382
+ },
+ {
+  "clips": [
+   98,
+   99
+  ],
+  "emotion": "determination",
+  "move": "push_ramp",
+  "A": "hero and the giant finger",
+  "why": "He puts both hands on a root finger as big as himself and leans back.",
+  "reason": "faster and faster until it gives",
+  "place": "HILLTOP ROAD, MIDNIGHT TIPPED",
+  "sizeMul": 0.57,
+  "words": "I pulled the first giant finger, and it popped off the hill like a door.",
+  "n": 62,
+  "startFrame": 3382,
+  "endFrame": 3472
+ },
+ {
+  "clips": [
+   100,
+   100
+  ],
+  "emotion": "joy",
+  "move": "arc",
+  "A": "Lily on hero's back",
+  "why": "Lily on his back holds up seven fingers. Below, the flower screams.",
+  "reason": "circles the two who are winning",
+  "place": "HILLTOP ROAD, MIDNIGHT TIPPED",
+  "sizeMul": 0.62,
+  "words": "\"Seven left!\" Lily yelled.",
+  "n": 63,
+  "startFrame": 3472,
+  "endFrame": 3517,
+  "part": "short"
+ },
+ {
+  "clips": [
+   101,
+   102
+  ],
+  "emotion": "determination",
+  "move": "push_steady",
+  "A": "hero between the giant fingers",
+  "why": "Two more fingers pop off, one from each hand. The town jerks.",
+  "reason": "straight on to the next one",
+  "place": "HILLTOP ROAD, MIDNIGHT TIPPED",
+  "sizeMul": 0.54,
+  "words": "Five left, and the road ran out.",
+  "n": 64,
+  "startFrame": 3517,
+  "endFrame": 3567
+ },
+ {
+  "clips": [
+   103,
+   105
+  ],
+  "emotion": "fear",
+  "move": "pull_reveal",
+  "A": "hero hanging",
+  "why": "He swings out over the edge, only stars around him.",
+  "reason": "pulls back until we see what he hangs from",
+  "place": "HILLTOP ROAD, MIDNIGHT TIPPED",
+  "B": "the giant root hand over the abyss",
+  "emotionWhy": "pulls back until we see what he hangs from",
+  "sizeMul": 0.62,
+  "words": "Now I was hanging from the giant's own hand. Three left,",
+  "n": 65,
+  "startFrame": 3567,
+  "endFrame": 3648
+ },
+ {
+  "clips": [
+   106,
+   107
+  ],
+  "emotion": "joke",
+  "move": "follow_behind",
+  "A": "the yellow tongue going for the mayor",
+  "why": "The long yellow tongue comes up the street to the mayor on a window sill.",
+  "reason": "runs along with the tongue to his feet",
+  "place": "STREET, MIDNIGHT TIPPED",
+  "emotionWhy": "runs along with the tongue to his feet",
+  "sizeMul": 0.81,
+  "words": "and its tongue licked the socks off the mayor.",
+  "n": 66,
+  "startFrame": 3648,
+  "endFrame": 3703
+ },
+ {
+  "clips": [
+   108,
+   109
+  ],
+  "emotion": "fear",
+  "move": "sink_through",
+  "A": "hero and the last finger",
+  "why": "One single finger holds the whole town. It shakes.",
+  "reason": "down from the last finger to her and the mouth",
+  "place": "HILLTOP ROAD, MIDNIGHT TIPPED",
+  "B": "Lily on his shoe over the open mouth",
+  "words": "One left, and Lily slipped down to my shoes.",
+  "n": 67,
+  "startFrame": 3703,
+  "endFrame": 3769
+ },
+ {
+  "clips": [
+   110,
+   111
+  ],
+  "emotion": "face_off",
+  "move": "wide_drift",
+  "A": "hero in front of the giant flower",
+  "why": "The ring of black seed eyes comes close, all looking at him.",
+  "reason": "both in one picture, nearly still",
+  "place": "HILLTOP ROAD, MIDNIGHT TIPPED",
+  "words": "Then a huge voice whispered, \"Please don't.\"",
+  "n": 68,
+  "startFrame": 3769,
+  "endFrame": 3840
+ },
+ {
+  "clips": [
+   112,
+   113
+  ],
+  "emotion": "face_off",
+  "move": "push_ramp",
+  "A": "hero with his hand on the last finger",
+  "why": "He really looks sorry for one beat.",
+  "reason": "closer on the deciding line",
+  "place": "HILLTOP ROAD, MIDNIGHT TIPPED",
+  "sizeMul": 0.57,
+  "words": "\"Sorry,\" I said, \"sticky hands.\"",
+  "n": 69,
+  "startFrame": 3840,
+  "endFrame": 3899
+ },
+ {
+  "clips": [
+   114,
+   114
+  ],
+  "emotion": "surprise",
+  "move": "crash_in",
+  "A": "the last finger coming off",
+  "why": "Pop! The last root finger flies off in a big curve.",
+  "reason": "exactly on the pop",
+  "place": "HILLTOP ROAD, MIDNIGHT TIPPED",
+  "sizeMul": 0.49,
+  "words": "The last finger popped,",
+  "n": 70,
+  "startFrame": 3899,
+  "endFrame": 3925
+ },
+ {
+  "clips": [
+   115,
+   116
+  ],
+  "emotion": "triumph",
+  "move": "wide_drift",
+  "A": "the falling town and the giant plant",
+  "why": "Far view, first pink light: the whole town falls back flat.",
+  "reason": "wide and calm, so the enemy's end is clear",
+  "place": "TOWN FROM FAR, SUNRISE",
+  "words": "and the town dropped flat, right on top of that mouth.",
+  "n": 71,
+  "startFrame": 3925,
+  "endFrame": 4001
+ },
+ {
+  "clips": [
+   117,
+   117
+  ],
+  "emotion": "triumph",
+  "move": "rise_over",
+  "A": "the mayor stamping",
+  "why": "Sunrise, flat street. Everybody stands there and listens. The mayor stamps on the ground: nothing.",
+  "reason": "rises over him to all who are safe",
+  "place": "STREET, SUNRISE",
+  "B": "all the people on the flat street",
+  "sizeMul": 0.93,
+  "words": "It has never opened again.",
+  "n": 72,
+  "startFrame": 4001,
+  "endFrame": 4038,
+  "part": "short"
+ },
+ {
+  "clips": [
+   118,
+   119
+  ],
+  "emotion": "joy",
+  "move": "fly_in_settle",
+  "A": "the shopkeeper and the marble jar",
+  "why": "The shopkeeper wipes the web off the jar, a queue of kids at the counter.",
+  "reason": "same picture as before, now it is good news",
+  "place": "TOY SHOP, BRIGHT DAY",
+  "sizeMul": 0.66,
+  "words": "That week, the toy shop sold its very first marble.",
+  "n": 73,
+  "startFrame": 4038,
+  "endFrame": 4112
+ },
+ {
+  "clips": [
+   120,
+   121
+  ],
+  "emotion": "curiosity",
+  "move": "push_steady",
+  "A": "hero and Lily on the bed",
+  "why": "Golden evening. Our boy sits on Lily's bed and holds up her orange belt.",
+  "reason": "close enough for a quiet talk",
+  "place": "KIDS' BEDROOM, GOLDEN EVENING",
+  "sizeMul": 0.54,
+  "words": "I asked Lily why her strap was open.",
+  "n": 74,
+  "startFrame": 4112,
+  "endFrame": 4164
+ },
+ {
+  "clips": [
+   122,
+   123
+  ],
+  "emotion": "surprise",
+  "move": "tilt_up_to",
+  "A": "the pillow",
+  "why": "Lily pulls an empty jar with a red lid from under her pillow.",
+  "reason": "from the hiding place up to her face",
+  "place": "KIDS' BEDROOM, GOLDEN EVENING",
+  "B": "Lily with the jam jar",
+  "sizeMul": 0.81,
+  "words": "She pulled an empty jam jar out from under her pillow.",
+  "n": 75,
+  "startFrame": 4164,
+  "endFrame": 4231
+ },
+ {
+  "clips": [
+   124,
+   125
+  ],
+  "emotion": "understanding",
+  "move": "sink_through",
+  "A": "the sleeping hero",
+  "why": "Look back, blue night light: he snores. Lily sits up and opens the jar.",
+  "reason": "down from him to her secret",
+  "place": "KIDS' BEDROOM, NIGHT",
+  "B": "Lily with the brush",
+  "words": "Every night, after I fell asleep, she painted it on my hands.",
+  "n": 76,
+  "startFrame": 4231,
+  "endFrame": 4308
+ },
+ {
+  "clips": [
+   126,
+   126
+  ],
+  "emotion": "understanding",
+  "move": "push_steady",
+  "A": "Lily with the empty jar",
+  "why": "The brush scratches over the bottom of the jar: empty.",
+  "reason": "straight at the reason",
+  "place": "KIDS' BEDROOM, NIGHT",
+  "sizeMul": 0.54,
+  "words": "That night she used up the whole jar,",
+  "n": 77,
+  "startFrame": 4308,
+  "endFrame": 4367
+ },
+ {
+  "clips": [
+   127,
+   127
+  ],
+  "emotion": "dread",
+  "move": "follow_behind",
+  "A": "Lily tiptoeing to the door",
+  "why": "Click, she opens her belt and tiptoes to the door. Behind her the clock shows one minute to midnight.",
+  "reason": "walks behind her, we know what comes",
+  "place": "KIDS' BEDROOM, NIGHT",
+  "emotionWhy": "walks behind her, we know what comes",
+  "sizeMul": 0.81,
+  "words": "so she unbuckled to get a new one.",
+  "n": 78,
+  "startFrame": 4367,
+  "endFrame": 4425
+ },
+ {
+  "clips": [
+   128,
+   129
+  ],
+  "emotion": "love",
+  "move": "push_steady",
+  "A": "hero and Lily",
+  "why": "Back in the golden light. He looks at his hands and then at her.",
+  "reason": "the calmest move for the line of the film",
+  "place": "KIDS' BEDROOM, GOLDEN EVENING",
+  "sizeMul": 0.54,
+  "words": "\"Why?\" I asked. \"So you can't let go of me.\"",
+  "n": 79,
+  "startFrame": 4425,
+  "endFrame": 4477
+ },
+ {
+  "clips": [
+   130,
+   131
+  ],
+  "emotion": "joy",
+  "move": "side_run",
+  "A": "the line of people",
+  "why": "Bright day: a line of people down the whole street, firemen, Dad, Mom, Grandma, the pizza man.",
+  "reason": "runs along the whole line to him",
+  "place": "STREET, BRIGHT DAY",
+  "sizeMul": 0.81,
+  "words": "Now the whole town lines up to shake my hand,",
+  "n": 80,
+  "startFrame": 4477,
+  "endFrame": 4539
+ },
+ {
+  "clips": [
+   132,
+   132
+  ],
+  "emotion": "joy",
+  "move": "follow_behind",
+  "A": "Lily running to the front",
+  "why": "Lily pushes past everybody's knees to the front.",
+  "reason": "runs behind her to her brother",
+  "place": "STREET, BRIGHT DAY",
+  "sizeMul": 0.81,
+  "words": "but Lily always goes first.",
+  "n": 81,
+  "startFrame": 4539,
+  "endFrame": 4584
+ },
+ {
+  "clips": [
+   133,
+   133
+  ],
+  "emotion": "love",
+  "move": "face_drift",
+  "A": "Lily",
+  "why": "Lily holds his hand, the red threads stretch, she pulls the same face as in bed.",
+  "reason": "the same picture as at the start",
+  "place": "STREET, BRIGHT DAY",
+  "sizeMul": 0.4,
+  "words": "\"Ew,\" she says.",
+  "n": 82,
+  "startFrame": 4584,
+  "endFrame": 4619
+ },
+ {
+  "clips": [
+   134,
+   134
+  ],
+  "emotion": "love",
+  "move": "wide_drift",
+  "A": "hero and Lily hand in hand",
+  "why": "Both hands together in the middle, the whole happy street behind them.",
+  "reason": "wide and calm, the end is warm",
+  "place": "STREET, BRIGHT DAY",
+  "words": "\"You're stuck with me,\" I say.",
+  "n": 83,
+  "startFrame": 4619,
+  "endFrame": 4680
+ }
+]

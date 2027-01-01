@@ -1,0 +1,6 @@
+SHOT=nil
+local function n(v) return string.format("%.3f,%.3f,%.3f",v.X,v.Y,v.Z) end local function m(q) return n(q.Position)..","..string.format("%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f",table.unpack(q.m)) end
+for f=0,4679,STEP do local c=E.clip(f) if ONLY==nil or ONLY[c] then local ok,e=pcall(S["c"..c],f) if not ok then print("ERR c"..c.." "..f.." "..tostring(e)) end
+ local G=workspace:FindFirstChild("Street16") if ok and G then print("F "..c.." "..f) local ps={} for k,w in E.C.who do local F=w.F if F and F.Torso and w.__h~=true and F.Torso.Position.Y>-300 then ps[#ps+1]=F.Torso.Position print(string.format("W %s %.2f %s %s %s %s",k,w.z,m(F.Torso),m(F.Head),m(F.RL),m(F.LL))) end end
+  for _,g in {G,workspace:FindFirstChild("Undermaw"),workspace:FindFirstChild("Stage16Things"),workspace:FindFirstChild("TiltThings")} do for _,o in g:GetDescendants() do local p=o._p if p.ClassName=="MeshPart" and (p.Transparency or 0)<.98 and p.CFrame.p.Y>-400 then local r=p.Size.Magnitude/2+4 local a=p.CFrame.p for _,q in {a} do local dx,dy,dz=a.X-q.X,a.Y-q.Y,a.Z-q.Z if dx*dx+dy*dy+dz*dz<r*r then print("K "..(p.MeshId:match("K_([%w_]+)") or p.MeshId:match("([%w_]+)[^/]*$") or "?").." "..m(p.CFrame).." "..n(p.Size)) break end end end end end end end end
+print("@@end")

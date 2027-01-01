@@ -1,0 +1,353 @@
+# (*16*) Tilt: clip and camera plan
+
+134 clips in 83 shots, 4680 frames at 30 fps, 156.0 s, 1.88 s per shot. Times come from the approved voice. Exact frames: `tilt_full_clips.json`. Moves: `sens_moves.json`. m = mirrored push only, the sides stay as in the floor plan of STUDIO_BRIEF.md. x1.2 = subject 1.2 times bigger than the move says.
+
+
+## STREET, MIDNIGHT TIPPED
+
+| Shot | Clip | Start | Sec | Words | What we see | Faces | Feeling | Camera move | Main > second | Why this move |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | 1 | 0:00.00 | 0.97 | Every night at midnight, | FIRST FRAME, wide: the whole street stands steep like a slide, the giant flower mouth wide open at the bottom. A red sofa and a car already race down the road, our boy hangs from a lamp post by one hand in the middle. The sofa shoots past under his feet. | hero panic yell | fear | fly_in_settle x0.66 | hero on the lamp post with the Undermaw below him | the first second must be wide and fast: we race down the street with the sofa (OPENING.md) |
+| 1 | 2 | 0:00.97 | 1.30 | our whole town tips over | Bins, bikes and a bath tub roll after the sofa, windows swing open, everything slides one way. | hero looks down, scared | | same shot goes on | | |
+| 1 | 3 | 0:02.27 | 1.23 | into a giant mouth. | The sofa flies into the flower. All five petals snap over it, the yellow tongue pulls the last cushion in. | hero gulps | | same shot goes on | | |
+| 2 | 4 | 0:03.50 | 1.33 | We call it the Undermaw, | The petals open again, needle teeth all round, the ring of black seed eyes turns up to us. | none | dread | worm_push x0.51 | the Undermaw | from below it is as big as the street |
+| 3 | 5 | 0:04.83 | 0.90 | and whatever slides in | A row of garden gnomes slides over the kerb, one after the other, into the throat. | gnomes smiling | suspense | wide_drift | sliding garden gnomes and the open mouth | wide and calm, so the row can be counted |
+| 3 | 6 | 0:05.73 | 1.10 | never comes back. | The last gnome holds on to the kerb for one beat, then the tongue takes it. | last gnome smiling | | same shot goes on | | |
+
+## KIDS' BEDROOM, GOLDEN EVENING
+
+| Shot | Clip | Start | Sec | Words | What we see | Faces | Feeling | Camera move | Main > second | Why this move |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 4 | 7 | 0:06.83 | 1.73 | So at bedtime everybody straps in. | Evening sun in the kids' room: two beds screwed to the floor, thick orange belts over the blankets. Lily pulls her belt shut, click. | lily happy, hero nervous grin | joke | truck_past x0.81 | Lily and hero in two belted beds | slides along the odd beds so the rule is clear |
+
+## GRANDMA'S ROOM, NIGHT
+
+| Shot | Clip | Start | Sec | Words | What we see | Faces | Feeling | Camera move | Main > second | Why this move |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 5 | 8 | 0:08.57 | 1.20 | Grandma sleeps in a helmet. | Grandma lies in bed with a belt, a pink motorbike helmet and a sleeping mask over the visor. She snores, the visor goes up and down. | grandma asleep | joke | detail_in x0.86 | Grandma with the helmet | straight to the silly thing |
+
+## KIDS' BEDROOM, GOLDEN EVENING
+
+| Shot | Clip | Start | Sec | Words | What we see | Faces | Feeling | Camera move | Main > second | Why this move |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 6 | 9 | 0:09.77 | 0.77 | My little sister Lily | Lily sits on her bed and holds up her brown teddy. | lily big smile | love | push_steady x0.54 | Lily with her teddy | calm, so we learn her face and like her |
+| 6 | 10 | 0:10.53 | 1.17 | buckles in her teddy bear. | She clicks a tiny belt over the teddy and tests it with two pulls. | lily proud | | same shot goes on | | |
+
+## FRONT GARDEN, MIDNIGHT TIPPED
+
+| Shot | Clip | Start | Sec | Words | What we see | Faces | Feeling | Camera move | Main > second | Why this move |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 7 | 11 | 0:11.70 | 1.37 | Dad never takes out the trash, | Dad stands on his belt in the doorway of the tipped house, two bin bags beside him, looks at his watch. | dad relaxed | joke | wide_drift | Dad in the front door | wide, so we see where the bags will go |
+| 7 | 12 | 0:13.07 | 1.20 | he just opens the front door. | He opens the door with one finger. Both bags fly out and down the street. He dusts off his hands. | dad very proud | | same shot goes on | | |
+
+## STREET, MIDNIGHT TIPPED
+
+| Shot | Clip | Start | Sec | Words | What we see | Faces | Feeling | Camera move | Main > second | Why this move |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 8 | 13 | 0:14.27 | 1.37 | The pizza place delivers at midnight, | Top of the street: the pizza man leans out of his shop window with a tower of boxes. | pizza man grin | joke | fly_in_settle x0.66 | the pizza man in his window | swoops to the man and lands as he lets go |
+| 8 | 14 | 0:15.63 | 1.33 | they just let go of the boxes. | He opens his arms. The boxes slide down the road like sleds. A hand from a window catches one. | pizza man waves | | same shot goes on | | |
+
+## STREET, BRIGHT DAY
+
+| Shot | Clip | Start | Sec | Words | What we see | Faces | Feeling | Camera move | Main > second | Why this move |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 9 | 15 | 0:16.97 | 1.10 | The mayor once glued his shoes | Bright day, flat street: the mayor with top hat and gold chain stands in a big white glue puddle, very sure of himself. | mayor very proud | joke | push_steady x0.54 | the mayor in the glue | set it up calmly |
+| 9 | 16 | 0:18.07 | 0.77 | to the road, | He knocks on his own shoe. It does not move. Thumbs up. | mayor proud | | same shot goes on | | |
+
+## STREET, MONDAY MORNING
+
+| Shot | Clip | Start | Sec | Words | What we see | Faces | Feeling | Camera move | Main > second | Why this move |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 10 | 17 | 0:18.83 | 0.60 | and in the morning | Early peach light. Two empty shoes stand in the glue. | none | joke | tilt_up_to x0.81 | two empty shoes > the mayor in the tree | from the shoes up to the punchline |
+| 10 | 18 | 0:19.43 | 1.40 | he was up a tree in his socks. | High in a tree at the bottom of the hill hangs the mayor in red striped socks, hat still on. | mayor embarrassed | | same shot goes on | | |
+
+## HILLTOP ROAD, BRIGHT DAY
+
+| Shot | Clip | Start | Sec | Words | What we see | Faces | Feeling | Camera move | Main > second | Why this move |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 11 | 19 | 0:20.83 | 1.47 | He also fills the same eight potholes | Top of the hill: the mayor in his socks pours tar in the holes. Two rows of four round holes in the road. | mayor annoyed | curiosity | rise_over x0.93 | the mayor with a bucket > the eight potholes | rises until all eight can be counted |
+| 11 | 20 | 0:22.30 | 0.93 | at the top of the hill, | He pats the last one flat with a shovel, wipes his face. | mayor happy | | same shot goes on | | |
+
+## HILLTOP ROAD, MONDAY MORNING
+
+| Shot | Clip | Start | Sec | Words | What we see | Faces | Feeling | Camera move | Main > second | Why this move |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 12 | 21 | 0:23.23 | 1.40 | and every night they come back. | Same picture, morning light: all eight holes are open again, tar crumbs around them. The mayor drops the bucket. | mayor speechless | surprise | truck_past x0.81 | the eight open potholes | slides along the holes, one hard fact after the other |
+
+## TOY SHOP, BRIGHT DAY
+
+| Shot | Clip | Start | Sec | Words | What we see | Faces | Feeling | Camera move | Main > second | Why this move |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 13 | 22 | 0:24.63 | 0.67 | Nobody in town | The toy shop window: empty street outside, dusty jars. | shopkeeper sad | joke | push_steady x0.54 | the shopkeeper and a full jar of marbles | straight to the jar nobody buys |
+| 13 | 23 | 0:25.30 | 1.30 | has ever owned a marble. | A big glass jar full of marbles with a spider web and an old price tag. The shopkeeper blows off the dust and sighs. | shopkeeper sad | | same shot goes on | | |
+
+## KITCHEN, BRIGHT DAY
+
+| Shot | Clip | Start | Sec | Words | What we see | Faces | Feeling | Camera move | Main > second | Why this move |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 14 | 24 | 0:26.60 | 0.53 | And in our house | Breakfast table: toast on every plate, sun in the window. | dad puzzled, mom smiling | curiosity | over_shoulder x0.51 | hero at the table > Dad with the empty jam shelf | we look past our boy at a small riddle |
+| 14 | 25 | 0:27.13 | 1.17 | there's never any jam, | Dad opens the cupboard: a shelf with a sign JAM, only sticky red rings are left on the wood. | dad shocked | | same shot goes on | | |
+| 14 | 26 | 0:28.30 | 1.37 | and Dad blames Grandma. | Dad points at Grandma. She sits there with her helmet on and dry toast in her hand. Behind her Lily looks at the ceiling. | grandma offended, lily innocent | | same shot goes on | | |
+
+## HILLTOP ROAD, SUNSET
+
+| Shot | Clip | Start | Sec | Words | What we see | Faces | Feeling | Camera move | Main > second | Why this move |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 15 | 27 | 0:29.67 | 1.40 | The one thing you have to be good at here | Sunset, the people practise: a whole row hangs from a long pole over the pavement, legs swinging. | people straining | suspense | truck_past x0.81 | people hanging from a long pole | slides along the row, everybody does it well |
+| 15 | 28 | 0:31.07 | 1.03 | is holding on. | An old lady hangs by one hand and drinks tea with the other. | old lady relaxed | | same shot goes on | | |
+
+## STREET, BRIGHT DAY
+
+| Shot | Clip | Start | Sec | Words | What we see | Faces | Feeling | Camera move | Main > second | Why this move |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 16 | 29 | 0:32.10 | 0.73 | Then there's me. | Our boy at the end of the pole. The pole comes off in his hands, the whole row falls on the grass. | hero nervous grin | joke | push_steady x0.54 | hero with the pole in his hands | arrives on him as the joke lands |
+| 17 | 30 | 0:32.83 | 0.90 | My hands are so sticky | He looks at his palms: shiny red threads stretch between the fingers. | hero disgusted | curiosity | turn_to x0.54 | hero's face > his sticky hands | from his face to the thing the story is about |
+| 17 | 31 | 0:33.73 | 1.60 | that everything I hold comes off. | He touches a street sign. Pop, it sits on his palm. He tries to put it back. | hero embarrassed | | same shot goes on | | |
+
+## HOME HALLWAY, BRIGHT DAY
+
+| Shot | Clip | Start | Sec | Words | What we see | Faces | Feeling | Camera move | Main > second | Why this move |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 18 | 32 | 0:35.33 | 0.90 | Doors come off. | He opens the bathroom door and walks away with it. Dad sits in the bath with a duck and stares. | hero startled, dad shocked | joke | detail_in x0.86 | hero carrying the door | quick look at a silly picture |
+
+## STREET, BRIGHT DAY
+
+| Shot | Clip | Start | Sec | Words | What we see | Faces | Feeling | Camera move | Main > second | Why this move |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 19 | 33 | 0:36.23 | 0.90 | Once I pet a cat, | He strokes a fat orange cat on a wall. He lifts his hand, the cat comes with it. | hero happy, then hero startled | joke | push_steady x0.54 | hero and the orange cat | leave the joke alone |
+
+## SCHOOL GATE, BRIGHT DAY
+
+| Shot | Clip | Start | Sec | Words | What we see | Faces | Feeling | Camera move | Main > second | Why this move |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 20 | 34 | 0:37.13 | 0.97 | and wore it to school. | He walks through the school gate, the cat sits on his hand like a glove, tail over his arm. Kids stare. | cat bored, hero embarrassed | joke | side_run x0.81 | hero with the cat on his hand | walks beside him past the staring kids |
+
+## BATHROOM, SUNSET
+
+| Shot | Clip | Start | Sec | Words | What we see | Faces | Feeling | Camera move | Main > second | Why this move |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 21 | 35 | 0:38.10 | 1.23 | I scrub them all day, | He scrubs with a big brush, foam up to the ceiling, sunset in the window. | hero straining | determination | arc x0.62 | hero at the sink | circles the hard work |
+
+## KIDS' BEDROOM, MONDAY MORNING
+
+| Shot | Clip | Start | Sec | Words | What we see | Faces | Feeling | Camera move | Main > second | Why this move |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 22 | 36 | 0:39.33 | 1.37 | and every morning they're worse. | Morning: he wakes up, his hand sticks to his own face, the pillow hangs from the other hand. | hero annoyed | joke | push_steady x0.54 | hero in bed with the pillow on his hand | straight to the bad news |
+
+## SCHOOL YARD, BRIGHT DAY
+
+| Shot | Clip | Start | Sec | Words | What we see | Faces | Feeling | Camera move | Main > second | Why this move |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 23 | 37 | 0:40.70 | 1.43 | So everybody calls me Glue, | Kids point and laugh, one holds up a glue bottle with a drawn face that looks like him. | kids laugh, hero sad | mocked | turn_to x0.54 | laughing kids > hero alone | turns from the laughing ones to him |
+| 23 | 38 | 0:42.13 | 1.37 | and nobody touches my hand. | He holds his hand out for a high five. One kid after another pulls the hand back. | hero sad | | same shot goes on | | |
+
+## KIDS' BEDROOM, GOLDEN EVENING
+
+| Shot | Clip | Start | Sec | Words | What we see | Faces | Feeling | Camera move | Main > second | Why this move |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 24 | 39 | 0:43.50 | 0.97 | Only Lily does. | Golden light. Lily takes his sticky hand with both of hers. | lily happy, hero surprised | love | push_steady x0.54 | Lily and hero hand in hand | the calmest camera, both in one picture |
+| 24 | 40 | 0:44.47 | 1.33 | Every night she buckles me in, | Lily pulls his belt over the blanket and clicks it shut for him. | lily concentrated | | same shot goes on | | |
+
+## KIDS' BEDROOM, NIGHT
+
+| Shot | Clip | Start | Sec | Words | What we see | Faces | Feeling | Camera move | Main > second | Why this move |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 25 | 41 | 0:45.80 | 1.40 | because my buckle comes off too. | Blue night light: he tries it himself, the metal buckle is stuck to his finger. Lily takes it off him. | hero embarrassed, lily giggles | joke | wide_drift | hero with the buckle on his finger | wide and quiet, the hands tell it |
+| 26 | 42 | 0:47.20 | 1.20 | Then she reaches over from her bed | Both lie in their beds, Lily stretches her arm over the gap. | lily sleepy | love | push_steady x0.54 | Lily and hero between the two beds | slowly to the two hands |
+| 26 | 43 | 0:48.40 | 1.03 | and takes my hand. | Two hands meet in the middle over the gap. Red threads glue them together. | hero happy | | same shot goes on | | |
+| 27 | 44 | 0:49.43 | 1.13 | "Ew," she says. | Lily pulls a face and does not let go. | lily disgusted, then lily smiles | love | face_drift x0.4 | Lily | rests on her face for the line we need later |
+| 28 | 45 | 0:50.57 | 1.37 | "You're stuck with me," I say, | He grins at her. | hero big smile | love | wide_drift | both beds from the foot end | one long calm look at both |
+| 28 | 46 | 0:51.93 | 1.50 | and she holds on until I'm asleep. | His eyes close. The hands stay together. Lily keeps one eye open. | hero asleep, lily one eye open | | same shot goes on | | |
+
+## CLOCK TOWER, MIDNIGHT
+
+| Shot | Clip | Start | Sec | Words | What we see | Faces | Feeling | Camera move | Main > second | Why this move |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 29 | 47 | 0:53.43 | 1.63 | Then one night the bell rang midnight, | The big tower clock jumps to twelve, the bell swings. Behind it the lights of the town start to tilt. | none | suspense | tilt_up_to x0.81 | roofs of the town > the tower clock | up to the hour that starts it |
+
+## KIDS' BEDROOM, MIDNIGHT TIPPED
+
+| Shot | Clip | Start | Sec | Words | What we see | Faces | Feeling | Camera move | Main > second | Why this move |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 30 | 48 | 0:55.07 | 0.47 | and I woke up | His eyes shoot open. The room stands crooked, toys roll past. | hero startled | dread | turn_to x0.54 | hero in bed > Lily's empty bed | from his empty hand to her empty bed |
+| 30 | 49 | 0:55.53 | 1.43 | with nobody holding my hand. | His hand hangs empty over the gap. | hero scared | | same shot goes on | | |
+| 31 | 50 | 0:56.97 | 1.13 | Lily's strap was open. | Lily's orange belt swings open, not broken, beside the empty blanket. The teddy is still buckled in. | hero speechless | dread | push_steady x0.54 | the open belt | one push for one hard fact |
+
+## FRONT GARDEN, MIDNIGHT TIPPED
+
+| Shot | Clip | Start | Sec | Words | What we see | Faces | Feeling | Camera move | Main > second | Why this move |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 32 | 51 | 0:58.10 | 1.77 | She was sliding out the front door, | Lily slides on her tummy over the hall carpet and out of the open door. | lily panic yell | panic | follow_behind x0.81 | Lily sliding | runs behind her and can't reach her |
+
+## STREET, MIDNIGHT TIPPED
+
+| Shot | Clip | Start | Sec | Words | What we see | Faces | Feeling | Camera move | Main > second | Why this move |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 33 | 52 | 0:59.87 | 1.03 | straight down to the Undermaw. | From above: the long steep street, tiny Lily, and the flower mouth opens for her at the bottom. | lily panic yell | fear | over_shoulder x0.51 | Lily > the Undermaw | past her down into the mouth |
+| 34 | 53 | 1:00.90 | 0.63 | The firemen's net | Ten firemen with yellow helmets jump out and pull a big white net across the road. | firemen determined | determination | fly_in_settle x0.66 | firemen with the net | help arrives, fast and strong |
+| 34 | 54 | 1:01.53 | 1.27 | had never missed anybody. | The captain points at a board on the truck with many small ticks, very proud. | captain proud | | same shot goes on | | |
+| 34 | 55 | 1:02.80 | 0.60 | It caught her, | Lily lands in the net, it swings, she laughs out loud. | lily relieved | | same shot goes on | | |
+| 35 | 56 | 1:03.40 | 1.07 | and ten firemen pulled her | Ten firemen pull the rope step by step up the hill. | firemen straining | determination | side_run x0.81 | ten firemen on the rope | walks beside them, every step counts |
+| 35 | 57 | 1:04.47 | 1.37 | all the way back to our gate. | They reach the garden gate. Our boy stretches out his hand from the door, she nearly has it. | lily happy, hero relieved | | same shot goes on | | |
+| 36 | 58 | 1:05.83 | 1.17 | Then all three fire trucks | Behind them: three red fire trucks in a row. The first wheel begins to roll. | captain worried | surprise | turn_to x0.54 | the captain > three fire trucks | he turns, we turn with him |
+| 36 | 59 | 1:07.00 | 0.90 | began to slide, | All three trucks slide down together, blue lights on. | captain shocked | | same shot goes on | | |
+| 37 | 60 | 1:07.90 | 1.10 | and the net went with them. | The rope pulls tight, the net with Lily is torn away from the gate, down the hill. | lily panic yell | panic | follow_behind x0.81 | the net with Lily | rushes after her |
+| 38 | 61 | 1:09.00 | 1.73 | Dad jumped after her on his own strap. | Dad dives out of the window in his blue jacket, his long orange belt rolls out behind him. | dad determined | determination | side_run x0.81 | Dad flying on his belt | flies beside him |
+| 39 | 62 | 1:10.73 | 0.60 | It stretched, | The belt gets thin and long. Dad's fingers come close to Lily's hand. | dad straining, lily hopeful | suspense | wide_drift | Dad's hand and Lily's hand | still camera, the gap does the work |
+| 39 | 63 | 1:11.33 | 1.37 | and stopped one arm too short. | The belt stops. Exactly one arm is missing between the two hands. Lily slides on. | dad desperate | | same shot goes on | | |
+
+## KIDS' BEDROOM, MIDNIGHT TIPPED
+
+| Shot | Clip | Start | Sec | Words | What we see | Faces | Feeling | Camera move | Main > second | Why this move |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 40 | 64 | 1:12.70 | 1.07 | So I grabbed my buckle, | Our boy looks at his belt, grabs the buckle. | hero determined | determination | push_steady x0.54 | hero and his buckle | straight at his decision |
+| 40 | 65 | 1:13.77 | 0.70 | it came off, | Pop, the buckle sits on his palm. He looks at it, nearly thankful. | hero surprised | | same shot goes on | | |
+
+## STREET, MIDNIGHT TIPPED
+
+| Shot | Clip | Start | Sec | Words | What we see | Faces | Feeling | Camera move | Main > second | Why this move |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 41 | 66 | 1:14.47 | 1.10 | and I slid after her. | He shoots out of the front door on his tummy, head first, jacket flapping. | hero panic yell | panic | launch_back x0.81 | hero sliding > the whole steep street | he comes at us and the whole danger opens behind |
+| 42 | 67 | 1:15.57 | 1.40 | Only three lamp posts were left | Three lamp posts in a line down the hill, lamps on, then only the mouth. | none | suspense | over_shoulder x0.51 | hero sliding > three lamp posts and the mouth | past him to what is left |
+| 42 | 68 | 1:16.97 | 0.87 | before that mouth. | The petals open wider behind the last lamp post, gold drops fall from the teeth. | lily panic yell | | same shot goes on | | |
+| 43 | 69 | 1:17.83 | 0.97 | I missed the first one. | His fingers touch the first post and slip past, the lamp rings like a bell. | hero straining | panic | side_run x0.81 | hero passing the first lamp post | runs beside him past the chance |
+| 43 | 70 | 1:18.80 | 0.97 | I missed the second one, | He reaches for the second post, and a pizza box slides over his face. | hero blind | | same shot goes on | | |
+| 44 | 71 | 1:19.77 | 0.73 | because the pizza place | Quick look up the hill: the pizza man lets go of another tower of boxes. | pizza man grin | joke | turn_to x0.54 | the pizza man > hero with a pizza box on his face | from the reason to the result |
+| 44 | 72 | 1:20.50 | 1.00 | was still delivering. | He pulls the box off, one slice stays on his cheek. | hero annoyed | | same shot goes on | | |
+| 45 | 73 | 1:21.50 | 1.23 | I caught Lily with one hand | His hand slaps round Lily's hand. Red threads hold. | hero straining, lily panic yell | suspense | push_ramp x0.57 | hero and Lily on the last lamp post | faster and faster until both hands hold |
+| 45 | 74 | 1:22.73 | 1.60 | and the last lamp post with the other. | Slap, the other hand sticks on the last post. Their legs swing over the open mouth. | hero straining | | same shot goes on | | |
+| 46 | 75 | 1:24.33 | 1.30 | Then it started coming off too. | One screw turns out of the foot of the post, then a second one. The post leans. | hero startled | dread | worm_push x0.51 | the foot of the lamp post | low under the post, it gets big and weak above us |
+| 47 | 76 | 1:25.63 | 1.20 | Lily climbed onto my back. | Lily climbs up his arm and holds on round his neck. | lily scared, hero brave | love | push_steady x0.54 | hero with Lily on his back | one calm beat for the two of them |
+| 48 | 77 | 1:26.83 | 1.47 | But the town tipped even steeper, | Far view: the whole town tips a bit more, chimneys and cars hang over. | none | dread | wide_drift | the whole tipped town | wide, so we see the town as one piece |
+
+## BEDROOMS, MIDNIGHT TIPPED
+
+| Shot | Clip | Start | Sec | Words | What we see | Faces | Feeling | Camera move | Main > second | Why this move |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 49 | 78 | 1:28.30 | 1.37 | and the straps began to snap. | Belts tear in three windows one after the other: snap, snap, snap. People tumble out in pyjamas. | people panic yell | panic | drop_with x0.91 | people falling out of their windows | falls with them |
+
+## STREET, MIDNIGHT TIPPED
+
+| Shot | Clip | Start | Sec | Words | What we see | Faces | Feeling | Camera move | Main > second | Why this move |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 50 | 79 | 1:29.67 | 1.27 | The firemen grabbed my legs, | Two firemen catch his legs, the captain holds their boots. | hero shocked, firemen scared | panic | dive x0.89 | firemen on hero's legs | down along the bodies to the next hands |
+| 50 | 80 | 1:30.93 | 1.60 | and everybody else grabbed the firemen. | Grandma with helmet, the mayor in socks, the shopkeeper, one after another, a long chain of people. | people scared | | same shot goes on | | |
+| 51 | 81 | 1:32.53 | 1.00 | The whole town was hanging | Wide: the whole chain hangs down the street right over the petals. | people scared | fear | boom_to_top x0.81 | the whole chain of people | rises until the chain is one long line over the mouth |
+| 51 | 82 | 1:33.53 | 1.63 | from one loose lamp post. | Back up at the top of the chain: the post leans, one last screw holds. | hero straining | | same shot goes on | | |
+
+## HILLTOP ROAD, MIDNIGHT TIPPED
+
+| Shot | Clip | Start | Sec | Words | What we see | Faces | Feeling | Camera move | Main > second | Why this move |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 52 | 83 | 1:35.17 | 1.33 | I looked up at the eight potholes, | High above him at the top of the street, eight dark holes in two rows of four. | hero puzzled | curiosity | over_shoulder x0.51 | hero looking up > the eight potholes | past his shoulder up the hill |
+| 52 | 84 | 1:36.50 | 0.93 | and they squeezed. | All eight round shapes bend at the same time, the road cracks between them. | hero speechless | | same shot goes on | | |
+| 53 | 85 | 1:37.43 | 0.90 | Those weren't holes. | Tar crumbles off: brown bark skin and a pointed nail in every hole. | hero speechless | understanding | sink_through | eight potholes > eight root fingertips | down through the road to what is really there |
+| 53 | 86 | 1:38.33 | 1.10 | Those were fingertips. | Eight huge root fingers grip the edge of the road, four and four. | hero shocked | | same shot goes on | | |
+
+## TOWN FROM FAR, MIDNIGHT TIPPED
+
+| Shot | Clip | Start | Sec | Words | What we see | Faces | Feeling | Camera move | Main > second | Why this move |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 54 | 87 | 1:39.43 | 1.83 | A giant was tipping our whole town, | Far view: the giant plant stands under the town, both root arms reach up round the hill and tilt the whole town with houses, trees and street into its own flower mouth. | none | wonder | pull_reveal x0.62 | eight fingers on the edge > the giant plant holding the whole town | pulls back until the riddle is solved |
+| 54 | 88 | 1:41.27 | 1.47 | like the last chips in a bag. | It shakes the town a little, twice. Tiny cars and bins fall into its mouth, the tongue licks round the petals. | none | | same shot goes on | | |
+
+## STREET, MIDNIGHT TIPPED
+
+| Shot | Clip | Start | Sec | Words | What we see | Faces | Feeling | Camera move | Main > second | Why this move |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 55 | 89 | 1:42.73 | 0.83 | That's when it hit me. | Our boy hangs there with Lily on his back, quite still. His eyes go to his own hand. | hero understands | understanding | face_drift x0.4 | hero with Lily | the camera rests while he gets it |
+| 56 | 90 | 1:43.57 | 1.67 | To tip us, it has to hold us. | The eight fingers above dig deeper in the road. | hero looks up | understanding | push_steady x0.54 | the eight fingers holding the road | straight at the weak point |
+| 57 | 91 | 1:45.23 | 1.60 | And everything I hold comes off. | He looks at the post in his hand, at his sticky palm, and grins. | hero proud grin | determination | arc x0.62 | hero grinning | round him as he turns from victim to hero |
+| 58 | 92 | 1:46.83 | 0.93 | The lamp post broke. | Crack. The post tips over with all of them on it. | hero startled | surprise | crash_in x0.49 | the breaking lamp post | sudden, exactly on the word |
+| 59 | 93 | 1:47.77 | 1.07 | Everybody grabbed a window, | People grab window frames left and right, legs in the air. | people relieved | suspense | truck_past x0.81 | people on the windows | slides past, so we know that they are safe |
+| 60 | 94 | 1:48.83 | 1.00 | and I grabbed the road. | Slap, his hand sticks flat on the road. Lily holds on to his back. | hero determined, lily scared | determination | push_steady x0.54 | hero on the steep road | straight at him |
+| 61 | 95 | 1:49.83 | 1.07 | Every time a piece broke, | A slab of road comes off under his hand and slides away. | hero straining | determination | side_run x0.81 | hero climbing the road with Lily | climbs beside him |
+| 61 | 96 | 1:50.90 | 1.00 | I grabbed the next one, | He throws the slab behind him and slaps the next one. | hero determined | | same shot goes on | | |
+| 61 | 97 | 1:51.90 | 0.83 | all the way up. | From above: a long line of torn slabs shows his way, he is nearly at the top. | hero determined | | same shot goes on | | |
+
+## HILLTOP ROAD, MIDNIGHT TIPPED
+
+| Shot | Clip | Start | Sec | Words | What we see | Faces | Feeling | Camera move | Main > second | Why this move |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 62 | 98 | 1:52.73 | 1.37 | I pulled the first giant finger, | He puts both hands on a root finger as big as himself and leans back. | hero straining | determination | push_ramp x0.57 | hero and the giant finger | faster and faster until it gives |
+| 62 | 99 | 1:54.10 | 1.63 | and it popped off the hill like a door. | Pop! It lets go of the road, the finger flies up stuck to his palms like the bathroom door. | hero big smile | | same shot goes on | | |
+| 63 | 100 | 1:55.73 | 1.50 | "Seven left!" Lily yelled. | Lily on his back holds up seven fingers. Below, the flower screams. | lily excited | joy | arc x0.62 | Lily on hero's back | circles the two who are winning |
+| 64 | 101 | 1:57.23 | 0.60 | Five left, | Two more fingers pop off, one from each hand. The town jerks. | hero straining | determination | push_steady x0.54 | hero between the giant fingers | straight on to the next one |
+| 64 | 102 | 1:57.83 | 1.07 | and the road ran out. | The last piece of road breaks away under his feet. | hero shocked | | same shot goes on | | |
+| 65 | 103 | 1:58.90 | 0.60 | Now I was hanging | He swings out over the edge, only stars around him. | hero panic yell | fear | pull_reveal x0.62 | hero hanging > the giant root hand over the abyss | pulls back until we see what he hangs from |
+| 65 | 104 | 1:59.50 | 1.53 | from the giant's own hand. | He hangs from a giant root finger, the hand is bigger than a house. | hero scared, lily scared | | same shot goes on | | |
+| 65 | 105 | 2:01.03 | 0.57 | Three left, | Pop, pop: two more. Now only three fingers hold the town. | hero determined | | same shot goes on | | |
+
+## STREET, MIDNIGHT TIPPED
+
+| Shot | Clip | Start | Sec | Words | What we see | Faces | Feeling | Camera move | Main > second | Why this move |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 66 | 106 | 2:01.60 | 1.10 | and its tongue licked the socks | The long yellow tongue comes up the street to the mayor on a window sill. | mayor scared | joke | follow_behind x0.81 | the yellow tongue going for the mayor | runs along with the tongue to his feet |
+| 66 | 107 | 2:02.70 | 0.73 | off the mayor. | Slurp, both red striped socks are gone. He looks at his bare toes. | mayor speechless | | same shot goes on | | |
+
+## HILLTOP ROAD, MIDNIGHT TIPPED
+
+| Shot | Clip | Start | Sec | Words | What we see | Faces | Feeling | Camera move | Main > second | Why this move |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 67 | 108 | 2:03.43 | 0.60 | One left, | One single finger holds the whole town. It shakes. | hero tired | fear | sink_through | hero and the last finger > Lily on his shoe over the open mouth | down from the last finger to her and the mouth |
+| 67 | 109 | 2:04.03 | 1.60 | and Lily slipped down to my shoes. | Lily slides down his back and catches his shoe with both hands. | lily panic yell | | same shot goes on | | |
+| 68 | 110 | 2:05.63 | 1.47 | Then a huge voice whispered, | The ring of black seed eyes comes close, all looking at him. | hero sweat | face_off | wide_drift | hero in front of the giant flower | both in one picture, nearly still |
+| 68 | 111 | 2:07.10 | 0.90 | "Please don't." | The petals fold together like sad hands, one gold drop falls. | undermaw begging | | same shot goes on | | |
+| 69 | 112 | 2:08.00 | 1.17 | "Sorry," I said, | He really looks sorry for one beat. | hero innocent | face_off | push_ramp x0.57 | hero with his hand on the last finger | closer on the deciding line |
+| 69 | 113 | 2:09.17 | 0.80 | "sticky hands." | He holds up his free red shiny palm and grins. | hero big smile | | same shot goes on | | |
+| 70 | 114 | 2:09.97 | 0.87 | The last finger popped, | Pop! The last root finger flies off in a big curve. | hero yell of joy | surprise | crash_in x0.49 | the last finger coming off | exactly on the pop |
+
+## TOWN FROM FAR, SUNRISE
+
+| Shot | Clip | Start | Sec | Words | What we see | Faces | Feeling | Camera move | Main > second | Why this move |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 71 | 115 | 2:10.83 | 1.30 | and the town dropped flat, | Far view, first pink light: the whole town falls back flat. | none | triumph | wide_drift | the falling town and the giant plant | wide and calm, so the enemy's end is clear |
+| 71 | 116 | 2:12.13 | 1.23 | right on top of that mouth. | Boom. The town lands on the flower. Only one bent leaf looks out at the side, dust ring. | none | | same shot goes on | | |
+
+## STREET, SUNRISE
+
+| Shot | Clip | Start | Sec | Words | What we see | Faces | Feeling | Camera move | Main > second | Why this move |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 72 | 117 | 2:13.37 | 1.23 | It has never opened again. | Sunrise, flat street. Everybody stands there and listens. The mayor stamps on the ground: nothing. | people relieved | triumph | rise_over x0.93 | the mayor stamping > all the people on the flat street | rises over him to all who are safe |
+
+## TOY SHOP, BRIGHT DAY
+
+| Shot | Clip | Start | Sec | Words | What we see | Faces | Feeling | Camera move | Main > second | Why this move |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 73 | 118 | 2:14.60 | 0.93 | That week, the toy shop | The shopkeeper wipes the web off the jar, a queue of kids at the counter. | shopkeeper happy | joy | fly_in_settle x0.66 | the shopkeeper and the marble jar | same picture as before, now it is good news |
+| 73 | 119 | 2:15.53 | 1.53 | sold its very first marble. | He puts one blue marble in a small girl's hand. She lays it on the counter. It stays there. All cheer. | kids happy | | same shot goes on | | |
+
+## KIDS' BEDROOM, GOLDEN EVENING
+
+| Shot | Clip | Start | Sec | Words | What we see | Faces | Feeling | Camera move | Main > second | Why this move |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 74 | 120 | 2:17.07 | 0.53 | I asked Lily | Golden evening. Our boy sits on Lily's bed and holds up her orange belt. | hero puzzled | curiosity | push_steady x0.54 | hero and Lily on the bed | close enough for a quiet talk |
+| 74 | 121 | 2:17.60 | 1.20 | why her strap was open. | He opens and closes the buckle: not broken. Lily looks away. | lily embarrassed | | same shot goes on | | |
+| 75 | 122 | 2:18.80 | 1.13 | She pulled an empty jam jar | Lily pulls an empty jar with a red lid from under her pillow. | lily shy | surprise | tilt_up_to x0.81 | the pillow > Lily with the jam jar | from the hiding place up to her face |
+| 75 | 123 | 2:19.93 | 1.10 | out from under her pillow. | She holds it out with both hands. A brush sticks in it. | hero speechless | | same shot goes on | | |
+
+## KIDS' BEDROOM, NIGHT
+
+| Shot | Clip | Start | Sec | Words | What we see | Faces | Feeling | Camera move | Main > second | Why this move |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 76 | 124 | 2:21.03 | 1.40 | Every night, after I fell asleep, | Look back, blue night light: he snores. Lily sits up and opens the jar. | hero asleep, lily one eye open | understanding | sink_through | the sleeping hero > Lily with the brush | down from him to her secret |
+| 76 | 125 | 2:22.43 | 1.17 | she painted it on my hands. | She paints red jam on his palm with the brush, very carefully, tongue between her lips. | lily concentrated | | same shot goes on | | |
+| 77 | 126 | 2:23.60 | 1.97 | That night she used up the whole jar, | The brush scratches over the bottom of the jar: empty. | lily worried | understanding | push_steady x0.54 | Lily with the empty jar | straight at the reason |
+| 78 | 127 | 2:25.57 | 1.93 | so she unbuckled to get a new one. | Click, she opens her belt and tiptoes to the door. Behind her the clock shows one minute to midnight. | lily determined | dread | follow_behind x0.81 | Lily tiptoeing to the door | walks behind her, we know what comes |
+
+## KIDS' BEDROOM, GOLDEN EVENING
+
+| Shot | Clip | Start | Sec | Words | What we see | Faces | Feeling | Camera move | Main > second | Why this move |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 79 | 128 | 2:27.50 | 0.57 | "Why?" I asked. | Back in the golden light. He looks at his hands and then at her. | hero crying smile | love | push_steady x0.54 | hero and Lily | the calmest move for the line of the film |
+| 79 | 129 | 2:28.07 | 1.17 | "So you can't let go of me." | Lily takes his hand. | lily shy smile | | same shot goes on | | |
+
+## STREET, BRIGHT DAY
+
+| Shot | Clip | Start | Sec | Words | What we see | Faces | Feeling | Camera move | Main > second | Why this move |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 80 | 130 | 2:29.23 | 1.17 | Now the whole town lines up | Bright day: a line of people down the whole street, firemen, Dad, Mom, Grandma, the pizza man. | people happy | joy | side_run x0.81 | the line of people | runs along the whole line to him |
+| 80 | 131 | 2:30.40 | 0.90 | to shake my hand, | The mayor in new green socks shakes his hand. His white glove stays on it. | mayor happy, hero proud grin | | same shot goes on | | |
+| 81 | 132 | 2:31.30 | 1.50 | but Lily always goes first. | Lily pushes past everybody's knees to the front. | lily determined | joy | follow_behind x0.81 | Lily running to the front | runs behind her to her brother |
+| 82 | 133 | 2:32.80 | 1.17 | "Ew," she says. | Lily holds his hand, the red threads stretch, she pulls the same face as in bed. | lily disgusted, then lily smiles | love | face_drift x0.4 | Lily | the same picture as at the start |
+| 83 | 134 | 2:33.97 | 2.03 | "You're stuck with me," I say. | Both hands together in the middle, the whole happy street behind them. | hero big smile, lily big smile | love | wide_drift | hero and Lily hand in hand | wide and calm, the end is warm |

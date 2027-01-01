@@ -1,0 +1,10 @@
+# stills.ps1 -Want "1-134,h" [-Dir clips] : one 1080 picture from the middle of every clip, three of every hook; writes the seconds of each to times.csv
+param([string]$Want = '1-134,h', [string]$Dir = 'clips')
+$script:Place = 'tilt_street.rbxl'; . "$PSScriptRoot\mcp.ps1"; function Test-Memory([double]$limit = 0) { 0 }; Add-Type -AssemblyName System.Drawing; . "$PSScriptRoot\up.ps1"
+$out = "C:\Users\HP\Downloads\roblox_studio_short16\pics\$Dir"; [void](New-Item -ItemType Directory -Force $out); $jobs = @()
+foreach ($w in $Want -split ',') { if ($w -eq 'h') { foreach ($h in 'hA', 'hB', 'hC') { foreach ($f in 10, 52, 95) { $jobs += , @("$h$('{0:000}' -f $f)", "shared.FS.$h($f)") } } } elseif ($w -match '^(\d+)-(\d+)$') { [int]$Matches[1]..[int]$Matches[2] | ForEach-Object { $jobs += , @(('c{0:000}' -f $_), "local E=shared.FE E.show(math.floor((E.F[$_]+E.F[$_+1])/2))") } } elseif ($w -match '^\d+$') { $jobs += , @(('c{0:000}' -f [int]$w), "local E=shared.FE E.show(math.floor((E.F[$w]+E.F[$w+1])/2))") } elseif ($w -match '^h([ABC])(\d+)$') { $jobs += , @("h$($Matches[1])$('{0:000}' -f [int]$Matches[2])", "shared.FS.h$($Matches[1])($($Matches[2]))") } elseif ($w -match '^f(\d+)$') { $jobs += , @("f$('{0:0000}' -f [int]$Matches[1])", "shared.FE.show($($Matches[1]))") } }
+$all = [Diagnostics.Stopwatch]::StartNew(); $n = 0
+try { Move-PointerAway; Connect-Studio
+    foreach ($j in $jobs) { $s = [Diagnostics.Stopwatch]::StartNew(); $r = Invoke-Lua ("local ok, e = pcall(function() $($j[1]) end) for i = 1, 4 do task.wait() end task.wait(.12) return ok and 'ok' or 'ERROR ' .. tostring(e)") 'Edit' 60; if ($r -ne 'ok') { "$($j[0]) $r" }; $q = Save-Up "$out\$($j[0]).jpg"; $n++; "$($j[0]),$([math]::Round($s.Elapsed.TotalSeconds, 2)),$q" | Out-File -Append -Encoding utf8 "$out\times.csv" }
+} catch { "ERR after $n : $_" } finally { Close-Mcp }
+"$n pictures, $([math]::Round($all.Elapsed.TotalSeconds,1)) s, $([math]::Round($all.Elapsed.TotalSeconds/[math]::Max(1,$n),2)) s each, last $q, free $([math]::Round((Get-FreeGB),2)) GB"
