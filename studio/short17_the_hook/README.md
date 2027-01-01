@@ -13,3 +13,5 @@
 Lessons: one rope lies in the same place in every clip; loose things never go under the floor; layers of one object never share a side face (flicker); nothing appears or vanishes inside a picture, clouds too; clear old pieces out of the place file before the 4K.
 
 Not here on purpose: voice, music, videos, bought sounds, catalog files, built meshes.
+
+`finish4k/laptop/`: what ran on the filming laptop. `film4k.py` films in true 4K with Studio's capture service, `enc4k.py` checks and encodes beside it, `cap4k.py` adds captions and joins, `final4k.py` is the last check. They need the laptop's own helpers (film_all, play17, world17, engine, guard). In `enc4k.py` the `OK=` line with clips 20 to 24 is only for this film.
