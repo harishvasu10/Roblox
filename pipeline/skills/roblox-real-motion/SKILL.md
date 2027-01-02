@@ -1,6 +1,6 @@
 ---
 name: roblox-real-motion
-description: Use when planning, animating, filming or checking any Roblox Studio Short, so people, faces, gravity, backgrounds, sceneries and camera move like imzuppo.
+description: Use when planning, animating, filming or checking any Roblox Studio Short, so people, faces, gravity, wind, hair, birds, backgrounds and camera move like imzuppo.
 ---
 
 # Real motion style (learned from @imzuppo)
@@ -67,7 +67,7 @@ Use the one locked character style of the project (our family: teal jacket, pure
 - **Towels and flags** are real cloth: a grid of points held only at the pegs, gravity 36, folds running through them. Towel weight 1, flag .5 to .7. Start the calculation 2.5 to 3 s earlier so the cloth already moves in the first picture. The rope sags and swings a little too. Keep .5 stud between two towels and check that they don't touch.
 - **Hair:** 8 root points round the head, each a swinging spring driven by head movement, head turn, body steps and wind. Starts just after the head, goes past, settles in about 1 s. Filmed with gain 2.0, blow 1.1, damp .20 (short curly hair gain 2.6); largest swing boy 30°, curls 24°, long hair 20°. Hair near the root stays, tips move most. It never goes into the head: inward at most 4°, and keep each point's distance from the head.
 - **Skirt:** the same way from the waist, largest swing 13°, never through the legs.
-- **Birds** flap, glide for .45 to .9 s, flap again, lean into curves, rise and sink. Never a straight line, never stiff wings. Beats a second: gull 3.1, pigeon 5.5. The outer half of the wing comes later than the inner half. The body bobs against the beat.
+- **Birds** flap, glide for .45 to .9 s, flap again, lean into curves, rise and sink. Never a straight line, never stiff wings. Beats a second: gull 3.1, pigeon 5.6. The outer half of the wing comes later than the inner half. The body bobs against the beat.
 - **In Studio:** everything that bends gets its OWN MESH FILE PER PICTURE, and only the piece of this picture is shown. Meshes built inside Studio cast no shadow. The 10 s sample needed 988 files, 350 MB; check free space first.
 
 ## 7. Scenery recipe
@@ -126,7 +126,7 @@ Numbers first:
 - No bird flies in a straight line or with still wings for more than 1 s.
 - No person is without any movement for more than 10 pictures; grass and water change in every picture.
 Then the film:
-- Compare neighbouring pictures of the WHOLE film for flicker.
+- Compare neighbouring pictures of the WHOLE film for flicker and for missing, swapped or doubled pictures. Sample 2 needed 52 of 309 filmed again.
 - Put 4 stills beside his: a face, a full body, a fall, a scenery. Say honestly what still differs.
 - Project final checks and review gate.
 
