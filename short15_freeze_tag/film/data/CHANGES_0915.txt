@@ -1,0 +1,6 @@
+Changes of 31 Dec 09:15 IST (after overlap_faults.txt). Load ALL data parts again.
+Whole shots changed, clips: 1-3, 5 (12-13), 24-28, 29-30, 32, 34-36, 39-42, 46-47, 50, 62-64, 66-67, 70-74, 84-85, 90, 94-98, 104-108, 116-119, 129-139, 143, hooks 2 and 3.
+ENGINE faults seen on your room sheets, please repair in play.py:
+A) clips 32 and 136: the glass doors of the E side (x -6.4) must be hidden when the letter E is in place[4] (hide list), same for W, S, N. A door belongs to the side letter in fdoors().
+B) clip 134: front = 1 means BOTH front leaves are slid away by 4.6 studs (centres at x +-7.05); one leaf stands across the picture. Hide the front leaves when S is in the hide list and the camera is still outside.
+C) clips 24-26: the fire in the oven must stand still in place, not cut by the oven edge.

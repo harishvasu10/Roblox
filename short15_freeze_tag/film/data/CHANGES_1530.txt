@@ -1,0 +1,4 @@
+CHANGES 15:30 IST (film again whole clips, after the running film, before the hooks)
+1. Pictures 1575-1623 (clip in the kitchen, toast) and 2115-2170 (kitchen, pancakes): the boy's legs went through the table slab; they now go down under the table (RL/LL 52 degrees). Look: feet under the table, nothing through the slab.
+2. Pictures 4388-4450 (freezer, Grandpa and the others): the green pea bag hovered above Grandpa's cap; it is 0.2 stud lower now. Look large at one picture: it must rest on the cap with no gap and not sink in; correct the height if needed (it may be a constant offset for all these pictures).
+Data files changed: part_2.txt, part_3.txt, part_6.txt

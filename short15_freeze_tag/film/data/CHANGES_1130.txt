@@ -1,0 +1,4 @@
+CHANGES 11:30 IST. New data: part 6 only, pictures 4388-4450 (clip 136, wider).
+Player faults, clips 134 and 136 (seen in check_freezer_morn_1.jpg):
+136: hide text "E" must hide the half doors (fdoor24, fdoor17) of side E too. fdoors() gives the side letter as its 5th value.
+134: the street door leaves "ffront" do not slide. x = +-(2.45 + 4.6 * front), front is in the scene options (0 to 1). At picture 4334 front is 1.

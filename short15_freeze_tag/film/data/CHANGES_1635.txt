@@ -1,0 +1,6 @@
+(*15*) Hook 2 new (the owner picked hook 2, but: monster not clear enough, camera moves too little).
+New data for hook2_0..hook2_102 only (hooks.txt). Film h2_0 again. hook3 and the film are unchanged.
+- Rattlecoat stands free in the middle of the road; yellow man on his left, our boy on his right, ice people behind them in two rows.
+- Camera swings ~40 degrees round him in the first 1.9 s from high to low and pushes in, then a slow drift.
+- Belly blue until the finger lands (picture 60-64), orange from 71 on, his eyes too. Coals must shine clearly orange, no haze.
+- LIGHT, only hook2: Rattlecoat clearly the brightest thing after his mask: about 1.6 to 1.8 x more of his own soft light on coat, arms, pipes and mask (no burnt white, no haze), ice people about 35 % darker than before, a small cool edge light on his shoulders so that he stands out from the dark street.

@@ -1,0 +1,296 @@
+FREEZE TAG - PLAN OF THE WHOLE SHORT, A AND B MIXED
+Nothing of this is filmed yet, except clips 112-127 (test M). Voice, words, song and captions stay exactly as they are.
+
+HOW TO READ IT: camera = height in studs over the floor / side seen from the main person / distance in studs (the boy is 5.6 studs tall).
+A new number of the take = a cut. Cuts are only where the place or the clock jumps. Inside a take one camera glides.
+CLOSE = the camera flies in soft (about half a second), stays 1 to 2 seconds close on the one who acts (head and chest), still drifting, and flies out again.
+
+RULES CHECKED BY THE PROGRAM
+  143 clips, no gap, 45 takes, no cut inside one place
+  clearly new view (30 degrees or 3.5 studs of height) at the latest after 4.6 s
+  the boy is 35-60 % of the picture height at his important lines (marked with the %)
+  action in the middle, upper and lower 25 % only background, no face or hand at 64-72 % (captions): this is checked again in the test pictures of each take
+  night stays night, with a little light on the faces; no red or orange on mountains or houses
+
+1. ALL CLIPS
+
+
+--- take 1: STREET, night
+1 [0.0-1.1 s] "Our town plays freeze tag" | STREET | Twenty people in ski suits run straight at us, the boy in shorts is in the middle, Rattlecoat is huge behind them | Face: all: mouths open, fear; boy: busy, not afraid | Camera: 14 / front / 26  ->  6 / front left / 16 | night
+2 [1.1-1.9 s] "with a monster," | STREET | The iron hand slaps the shoulder of the last runner, a man in yellow | Face: man: eyes pop open | Camera: 6 / front left / 16  ->  3 / half front left / 10 | night
+3 [1.9-3.4 s] "and the monster has never lost." | STREET | The man is ice in the middle of his step; Rattlecoat looks over him at us | Face: Rattlecoat: proud, head slowly tilts | Camera: 3 / half front left / 10  ->  2 / front / 11, CLOSE on the mask | night
+
+--- take 2: ROOF, night
+4 [3.4-4.2 s] "If it tags you," | ROOF | A woman in green has run up to the roof edge, no way on; one iron finger touches her nose | Face: woman: looks cross-eyed at the finger | Camera: 4 / half front right / 9  ->  4.5 / half front right / 8 | night
+5 [4.2-4.8 s] "it holds on" | ROOF | The whole iron hand closes round her glove, she pulls, it does not let go | Face: woman: teeth together, pulling | Camera: 4.5 / half front right / 8  ->  5 / front / 7 | night
+6 [4.8-6.1 s] "until all your warmth is gone" | ROOF | Thin warm streams run from her arm into his belly, coals light up, her cheeks turn blue | Face: woman: gets tired, eyes half closed | Camera: 5 / front / 7  ->  8 / half front left / 9, CLOSE on the woman | night
+7 [6.1-7.1 s] "and you're ice." | ROOF | She is clear ice on the roof edge; he knocks on her with one finger | Face: Rattlecoat: listens like to a glass | Camera: 8 / half front left / 9  ->  3 / side left / 9 | night
+
+--- take 3: TOWER, night
+8 [7.1-8.3 s] "We call it Rattlecoat," | TOWER | Rattlecoat stands on the balcony before the big lit clock, the town far below; he turns and opens the coat: empty belly | Face: Rattlecoat: stares at us | Camera: 1.5 / half front right / 15  ->  3 / front / 10 | night
+9 [8.3-9.3 s] "because its teeth rattle," | TOWER | His iron teeth chatter, the coat and the rail shake with them | Face: Rattlecoat: jaw goes fast up and down | Camera: 3 / front / 10  ->  7 / front left / 7, CLOSE on the iron teeth | night
+
+--- take 4: LANE, night
+10 [9.3-9.8 s] "and you hear them" | LANE | Two kids squat behind the bins, the tin can on the lid begins to jump | Face: kids: stop breathing, eyes to the can | Camera: 2.5 / half front left / 9  ->  3 / front / 9 | night
+11 [9.8-10.7 s] "before you see it." | LANE | A long pointed shadow slides over the brick wall above them, they look up slowly | Face: kids: hands on their mouths | Camera: 3 / front / 9  ->  7 / front right / 12, CLOSE on the two kids | night
+
+--- take 5: SKI SHOP, noon
+12 [10.7-12.0 s] "So we all wear ski suits." | SKI SHOP | A whole queue pulls on thick ski suits, hats, goggles; the seller hands out more; a cactus in the bright window | Face: people: bored, sweating, normal for them | Camera: 6 / front / 16  ->  3.5 / half front right / 10 | noon
+
+--- take 6: STREET, noon
+13 [12.0-13.0 s] "In July." | STREET | The mailman in a ski suit pours sweat out of his boot under the round thermometer that is at the top | Face: mailman: tongue out | Camera: 1.2 / half front left / 9  ->  4 / front / 8, CLOSE on the mailman | noon
+
+--- take 7: BARBER, noon
+14 [13.0-13.7 s] "The barber cuts our hair" | BARBER | Snip, snip: hair falls from a customer, nobody stands beside him | Face: customer: eyes look for the barber | Camera: 4.5 / front right / 9  ->  5 / front / 9 | noon
+15 [13.7-15.2 s] "with scissors on a fishing rod." | BARBER | The barber at the far wall holds the fishing rod with the scissors on the line | Face: barber: bites his lip, one eye closed | Camera: 5 / front / 9  ->  6.5 / half front left / 15, CLOSE on the barber | noon
+
+--- take 8: DINER, noon
+16 [15.2-15.9 s] "Nobody has won" | DINER | Two big men sit for arm wrestling, elbows down, muscles hard | Face: men: angry brows | Camera: 3.5 / front / 10  ->  4 / front right / 9 | noon
+17 [15.9-17.5 s] "at arm wrestling in years." | DINER | One arm of air between the hands, a spider web hangs there, the judge sleeps | Face: men: look at the gap, swallow | Camera: 4 / front right / 9  ->  7.5 / side right / 11, CLOSE on the two men | noon
+
+--- take 9: FREEZER, cold light
+18 [17.5-18.2 s] "The frozen ones wait" | FREEZER | We glide down the aisle, in every door stands an ice person in another pose | Face: ice faces: surprised, laughing, sneezing | Camera: 4 / front / 20  ->  5 / front / 13 | cold light
+19 [18.2-19.5 s] "in the supermarket freezer," | FREEZER | The shop girl dusts an ice man with a feather duster | Face: girl: hums, very normal | Camera: 5 / front / 13  ->  5 / half front right / 9, CLOSE on the shop girl | cold light
+
+--- take 10: STREET, noon
+20 [19.5-20.5 s] "because if the sun gets them," | STREET | REPAIRED: a blue ice gnome with a ski hat stands alone in the dark shade of a roof; the sharp edge of the sunlight creeps over the ground to its feet | Face: gnome: frozen smile | Camera: 1 / half front left / 9  ->  1.6 / front / 7 | noon
+21 [20.5-21.3 s] "they're a puddle." | STREET | The light covers the gnome, it sinks down: a puddle, the hat floats in it | Face: a passing kid: lifts the goggles, shocked | Camera: 1.6 / front / 7  ->  7 / front right / 8 | noon
+
+--- take 11: FREEZER, cold light
+22 [21.3-22.7 s] "Grandpa is next to the peas." | FREEZER | Grandpa, clear ice, stands between the bags of green peas | Face: Grandpa: grumpy | Camera: 3.5 / half front left / 10  ->  4.5 / front / 8 | cold light
+23 [22.7-23.9 s] "He hates peas." | FREEZER | A bag of peas slides down and lands on his cap | Face: Grandpa: looks even more insulted | Camera: 4.5 / front / 8  ->  6.5 / half front right / 7, CLOSE on Grandpa | cold light
+
+--- take 12: BAKERY INSIDE, night, oven light
+24 [23.9-25.0 s] "The baker's wife hugged her husband" | BAKERY INSIDE | The wife throws both arms round her frozen husband with the tray | Face: wife: eyes closed, loving | Camera: 4 / half front left / 13  ->  4.5 / half front left / 10, CLOSE on the wife and her husband | night, oven light
+25 [25.0-25.6 s] "anyway," | BAKERY INSIDE | She presses her cheek on his, his nose turns pink for one beat | Face: wife: smiles | Camera: 4.5 / half front left / 10  ->  4.8 / front / 7, CLOSE on the wife and her husband | night, oven light
+26 [25.6-26.7 s] "but warm always runs" | BAKERY INSIDE | Thin warm streams run out of her arms into him | Face: wife: opens her eyes, oh no | Camera: 4.8 / front / 7  ->  6.5 / half front right / 9 | night, oven light
+27 [26.7-27.6 s] "to the cold one." | BAKERY INSIDE | Both are ice, cheek on cheek | Face: both: frozen smile | Camera: 6.5 / half front right / 9  ->  3 / side right / 9 | night, oven light
+
+--- take 13: FREEZER, cold light
+28 [27.6-28.7 s] "Now they're both in there." | FREEZER | Both stand hugging in one freezer door, the shop girl hangs a heart on it | Face: girl: head to one side, touched | Camera: 5 / half front right / 12  ->  4.5 / front / 9, CLOSE on the two ice faces | cold light
+
+--- take 14: STREET, noon
+29 [28.7-29.3 s] "I'm the only kid" | STREET | Five kids in ski suits wait at the bus stop, one beside the other | Face: kids: sweat, look straight ahead | Camera: 3 / side right / 12  ->  3.5 / half front right / 11 | noon
+30 [29.3-30.1 s] "who wears shorts." | STREET | At the end sits the boy in shorts and sandals, swings his legs, the air over him shimmers | Face: boy: proud grin | Camera: 3.5 / half front right / 11  ->  3 / front / 10  (boy 48 %), CLOSE on the boy | noon
+
+--- take 15: FREEZER, night, cold light
+31 [30.1-30.8 s] "I'm so hot" | FREEZER | The boy fries an egg on his own hand in the aisle | Face: boy: licks his lips | Camera: 3.2 / half front right / 10  ->  3.6 / front right / 9  (boy 54 %) | night, cold light
+32 [30.8-32.5 s] "that I once hugged Grandpa all night," | FREEZER | He sits in the freezer with both arms round Grandpa, a blanket over both, the clock hands race | Face: boy: sleeps with open mouth | Camera: 3.6 / front right / 9  ->  8 / half front left / 10 | night, cold light
+33 [32.5-33.9 s] "and one of his eyebrows woke up." | FREEZER | One grey eyebrow thaws and jumps up and down, the rest is ice | Face: Grandpa: only the eyebrow lives; boy: wakes, laughs | Camera: 8 / half front left / 10  ->  5 / front / 7, CLOSE on Grandpa and his eyebrow | night, cold light
+
+--- take 16: FREEZER, noon
+34 [33.9-35.2 s] "By lunch it was ice again." | FREEZER | The eyebrow stops half way up; the boy sighs with a sandwich in his hand | Face: boy: shoulders and mouth drop | Camera: 4 / half front right / 11  ->  4.5 / half front right / 9  (boy 54 %) | noon
+
+--- take 17: FIELD, noon
+35 [35.2-36.2 s] "Nobody picks me for a team," | FIELD | Two captains point at all others; the boy stands alone on the line | Face: boy: hopeful, then hurt | Camera: 2 / front left / 12  ->  3.5 / front / 12  (boy 40 %), CLOSE on the boy | noon
+36 [36.2-37.9 s] "because I melt everybody's ice cream." | FIELD | He takes one step closer: all ice creams melt at once over their gloves | Face: kids: cry out; boy: sorry | Camera: 3.5 / front / 12  ->  9 / half front right / 15 | noon
+
+--- take 18: LIVING ROOM, evening
+37 [37.9-38.3 s] "But my mom" | LIVING ROOM | Mom drops on the sofa and pulls off thick boots | Face: Mom: tired, happy | Camera: 5 / half front left / 14  ->  4.5 / half front left / 12 | evening
+38 [38.3-40.0 s] "has the coldest feet in the world," | LIVING ROOM | Her blue feet with frost; the water of the fish bowl beside them gets an ice edge | Face: fish: turns away | Camera: 4.5 / half front left / 12  ->  1.8 / front / 8, CLOSE on the blue feet | evening
+39 [40.0-41.3 s] "and every evening on the sofa" | LIVING ROOM | The boy sits beside her and reads a comic, he knows nothing yet | Face: boy: calm; Mom: sly look | Camera: 1.8 / front / 8  ->  4 / half front right / 10  (boy 48 %) | evening
+40 [41.3-42.4 s] "she sticks them under me." | LIVING ROOM | She pushes both feet under his legs, steam comes out | Face: Mom: bites her lip, laughs | Camera: 4 / half front right / 10  ->  2.5 / half front right / 8 | evening
+41 [42.4-44.1 s] ""Mom, your feet!" I yell." | LIVING ROOM | The boy jumps up onto the sofa back, the comic flies | Face: boy: big open mouth | Camera: 2.5 / half front right / 8  ->  7 / front right / 11  (boy 44 %), CLOSE on the boy | evening
+42 [44.1-45.9 s] ""Best heater in town," she says." | LIVING ROOM | She wiggles her toes, leans back, pats his knee | Face: Mom: eyes closed, happy; boy: has to laugh | Camera: 7 / front right / 11  ->  4.5 / front left / 8 | evening
+
+--- take 19: LANE, night
+43 [45.9-46.5 s] "Then one night" | LANE | The boy carries a trash bag alone down the dark back lane to the bins | Face: boy: whistles | Camera: 12 / front / 20  ->  8 / front right / 14 | night
+44 [46.5-47.8 s] "I heard teeth behind me." | LANE | The bin lid begins to shake; the white mask comes out of the dark behind him | Face: boy: freezes, only the eyes move | Camera: 8 / front right / 14  ->  3 / front left / 11  (boy 44 %), CLOSE on the boy | night
+45 [47.8-48.9 s] "Rattlecoat grabbed me," | LANE | The iron hand closes round his arm, he is pulled round, the bag falls | Face: boy: shocked; Rattlecoat: greedy | Camera: 3 / front left / 11  ->  2 / half front right / 10  (boy 48 %) | night
+
+--- take 20: WINDOWS, night
+46 [48.9-49.6 s] "and the whole street" | WINDOWS | One window after the other lights up, neighbours press their noses on the glass | Face: all: fear | Camera: 5 / front / 20  ->  5.5 / front right / 12 | night
+47 [49.6-50.6 s] "waited for the ice." | WINDOWS | They hold blankets ready and wait, nothing happens, they look at each other | Face: all: confused | Camera: 5.5 / front right / 12  ->  5 / front left / 11, CLOSE on the neighbours | night
+
+--- take 21: LANE, night
+48 [50.6-51.2 s] "It held on" | LANE | The warm streams run and run from his arm into the belly, he looks at his watch | Face: boy: bored, yawns | Camera: 6 / half front left / 10  ->  5 / front / 9  (boy 54 %) | night
+49 [51.2-52.5 s] "until its arm got tired." | LANE | Rattlecoat changes hands, shakes the tired arm, sits down on a bin, still holding him | Face: Rattlecoat: worn out, head hangs | Camera: 5 / front / 9  ->  1.5 / half front right / 12 | night
+
+--- take 22: KITCHEN, morning
+50 [52.5-54.1 s] "By breakfast I was boiling again." | KITCHEN | Bread in his own hands turns brown, Mom warms her cup on his head | Face: boy: full cheeks, happy; Mom: smiles | Camera: 4.5 / half front left / 11  ->  4 / front right / 9  (boy 54 %), CLOSE on the boy and Mom | morning
+
+--- take 23: ROOF, night
+51 [54.1-54.7 s] "So the next night" | ROOF | The boy waits on the roof with crossed arms, the whole town lies behind him | Face: boy: brave | Camera: 10 / behind / 18  ->  5 / half behind right / 13 | night
+52 [54.7-55.3 s] "it bent down" | ROOF | Rattlecoat folds down joint by joint until the mask is as low as the boy's face | Face: boy: eyes follow him down | Camera: 5 / half behind right / 13  ->  2.5 / side right / 12, CLOSE on the mask | night
+53 [55.3-56.7 s] "and said, very politely," | ROOF | He bows and takes off a hat that is not there | Face: Rattlecoat: polite; boy: one brow up | Camera: 2.5 / side right / 12  ->  4 / half front right / 11, CLOSE on the mask | night
+54 [56.7-57.6 s] ""Let's make a deal."" | ROOF | One finger draws a circle of frost on the roof round both | Face: both: look down at it | Camera: 4 / half front right / 11  ->  9 / half front right / 9 | night
+55 [57.6-58.7 s] ""I tag only you," | ROOF | The finger points at the boy's chest | Face: boy: looks at the finger: me? | Camera: 9 / half front right / 9  ->  5 / front / 9  (boy 54 %) | night
+56 [58.7-60.2 s] "and you can never turn to ice."" | ROOF | He knocks on a frozen lizard on the wall of the roof, then wags the finger: not you | Face: Rattlecoat: shakes his head | Camera: 5 / front / 9  ->  2 / half front left / 9, CLOSE on the mask | night
+57 [60.2-61.2 s] ""But the night you're empty," | ROOF | The belly door opens before the boy: dark, empty, icicles | Face: boy: leans back, uneasy | Camera: 2 / half front left / 9  ->  5 / half front left / 8 | night
+58 [61.2-62.0 s] "I take your mother," | ROOF | The finger points down over the edge at the lit window of our house, Mom folds towels there | Face: boy: turns quickly to the window | Camera: 5 / half front left / 8  ->  8 / side left / 10 | night
+59 [62.0-63.4 s] "and I leave her out for the sun."" | ROOF | The finger moves on over the empty street to the dark mountains, a drop falls from it | Face: boy: swallows | Camera: 8 / side left / 10  ->  13 / half behind left / 14 | night
+60 [63.4-64.3 s] "I had never been empty," | ROOF | The boy turns round to us, looks at his steaming hands and shrugs | Face: boy: sure of himself | Camera: 13 / half behind left / 14  ->  5 / side left / 10  (boy 48 %), CLOSE on the boy | night
+61 [64.3-65.3 s] "so I shook its hand." | ROOF | Small hand in the giant iron hand, frost rings run round both wrists | Face: boy: nods; Rattlecoat: smiles slowly | Camera: 5 / side left / 10  ->  2.5 / side left / 9  (boy 54 %) | night
+
+--- take 24: STREET, night
+62 [65.3-66.2 s] "And the boy nobody picked" | STREET | The whole street jumps and cheers behind a chalk line | Face: all: wild joy | Camera: 3 / front right / 14  ->  7 / front / 18 | night
+63 [66.2-67.8 s] "won freeze tag every night," | STREET | Rattlecoat holds his arm, the boy eats popcorn, a neighbour paints mark five on the wall | Face: boy: chews; neighbour: thumbs up | Camera: 7 / front / 18  ->  5 / half front left / 11 | night
+64 [67.8-69.0 s] "just by standing still." | STREET | He just stands there, one hand in the pocket; Rattlecoat's head drops | Face: boy: winks | Camera: 5 / half front left / 11  ->  2.5 / front / 11  (boy 44 %), CLOSE on the boy | night
+
+--- take 25: BARBER, noon
+65 [69.0-70.5 s] "The barber bought normal scissors." | BARBER | The barber in a shirt cuts from close with small scissors, the rod stands in the corner | Face: barber: happy tears | Camera: 4 / half front left / 10  ->  5.5 / front / 9 | noon
+
+--- take 26: KITCHEN, morning
+66 [70.5-71.3 s] "But every night it took" | KITCHEN | The boy eats pancakes as fast as he can; the bread in his hand stays white | Face: boy: looks at the bread, worried | Camera: 3 / front right / 10  ->  4.5 / front / 9  (boy 54 %) | morning
+67 [71.3-72.4 s] "more than breakfast gave back." | KITCHEN | Mom lifts the cup from his head: no steam | Face: Mom: smile goes away | Camera: 4.5 / front / 9  ->  7.5 / half front left / 8, CLOSE on Mom | morning
+
+--- take 27: TOWER, night
+68 [72.4-73.4 s] "On night three" | TOWER | The boy and Rattlecoat on the balcony, three chalk marks on the iron wall, Rattlecoat lets go of his arm | Face: Rattlecoat: gives up; boy: rubs the arm | Camera: 2 / side right / 13  ->  4 / half front right / 10 | night
+69 [73.4-74.3 s] "my breath smoked." | TOWER | A small white cloud comes out of his mouth, he catches it with both hands | Face: boy: shocked, looks if anybody saw it | Camera: 4 / half front right / 10  ->  4.8 / front / 8  (boy 61 %), CLOSE on the boy | night
+
+--- take 28: LIVING ROOM, night, lamp
+70 [74.3-75.0 s] "On night six" | LIVING ROOM | The boy sits pale under a blanket | Face: boy: tired, small | Camera: 6 / half front right / 13  ->  4.5 / front right / 11  (boy 44 %) | night, lamp
+71 [75.0-76.3 s] "Mom stuck her feet under me," | LIVING ROOM | Mom pushes her feet under his legs as always | Face: Mom: looks forward to it | Camera: 4.5 / front right / 11  ->  2 / front / 9 | night, lamp
+72 [76.3-77.4 s] "and pulled them right back." | LIVING ROOM | She pulls them out at once, more frost on the toes | Face: Mom: stares at him; boy: looks away | Camera: 2 / front / 9  ->  2.5 / half front left / 9, CLOSE on Mom | night, lamp
+73 [77.4-78.7 s] ""I'm warm enough," she said," | LIVING ROOM | She strokes his hair | Face: Mom: smiles too fast; boy: ashamed | Camera: 2.5 / half front left / 9  ->  5.5 / front / 8  (boy 61 %) | night, lamp
+74 [78.7-79.5 s] "and put on more socks." | LIVING ROOM | She pulls on the third, fourth, fifth pair of socks | Face: Mom: worried when he does not look | Camera: 5.5 / front / 8  ->  2 / half front right / 9, CLOSE on Mom | night, lamp
+
+--- take 29: HOUSE FRONT, night
+75 [79.5-80.4 s] "On night seven" | HOUSE FRONT | The boy waits alone, small and grey, hands in the sleeves | Face: boy: looks for the sound | Camera: 11 / behind / 19  ->  5 / half behind right / 12 | night
+76 [80.4-81.4 s] "Rattlecoat poked me" | HOUSE FRONT | One iron finger comes from the side and pokes his cheek | Face: boy: eyes shut tight | Camera: 5 / half behind right / 12  ->  4 / side right / 10 | night
+77 [81.4-82.2 s] "with one finger," | HOUSE FRONT | The finger stays there, no stream comes | Face: boy: opens one eye | Camera: 4 / side right / 10  ->  4.5 / half front right / 8  (boy 61 %), CLOSE on the boy | night
+78 [82.2-82.8 s] "and pulled it back" | HOUSE FRONT | He jerks the hand back | Face: Rattlecoat: startled | Camera: 4.5 / half front right / 8  ->  3 / half front right / 10, CLOSE on the boy | night
+79 [82.8-83.7 s] "with frost on it." | HOUSE FRONT | White frost on the tip of HIS finger, he holds it before the mask | Face: Rattlecoat: cannot believe it | Camera: 3 / half front right / 10  ->  6 / front / 8, CLOSE on the mask | night
+80 [83.7-84.7 s] ""Ugh," it said." | HOUSE FRONT | He wipes the finger on his coat | Face: Rattlecoat: disgusted | Camera: 6 / front / 8  ->  2.5 / front left / 10, CLOSE on the mask | night
+81 [84.7-85.4 s] ""Empty."" | HOUSE FRONT | The mask turns slowly from the boy to the front door | Face: boy: understands, fear | Camera: 2.5 / front left / 10  ->  4.5 / half front left / 11 | night
+82 [85.4-86.8 s] "Mom was just bringing me a blanket," | HOUSE FRONT | Mom comes out of the door with a blanket, in five pairs of socks | Face: Mom: kind smile | Camera: 4.5 / half front left / 11  ->  3.5 / side left / 12, CLOSE on Mom | night
+83 [86.8-88.1 s] "and Rattlecoat took her hand." | HOUSE FRONT | The iron hand closes round her hand, the blanket falls | Face: Mom: shocked; boy: screams no | Camera: 3.5 / side left / 12  ->  6.5 / half behind left / 10 | night
+84 [88.1-88.5 s] "It held on" | HOUSE FRONT | The warm streams run out of her, she looks only at her boy | Face: Mom: gentle | Camera: 6.5 / half behind left / 10  ->  5 / half behind left / 9 | night
+85 [88.5-89.7 s] "until she was ice." | HOUSE FRONT | She is clear ice with one arm stretched out to him, he reaches for it | Face: boy: crying | Camera: 5 / half behind left / 9  ->  2 / side left / 10, CLOSE on the boy | night
+
+--- take 30: FREEZER, night, cold light
+86 [89.7-90.6 s] "Every fridge in town" | FREEZER | The boy runs with ice Mom on a hand truck past doors that are all full | Face: boy: panic, looks left and right | Camera: 2 / front / 14  ->  5 / half front left / 12  (boy 40 %) | night, cold light
+87 [90.6-91.8 s] "already had somebody in it," | FREEZER | He opens a tiny minibar: an ice dog sits in it | Face: boy: jaw drops | Camera: 5 / half front left / 12  ->  1.5 / front right / 9, CLOSE on the boy | night, cold light
+
+--- take 31: LIVING ROOM, hot night
+88 [91.8-92.8 s] "and our house was even hotter" | LIVING ROOM | REPAIRED: in front of us three candles bend over and drip, the fan droops, the fish bowl steams; behind them the boy opens the door with ice Mom | Face: boy: heat hits his face, squints | Camera: 1.5 / half front left / 9  ->  4 / front / 12 | hot night
+89 [92.8-93.4 s] "than the street." | LIVING ROOM | A drop shines on Mom's nose, he pulls her out backwards at once | Face: boy: horrified | Camera: 4 / front / 12  ->  5 / front right / 10  (boy 48 %) | hot night
+
+--- take 32: TOWER, before dawn
+90 [93.4-94.8 s] "And the sun comes up at six." | TOWER | The big clock in front, far below the boy with Mom on the empty street, a thin pale line of light over the mountains | Face: boy: small, looks up | Camera: 8 / half behind right / 12  ->  12 / half front right / 18, CLOSE on the clock | before dawn
+
+--- take 33: HOUSE FRONT, before dawn
+91 [94.8-96.3 s] "The ice cream man parked his truck" | HOUSE FRONT | The ice cream man waves, his truck with the giant cone rolls up backwards to Mom | Face: man: helpful; boy: hope | Camera: 9 / half front left / 20  ->  4 / front left / 15 | before dawn
+92 [96.3-96.8 s] "around her," | HOUSE FRONT | Mom stands in the cold room of the truck, only her face looks out of the window, cold fog | Face: boy: breathes out | Camera: 4 / front left / 15  ->  4 / front / 9 | before dawn
+93 [96.8-97.7 s] "and at four it broke down." | HOUSE FRONT | The cone bends over, the fog stops, the man kicks the wheel | Face: boy: hands on his head | Camera: 4 / front / 9  ->  7 / half front right / 14, CLOSE on the boy | before dawn
+
+--- take 34: BAKERY INSIDE, before dawn, oven light
+94 [97.7-99.2 s] "Then our whole football team" | BAKERY INSIDE | Eleven kids in football shirts run in through the back door | Face: kids: brave, shouting | Camera: 2 / half front left / 15  ->  3 / front left / 13 | before dawn, oven light
+95 [99.2-100.0 s] "put on oven gloves" | BAKERY INSIDE | All clap their flowered oven gloves together | Face: kids: grim nod | Camera: 3 / front left / 13  ->  6 / front / 8, CLOSE on the kids | before dawn, oven light
+96 [100.0-101.2 s] "and tried to push Rattlecoat" | BAKERY INSIDE | They push Rattlecoat from behind, shoes slide in the flour | Face: kids: red cheeks, teeth | Camera: 6 / front / 8  ->  3 / half front right / 12 | before dawn, oven light
+97 [101.2-102.3 s] "into the baker's oven." | BAKERY INSIDE | He holds the oven frame left and right and turns the mask to them | Face: Rattlecoat: slow grin; kids: oh no | Camera: 3 / half front right / 12  ->  8 / side right / 13, CLOSE on the mask | before dawn, oven light
+
+--- take 35: BAKERY FRONT, before dawn
+98 [102.3-104.2 s] "Now we had eleven more statues." | BAKERY FRONT | Eleven ice kids stand in the street, still pushing | Face: kids: frozen in the shout | Camera: 8 / side left / 20  ->  3 / half front left / 12 | before dawn
+99 [104.2-105.1 s] "And the rattling stopped," | BAKERY FRONT | REPAIRED: Rattlecoat stands in the bakery door, he lifts a finger to his teeth: they stand still; the tin can on the bin in front jumps once more and stops | Face: Rattlecoat: surprised by the silence | Camera: 3 / half front left / 12  ->  3 / front / 11, CLOSE on the mask in the silence | before dawn
+100 [105.1-105.7 s] "because it was full." | BAKERY FRONT | He steps out, fat and heavy, white steam blows out of all pipes | Face: Rattlecoat: holds his belly, burps | Camera: 3 / front / 11  ->  1.5 / half front right / 12 | before dawn
+101 [105.7-106.7 s] "It opened its coat" | BAKERY FRONT | Two iron hands pull the coat open: the belly is full of glowing coals | Face: Rattlecoat: proud | Camera: 1.5 / half front right / 12  ->  4 / front / 10 | before dawn
+102 [106.7-107.7 s] "and smiled." | BAKERY FRONT | The iron mouth pulls up at both ends, the glow lights the mask from below | Face: Rattlecoat: wide smile | Camera: 4 / front / 10  ->  7 / front left / 8, CLOSE on the mask | before dawn
+
+--- take 36: TOWER, first light
+103 [107.7-108.4 s] "At half past five" | TOWER | The clock hands jump to half past five, pale light on grey-blue rocks behind | Face: - | Camera: 6 / half front left / 14  ->  5 / front / 9 | first light
+
+--- take 37: HOUSE FRONT, first light
+104 [108.4-110.1 s] "the first drop ran down Mom's cheek." | HOUSE FRONT | One clear drop runs from her eye down the ice cheek, the boy sees it | Face: boy: lips shake | Camera: 5 / half front right / 10  ->  5 / front / 7, CLOSE on the cheek of Mom | first light
+105 [110.1-110.9 s] "I hugged her," | HOUSE FRONT | He throws both arms round her, his sleeves turn white | Face: boy: eyes shut tight | Camera: 5 / front / 7  ->  3 / half front left / 9  (boy 54 %) | first light
+106 [110.9-112.0 s] "and the drop froze again," | HOUSE FRONT | The drop on her chin stops and turns into a pearl of ice | Face: boy: looks up, surprised | Camera: 3 / half front left / 9  ->  4.5 / half front left / 8 | first light
+107 [112.0-113.4 s] "but two more ran down her back." | HOUSE FRONT | Two drops run down her back, his hand tries to reach them | Face: boy: panic | Camera: 4.5 / half front left / 8  ->  5 / half behind left / 10 | first light
+108 [113.4-115.0 s] "That's when I understood the finger." | HOUSE FRONT | He touches her back with one finger: frost flowers grow round it, he lifts the finger | Face: boy: eyes get wide, he understands | Camera: 5 / half behind left / 10  ->  4.5 / behind right / 9  (boy 54 %), CLOSE on the boy | first light
+109 [115.0-116.5 s] "I was colder than Rattlecoat." | HOUSE FRONT | He holds the white finger up, far behind it stands the glowing Rattlecoat | Face: boy: looks from the finger to him | Camera: 4.5 / behind right / 9  ->  3 / half behind right / 8  (boy 61 %) | first light
+110 [116.5-117.6 s] "And warm always runs" | HOUSE FRONT | A thin warm stream leaves the belly and bends towards the boy, Rattlecoat claps the door shut | Face: Rattlecoat: frightened | Camera: 3 / half behind right / 8  ->  6 / side right / 11 | first light
+111 [117.6-118.6 s] "to the cold one." | HOUSE FRONT | The boy walks towards him, then faster | Face: boy: slow grin, frost in the eyebrows | Camera: 6 / side right / 11  ->  4.8 / side right / 8  (boy 61 %), CLOSE on the boy | first light
+
+--- take 38: STREET, first light
+112 [118.6-119.7 s] "For the first time ever," | STREET | Rattlecoat steps back, then again | Face: as in test M | Camera: as filmed in test M | first light
+113 [119.7-121.1 s] "somebody chased Rattlecoat." | STREET | REPAIRED: a real chase, Rattlecoat runs with lifted coat, the boy sprints behind him | Face: as in test M | Camera: as filmed in test M | first light
+114 [121.1-121.8 s] "At twenty to six" | BAKERY FRONT | Rattlecoat dives for the bakery door | Face: as in test M | Camera: as filmed in test M | first light
+115 [121.8-123.3 s] "it got stuck in the bakery door." | BAKERY FRONT | REPAIRED: his fat belly sticks in the door frame, the legs kick | Face: as in test M | Camera: as filmed in test M | first light
+116 [123.3-124.2 s] "At ten to six" | BAKERY FRONT | The boy stops and looks for him, from high above | Face: as in test M | Camera: as filmed in test M | first light
+117 [124.2-125.2 s] "it stood between the statues" | BAKERY FRONT | Twelve figures instead of eleven | Face: as in test M | Camera: as filmed in test M | first light
+118 [125.2-126.2 s] "and held its breath," | BAKERY FRONT | He holds his breath between the statues | Face: as in test M | Camera: as filmed in test M | first light
+119 [126.2-127.5 s] "but statues don't steam." | BAKERY FRONT | Steam shoots out of the pipes | Face: as in test M | Camera: as filmed in test M | first light
+120 [127.5-128.4 s] "I grabbed its hand." | BAKERY FRONT | The boy grabs the iron hand | Face: as in test M | Camera: as filmed in test M | first light
+121 [128.4-129.4 s] ""Tag," I said." | BAKERY FRONT | He grins up at the mask | Face: as in test M | Camera: as filmed in test M | first light
+122 [129.4-131.0 s] "It squeezed as hard as it could," | BAKERY FRONT | The iron fingers squeeze, frost falls off the boy | Face: as in test M | Camera: as filmed in test M | first light
+123 [131.0-132.1 s] "to turn me into ice." | BAKERY FRONT | He squeezes with both hands, the boy stays a boy | Face: as in test M | Camera: as filmed in test M | first light
+124 [132.1-133.2 s] ""You can't," I said." | BAKERY FRONT | The boy shakes his head slowly | Face: as in test M | Camera: as filmed in test M | first light
+125 [133.2-134.0 s] ""We have a deal."" | BAKERY FRONT | He holds up the wrist with the frost ring | Face: as in test M | Camera: as filmed in test M | first light
+126 [134.0-135.1 s] "All that stolen warmth" | BAKERY FRONT | The belly door flies open, the warmth comes out | Face: as in test M | Camera: as filmed in test M | first light
+127 [135.1-136.1 s] "ran up my arm," | BAKERY FRONT | It runs up his arm, his colours come back | Face: as in test M | Camera: as filmed in test M | first light
+128 [136.1-138.1 s] "and the teeth rattled one last time." | BAKERY FRONT | The coals go dark, one tooth falls out, he sinks small into his coat; the boy watches | Face: Rattlecoat: sad, eyes go out; boy: almost sorry | Camera: 13.6 / half front left / 30  ->  3 / front right / 10, CLOSE on the mask | first light
+
+--- take 39: TOWER, first light
+129 [138.1-139.1 s] "At two minutes to six" | TOWER | The clock at two minutes to six in front, the edge of the sunlight runs down the street far below towards Mom, the boy runs | Face: boy: small, runs as fast as he can | Camera: 10 / behind right / 16  ->  12 / half behind right / 20 | first light
+
+--- take 40: HOUSE FRONT, first light
+130 [139.1-140.5 s] "I sat down on Mom's feet." | HOUSE FRONT | He slides the last bit on his knees and sits down on her ice feet | Face: boy: out of breath | Camera: 7 / half behind right / 13  ->  3 / half front right / 10  (boy 48 %), CLOSE on the boy | first light
+131 [140.5-141.1 s] "Nothing." | HOUSE FRONT | Nothing moves, the edge of the sunlight is one step away | Face: boy: looks up at her, lips shake | Camera: 3 / half front right / 10  ->  3.5 / half front right / 9  (boy 54 %) | first light
+132 [141.1-142.5 s] "Then I felt her toes move." | HOUSE FRONT | REPAIRED: big in front her striped socks beside his legs: one toe moves, then two, then all; his face is right above | Face: boy: looks down, then shines with joy | Camera: 3.5 / half front right / 9  ->  1.3 / front / 7, CLOSE on the toes, above them the face of the boy | first light
+
+--- take 41: BAKERY FRONT, sunrise
+133 [142.5-144.0 s] "I hugged the whole football team," | BAKERY FRONT | He runs from kid to kid, one hug each, they thaw in a row and cheer | Face: kids: gasp, laugh | Camera: 3 / half front left / 14  ->  10 / front / 18 | sunrise
+
+--- take 42: FREEZER, sunrise
+134 [144.0-145.0 s] "and then I ran to the freezer" | FREEZER | The doors open, he slides in with glowing hands | Face: boy: full of joy | Camera: 2 / front / 13  ->  4 / half front right / 10  (boy 48 %) | sunrise
+135 [145.0-146.3 s] "and gave away the rest." | FREEZER | He runs along with both hands on the glass, door after door opens, people fall into each other's arms | Face: people: cry and laugh | Camera: 4 / half front right / 10  ->  9 / front left / 12 | sunrise
+136 [146.3-148.4 s] ""Who put me next to the peas?" somebody yelled." | FREEZER | Grandpa stamps out with peas on his cap and shakes his fist | Face: Grandpa: angry; all: laugh | Camera: 9 / front left / 12  ->  4 / front right / 9, CLOSE on Grandpa | sunrise
+
+--- take 43: STREET, morning
+137 [148.4-149.8 s] "Now the whole town wears shorts," | STREET | The same people as in clip 12, all in shorts, white legs, ice cream | Face: all: relaxed | Camera: 3 / half front right / 14  ->  5 / front right / 13 | morning
+
+--- take 44: SKI SHOP, morning
+138 [149.8-151.4 s] "and Rattlecoat holds our coats." | SKI SHOP | Rattlecoat is the coat rack of the shop, one more ski suit is thrown on his arm | Face: Rattlecoat: offended, blows a hat off his nose | Camera: 6 / half front left / 13  ->  4 / front / 11 | morning
+139 [151.4-152.9 s] "I'm the only kid in a ski suit." | SKI SHOP | The boy beside him in a thick teal ski suit shivers and waves | Face: boy: red nose, big smile | Camera: 4 / front / 11  ->  4.5 / half front right / 9  (boy 54 %), CLOSE on the boy | morning
+
+--- take 45: LIVING ROOM, evening
+140 [152.9-154.2 s] "But every evening on the sofa," | LIVING ROOM | Mom reads on the sofa, the boy in the ski suit sits down beside her | Face: boy: sly look | Camera: 7 / half front left / 14  ->  5 / front left / 11  (boy 44 %) | evening
+141 [154.2-155.6 s] "I stick my feet under Mom." | LIVING ROOM | He pushes two blue feet with frost under her legs | Face: boy: bites his lip | Camera: 5 / front left / 11  ->  1.8 / front / 8 | evening
+142 [155.6-156.9 s] ""Your feet!" she yells." | LIVING ROOM | Mom jumps up onto the sofa back, the book flies | Face: Mom: big open mouth | Camera: 1.8 / front / 8  ->  7 / half front right / 11, CLOSE on Mom | evening
+143 [156.9-159.1 s] ""Best heater in town," I say." | LIVING ROOM | He wiggles his toes, leans back, pats her knee; she pulls the blanket over both | Face: boy: eyes closed, happy; Mom: laughs | Camera: 7 / half front right / 11  ->  4.5 / front / 9  (boy 54 %), CLOSE on the boy | evening
+
+
+2. PLACES
+
+Existing places, used as they are:
+  STREET: clips 1, 2, 3, 13, 20, 21, 29, 30, 62, 63, 64, 112, 113, 137 (15.4 s)
+  BARBER: clips 14, 15, 65 (3.7 s)
+  DINER: clips 16, 17 (2.3 s)
+  FREEZER: clips 18, 19, 22, 23, 28, 31, 32, 33, 34, 86, 87, 134, 135, 136 (17.2 s)
+  BAKERY INSIDE: clips 24, 25, 26, 27, 94, 95, 96, 97 (8.3 s)
+  FIELD: clips 35, 36 (2.7 s)
+  LIVING ROOM: clips 37, 38, 39, 40, 41, 42, 70, 71, 72, 73, 74, 88, 89, 140, 141, 142, 143 (21.0 s)
+  WINDOWS: clips 46, 47 (1.7 s)
+  KITCHEN: clips 50, 66, 67 (3.5 s)
+  HOUSE FRONT: clips 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 91, 92, 93, 104, 105, 106, 107, 108, 109, 110, 111, 130, 131, 132 (26.7 s)
+  BAKERY FRONT: clips 98, 99, 100, 101, 102, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 133 (23.8 s)
+
+New places to build:
+  ROOF: clips 4, 5, 6, 7, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61 (14.8 s)
+      on top of the house opposite our house: flat roof, low wall, stairs hut, washing line, water tank, pots; the real town lies round it
+  TOWER: clips 8, 9, 68, 69, 90, 103, 129 (7.2 s)
+      balcony round the clock tower: iron floor, rail, ladder, chalk marks; the real town lies below it
+  LANE: clips 10, 11, 43, 44, 45, 48, 49 (6.3 s)
+      back lane between two rows of houses: brick back walls, bins, fire stairs, pipes, lit windows, one lamp, view to both ends
+  SKI SHOP: clips 12, 138, 139 (4.4 s)
+      inside a shop: racks of ski suits, hat shelf, goggles, mirror, counter, bright window with a view of the street
+
+Street on the ground (street, house front, bakery front): 41 % of the film, before 61 %
+
+3. ACTING
+  89 clips keep the acting of the old film, only faces and camera are new
+  27 clips get changed acting: 10, 11, 20, 21, 43, 44, 45, 48, 49, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 66, 88, 99, 103, 132, 138, 139
+  11 clips get new acting: 4, 5, 6, 7, 8, 9, 12, 68, 69, 90, 129
+  16 clips are ready from test M: 112-127 (526 pictures)
+
+4. TIME
+Measured today on this PC:
+  one start of Studio work: about 3.5 minutes of loading
+  filming: 1.8 to 2.2 seconds a picture
+  body test: 6 to 17 seconds a tested picture, every 3rd picture, two at the same time
+  the 17.5 seconds of the test: about 3.5 hours of work with everything (new chase, cameras, repairs, filming twice)
+Calculated from that for the rest of the Short (4247 pictures, 141.6 seconds, 44 takes):
+  filming 2.1 to 2.6 hours, loading 1 to 2.5 hours, body test 1.2 to 3.3 hours (runs beside other work)
+Estimated, not measured:
+  acting and cameras: about 12 to 16 hours (89 clips keep their acting; if every second were as hard as the test it would be 28 hours)
+  new places: known after the first one (the roof) is built
+This gets a new number after the first finished take.

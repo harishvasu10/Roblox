@@ -1,0 +1,32 @@
+FREEZE TAG, NEW FILM DATA, 31 Dec 2026, 22:05 IST. Built on your film_now data (all corrections are inside, "mended": 1 kept, your two last shifts of rc.L.at added).
+RULE: one place = one camera that glides. Every shot now starts where the one before ended. Never cut inside these takes, never mix old and new pictures.
+PICTURES 0-102 = HOOK 2. It now stands at the start of part_1 with picture numbers 0-102, light inside, its end glides into picture 103. Nothing else of the hooks is needed.
+
+UNCHANGED, stays valid (stand-alone shots): 278-389, 456-715, 827-974, 1467-1623, 2071-2228, 4276-4318. Film only what is still missing there.
+FILM NEW, whole takes in this order:
+ A street night   0-277, 1377-1466, 1624-2070, 2385-2690
+ B street dawn    2803-2930, 3069-3230
+ C street first   3231-3632, 3633-3699, 3700-4141, 4142-4275   (3633, 3700 and 4142 are real cuts, the time jumps there)
+ D street morning 4451-4586
+ E rooms          390-455, 716-826, 975-1056, 1057-1136, 1137-1376, 2229-2384, 2691-2754, 2755-2802, 2931-3068, 4319-4450, 4587-4772
+
+WHAT MOVED (your picture-number rules need a look):
+ - 103-277: he stands 11 studs nearer (z -48 to -49), the frozen people of the hook stay in the picture. The boy runs out to the front right.
+ - 1902-2070: everything 14.5 studs nearer (z about -51 to -53). Crowd runs in from the sides 1959-1985.
+ - 2562-2641: Mom comes from the front left (x 12 to 1.4, z -65), then between them. He and the boy stay where they were. The lamp E78 rule: look again.
+ - 2691-2717: camera now behind the boy. 2781-2802: camera stays inside the room (z -14), wide lens.
+ - 3069-3230: statues now stand from z 16 to 54, filmed the other way round, and stay in 3125-3230. He walks into the picture at 3152 from the street side.
+ - 3231-3265: the clock is filmed from Mom's place with a long lens, then the camera opens to Mom.
+ - 3360-3401: camera on the left kerb, sees her back from the side. 3402-3449: he comes nearer in the background (new).
+ - 3450-3632: Mom stays in the picture. 3496-3557 is 10 studs nearer, 3558-3632 is 36 studs nearer (chase from z -74 to -91: check that the road and the houses go that far, add road if not).
+ - 3826-4141: everything 11.6 studs farther (he stands at x 3.4, z 18 in the gap between the statues), statues stay in the picture.
+ - 4319-4450: Grandpa stands in his cabinet with the pea bag from the start; 4388-4450 is 10 studs farther (z 16 to 28) and the camera is now inside the shop. The peas must follow his head.
+ - 4493-4542: 55 studs nearer (he at z -47.7, comes in from the left), people of 4451 stay behind him. 4543-4586: 24 studs nearer, he stands behind the boy.
+ - Lying things on the floor now: comic 1324-1376, book 4706-4772.
+WALKING: people who change places now walk or run there, the monster too (rc.walk is set).
+
+BEFORE FILMING, TEST with the real bodies: every 3rd picture, and EVERY picture inside 25 pictures of these joints:
+ 103 213 412 769 1017 1087 1201 1324 1433 1701 1727 1807 1835 1902 1959 2033 2323 2467 2511 2562 2604 2642 2718 2781 2844 2889 2905 3000 3125 3152 3170 3252 3303 3360 3402 3450 3496 3528 3558 3756 3826 3882 3964 4021 4084 4173 4233 4388 4493 4543 4706
+ Look for: him against people, statues, Mom, posts, bins, houses, himself; people against people (children in 3000-3028, crowd 1959-1985, field 1087-1112, people 4493-4570); feet and ground; camera inside or behind something (posts, awnings, shop walls, cabinet doors 4380-4450).
+ Repair by moving the smaller part a little, blended over at least 10 pictures so that nothing jumps. A post in front of the camera or a face: leave that one post out for the whole take, not only for some pictures.
+CHECK AFTER: no jump of camera, people or light between neighbouring pictures inside a take.

@@ -1,0 +1,159 @@
+"""Freeze Tag props, made with town.py's shapes like the rooms. make(name) -> {(tag, material, colour): (P, N, F)}.
+Origin = the point the film data gives (centre of the thing, exceptions in the README). Front = -z. Tag "clear" = Transparency about 0.35-0.5, no shadow; "off:..." = see README."""
+import numpy as np
+import town as T
+from town import box, lathe, ball, rod, rot, turn, WHITE, CREAM, WOOD, DARK, IRON, RED, TURQ, TERRA, MUST
+from rooms15 import b
+A = np.array; add = T.add; I3 = np.eye(3); SP = "SmoothPlastic"; ICE = (190, 226, 244); MT = (186, 192, 200); GOLD = (208, 168, 84)
+flat = lambda x=1., y=1., z=1.: np.diag([x, y, z]).astype(float)
+def cyl(r, y0, y1, c=(0, 0, 0), M=None, n=20, r2=None): return lathe([(0, y0), (r, y0), (r if r2 is None else r2, y1), (0, y1)], n, c, M)
+def ring(R, r, c=(0, 0, 0), M=I3, n=28, k=8, a0=0., a1=360.):
+    """round tube ring in the xz plane"""
+    out = []; t = np.radians(np.linspace(a0, a1, n + 1))
+    for u, v in zip(t[:-1], t[1:]): out.append(rod(A(c) + M @ A([R * np.cos(u), 0, R * np.sin(u)]), A(c) + M @ A([R * np.cos(v), 0, R * np.sin(v)]), r, k))
+    return out
+def curve(P, r, n=8): return [rod(p, q, r, n) for p, q in zip(P[:-1], P[1:])] + [ball(p, r, n) for p in P[1:-1]]
+def can(): add("Metal", (196, 58, 50), cyl(.28, -.14, .66)); add("Metal", MT, lathe([(0, -.22), (.24, -.22), (.28, -.14), (.24, -.14)], 20), lathe([(.28, .66), (.24, .74), (.2, .74), (.2, .7), (0, .7)], 20)); add(SP, (250, 240, 220), cyl(.286, .1, .42))
+def binlid(): add("Metal", (122, 130, 138), lathe([(0, -.06), (1.0, -.06), (1.02, .04), (.9, .1), (.3, .17), (0, .18)], 32), rod((-.28, .15, 0), (-.28, .34, 0), .05), rod((.28, .15, 0), (.28, .34, 0), .05), rod((-.3, .34, 0), (.3, .34, 0), .05))
+def trash():
+    add(SP, (54, 58, 68), lathe([(0, -1), (.62, -.98), (.86, -.5), (.84, .05), (.6, .5), (.2, .74), (.34, 1.0), (0, .92)], 22, (0, 0, 0), flat(1, 1, .85), lambda t: 1 + .035 * np.sin(5 * t))); add(SP, (214, 84, 66), *ring(.21, .05, (0, .74, 0), flat(1, 1, .85), 14, 6))
+def binn(): add("Metal", (122, 130, 138), lathe([(0, 0), (.78, 0), (.9, 2.9), (.96, 2.9), (.96, 3.0), (.84, 3.0), (.74, .1), (0, .1)], 30, (0, 0, 0), None, lambda t: 1 + .012 * np.sign(np.cos(14 * t))))
+def shoe(x, c, sole=(60, 44, 34), h=.95): add("Leather", c, b((x - .36, x + .36), (-.42, .0), (-.66, .5), .14), cyl(.33, -.1, h - .45, (x, 0, .18)), lathe([(.3, h - .47), (.39, h - .47), (.39, h - .3), (.27, h - .3), (.27, h - .6), (0, h - .6)], 18, (x, 0, .18))); add(SP, sole, b((x - .39, x + .39), (-.5, -.38), (-.7, .54), .05)); add(SP, (240, 220, 180), *[rod((x - .16, -.02 + i * .15, -.2 + i * .035), (x + .16, .02 + i * .15, -.2 + i * .035), .035, 6) for i in range(3)])
+def boot(): shoe(0, (150, 88, 48))
+def boots(): [shoe(x, (150, 88, 48), h=1.0) for x in (-.52, .52)]
+def thermo():
+    add("Wood", (150, 96, 60), b((-.36, .36), (-1.5, 1.5), (-.06, .12), .1)); add(SP, WHITE, b((-.28, .28), (-1.38, 1.4), (-.1, -.03), .06)); add(SP, (220, 48, 44), ball((0, -1.1, -.14), .19, 16), rod((0, -1.1, -.14), (0, -.55, -.14), .06, 10)); add("Glass", (226, 238, 244), rod((0, -.55, -.14), (0, 1.2, -.14), .075, 10)); add(SP, (40, 40, 46), *[b((.1, .1 + (.16 if i % 5 else .22)), (-.8 + i * .13, -.775 + i * .13), (-.13, -.09), .004) for i in range(16)])
+def scissors(sg=0):
+    """two halves: scissors_a and scissors_b, turn each about z by +-14 * open degrees round the origin"""
+    for s in ((1, -1) if sg == 0 else (sg,)):
+        M = rot(0, 0, 0); P = lambda x, y: (s * x, y, s * .015); add("Metal", (206, 212, 220), T.join([rod(P(.02, 0), P(-.0, .62), .055, 8, .012)]), box(P(.02, .12), (.09, .3, .03), .01)); add("Metal", (206, 212, 220), rod(P(.02, 0), P(-.1, -.26), .035, 8)); add(SP, (206, 60, 54), *ring(.13, .035, P(-.17, -.4), rot(90, 0, 0), 14, 8))
+    add("Metal", GOLD, ball((0, 0, 0), (.045, .045, .06), 10))
+def duster(): add("Wood", WOOD, rod((0, -.8, 0), (0, .05, 0), .06, 10)); r = np.random.RandomState(2); add("Fabric", (240, 150, 190), *[ball((.13 * np.cos(t), .1 + i * .032, .13 * np.sin(t)), (.12, .17, .12), 8) for i, t in enumerate(np.arange(22) * 2.4)], ball((0, .8, 0), (.13, .16, .13), 10)); add("Fabric", (250, 190, 214), *[ball((.2 * np.cos(t), .14 + i * .06, .2 * np.sin(t)), (.05, .12, .05), 6) for i, t in enumerate(np.arange(11) * 2.1 + .7)])
+def gnome(ice=False):
+    """bottom centre at the origin"""
+    c = (lambda q: ICE) if ice else (lambda q: q); m = "Glass" if 0 else SP
+    add(m, c((62, 104, 160)), lathe([(0, .3), (.56, .3), (.6, .8), (.42, 1.35), (0, 1.45)], 22)); add(m, c((60, 44, 34)), ball((-.26, .16, -.12), (.25, .17, .36), 12), ball((.26, .16, -.12), (.25, .17, .36), 12)); add(m, c((92, 60, 40)), lathe([(.56, .72), (.625, .72), (.625, .9), (.56, .9)], 22)); add(m, c(GOLD), b((-.12, .12), (.7, .92), (-.68, -.58), .03)); add(m, c((236, 190, 156)), ball((0, 1.62, 0), (.38, .36, .36), 18), ball((0, 1.6, -.38), .11, 10)); add(m, c((250, 248, 240)), *[ball((x, 1.34 - abs(x) * .5, -.3 + abs(x) * .3), (.15, .32, .13), 10) for x in (-.3, -.15, 0, .15, .3)], ball((0, 1.1, -.36), (.18, .32, .13), 10)); add(m, c((40, 34, 34)), ball((-.14, 1.72, -.33), .045, 8), ball((.14, 1.72, -.33), .045, 8)); add(m, c((206, 54, 48)), lathe([(.44, 1.78), (.46, 1.88), (.3, 2.3), (.12, 2.66), (0, 2.8)], 22)); add(m, c((62, 104, 160)), rod((-.52, 1.15, -.05), (-.62, .72, -.2), .13, 10), rod((.52, 1.15, -.05), (.62, .72, -.2), .13, 10)); add(m, c((236, 190, 156)), ball((-.62, .66, -.22), .13, 10), ball((.62, .66, -.22), .13, 10))
+    if ice: T.icicles([(x, 1.8, z) for x, z in ((-.4, -.2), (.4, -.2), (0, .44))], .2, .5)
+def skihat(): add("Fabric", (206, 60, 54), lathe([(.66, -.2), (.68, .05), (.56, .32), (.3, .5), (0, .54)], 26)); add("Fabric", (246, 240, 228), lathe([(.6, -.42), (.72, -.4), (.74, -.2), (.7, -.12), (.62, -.12)], 26, (0, 0, 0), None, lambda t: 1 + .02 * np.sin(20 * t)), ball((0, .62, 0), .2, 14))
+def bagshape(c, label, s=(1.4, .5, 1.0)):
+    w, h, d = s; add(SP, c, ball((0, 0, 0), (w * .5, h * .55, d * .46), 20), b((-w * .5, w * .5), (-.035, .035), (-d * .5, d * .5), .03)); add(SP, WHITE, ball((0, h * .2, 0), (w * .3, h * .4, d * .3), 16)); r = np.random.RandomState(1); add(SP, label, *[ball((r.uniform(-.22, .22) * w, h * .575 - .02, r.uniform(-.17, .17) * d), .062, 8) for _ in range(12)])
+def peas(): bagshape((72, 150, 74), (104, 190, 84)); add(SP, (236, 246, 252), *[ball((x, .16, z), (.1, .04, .08), 8) for x, z in ((-.5, .2), (.48, -.22), (.5, .25))])
+def peabag(): m = len(T.BK); bagshape((72, 150, 74), (104, 190, 84), (1.05, .42, .9))
+def heart():
+    t = np.linspace(0, 2 * np.pi, 41)[:-1]; X = .45 * np.sin(t) ** 3; Y = (.40 * np.cos(t) - .16 * np.cos(2 * t) - .06 * np.cos(3 * t) - .03 * np.cos(4 * t)) * 1.02 + .02; n = len(t)
+    for z, s in ((-.07, -1), (.07, 1)): P = np.vstack([np.c_[X, Y, np.full(n, z)], [[0, 0, z]]]); F = A([[i, (i + 1) % n, n] if s > 0 else [(i + 1) % n, i, n] for i in range(n)]); fx(P, F, (0, 0, s), RED)
+    P = np.vstack([np.c_[X, Y, np.full(n, -.07)], np.c_[X, Y, np.full(n, .07)]]); F = A([q for i in range(n) for q in ((i, (i + 1) % n, n + i), ((i + 1) % n, n + (i + 1) % n, n + i))]); N = T.vnormals(P, F); C = P - [0, 0, 0]
+    if (N * C * [1, 1, 0]).sum() < 0: F = F[:, ::-1]; N = -N
+    add(SP, RED, (P, N, F)); add(SP, WHITE, b((-.24, .24), (-.06, .14), (-.085, -.072), .004)); add(SP, (40, 40, 46), *[b((x, x + .05), (-.02, .1), (-.092, -.084), .002) for x in (-.18, -.1, .02, .12)]); add(SP, GOLD, *ring(.07, .02, (0, .3, -.0), rot(90, 0, 0), 12, 6))
+def fx(P, F, n, col, mat=SP, tag=""):
+    N = np.tile(A(n, float), (len(P), 1)); g = np.cross(P[F[:, 1]] - P[F[:, 0]], P[F[:, 2]] - P[F[:, 0]]).sum(0); F = F if g @ A(n) > 0 else F[:, ::-1]; add(mat, col, (P, N, F), tag=tag)
+def egg(): add(SP, (252, 250, 244), *[ball((x, 0, z), (r, .045, r * .9), 14) for x, z, r in ((0, 0, .34), (.2, .1, .22), (-.18, .12, .24), (.04, -.18, .24))]); add(SP, (250, 184, 44), ball((0, .05, 0), (.15, .11, .15), 16)); add(SP, (196, 140, 84), *[ball((.38 * np.cos(t), -.01, .33 * np.sin(t)), (.05, .025, .05), 8) for t in np.arange(9) * .7])
+PL = ((198, 66, 56), (238, 184, 74), (246, 232, 204))
+def cloth(X, Y, Z, th=.09, cols=PL, k=6):
+    """blanket: grid of points, wide stripes along the first index, both sides + closed edges"""
+    n, m = X.shape
+    for j in range(k):
+        a, e = round(j * (m - 1) / k), round((j + 1) * (m - 1) / k); P0 = np.stack([X[:, a:e + 1], Y[:, a:e + 1], Z[:, a:e + 1]], -1); u = P0.reshape(-1, 3); mm = e - a + 1; F = T.grid(mm, n); N = T.vnormals(u, F)
+        if N[:, 1].sum() < 0: F = F[:, ::-1]; N = -N
+        lo = u - N * th; ms = [(u, N, F), (lo, -N, F[:, ::-1])]; E = [np.arange(mm), np.arange(mm) + (n - 1) * mm] + ([np.arange(n) * mm] if j == 0 else []) + ([np.arange(n) * mm + mm - 1] if j == k - 1 else [])
+        for q in E:
+            L = len(q); P = np.vstack([u[q], lo[q]]); G = A([t for i in range(L - 1) for t in ((i, i + 1, L + i), (i + 1, L + i + 1, L + i))]); H = T.vnormals(P, G); out = P.mean(0) - u.mean(0)
+            if (H.mean(0) @ out) < 0: G = G[:, ::-1]; H = -H
+            ms.append((P, H, G))
+        add("Fabric", cols[(0, 2, 1, 0, 2, 1)[j % 6]], *ms)
+def blanket_fold(): [add("Fabric", PL[(0, 1, 2, 0)[i]], b((-1.2, 1.2), (-.48 + i * .24, -.26 + i * .24), (-.68, .68), .1), ball((0, -.37 + i * .24, -.66), (1.17, .108, .09), 14)) for i in range(4)]; add("Fabric", (246, 232, 204), *[rod((1.18, -.4 + i * .24, z), (1.36, -.43 + i * .24, z + .02), .03, 6) for i in range(4) for z in np.arange(-.55, .6, .22)])
+def blanket_hug(): add("Fabric", PL[0], b((-1.15, 1.15), (-.44, .4), (-.6, .6), .28)); add("Fabric", PL[1], b((-1.17, -.5), (-.452, .412), (-.612, .612), .28), b((.5, 1.17), (-.452, .412), (-.612, .612), .28)); add("Fabric", PL[2], b((-.2, .2), (-.45, .41), (-.61, .61), .24))
+def drape(w, front, y0):
+    s = np.linspace(0, 1, 34); v = np.linspace(-w / 2, w / 2, 37); V, S = np.meshgrid(v, s); a, q = 1.15, .35; Z = np.where(S < .62, a - (a + 1.15) * S / .62, -1.15 - .16 * np.sin(np.clip((S - .62) / .2, 0, 1) * np.pi / 2)); Y = np.where(S < .62, y0 + .02 * np.sin(V * 5), y0 - front * (np.clip(S - .62, 0, 1) / .38) ** 1.15); Z = Z + np.where(S > .62, (S - .62) * .5 * np.sin(V * 4.2), 0); e = np.clip((np.abs(V) - (w / 2 - .4)) / .4, 0, 1); Y = Y - .75 * e ** 2; return V, Y, Z
+def blanket_lap(): cloth(*drape(2.9, 1.7, .3))
+def blanket_both(): cloth(*drape(5.4, 1.5, 1.62))
+def blanket_floor():
+    r = np.random.RandomState(3); u = np.linspace(-1.35, 1.35, 40); v = np.linspace(-1.1, 1.1, 37); U, V = np.meshgrid(u, v); H = .5 * np.exp(-(U ** 2 + V ** 2) * .9) * (1 + .5 * np.sin(4 * U + 2 * V)) + .1 * np.sin(5 * U + 1) * np.cos(4 * V) + .14; cloth(U.T, np.maximum(H.T, .1), V.T)
+def sandwich(): add(SP, (216, 160, 96), b((-.34, .34), (.09, .22), (-.3, .3), .06), b((-.34, .34), (-.24, -.12), (-.3, .3), .05)); add(SP, (246, 222, 172), b((-.31, .31), (.075, .11), (-.275, .275), .02), b((-.31, .31), (-.14, -.1), (-.275, .275), .02)); add(SP, (110, 176, 78), *[ball((x, .05, z), (.12, .03, .1), 8) for x in (-.24, 0, .24) for z in (-.24, .22)]); add(SP, (250, 200, 70), b((-.33, .33), (-.03, .02), (-.29, .29), .01)); add(SP, (226, 130, 120), b((-.32, .32), (-.1, -.04), (-.28, .28), .02))
+def bowl(fr=False):
+    """bottom at y -0.6; bowl = glass + water, bowlfish = the fish (move it if you like), bowlfrost = white frost, fade in with frost"""
+    if fr: add(SP, (232, 244, 252), *[ball((.75 * np.cos(t) * np.cos(e), .1 + .68 * np.sin(e), .75 * np.sin(t) * np.cos(e)), (.12, .05, .12), 8) for t, e in ((i * 2.4, -.7 + .09 * i) for i in range(15))]); T.icicles([(.62 * np.cos(t), .5, .62 * np.sin(t)) for t in np.arange(8) * .78], .12, .32); return
+    p = [(0, -.6), (.45, -.6), (.68, -.4), (.8, -.05), (.76, .28), (.58, .52), (.66, .62), (.56, .62), (.5, .5)]; add("Glass", (206, 232, 244), lathe(p, 36), tag="clear"); add("Glass", (96, 176, 214), lathe([(0, -.54), (.42, -.54), (.63, -.36), (.74, -.05), (.7, .2), (0, .2)], 32), tag="clear"); add(SP, (230, 190, 130), lathe([(0, -.55), (.42, -.55), (.52, -.44), (0, -.4)], 24)); add(SP, (84, 150, 84), rod((.3, -.45, .2), (.34, .02, .24), .05, 6, .02), rod((.2, -.45, .28), (.1, -.08, .34), .05, 6, .02))
+def bowlfish(): add(SP, (250, 130, 40), ball((0, -.12, 0), (.24, .14, .09), 16)); add(SP, (252, 160, 70), ball((.29, -.12, 0), (.11, .14, .03), 10), ball((0, .02, 0), (.12, .07, .025), 8)); add(SP, WHITE, ball((-.15, -.08, -.07), .035, 8), ball((-.15, -.08, .07), .035, 8)); add(SP, (20, 20, 24), ball((-.165, -.08, -.1), .02, 8), ball((-.165, -.08, .1), .02, 8))
+def reading(c, pic):
+    """open booklet, pages to the reader (+z), cover away (-z)"""
+    for s in (-1, 1): M = rot(0, -s * 12, 0); f = lambda x, y, z, sx, sy, sz: box(A([0, 0, 0]) + M @ A([s * x, y, z]), (sx, sy, sz), .01, M); add(SP, c, f(.41, 0, -.04, .82, 1.2, .035)); add(SP, (250, 246, 234), f(.4, 0, 0, .77, 1.13, .05)); [add(SP, pic[(i + (s > 0)) % len(pic)], f(.22 + .36 * (i % 2), .28 - .52 * (i // 2), .04, .31, .42, .03)) for i in range(4)]
+    M = rot(0, -12, 0); add(SP, WHITE, box(M @ A([.41, .1, -.075]), (.5, .5, .04), .004, M)); add(SP, pic[0], box(M @ A([.41, .1, -.1]), (.3, .3, .04), .004, M @ rot(0, 0, 45)))
+def comic(): reading((226, 70, 60), ((96, 170, 220), (250, 196, 70), (130, 190, 110), (240, 130, 150)))
+def book(): reading((52, 88, 150), ((240, 236, 222), (206, 214, 226), (240, 236, 222), (226, 214, 196)))
+def puffs(P, c=(236, 244, 250)): add(SP, c, *[ball(p, r, 12) for *p, r in P], tag="clear")
+def hiss(): puffs(((-.25, -.2, 0, .16), (.05, 0, .1, .2), (.3, .22, 0, .15), (-.1, .32, 0, .12)))
+def breath(): puffs(((0, 0, 0, .16), (.18, .08, 0, .12), (-.15, .1, .05, .11), (.02, .2, 0, .09)))
+def steam(): puffs(((0, .38, 0, .07), (.05, .55, 0, .055), (-.04, .7, 0, .04)))
+def hairbits(): r = np.random.RandomState(5); add(SP, (70, 44, 30), *[rod(p, p + r.uniform(-.09, .09, 3), .02, 5) for p in r.uniform((-.22, -.2, -.2), (.22, .2, .2), (12, 3))])
+def toast(): add(SP, (206, 146, 84), b((-.38, .38), (-.4, .22), (-.1, .1), .07), ball((-.17, .22, 0), (.23, .18, .1), 14), ball((.17, .22, 0), (.23, .18, .1), 14))
+def toast_face(): """picture side of the toast, tint from 250,238,212 (white) to 176,108,56 (brown) with option brown"""; add(SP, (250, 238, 212), *[b((-.32, .32), (-.34, .22), z, .01) for z in ((-.115, -.095), (.095, .115))], *[ball((x, .22, z), (.17, .13, .012), 12) for x in (-.16, .16) for z in (-.105, .105)])
+def mug(): add(SP, (214, 84, 66), lathe([(0, -.3), (.24, -.3), (.27, .3), (.23, .3), (.21, -.2), (0, -.2)], 26), *[rod(p, q, .04, 8) for p, q in zip(*(lambda t: ([(.25 + .17 * np.sin(a), .17 * np.cos(a), 0) for a in t[:-1]], [(.25 + .17 * np.sin(a), .17 * np.cos(a), 0) for a in t[1:]]))(np.linspace(.1, np.pi - .1, 9)))]); add(SP, (104, 60, 36), cyl(.235, .16, .2)); add(SP, WHITE, ball((-.08, .21, 0), (.07, .05, .07), 8), ball((.08, .21, .06), (.06, .05, .06), 8))
+def pancakes(): add(SP, WHITE, lathe([(0, 0), (.45, 0), (.62, .06), (.6, .09), (0, .05)], 30)); [add(SP, ((222, 160, 88), (206, 138, 66))[i % 2], ball((.03 * np.sin(i * 2), .12 + i * .1, .03 * np.cos(i * 2)), (.46, .065, .46), 24)) for i in range(5)]; add(SP, (250, 226, 120), b((-.1, .1), (.56, .66), (-.09, .09), .03)); add(SP, (150, 76, 30), ball((0, .57, 0), (.3, .03, .27), 16), *[ball((.45 * np.cos(t), .42, .45 * np.sin(t)), (.05, .15, .05), 8) for t in (.4, 2.2, 4.4)])
+def tray(ice=True):
+    add("Metal", ICE if ice else MT, b((-.9, .9), (-.15, -.08), (-.6, .6), .03), *[b(x, (-.12, .02), z, .02) for x, z in (((-.9, .9), (-.6, -.53)), ((-.9, .9), (.53, .6)), ((-.9, -.83), (-.6, .6)), ((.83, .9), (-.6, .6)))])
+    for x in (-.55, 0, .55):
+        for z in (-.27, .27): add(SP, (204, 226, 238) if ice else (214, 146, 76), ball((x, .06, z), (.24, .17, .21), 14)); add(SP, (236, 246, 252), ball((x, .17, z), (.16, .07, .14), 10))
+def lizard(ice=True):
+    c = (170, 214, 226) if ice else (110, 160, 90); add(SP, c, ball((0, -.05, .05), (.17, .14, .42), 16), ball((0, .06, -.48), (.17, .13, .22), 16), *curve([(0, -.06, .42), (.08, -.1, .62), (.02, -.14, .8)], .07, 10)); add(SP, c, *[rod((s * .12, -.08, z), (s * .32, -.2, z - .1), .05, 8) for s in (-1, 1) for z in (-.2, .28)], *[ball((s * .33, -.22, z - .12), (.08, .035, .1), 8) for s in (-1, 1) for z in (-.2, .28)]); add(SP, WHITE, ball((-.12, .15, -.55), .06, 10), ball((.12, .15, -.55), .06, 10)); add(SP, (20, 20, 24), ball((-.15, .16, -.59), .03, 8), ball((.15, .16, -.59), .03, 8))
+def stone(): add("Slate", (176, 92, 62), T.rock((0, 0, 0)) if hasattr(T, "rock") else lathe([(0, -.78), (.72, -.78), (.8, -.4), (.72, .2), (.62, .7), (.5, .77), (0, .77)], 11, (0, 0, 0), flat(1, 1, .92), lambda t: 1 + .06 * np.sin(3 * t + 1) + .04 * np.sin(5 * t)))
+def drop(): add(SP, (120, 196, 236), lathe([(0, -.13), (.07, -.11), (.108, -.03), (.08, .05), (.03, .12), (0, .17)], 16), tag="clear2"); add(SP, WHITE, ball((-.04, .0, -.085), .022, 8))
+def pearl(): add(SP, (214, 238, 250), ball((0, 0, 0), .125, 18)); add(SP, WHITE, ball((-.04, .05, -.1), .03, 8))
+def towel(): [add("Fabric", ((240, 236, 224), TURQ, (240, 236, 224))[i], b((-.8, .8), (-.1 + i * .066, -.036 + i * .066), (-.6 + i * .02, .6 - i * .02), .03)) for i in range(3)]
+def lockring(): add("Glow", (150, 224, 255), *ring(.3, .035, n=32)); add("Glow", (236, 250, 255), *ring(.3, .016, (0, .05, 0), n=32))
+def popcorn():
+    add(SP, (214, 60, 52), lathe([(0, -.55), (.3, -.55), (.44, .25), (.4, .25), (.28, -.45), (0, -.45)], 24)); add(SP, WHITE, *[rod((.305 * np.cos(t), -.54, .305 * np.sin(t)), (.445 * np.cos(t), .24, .445 * np.sin(t)), .045, 6) for t in np.arange(10) * .628]); r = np.random.RandomState(4); add(SP, (252, 240, 200), *[ball((.3 * np.sqrt(r.rand()) * np.cos(t), .24 + r.uniform(0, .22), .3 * np.sqrt(r.rand()) * np.sin(t)), r.uniform(.07, .12), 8) for t in np.arange(34) * 2.4])
+def tally(n):
+    """board with n marks, hung up; front -z"""
+    add("Wood", (142, 90, 56), b((-1.3, 1.3), (-.8, .8), (-.02, .06), .03)); add("Slate", (50, 62, 64), b((-1.16, 1.16), (-.67, .67), (-.045, -.015), .01)); C = (240, 240, 232); [add(SP, C, box((-.78 + i * .3, 0, -.055), (.08, .8, .02), .008, rot(0, 0, (4, -3, 2, -4)[i]))) for i in range(min(n, 4))]
+    if n >= 5: add(SP, C, box((-.33, 0, -.07), (.08, 1.4, .02), .008, rot(0, 0, 62)))
+def dog(ice=True):
+    c = ICE if ice else (196, 140, 84); add(SP, c, ball((0, -.08, .15), (.36, .4, .62), 18), ball((0, .4, -.55), (.32, .3, .3), 18), ball((0, .32, -.84), (.16, .13, .16), 12), *[ball((s * .32, .42, -.5), (.08, .24, .13), 10) for s in (-1, 1)], *[rod((s * .2, -.2, z), (s * .22, -.68, z), .11, 10) for s in (-1, 1) for z in (-.22, .5)], *[ball((s * .22, -.68, z - .05), (.13, .07, .17), 10) for s in (-1, 1) for z in (-.22, .5)], *curve([(0, .1, .7), (0, .35, .9), (0, .6, .88)], .07, 10)); add(SP, (40, 60, 90) if ice else (20, 20, 24), ball((0, .38, -.99), (.07, .05, .04), 8), ball((-.12, .5, -.82), .04, 8), ball((.12, .5, -.82), .04, 8)); add(SP, (206, 60, 54), *ring(.29, .05, (0, .16, -.4), rot(35, 0, 0), 18, 8))
+def handtruck():
+    """origin = middle of the plate; pushed from -z: the frame stands at -z"""
+    C = (206, 70, 58); add("Metal", (120, 126, 134), b((-1.15, 1.15), (-.1, .0), (-.75, .8), .03)); add("Metal", C, *[rod((s * .8, 0, -.86), (s * .8, 5.1, -.86), .08, 10) for s in (-1, 1)], *[rod((-.8, y, -.86), (.8, y, -.86), .06, 8) for y in (.9, 2.2, 3.5, 4.8)], *[rod((s * .8, 5.1, -.86), (s * .8, 5.35, -1.35), .08, 10) for s in (-1, 1)], *[ball((s * .8, 5.1, -.86), .085, 10) for s in (-1, 1)]); add(SP, (40, 40, 46), *[rod((s * .8, 5.33, -1.3), (s * .8, 5.48, -1.75), .11, 10) for s in (-1, 1)]); add(SP, (44, 44, 50), *[turn(lathe([(0, -.14), (.4, -.14), (.44, -.08), (.44, .08), (.4, .14), (0, .14)], 26), rot(0, 0, 90), (s * 1.0, -.1, -1.15)) for s in (-1, 1)]); add("Metal", MT, rod((-1.1, -.1, -1.15), (1.1, -.1, -1.15), .07, 10), *[rod((s * .8, .4, -.86), (s * .8, -.1, -1.15), .06, 8) for s in (-1, 1)])
+def sweatcactus():
+    """bottom at the origin"""
+    add(SP, (206, 110, 72), lathe([(0, 0), (.27, 0), (.36, .42), (.4, .42), (.4, .54), (.3, .54), (0, .48)], 22)); add(SP, (92, 142, 84), lathe([(.2, .48), (.26, .7), (.27, 1.1), (.18, 1.36), (0, 1.42)], 44, (0, 0, 0), None, lambda t: 1 + .08 * np.cos(9 * t)), rod((.2, .85, 0), (.42, .9, 0), .09, 10), rod((.42, .9, 0), (.43, 1.15, 0), .09, 10), ball((.42, .9, 0), .09, 10), ball((.43, 1.15, 0), .09, 10)); add(SP, WHITE, ball((-.09, 1.06, -.25), .06, 10), ball((.09, 1.06, -.25), .06, 10)); add(SP, (20, 20, 24), ball((-.09, 1.06, -.305), .025, 8), ball((.09, 1.06, -.305), .025, 8)); add(SP, (120, 196, 236), ball((-.2, .95, -.2), (.03, .06, .03), 8), ball((.19, .8, -.21), (.03, .06, .03), 8), ball((.02, 1.3, -.2), (.028, .055, .028), 8))
+def candles():
+    """bottom at the origin, melted and bent"""
+    for x, c, h, d in ((-.5, (240, 232, 214), .5, .22), (.02, (232, 120, 96), .75, -.3), (.5, (240, 232, 214), .36, .16)): add(SP, c, lathe([(0, 0), (.28, 0), (.24, .06), (0, .1)], 18, (x, 0, 0)), *curve([(x, .04, 0), (x, h * .55, 0), (x + d * .6, h * .9, 0), (x + d * 1.3, h * .8, 0)], .11, 12), ball((x + d * 1.3, h * .8, 0), .11, 12)); add(SP, (40, 34, 30), rod((x + d * 1.35, h * .8, 0), (x + d * 1.75, h * .72, 0), .015, 5))
+def fanmelt():
+    """bottom at the origin, the blades hang down like soft wax"""
+    C = (90, 160, 166); add(SP, C, lathe([(0, 0), (.45, 0), (.42, .1), (.09, .2), (.08, .75), (0, .75)], 24)); add(SP, C, ball((0, .95, .06), (.17, .17, .2), 14)); add("Metal", MT, *ring(.55, .03, (0, .95, -.12), rot(90, 0, 0), 28, 6), *[rod((.17 * np.cos(t), .95 + .17 * np.sin(t), -.15), (.55 * np.cos(t), .95 + .55 * np.sin(t), -.12), .015, 5) for t in np.arange(12) * .5236]); [add(SP, (244, 238, 220), *curve([(0, .95, -.06), (.22 * np.cos(t), .95 + .2 * np.sin(t), -.07), (.36 * np.cos(t), .85 + .24 * np.sin(t), -.09), (.4 * np.cos(t), .6 + .2 * np.sin(t), -.09)], .075, 10)) for t in (.5, 2.6, 4.7)]
+def doorframe(): [add(SP, TURQ, m) for m in (b((-2.7, -2.2), (-4.5, 4.5), (-.3, .3), .06), b((2.2, 2.7), (-4.5, 4.5), (-.3, .3), .06), b((-2.7, 2.7), (4.0, 4.5), (-.3, .3), .06))]; add("Wood", (150, 98, 62), b((-2.2, -2.05), (-4.4, 4.0), (-.12, .12), .02), b((2.05, 2.2), (-4.4, 4.0), (-.12, .12), .02), box((.5, 4.62, .1), (1.2, .2, .3), .04, rot(0, 0, 14)))
+def frostflower(): [add(SP, (222, 242, 252), box((.13 * np.sin(np.radians(a)), .13 * np.cos(np.radians(a)), 0), (.05, .24, .05), .015, rot(0, 0, -a)), *[box((.17 * np.sin(np.radians(a)) + .05 * np.sin(np.radians(a + s * 55)), .17 * np.cos(np.radians(a)) + .05 * np.cos(np.radians(a + s * 55)), 0), (.035, .11, .04), .01, rot(0, 0, -a - s * 55)) for s in (-1, 1)]) for a in range(0, 360, 60)]; add(SP, WHITE, ball((0, 0, -.02), .06, 10))
+def tooth(): add(SP, (246, 240, 222), lathe([(0, -.34), (.05, -.3), (.12, -.05), (.2, .12), (.21, .28), (.14, .35), (0, .33)], 18, (0, 0, 0), flat(1, 1, .7)))
+def cone(i, melt=0):
+    """ice cream cone, colours by i; melt 0 = fresh, 1 = melted: fade from cone_i to conemelt_i by picking the nearer of the three steps 0, .5, 1"""
+    c = ((250, 160, 180), (250, 236, 200), (140, 206, 170), (150, 96, 62), (250, 200, 100), (170, 190, 240))[i % 6]; add(SP, (216, 158, 92), lathe([(0, -.55), (.24, .1), (.27, .1), (.27, .17), (0, .17)], 22)); add(SP, (190, 128, 66), *[rod((.24 * np.cos(t) * .98, .1, .24 * np.sin(t) * .98), (.07 * np.cos(t + 1.4), -.36, .07 * np.sin(t + 1.4)), .012, 5) for t in np.arange(8) * .785])
+    k = 1 - .45 * melt; add(SP, c, ball((.06 * melt, .17 + .24 * k, 0), (.29 + .03 * melt, .29 * k, .29 + .03 * melt), 18), ball((.05 + .12 * melt, .17 + .5 * k, 0), (.21, .2 * k, .21), 14)); add(SP, c, *[ball((.26 * np.cos(t), .1 - (.06 + (.3 * melt) * (j % 3) / 2) / 1.0, .26 * np.sin(t)), (.06, .08 + .16 * melt * ((j % 3) + 1) / 3, .06), 8) for j, t in enumerate(np.arange(7) * .9)])
+PK, CR = (246, 176, 204), (252, 244, 232)
+def truck():
+    """origin = middle of the bottom on the road. Hollow, floor open in the middle. Wheels, big cone and fog are extra meshes."""
+    P = lambda c, *m, tag="": add(SP, c, *m, tag=tag); zf = (-3, -2.8)
+    P(PK, b((-6, 6), (.9, 3.3), zf, .03), b((-6, -2.4), (3.3, 6.6), zf, .02), b((2.2, 6), (3.3, 6.6), zf, .02), b((-6, 6), (6.6, 8.4), zf, .03), b((-6, 6), (.9, 8.4), (2.8, 3), .03), b((5.8, 6), (.9, 8.4), (-2.9, 2.9), .02), b((-6, -5.8), (.9, 8.4), (-2.9, 2.9), .02)); P(CR, b((-6.1, 6.1), (8.35, 8.65), (-3.1, 3.1), .1), b((-6.05, 6.05), (.8, 1.15), (-3.08, -2.95), .03), b((-6.05, 6.05), (.8, 1.15), (2.95, 3.08), .03)); add("Metal", MT, b((-5.8, -1.9), (.95, 1.1), (-2.8, 2.8), .02), b((1.9, 5.8), (.95, 1.1), (-2.8, 2.8), .02), b((-1.9, 1.9), (.95, 1.1), (1.3, 2.8), .02))
+    [P(((255, 255, 255), RED)[i % 2], T.join([b((-2.9 + i * .56, -2.34 + i * .56), (6.7, 6.8), (-4.3, -2.95), .01)]) if 0 else box((-2.62 + i * .56, 6.85, -3.75), (.56, .1, 1.7), .02, rot(-24, 0, 0))) for i in range(10)]
+    P(CR, b((-2.6, 2.4), (3.05, 3.34), (-3.7, -2.7), .06), b((-2.6, -2.35), (3.3, 6.65), (-3.08, -2.75), .03), b((2.15, 2.4), (3.3, 6.65), (-3.08, -2.75), .03), b((-2.6, 2.4), (6.5, 6.75), (-3.08, -2.75), .03)); P((250, 226, 236), b((-5.7, 5.7), (1.1, 8.3), (2.7, 2.79), .01))
+    for y, q in ((5.2, 4), (6.7, 3)): add("Wood", WOOD, b((-2.3, 2.1), (y - .12, y), (1.9, 2.7), .02)); [P(((250, 160, 180), (140, 206, 170), (250, 200, 100), (150, 96, 62))[i % 4], cyl(.28, y, y + .6, (-1.8 + i * 1.1, 0, 2.3))) for i in range(q)]
+    # three painted cones on the side, dots
+    for x in (-4.3, 4.2): P((216, 158, 92), lathe([(0, -1.0), (.62, .2), (0, .2)], 20, (x, 3.1, -3.0), flat(1, 1, .14))); P((250, 236, 200), ball((x, 3.6, -3.0), (.66, .55, .12), 18)); P((140, 206, 170), ball((x, 4.25, -3.0), (.5, .42, .11), 16)); P(RED, ball((x, 4.75, -3.02), (.15, .15, .1), 12))
+    [P(CR, ball((x, y, -3.0), (.16, .16, .05), 10)) for x, y in ((-5.4, 5.8), (-3.2, 5.6), (-5.5, 1.9), (-3.1, 1.8), (3.0, 5.7), (5.3, 5.9), (3.0, 1.9), (5.4, 2.0), (-1.6, 1.9), (0, 2.3), (1.6, 1.9), (-4.4, 7.5), (0, 7.6), (4.4, 7.5))]
+    # cab: open window on the sales side, sloped front window
+    P(CR, b((-10.5, -6), (.9, 3.6), (-3, 3), .12), b((-9.4, -6), (6.2, 6.55), (-3, 3), .1), b((-6.3, -6), (3.5, 6.4), (-3, 3), .03)); P(CR, *[rod((-10.2, 3.5, z), (-9.25, 6.3, z), .14, 10) for z in (-2.8, 2.8)]); add("Glass", (196, 226, 240), T.join([box((-9.72, 4.9, 0), (.05, 2.95, 5.4), .01, rot(0, 0, -18.7))]), tag="clear"); P(RED, b((-9.2, -6.6), (1.6, 1.8), (-3.05, -2.98), .02)); add("Metal", MT, b((-7.0, -6.6), (2.9, 3.0), (-3.1, -3.0), .02), b((-10.75, -10.4), (.8, 1.25), (-3.1, 3.1), .08)); add("Glow", (255, 236, 190), *[ball((-10.5, 2.3, z), (.12, .36, .36), 16) for z in (-2.1, 2.1)], tag="always"); add("Leather", (150, 84, 60), b((-8.2, -6.7), (2.0, 2.6), (-2.4, 2.4), .12), b((-6.9, -6.4), (2.5, 4.8), (-2.4, 2.4), .15)); add(SP, (50, 50, 56), *ring(.55, .06, (-8.9, 3.95, -1.3), rot(0, 0, 60), 18, 8))
+def truckcone():
+    """origin = foot of the cone on the roof, y 8.6 of the truck: tilt here with option cone (radians about z), lower with sag"""
+    add(SP, (216, 158, 92), lathe([(0, 0), (.35, 0), (.95, 1.5), (1.02, 1.5), (1.02, 1.7), (0, 1.7)], 28)); add(SP, (190, 128, 66), *[rod((.34 * np.cos(t), .02, .34 * np.sin(t)), (.95 * np.cos(t + s * .8), 1.5, .95 * np.sin(t + s * .8)), .03, 6) for t in np.arange(9) * .698 for s in (-1, 1)]); add(SP, (250, 160, 180), ball((0, 2.1, 0), (1.05, .7, 1.05), 24), *[ball((.92 * np.cos(t), 1.72 - .1 * (i % 3), .92 * np.sin(t)), (.2, .3, .2), 10) for i, t in enumerate(np.arange(9) * .698)]); add(SP, CR, ball((0, 2.85, 0), (.78, .55, .78), 20)); add(SP, RED, ball((0, 3.45, 0), .26, 14))
+def truckwheel():
+    """origin = middle of the wheel (truck x -8 and 4, y 0.95, z +-2.75), turns about z with option roll"""
+    M = rot(90, 0, 0); add(SP, (40, 40, 46), lathe([(0, -.3), (.86, -.3), (.95, -.2), (.95, .2), (.86, .3), (0, .3)], 32, (0, 0, 0), M)); add("Metal", MT, lathe([(0, -.34), (.5, -.34), (.5, .34), (0, .34)], 26, (0, 0, 0), M)); add(SP, RED, ball((0, 0, -.35), (.18, .18, .08), 12), ball((0, 0, .35), (.18, .18, .08), 12)); add("Metal", (110, 116, 124), *[ball((.35 * np.cos(t), .35 * np.sin(t), s * .35), .05, 8) for t in np.arange(5) * 1.2566 for s in (-1, 1)])
+def truckfog():
+    r = np.random.RandomState(8); puffs([(r.uniform(-5.6, 5.6), r.uniform(.55, .8), r.uniform(-3.4, 2.7), r.uniform(.35, .75)) for _ in range(30)], (226, 240, 250))
+def rodd(): """origin = hand, runs along -z, 1 stud long: stretch the thin part to len"""; add("Wood", (142, 90, 56), rod((0, 0, .6), (0, 0, -.6), .1, 12)); add(SP, (60, 60, 68), cyl(.17, -.1, .1, (0, -.2, -.35), rot(0, 0, 90)))
+def rodtip(): add("Wood", (186, 130, 76), rod((0, 0, 0), (0, 0, -1), .055, 10, .02))
+P_ = dict(can=can, binlid=binlid, trash=trash, bin=binn, boot=boot, boots=boots, thermo=thermo, scissors_a=lambda: scissors(1), scissors_b=lambda: scissors(-1), duster=duster, gnome=gnome, gnome_ice=lambda: gnome(True), skihat=skihat, peas=peas, peabag=peabag, heart=heart, egg=egg, blanket_fold=blanket_fold, blanket_hug=blanket_hug, blanket_lap=blanket_lap, blanket_both=blanket_both, blanket_floor=blanket_floor, sandwich=sandwich, bowl=bowl, bowlfish=bowlfish, bowlfrost=lambda: bowl(True), comic=comic, book=book, hiss=hiss, breath=breath, steam=steam, hairbits=hairbits, toast=toast, toast_face=toast_face, mug=mug, pancakes=pancakes, tray_ice=tray, tray=lambda: tray(False), lizard_ice=lizard, lizard=lambda: lizard(False), stone=stone, drop=drop, pearl=pearl, towel=towel, lockring=lockring, popcorn=popcorn, tally3=lambda: tally(3), tally4=lambda: tally(4), tally5=lambda: tally(5), dog_ice=dog, dog=lambda: dog(False), handtruck=handtruck, sweatcactus=sweatcactus, candles=candles, fanmelt=fanmelt, doorframe=doorframe, frostflower=frostflower, tooth=tooth, **{f'cone{c}_{m}': (lambda c=c, m=m: cone(c, m / 100)) for c in range(6) for m in (0, 50, 100)}, truck=truck, truckcone=truckcone, truckwheel=truckwheel, truckfog=truckfog, rod=rodd, rodtip=rodtip)
+def make(name): T.BK.clear(); T.R.seed(5); P_[name](); return {k: T.join(v) for k, v in T.BK.items()}
+if __name__ == "__main__":
+    n = 0
+    for k in P_: g = make(k); q = np.vstack([m[0] for m in g.values()]); n += sum(len(m[2]) for m in g.values()); print(k, sum(len(m[2]) for m in g.values()), q.min(0).round(2), q.max(0).round(2))
+    print(n)
