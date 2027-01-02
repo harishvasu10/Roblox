@@ -9,7 +9,7 @@ Makes our Roblox Studio Shorts move and look like @imzuppo's: characters, faces,
 
 **What stays ours, always:** our captions, our background song, our voice settings, our family and our stories. Never copy his people (crown hoodie), places, stories, words or logos. Learn HOW it moves, not WHAT it shows.
 
-**How sure each number is:** [M] = measured on his pictures, [E] = read by eye, [G] = our guess. Status 2 Jan 2027: the motion code passes its tests on numbers; nothing here has been filmed in Roblox Studio yet. Update this line after the first Studio test.
+**How sure each number is:** [M] = measured on his pictures, [E] = read by eye, [G] = our guess. Status 2 Jan 2027: first Studio test filmed on HP HK (Short 18 sample, 10.3 s); gravity, throws, walk and faces worked there, see part 12. Harish's answer on it is still open. The scenery recipe and scenery pack are not tested in Studio.
 
 Sources: six of his Shorts, mainly train lbKDfiNy6J0 (23M), Whatever You Bury nyHcMWtp4-A, WINGS or GILLS bofZk0-i-EI, Every Man Disappeared mcfMXMbffdM.
 
@@ -193,3 +193,13 @@ Then the film:
 - Compare neighbouring pictures of the WHOLE film for flicker.
 - Put 4 stills beside his: a face, a full body, a fall, a scenery. Say honestly what still differs.
 - Project final checks and review gate.
+
+## 12. What the first Roblox Studio test showed (2 Jan 2027, HP HK)
+Worked: gravity 36 studs/s², apple and ball moved by `throw()`, a walk step of 0.40 s (his is about 0.43), one face per expression changed on the word, one gliding camera per place.
+Had to change:
+- People and set must be MESH files, or they cast no shadow.
+- Textures go in through EditableImage. A plain picture address showed flat grey.
+- In the yard the sun had to come more from the front.
+- Fast filming gave 21 doubled or swapped pictures out of 309. Compare every picture with its neighbours after filming, and film the wrong ones again slowly.
+Code: private page https://claude.ai/artifact/8nwDnZoaVgVBkZ4jSQ9Vbk , folder `final/`, read `LIGHT.md` first. Folder paths in it are HP HK's.
+Measured, still NOT like him: light. Whole picture, 0 to 255: ours mean 147 (street 147, yard 140), darkest 5 % 48, brightest 5 % 214. His mean is 85 to 98, darkest 6 to 21, brightest 178 to 184. So ours is too bright with weak darks. Next test: lower exposure, deeper shade, deeper blue sky. Make this change only on a test still first and show it beside his.
