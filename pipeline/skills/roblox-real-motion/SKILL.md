@@ -9,7 +9,7 @@ Makes our Roblox Studio Shorts move and look like @imzuppo's: characters, faces,
 
 **What stays ours, always:** our captions, our background song, our voice settings, our family and our stories. Never copy his people (crown hoodie), places, stories, words or logos. Learn HOW it moves, not WHAT it shows.
 
-**How sure each number is:** [M] = measured on his pictures, [E] = read by eye, [G] = our guess. Status 2 Jan 2027: first Studio test filmed on HP HK (Short 18 sample, 10.3 s); gravity, throws, walk and faces worked there, see part 12. Harish's answer on it is still open. The scenery recipe and scenery pack are not tested in Studio.
+**How sure each number is:** [M] = measured on his pictures, [E] = read by eye, [G] = our guess. Status 2 Jan 2027: filmed in Roblox Studio on HP HK (Short 18 sample 2, 10.3 s). Harish: "this looks way better. Add this to our skills." Not tested in Studio and not approved yet: moving trees and grass, sinking in water, the big scenery recipe.
 
 Sources: six of his Shorts, mainly train lbKDfiNy6J0 (23M), Whatever You Bury nyHcMWtp4-A, WINGS or GILLS bofZk0-i-EI, Every Man Disappeared mcfMXMbffdM.
 
@@ -35,7 +35,7 @@ Sources: six of his Shorts, mainly train lbKDfiNy6J0 (23M), Whatever You Bury ny
 - Lying down about 0.8 s, arms land last [M].
 - Every move: tiny wind-up, fast middle, slightly too far, settle. Never the same speed from start to end.
 - Nobody is ever frozen. Someone who only listens still breathes, blinks and shifts.
-- Hair, strings, braids, lamps and ears come late and swing out.
+- Hair, skirts, strings, braids, lamps and ears follow EVERY movement, a little late, and swing out. See part 6.
 - Poses are big and clear: arms wide, leaning, one knee high.
 
 ## 3. Faces
@@ -61,26 +61,35 @@ Use the one locked character style of the project (our family: teal jacket, pure
 - Anything that passes (train, bird, wave) goes on moving behind the talking person.
 - Background slightly soft when the camera is near a person; sharp in wide views.
 
-## 6. Scenery recipe
+## 6. Everything that hangs: real gravity and real wind (Harish's rule)
+"Everything which hangs should act with gravity and air." Towels, flags, ropes, hair, skirts, strings, lamps, signs: none of them may hang stiff or swing like a board. **Only exception: what the story freezes** (a person whose shadow is stood on). Hold those at the last picture before the freeze, and go on from there afterwards; everything else keeps moving.
+- **One wind for the whole place.** Cloth, flags, hair and leaves ask the same `wind(t, place)`, so a gust arrives at one after the other. Calm moments and gusts, never one even back and forth. Filmed with speed 10.5 studs/s, direction (.55, 0, -1) = toward the camera; 8.5 looked too calm.
+- **Towels and flags** are real cloth: a grid of points held only at the pegs, gravity 36, folds running through them. Towel weight 1, flag .5 to .7. Start the calculation 2.5 to 3 s earlier so the cloth already moves in the first picture. The rope sags and swings a little too. Keep .5 stud between two towels and check that they don't touch.
+- **Hair:** 8 root points round the head, each a swinging spring driven by head movement, head turn, body steps and wind. Starts just after the head, goes past, settles in about 1 s. Filmed with gain 2.0, blow 1.1, damp .20 (short curly hair gain 2.6); largest swing boy 30°, curls 24°, long hair 20°. Hair near the root stays, tips move most. It never goes into the head: inward at most 4°, and keep each point's distance from the head.
+- **Skirt:** the same way from the waist, largest swing 13°, never through the legs.
+- **Birds** flap, glide for .45 to .9 s, flap again, lean into curves, rise and sink. Never a straight line, never stiff wings. Beats a second: gull 3.1, pigeon 5.5. The outer half of the wing comes later than the inner half. The body bobs against the beat.
+- **In Studio:** everything that bends gets its OWN MESH FILE PER PICTURE, and only the piece of this picture is shown. Meshes built inside Studio cast no shadow. The 10 s sample needed 988 files, 350 MB; check free space first.
+
+## 7. Scenery recipe
 Always five layers: something near the camera, the person, a middle place, far land, sky.
 - Big view: camera high on a hill. Near: rocky slope with grass patches and loose brown stones. A road or rail curves from the near corner into the depth. Then town with many small houses and one landmark, forest made of thousands of trees, a lake, very large misty mountains with a band of cloud across them.
 - Cliff: tall dark angular rock pillars of different heights, sea at the foot, thin strip of sky.
 - Room: wooden floor and ceiling with beams, warm lamp, shelf with things, dark blue evening in the window.
 - No empty ground, no single-colour hills, no repeated tree in a row.
 
-## 7. Light and colour
+## 8. Light and colour
 - ONE sun or one main lamp, clear shadows with soft edges, warm side and bluish shade side.
 - Sky deep saturated blue at the top, lighter at the horizon.
-- Strong contrast. Aim for the whole picture, 0 to 255 [M]: mean about 85 to 98, darkest 5 % about 6 to 21, brightest 5 % about 178 to 184. Not pale, not grey.
+- Strong contrast. His whole picture, 0 to 255 [M]: mean about 85 to 98, darkest 5 % about 6 to 21, brightest 5 % about 178 to 184. Ours is brighter and approved like that, see part 13. Not pale, not grey.
 - Danger: the whole scene in one colour family (orange, red or cold blue).
 
-## 8. Camera
+## 9. Camera
 - His camera almost never rests: about half of the clips push in, some slide or pull out, few stand still [M]. Usual speed 15 to 27 % of the picture width per second.
 - Often low and a little tilted (up to about 5°), from the floor for a stomp, from high for scenery.
 - It flies WITH a falling or thrown person in one take (train Short 6.07 to 8.9 s).
 - Clip length: middle about 1.1 to 1.4 s, longest 3.6 to 10 s [M].
 
-## 9. Where his style and our rules differ (ours win)
+## 10. Where his style and our rules differ (ours win)
 | His | Ours |
 |---|---|
 | A cut about every 1.1 to 1.4 s | Same place = one gliding camera, no cut. Use his rhythm as a NEW ANGLE or close moment inside the glide; cut only when the place changes |
@@ -89,117 +98,45 @@ Always five layers: something near the camera, the person, a middle place, far l
 | Hair and things sometimes pass through bodies | Never |
 | His captions, music, voice | Ours |
 
-## 10. Motion code
-Save as `motion.py`. Lengths are in hero heights: multiply by 5.6 for studs. y is the lowest point of the thing above the floor. Each function gives one value per picture at 30 a second. Write the results into the film data (finished world frames per picture) that the Studio program in `roblox_kit` plays back.
+## 11. Motion code
+The code is kept as files, so every thread uses the same tested version. Take them from the project files `/mnt/project-files/imzuppo_style/skill/`. If that folder is not there: GitHub harishvasu10/roblox, branch `claude/project-thread-gg9u6q`, folder `pipeline/skills/roblox-real-motion/`. Read a file before running it. Both need only numpy.
+- `motion.py`: gravity, throws, bounces, sinking, stomp, scream, blink, walk, petals. Lengths in HERO HEIGHTS: multiply by 5.6 for studs. y is the lowest point of the thing above the floor.
+- `wind.py`: wind, rope, cloth, hair, bird. Lengths in STUDS. Front of a person = -Z.
+- `check_motion.py`, `test_motion.py`, `test_wind.py`: run the two tests after every change; all lines must say OK.
+- `studio_way/`: `bake18.py` (writes one mesh per picture) and `Play18b.luau` (shows it in Studio), as used for the sample. They belong to Short 18: names, places and folders must be changed for another Short.
 
-```python
-"""Motion in imzuppo's style, as data for every picture (30 per second).
-Lengths are in HERO HEIGHTS (H). Multiply by the hero's height in studs (ours 5.6) for Studio.
-y is the height of the object's LOWEST point above the floor. Needs numpy only."""
-import numpy as np
-FPS=30
-G=6.5          # measured: 6.3 to 6.8 H per second^2 (cliff jump, WINGS or GILLS 4.04-4.67 s). Ours: 36 studs/s^2, NOT Roblox's 196.2
-BOUNCE=.37     # speed kept after the first landing of a body (train throw, read by eye)
-def T(sec): return np.arange(int(round(sec*FPS))+1)/FPS
-def fall_time(h): return (2*h/G)**.5
-
-def throw(p0,v0,sec,floor=0.,e=BOUNCE,slide=.55,spin=3.,tuck=True):
-    """Body or prop thrown from p0=(x,y,z) at v0. Returns pos[n,3], turn[n] in full turns, hits[list of pictures].
-    Falls by real gravity, bounces lower each time, skids, then rests. spin = turns/s in the air."""
-    sub=20; dt=1/FPS/sub; p=np.array(p0,float); v=np.array(v0,float); w=spin; a=0.; rest=False
-    P=[p.copy()]; A=[a]; hits=[]
-    for f in range(int(round(sec*FPS))):
-        for _ in range(sub):
-            if not rest:
-                v[1]-=G*dt; p+=v*dt+np.array([0,.5*G*dt*dt,0])
-                if p[1]<=floor and v[1]<0:
-                    p[1]=floor; hits.append((f+1,round(-v[1],2))); v[1]*=-e; v[0]*=slide; v[2]*=slide; w*=slide
-                    if v[1]<.35: v[1]=0; rest=True
-            else:
-                k=np.hypot(v[0],v[2]); dv=.35*G*dt
-                if k>dv: v[0]-=v[0]/k*dv; v[2]-=v[2]/k*dv
-                else: v[:]=0
-                p+=v*dt; w=np.hypot(v[0],v[2])/(np.pi*.45) if tuck else 0
-            a+=w*dt
-        P.append(p.copy()); A.append(a)
-    return np.array(P),np.array(A),hits
-
-def sink(h,sec,density=1.6,size=.3,wave=.03):
-    """Thing dropped from h above still water, y=0 is the surface, y = middle of the thing. density against water: 1.6 stone, .5 wood.
-    GUESS from physics (his sinking was not measurable): air fall, hard slowing in the water, then slow sinking or bobbing."""
-    sub=40; dt=1/FPS/sub; y=h; v=0.; out=[y]; splash=None
-    for f in range(int(round(sec*FPS))):
-        for k in range(sub):
-            t=f/FPS+k*dt; s=wave*np.sin(2*np.pi*.45*t) if splash is not None else 0.
-            under=np.clip((s-(y-size/2))/size,0,1)
-            if under>0 and splash is None: splash=f+1
-            a=-G+G*under/density-under*(1.2/size/density)*v*abs(v)-under*2.2*v/density
-            v+=a*dt; y+=v*dt
-        out.append(y)
-    return np.array(out),splash
-
-def follow(drive,hz=1.9,damp=.28,gain=1.):
-    """Hair, braid, string, lamp, ear: comes LATE and swings out. drive = angle or place of the thing it hangs on, per picture."""
-    d=np.asarray(drive,float); w=2*np.pi*hz; x=d[0].copy(); v=np.zeros_like(x); o=[x.copy()]; sub=12; dt=1/FPS/sub
-    for i in range(1,len(d)):
-        for k in range(sub):
-            tgt=d[i-1]+(d[i]-d[i-1])*(k+1)/sub; v=v+(w*w*(tgt-x)-2*damp*w*v)*dt; x=x+v*dt
-        o.append(np.array(x).copy())
-    return d+gain*(np.array(o)-d)
-
-def key(t,a,b,t0,dur,over=.06):
-    """Move from a to b: small wind-up, fast middle, a little too far, settle. dur .2 to .4 s."""
-    u=np.clip((np.asarray(t)-t0)/dur,0,1); s=u*u*(3-2*u); wind=-.05*np.sin(np.pi*np.clip(u/.25,0,1))
-    late=np.clip(np.asarray(t)-t0-dur,0,None); ring=over*np.sin(2*np.pi*3.2*late)*np.exp(-9*late)
-    return a+(b-a)*(s+wind+ring)
-
-def stomp(t,t0,high=.28):
-    """Foot height. Measured: 0.40 s up, 0.13 s down (mom stomps, Whatever You Bury 40.2-40.73 s)."""
-    t=np.asarray(t)-t0; up=np.clip(t/.40,0,1); y=high*np.sin(up*np.pi/2)**1.5; dn=np.clip((t-.40)/.13,0,1); return np.where(t<0,0,y*(1-dn**2))
-def shake(t,t0,size=.012,hz=9): # picture shake after a heavy hit, gone in about 0.25 s
-    d=np.clip(np.asarray(t)-t0,0,None); return np.where(np.asarray(t)<t0,0,size*np.sin(2*np.pi*hz*d)*np.exp(-12*d))
-def scream(t,side=.04,up=.015):
-    """Whole head while screaming. Measured: 5 swings a second, side +-4 % of picture width, up +-1.5 % of its height."""
-    t=np.asarray(t); return side*np.sin(2*np.pi*5*t),up*np.sin(2*np.pi*5*t+1.1)
-def blink(t,t0): # 1 open, 0 shut. Measured: half, shut, half in about 0.2 to 0.27 s
-    return np.interp(np.asarray(t)-t0,[0,.07,.13,.20,.27],[1,.45,0,.45,1])
-def flutter(n,sec,h,seed=1,slow=.45):
-    """Petals, leaves, paper: slow fall with a side swing, every one different. Returns [n,pictures,3]."""
-    r=np.random.default_rng(seed); t=T(sec); o=[]
-    for _ in range(n):
-        vt=slow*r.uniform(.7,1.3); f=r.uniform(.6,1.3); p=r.uniform(0,6.28); tau=vt/G; y=h*r.uniform(.8,1.2)-vt*(t-tau*(1-np.exp(-t/tau)))
-        y=np.maximum(y,0); air=(y>0)*1.; side=np.cumsum(air*np.cos(2*np.pi*f*t+p))*.35/FPS; o.append(np.stack([side+r.uniform(-.5,.5),y,np.cumsum(air*np.sin(2*np.pi*f*t+p))*.25/FPS+r.uniform(-.5,.5)],1))
-    return np.array(o)
-def walk(t,step=.43,speed=None,leg=.36):
-    """Calm walk. Measured: whole left+right cycle about 0.87 s. Returns hip swing L,R in degrees, knee L,R, body drop in H."""
-    ph=np.pi*np.asarray(t)/step; L=28*np.sin(ph); R=-L; kL=8+42*np.clip(np.cos(ph),0,1)**1.3; kR=8+42*np.clip(-np.cos(ph),0,1)**1.3
-    return L,R,kL,kR,-.012*np.abs(np.sin(ph))
-```
+If the files can't be reached, write the code again from the numbers in this skill: fall = start speed x t + half of 36 x t² studs; hair = spring of 2.2 swings a second with damping .20, driven against the head's acceleration, plus wind.
 
 Use:
 - Cup falls off a 2.4 stud table: `throw((0,2.4/5.6,0),(.3,0,0),1.5)`
 - Boy thrown off something 11 studs high: `throw((0,11/5.6,0),(1.2,.6,0),3)`; camera follows the returned positions.
 - Stone in the sea: `sink(2,3)`; log: `sink(2,3,density=.5)`; the splash picture is the second value.
-- Hair or lamp: `follow(head_turn_per_picture)`.
+- Lamp or string, simple: `follow(head_turn_per_picture)`.
+- Towel: `cloth((0,6,0),(2.3,6,0),3.2,sec,t0=film_time,pins=[1,9])` gives points and normals per picture.
+- Hair: `hair(head_frames_4x4,None,roots,hang,length)` gives one turn per lock and picture, in the head's own frame.
+- Gull: `bird([(-14,15,22),(-4,17,20),(5,14.5,24),(15,16.5,21)],4)` gives place, turn, inner and outer wing angle.
 
-## 11. Checks before filming and before sending
+## 12. Checks before filming and before sending
 Numbers first:
 - Nothing goes below the floor or through a body, wall or prop.
 - In the air the speed changes by 36 studs/s² in every fall (allow 10 %), except water, petals and things held or flying on purpose.
 - No falling thing stops or changes direction without touching something.
 - Feet stand still on the ground while they carry the body.
+- Every hanging thing moves in every picture, except what the story freezes. Two towels never move the same way. No hair goes into the head.
+- No bird flies in a straight line or with still wings for more than 1 s.
 - No person is without any movement for more than 10 pictures; grass and water change in every picture.
 Then the film:
 - Compare neighbouring pictures of the WHOLE film for flicker.
 - Put 4 stills beside his: a face, a full body, a fall, a scenery. Say honestly what still differs.
 - Project final checks and review gate.
 
-## 12. What the first Roblox Studio test showed (2 Jan 2027, HP HK)
+## 13. What the first Roblox Studio test showed (2 Jan 2027, HP HK)
 Worked: gravity 36 studs/s², apple and ball moved by `throw()`, a walk step of 0.40 s (his is about 0.43), one face per expression changed on the word, one gliding camera per place.
 Had to change:
 - People and set must be MESH files, or they cast no shadow.
 - Textures go in through EditableImage. A plain picture address showed flat grey.
 - In the yard the sun had to come more from the front.
+- First sample: towels stood stiff, hair did not move, the white bird flew like an aeroplane. Fixed in sample 2, now rules in part 6.
 - Fast filming gave 21 doubled or swapped pictures out of 309. Compare every picture with its neighbours after filming, and film the wrong ones again slowly.
 Code: private page https://claude.ai/artifact/8nwDnZoaVgVBkZ4jSQ9Vbk , folder `final/`, read `LIGHT.md` first. Folder paths in it are HP HK's.
-Measured, still NOT like him: light. Whole picture, 0 to 255: ours mean 147 (street 147, yard 140), darkest 5 % 48, brightest 5 % 214. His mean is 85 to 98, darkest 6 to 21, brightest 178 to 184. So ours is too bright with weak darks. Next test: lower exposure, deeper shade, deeper blue sky. Make this change only on a test still first and show it beside his.
+Light, measured: whole picture, 0 to 255, ours mean 147, darkest 5 % 48, brightest 5 % 215; his mean 85 to 98, darkest 6 to 21. Harish said yes to the sample WITH this brighter light, so keep it as our light. Go darker only if he asks; then try it on one still first.
